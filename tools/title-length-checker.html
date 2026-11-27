@@ -140,6 +140,10 @@
       '<strong>Search (~70 chars):</strong> '+esc(trunc(t,70));
   }
   input.addEventListener('input',render);
+  input.addEventListener('change',render);
+  input.addEventListener('focus',render);
+  window.addEventListener('pageshow',render);
+  setTimeout(render,500);
   document.getElementById('loadExample').addEventListener('click',function(){
     input.value="I Tried the Hardest Football Quiz Ever (You Won't Believe #3)"; render(); input.focus();
   });
