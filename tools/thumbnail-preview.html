@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thumbnail Preview (Home, Search, Sidebar, Mobile) — Creator Utility Lab</title>
+<meta name="description" content="Free YouTube thumbnail preview: see your thumbnail at home, search, sidebar and mobile-feed sizes, in dark and light mode, with a duration badge.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/tools/thumbnail-preview.html">
+<meta property="og:title" content="Thumbnail Preview (Home, Search, Sidebar, Mobile) — Creator Utility Lab">
+<meta property="og:description" content="Free YouTube thumbnail preview: see your thumbnail at home, search, sidebar and mobile-feed sizes, in dark and light mode, with a duration badge.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/tools/thumbnail-preview.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+<style>
+.badge{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.85);color:#fff;font-size:.75rem;font-weight:700;padding:2px 5px;border-radius:4px}
+.thumb-wrap{position:relative;line-height:0}
+.thumb-wrap img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;background:#0f172a}
+.preview-row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.preview-row figure{margin:0}
+.preview-row figcaption{font-size:.85rem;color:var(--muted);margin-top:4px}
+.w360{width:360px;max-width:100%}.w168{width:168px}
+.mobile-feed{width:360px;max-width:100%;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.mobile-feed .meta{padding:8px 10px;display:flex;gap:8px;align-items:flex-start}
+.avatar{width:36px;height:36px;border-radius:50%;background:#1d4ed8;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.dark-skin{background:#0f0f0f;color:#f1f5f9}
+.dark-skin .mock-title,.dark-skin .meta{color:#f1f5f9}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../tools/" aria-current="page">Tools</a><a href="../categories/">Categories</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Thumbnail Preview</nav>
+<h1>YouTube Thumbnail Preview</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+
+<h2>What it does</h2>
+<p>Upload your thumbnail and see it the way viewers actually see it: on the home page (360px), in search results (360px), in the sidebar (168px) and in the mobile feed — in dark or light mode, with your title, channel name and a duration badge in the bottom-right corner.</p>
+<p><strong>Your image never leaves your device.</strong> It is read locally in your browser (FileReader / object URL) and never uploaded to any server — there is no server to upload it to.</p>
+
+<h2>Who needs it</h2>
+<p>Any creator whose thumbnail looked great full-screen in an editor and unreadable at sidebar size. Small text and busy details are the usual casualties, and this preview shows them before you publish.</p>
+
+<h2>How to use</h2>
+<ol>
+<li>Choose your thumbnail image (JPG or PNG, up to 10&nbsp;MB for this preview — YouTube itself accepts up to 50&nbsp;MB on desktop and 2&nbsp;MB on mobile).</li>
+<li>Type your video title, channel name and duration.</li>
+<li>Switch between dark and light mode and compare the four sizes. If the main words are unreadable at 168px, simplify the thumbnail.</li>
+</ol>
+
+<div class="card">
+<label for="file">Thumbnail image (JPG or PNG, max 10 MB — processed locally, never uploaded)</label>
+<input type="file" id="file" accept="image/*">
+<p id="fileMsg" class="hint" role="status"></p>
+<label for="vtitle">Video title</label>
+<input type="text" id="vtitle" maxlength="100" placeholder="Your video title">
+<label for="channel">Channel name</label>
+<input type="text" id="channel" maxlength="100" placeholder="Your channel name">
+<label for="duration">Duration (e.g. 4:32)</label>
+<input type="text" id="duration" maxlength="12" placeholder="4:32">
+<p>
+<button class="btn small" type="button" id="sampleBtn">Load sample thumbnail</button>
+<button class="btn small secondary" type="button" id="themeBtn">Switch to dark mode</button>
+<button class="btn small secondary" type="button" id="clearBtn">Clear</button>
+</p>
+</div>
+
+<div id="previews" class="card">
+<h3>Previews</h3>
+<p class="hint" id="emptyNote">Upload an image or load the sample to see the previews.</p>
+<div id="previewArea" hidden>
+<div class="preview-row" id="previewRow">
+<figure class="w360"><div class="thumb-wrap"><img id="imgHome" alt="Thumbnail preview at home page size"><span class="badge" data-badge>4:32</span></div><figcaption>Home — 360px wide</figcaption><div class="mock-title" data-title></div><div class="hint" data-channel></div></figure>
+<figure class="w360"><div class="thumb-wrap"><img id="imgSearch" alt="Thumbnail preview at search size"><span class="badge" data-badge>4:32</span></div><figcaption>Search — 360px wide</figcaption><div class="mock-title" data-title></div><div class="hint" data-channel></div></figure>
+<figure class="w168"><div class="thumb-wrap"><img id="imgSide" alt="Thumbnail preview at sidebar size"><span class="badge" data-badge>4:32</span></div><figcaption>Sidebar — 168px wide</figcaption><div class="mock-title" data-title></div></figure>
+</div>
+<h3 style="margin-top:20px">Mobile feed</h3>
+<div class="mobile-feed" id="mobileFeed">
+<div class="thumb-wrap"><img id="imgMobile" alt="Thumbnail preview in the mobile feed"><span class="badge" data-badge>4:32</span></div>
+<div class="meta"><span class="avatar" id="avatarLetter">C</span><div><div class="mock-title" data-title></div><div class="hint" data-channel></div></div></div>
+</div>
+</div>
+</div>
+
+<h2>Example</h2>
+<p>Click <strong>Load sample thumbnail</strong> — a sample image is drawn in your browser with canvas (no external image is downloaded). It shows a bold title card with a duration badge, so you can see how the four sizes and the dark mode look before you upload your own file.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>This tool cannot tell you whether a thumbnail will get clicks.</strong> No preview tool can predict click-through rate — YouTube publishes no such signal. It can only show you whether the thumbnail stays readable at the sizes viewers see.</li>
+<li>The preview uses fixed typical widths (360px / 168px). Real YouTube layouts vary by device and window size.</li>
+<li>The sample thumbnail is a generated placeholder, not a design judgement — use your own image for a real check.</li>
+<li>This preview does not check file size or dimensions against YouTube's limits — use the <a href="thumbnail-size-checker.html">Thumbnail Size Checker</a> for that.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>Is my thumbnail uploaded anywhere?</h3>
+<p>No. It is read locally with FileReader / an object URL and never leaves your device.</p>
+<h3>What size should a YouTube thumbnail be?</h3>
+<p>1280×720 is the minimum (16:9), 3840×2160 is recommended. JPG or PNG, up to 50&nbsp;MB on desktop and 2&nbsp;MB on mobile.</p>
+<h3>Why check the 168px sidebar size?</h3>
+<p>It is the smallest place your thumbnail appears. If the main words cannot be read there, they will be missed by a large share of viewers.</p>
+<h3>Does the duration badge cover part of my thumbnail?</h3>
+<p>Yes — the badge sits in the bottom-right corner. Keep important text and faces out of that corner. The <a href="thumbnail-readability-checker.html">Thumbnail Readability Checker</a> has a dedicated badge-collision check.</p>
+<h3>Why does the thumbnail look different in dark mode?</h3>
+<p>Only the surrounding page changes — your image is the same. Dark mode matters because most viewers browse YouTube dark, and thin light text can wash out against a dark page edge.</p>
+
+<h2>Related tools</h2>
+<ul>
+<li><a href="thumbnail-readability-checker.html">Thumbnail Readability Checker</a> — measure text height and contrast.</li>
+<li><a href="thumbnail-size-checker.html">Thumbnail Size Checker</a> — check dimensions and file size.</li>
+<li><a href="title-length-checker.html">Title Length Checker</a> — check the title shown under the thumbnail.</li>
+</ul>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="title-length-checker.html">Title Checker</a><br><a href="thumbnail-preview.html">Thumbnail Preview</a><br><a href="tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var MAX=10*1024*1024, currentUrl=null, dark=false;
+  var fileMsg=document.getElementById('fileMsg');
+  function setImage(url,note){
+    ['imgHome','imgSearch','imgSide','imgMobile'].forEach(function(id){document.getElementById(id).src=url;});
+    document.getElementById('previewArea').hidden=false;
+    document.getElementById('emptyNote').hidden=true;
+    if(note)fileMsg.textContent=note;
+  }
+  function updateText(){
+    var t=document.getElementById('vtitle').value||'Your video title';
+    var c=document.getElementById('channel').value||'Your channel';
+    var d=document.getElementById('duration').value||'4:32';
+    document.querySelectorAll('[data-title]').forEach(function(e){e.textContent=t;});
+    document.querySelectorAll('[data-channel]').forEach(function(e){e.textContent=c;});
+    document.querySelectorAll('[data-badge]').forEach(function(e){e.textContent=d;});
+    document.getElementById('avatarLetter').textContent=(c.trim()[0]||'C').toUpperCase();
+  }
+  document.getElementById('file').addEventListener('change',function(e){
+    var f=e.target.files&&e.target.files[0]; if(!f)return;
+    if(!/^image\//.test(f.type)){fileMsg.innerHTML='<span class="error">That file is not an image ('+esc(f.type||'unknown type')+'). Choose a JPG or PNG.</span>';e.target.value='';return;}
+    if(f.size>MAX){fileMsg.innerHTML='<span class="error">File is '+(f.size/1048576).toFixed(1)+' MB — over the 10 MB preview limit. (YouTube itself accepts up to 50 MB on desktop / 2 MB on mobile.) Choose a smaller file.</span>';e.target.value='';return;}
+    if(currentUrl)URL.revokeObjectURL(currentUrl);
+    currentUrl=URL.createObjectURL(f);
+    var note='Loaded locally: '+f.name+' ('+(f.size/1024).toFixed(0)+' KB). Never uploaded.';
+    if(f.size>2*1024*1024)note+=' Note: over 2 MB, so it would exceed YouTube\u2019s mobile upload limit even though desktop allows 50 MB.';
+    setImage(currentUrl,note);
+  });
+  document.getElementById('sampleBtn').addEventListener('click',function(){
+    var cv=document.createElement('canvas');cv.width=1280;cv.height=720;
+    var g=cv.getContext('2d');
+    var grad=g.createLinearGradient(0,0,1280,720);grad.addColorStop(0,'#1d4ed8');grad.addColorStop(1,'#dc2626');
+    g.fillStyle=grad;g.fillRect(0,0,1280,720);
+    g.fillStyle='rgba(255,255,255,0.15)';g.beginPath();g.arc(1020,180,220,0,7);g.fill();
+    g.fillStyle='#fff';g.font='900 120px system-ui, sans-serif';g.fillText('SAMPLE',70,330);
+    g.font='700 64px system-ui, sans-serif';g.fillText('THUMBNAIL',70,430);
+    g.fillStyle='#fde68a';g.font='700 48px system-ui, sans-serif';g.fillText('1280 × 720 · 16:9',70,540);
+    setImage(cv.toDataURL('image/png'),'Sample thumbnail drawn locally with canvas — no external image downloaded. Upload your own file for a real check.');
+    updateText();
+  });
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    dark=!dark;
+    document.getElementById('previews').classList.toggle('dark-skin',dark);
+    document.getElementById('mobileFeed').classList.toggle('dark-skin',dark);
+    this.textContent=dark?'Switch to light mode':'Switch to dark mode';
+  });
+  document.getElementById('clearBtn').addEventListener('click',function(){
+    if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=null;
+    document.getElementById('file').value='';
+    ['vtitle','channel','duration'].forEach(function(id){document.getElementById(id).value='';});
+    document.getElementById('previewArea').hidden=true;
+    document.getElementById('emptyNote').hidden=false;
+    fileMsg.textContent='';updateText();
+  });
+  ['vtitle','channel','duration'].forEach(function(id){document.getElementById(id).addEventListener('input',updateText);});
+  updateText();
+})();
+</script>
+</body></html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thumbnail Size &amp; Dimensions Checker — Creator Utility Lab</title>
+<meta name="description" content="Check a thumbnail image's dimensions, file size and format against YouTube's spec: 3840x2160 recommended, 640px minimum, 50MB desktop / 2MB mobile. File never leaves your device.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/tools/thumbnail-size-checker.html">
+<meta property="og:title" content="Thumbnail Size &amp; Dimensions Checker — Creator Utility Lab">
+<meta property="og:description" content="Check a thumbnail image's dimensions, file size and format against YouTube's spec: 3840x2160 recommended, 640px minimum, 50MB desktop / 2MB mobile. File never leaves your device.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/tools/thumbnail-size-checker.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../tools/">Tools</a><a href="../categories/">Categories</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Thumbnail Size Checker</nav>
+<h1>Thumbnail Size &amp; Dimensions Checker</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Your file is checked locally and <strong>never uploaded</strong>. Specs checked against YouTube Help on 27 November 2026.</p>
+
+<h2>What it does</h2>
+<p>Reads a thumbnail image from your device and reports its dimensions, file size and format, then checks it against YouTube's thumbnail spec: <strong>3840×2160 recommended, minimum 640 px wide, JPG or PNG, up to 50 MB on desktop / 2 MB on mobile</strong>. It also checks the Shorts size (2160×3840). Each check shows pass, warn or fail — before you upload.</p>
+
+<h2>Who needs it</h2>
+<p>Anyone exporting thumbnails who wants to catch a too-small, wrong-format or oversized file before YouTube rejects it or shows it blurry.</p>
+
+<h2>How to use</h2>
+<ol>
+<li>Press <strong>Choose file</strong> and pick your thumbnail image (JPG, PNG, WebP or GIF).</li>
+<li>Read the dimensions, size and format, then the pass / warn / fail checks below.</li>
+<li>Fix anything marked fail or warn in your image editor and re-check the new file.</li>
+</ol>
+
+<div class="card">
+<h3>Check your thumbnail</h3>
+<label for="fileInput">Choose a thumbnail image (max 10 MB for preview)</label>
+<input type="file" id="fileInput" accept="image/*">
+<p><button class="btn secondary" type="button" id="exampleBtn">Load example dimensions</button>
+<button class="btn secondary" type="button" id="clearBtn">Clear</button></p>
+<div class="result" id="result" aria-live="polite">No file chosen yet. Your file is read locally in your browser and never uploaded anywhere.</div>
+<div id="previewWrap"></div>
+</div>
+
+<h2>Example</h2>
+<p>A 3840×2160 JPG at 1.8 MB passes every check: recommended size, 16:9, JPG format, under both the 50 MB desktop and 2 MB mobile limits. Press <strong>Load example dimensions</strong> to see the same result without choosing a file. A 640×360 PNG at 3 MB, by contrast, passes the minimum width but warns on mobile size and fails the recommended resolution.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li>This tool checks size, dimensions and format only — it cannot judge whether a thumbnail is readable, has good contrast, or will get clicks. Use the Thumbnail Preview and Readability tools for that.</li>
+<li>Files over 10 MB are not accepted for preview in this tool, even though YouTube allows up to 50 MB on desktop — compress the file first, then check it here.</li>
+<li>The 2 MB mobile limit is YouTube's upload limit from a mobile device; a file between 2 MB and 50 MB is fine if you upload from a desktop.</li>
+<li>Dimensions are read from the image file itself; a file with a misleading extension is judged by its real contents.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>What size should my thumbnail be?</h3>
+<p>3840×2160 px (16:9) is YouTube's recommended size. The minimum width is 640 px — anything narrower will be rejected.</p>
+<h3>Which format should I use?</h3>
+<p>JPG or PNG. JPG is usually smaller for photographic thumbnails; PNG is better for sharp text and graphics.</p>
+<h3>Why does the 2 MB limit matter if desktop allows 50 MB?</h3>
+<p>Only if you upload from the YouTube mobile app, where the limit is 2 MB. If you always upload from a desktop, the 50 MB limit applies.</p>
+<h3>Is my image uploaded to your server?</h3>
+<p>No. The file is read with your browser's local FileReader/Image APIs and never leaves your device.</p>
+
+<h2>Related tools</h2>
+<p><a href="thumbnail-preview.html">Thumbnail Preview</a> · <a href="aspect-ratio-calculator.html">Aspect Ratio Calculator</a> · <a href="upload-checklist.html">Upload Checklist</a> · <a href="title-length-checker.html">Title Length Checker</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var MAX_BYTES=10*1024*1024;
+  function fmtSize(bytes){
+    if(bytes<1024)return bytes+' B';
+    if(bytes<1024*1024)return (bytes/1024).toFixed(1)+' KB';
+    return (bytes/(1024*1024)).toFixed(2)+' MB';
+  }
+  function extOf(name){var m=name.match(/\.([A-Za-z0-9]+)$/);return m?m[1].toUpperCase():'unknown';}
+  function checkRow(label,status,detail,cls){
+    return '<tr><td>'+esc(label)+'</td><td class="'+cls+'">'+esc(status)+'</td><td>'+esc(detail)+'</td></tr>';
+  }
+  function render(name,w,h,bytes,format){
+    var mb=bytes/(1024*1024);
+    var ratio=(w/h).toFixed(2);
+    var rows='';
+    rows+=checkRow('Recommended size 3840×2160',w>=3840&&h>=2160?'PASS':(w>=1280&&h>=720?'WARN':'FAIL'),
+      w>=3840&&h>=2160?'Matches the recommended size.':(w>=1280&&h>=720?'Usable, but below the recommended 3840×2160.':'Below the recommended size — export larger.'),w>=3840&&h>=2160?'ok':(w>=1280&&h>=720?'warn':'error'));
+    rows+=checkRow('Minimum width 640 px',w>=640?'PASS':'FAIL',
+      w>=640?'Width '+w+' px meets the minimum.':'Width '+w+' px is below the 640 px minimum — YouTube will reject it.',w>=640?'ok':'error');
+    rows+=checkRow('Aspect ratio 16:9',Math.abs(w/h-16/9)<0.01?'PASS':'WARN',
+      Math.abs(w/h-16/9)<0.01?'16:9 — correct for video thumbnails.':'Ratio is '+ratio+':1, not 16:9 — YouTube may crop or stretch it.',Math.abs(w/h-16/9)<0.01?'ok':'warn');
+    rows+=checkRow('Format JPG / PNG',/^(JPG|JPEG|PNG)$/i.test(format)?'PASS':'WARN',
+      /^(JPG|JPEG|PNG)$/i.test(format)?format+' is an accepted format.':format+' is not the recommended format — use JPG or PNG.',/^(JPG|JPEG|PNG)$/i.test(format)?'ok':'warn');
+    rows+=checkRow('File size — desktop (max 50 MB)',mb<=50?'PASS':'FAIL',
+      fmtSize(bytes)+(mb<=50?' — within the 50 MB desktop limit.':' — over the 50 MB desktop limit.'),mb<=50?'ok':'error');
+    rows+=checkRow('File size — mobile (max 2 MB)',mb<=2?'PASS':'WARN',
+      fmtSize(bytes)+(mb<=2?' — fine to upload from the mobile app.':' — too large for mobile upload; use a desktop, or compress below 2 MB.'),mb<=2?'ok':'warn');
+    rows+=checkRow('Shorts size 2160×3840',w===2160&&h===3840?'PASS':(w===1080&&h===1920?'WARN':'INFO'),
+      w===2160&&h===3840?'Matches the Shorts thumbnail size.':(w===1080&&h===1920?'1080×1920 is a valid 9:16 Shorts size, below the 2160×3840 recommended size.':'Not a Shorts (9:16) size — this check only applies to Shorts thumbnails.'),w===2160&&h===3840?'ok':'warn');
+    var summary='File: '+name+'\nDimensions: '+w+'×'+h+' px ('+ratio+':1)\nFile size: '+fmtSize(bytes)+'\nFormat: '+format;
+    setResult('result',esc(summary)+'<br><br><table><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody>'+rows+'</tbody></table>');
+  }
+  document.getElementById('fileInput').addEventListener('change',function(e){
+    var file=e.target.files&&e.target.files[0];
+    var wrap=document.getElementById('previewWrap');wrap.innerHTML='';
+    if(!file)return;
+    if(file.type.indexOf('image/')!==0&&!/^(jpg|jpeg|png|webp|gif)$/i.test(extOf(file.name))){
+      setResult('result','<span class="error">That file is not an image. Choose a JPG, PNG, WebP or GIF file.</span>');
+      e.target.value='';return;
+    }
+    if(file.size>MAX_BYTES){
+      setResult('result','<span class="error">That file is '+fmtSize(file.size)+' — over the 10 MB preview limit for this tool. Compress it below 10 MB and try again. (YouTube itself allows up to 50 MB on desktop.)</span>');
+      e.target.value='';return;
+    }
+    var url=URL.createObjectURL(file);
+    var img=new Image();
+    img.onload=function(){
+      render(file.name,img.naturalWidth,img.naturalHeight,file.size,extOf(file.name));
+      var p=document.createElement('div');p.className='mock';
+      var im=document.createElement('img');im.src=url;im.alt='Preview of '+file.name;
+      p.appendChild(im);wrap.appendChild(p);
+    };
+    img.onerror=function(){
+      URL.revokeObjectURL(url);
+      setResult('result','<span class="error">That file could not be read as an image. Try a different file.</span>');
+    };
+    img.src=url;
+  });
+  document.getElementById('exampleBtn').addEventListener('click',function(){
+    document.getElementById('previewWrap').innerHTML='';
+    render('example-thumbnail.jpg',3840,2160,1887436,'JPG');
+  });
+  document.getElementById('clearBtn').addEventListener('click',function(){
+    document.getElementById('fileInput').value='';
+    document.getElementById('previewWrap').innerHTML='';
+    setResult('result','No file chosen yet. Your file is read locally in your browser and never uploaded anywhere.');
+  });
+})();
+</script>
+</body></html>

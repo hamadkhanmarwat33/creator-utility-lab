@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Description Builder (5,000 Characters) — Creator Utility Lab</title>
+<meta name="description" content="Free YouTube description builder: hook, summary, chapters, links, footer and hashtags with a live 5,000-character and byte count, copy and download.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/tools/description-builder.html">
+<meta property="og:title" content="Description Builder (5,000 Characters) — Creator Utility Lab">
+<meta property="og:description" content="Free YouTube description builder: hook, summary, chapters, links, footer and hashtags with a live 5,000-character and byte count, copy and download.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/tools/description-builder.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../tools/" aria-current="page">Tools</a><a href="../categories/">Categories</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Description Builder</nav>
+<h1>YouTube Description Builder</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+
+<h2>What it does</h2>
+<p>Build a structured video description — hook, summary, chapters, links, footer and hashtags — and watch the live count against YouTube's <strong>5,000-character</strong> limit, in both characters and bytes. Chapters are validated with the same rules as the <a href="chapter-formatter.html">Chapter Formatter</a> (00:00 start, 3+ chapters, 10+ seconds each), and hashtags are checked against the <strong>max 15</strong> rule: use more than 15 and YouTube ignores all of them.</p>
+
+<h2>Who needs it</h2>
+<p>Any creator who writes descriptions from scratch each time and either runs out of room or leaves the first 100–150 characters — the only part most viewers see before “…more” — wasted on a generic greeting.</p>
+
+<h2>How to use</h2>
+<ol>
+<li>Fill in the sections below. Only the hook and summary are essential; the rest are optional.</li>
+<li>Watch the live character and byte counts. The preview updates as you type.</li>
+<li>Fix any chapter or hashtag warnings, then <strong>Copy description</strong> or <strong>Download .txt</strong>.</li>
+</ol>
+
+<div class="card">
+<label for="hook">Hook — first 1–2 lines (this is what shows before “…more”, ~100–150 characters)</label>
+<input type="text" id="hook" maxlength="10000" placeholder="The moment that changed football forever — and nobody saw it coming.">
+<label for="summary">Summary — what the video is about</label>
+<textarea id="summary" rows="3" maxlength="10000" placeholder="In this video we break down…"></textarea>
+<label for="chapters">Chapters — one per line: timestamp + title (00:00 Intro)</label>
+<textarea id="chapters" rows="5" maxlength="10000" placeholder="00:00 Intro&#10;0:45 The story begins&#10;2:10 The turning point"></textarea>
+<div id="chapterStatus" aria-live="polite"></div>
+<label for="links">Links — one per line (label + URL, or just the URL)</label>
+<textarea id="links" rows="3" maxlength="10000" placeholder="Watch next: https://www.youtube.com/watch?v=…"></textarea>
+<label for="footer">Footer — subscribe call, disclaimer, credits</label>
+<textarea id="footer" rows="2" maxlength="10000" placeholder="Subscribe for a new football story every day."></textarea>
+<label for="hashtags">Hashtags — comma-separated, max 15 (YouTube ignores ALL of them if you use more than 15)</label>
+<input type="text" id="hashtags" maxlength="10000" placeholder="#football, #documentary, #history">
+<div id="tagStatus" aria-live="polite"></div>
+<div class="result" id="countOut" aria-live="polite">Start typing to see the count.</div>
+<p><button class="btn small" type="button" id="loadExample">Load example</button>
+<button class="btn small" type="button" id="copyBtn">Copy description</button>
+<button class="btn small secondary" type="button" id="dlBtn">Download .txt</button>
+<button class="btn small secondary" type="button" id="clearBtn">Clear</button></p>
+<label for="preview">Assembled preview</label>
+<textarea id="preview" rows="12" readonly placeholder="Your assembled description will appear here."></textarea>
+</div>
+
+<h2>Example</h2>
+<p>Click <strong>Load example</strong> for a complete description about a football documentary: a hook that fits before “…more”, a two-sentence summary, four valid chapters, a link, a footer and three hashtags — 5000 characters is far away, so you can see how much room a normal description leaves.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>This tool cannot tell you whether a description will help a video rank.</strong> A well-structured description helps viewers and search understand the video, but no builder can predict ranking or views.</li>
+<li>Character and byte counts are exact for what you typed; YouTube counts the pasted text the same way, but unusual characters can behave differently after pasting — check the count in Studio if you are near the limit.</li>
+<li>Only the first ~100–150 characters show before “…more” — that is a typical range, not a published number. Put the hook first.</li>
+<li>Chapter validation here only checks the timestamps you paste, not whether they fall inside your video's actual length.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>How long can a YouTube description be?</h3>
+<p>5,000 characters. The byte count matters too for non-English text: an emoji or accented character can take several bytes, so both counts are shown live.</p>
+<h3>How many hashtags can I use?</h3>
+<p>Maximum 15. If you add more than 15, YouTube ignores all of them — so stay at 15 or fewer, and only the first 3 show above the title.</p>
+<h3>Do chapters in the description really work?</h3>
+<p>Yes, if the rules pass: first chapter at 00:00, at least 3 chapters, each at least 10 seconds long. The tool checks all three as you type.</p>
+<h3>Should links go at the top or the bottom?</h3>
+<p>At the bottom. The top lines are your hook — the only part most viewers ever read. Links belong after the summary and chapters.</p>
+<h3>Can this tool write my description for me?</h3>
+<p>No — it assembles what you write into a clean structure. There is no AI here, and YouTube Studio already offers free AI help if you want a draft.</p>
+
+<h2>Related tools</h2>
+<ul>
+<li><a href="chapter-formatter.html">Chapter Formatter</a> — validate and clean a chapter list on its own.</li>
+<li><a href="title-length-checker.html">Title Length Checker</a> — check the title that sits above this description.</li>
+<li><a href="tag-character-counter.html">Tag Character Counter</a> — check your tags against the 500-character limit.</li>
+</ul>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="title-length-checker.html">Title Checker</a><br><a href="thumbnail-preview.html">Thumbnail Preview</a><br><a href="tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var LIMIT=5000;
+  var ids=['hook','summary','chapters','links','footer','hashtags'];
+  function parseChapters(text){
+    var chapters=[], errors=[];
+    text.split('\n').forEach(function(line,i){
+      if(!line.trim())return;
+      var m=line.trim().match(/^(\d{1,2}:)?(\d{1,2}):(\d{2})\s+(.+)$/)||line.trim().match(/^(\d+)\s+(.+)$/);
+      if(!m){errors.push('Line '+(i+1)+': no timestamp at the start.');return;}
+      var secs;
+      if(m[1]!==undefined&&m[3]!==undefined&&m[4]!==undefined){
+        secs=(m[1]?parseInt(m[1].replace(':',''),10):0)*3600+parseInt(m[2],10)*60+parseInt(m[3],10);
+      }else if(m[2]!==undefined&&m[3]!==undefined){
+        secs=parseInt(m[2],10)*60+parseInt(m[3],10);
+      }else{
+        secs=parseInt(m[1],10);
+      }
+      chapters.push({secs:secs,title:(m[4]||m[2]||'').trim()});
+    });
+    return {chapters:chapters,errors:errors};
+  }
+  function fmt(secs){var h=Math.floor(secs/3600),m=Math.floor(secs%3600/60),s=secs%60;function p(n){return(n<10?'0':'')+n;}return h>0?h+':'+p(m)+':'+p(s):p(m)+':'+p(s);}
+  function byteLen(s){try{return new TextEncoder().encode(s).length;}catch(e){return unescape(encodeURIComponent(s)).length;}}
+  function assemble(){
+    var v={};ids.forEach(function(id){v[id]=document.getElementById(id).value.trim();});
+    var parts=[];
+    if(v.hook)parts.push(v.hook);
+    if(v.summary)parts.push(v.summary);
+    if(v.chapters){
+      var pc=parseChapters(v.chapters);
+      var clean=pc.chapters.map(function(c){return fmt(c.secs)+' '+c.title;}).join('\n');
+      parts.push(clean);
+    }
+    if(v.links)parts.push(v.links);
+    if(v.footer)parts.push(v.footer);
+    if(v.hashtags)parts.push(v.hashtags.split(',').map(function(t){return t.trim();}).filter(Boolean).map(function(t){return t.charAt(0)==='#'?t:'#'+t;}).join(' '));
+    return parts.join('\n\n');
+  }
+  function render(){
+    var text=assemble();
+    document.getElementById('preview').value=text;
+    var chars=[...text].length, bytes=byteLen(text);
+    var out=document.getElementById('countOut');
+    if(!text){out.textContent='Start typing to see the count.';}
+    else{
+      out.innerHTML=chars>LIMIT
+        ?'<span class="error">'+chars+' / 5,000 characters ('+bytes+' bytes) — '+(chars-LIMIT)+' over the limit. Trim before pasting into YouTube.</span>'
+        :'<span class="ok">'+chars+' / 5,000 characters ('+bytes+' bytes) — '+(LIMIT-chars)+' left.</span>';
+    }
+    // chapters
+    var chText=document.getElementById('chapters').value;
+    var cs=document.getElementById('chapterStatus');
+    if(!chText.trim()){cs.innerHTML='';}
+    else{
+      var pc=parseChapters(chText), errs=pc.errors.slice();
+      var ch=pc.chapters;
+      if(ch.length&&ch[0].secs!==0)errs.push('First chapter must start at 00:00.');
+      if(ch.length&&ch.length<3)errs.push('Only '+ch.length+' chapter(s) — YouTube needs at least 3.');
+      for(var i=1;i<ch.length;i++){if(ch[i].secs<ch[i-1].secs)errs.push('Chapters out of order at “'+ch[i].title+'”.');}
+      for(var j=1;j<ch.length;j++){if(ch[j].secs-ch[j-1].secs<10)errs.push('“'+ch[j].title+'” is less than 10 seconds after the previous chapter.');}
+      cs.innerHTML=errs.length
+        ?'<p class="warn">Chapter problems: '+errs.map(esc).join(' ')+'</p>'
+        :'<p class="ok">Chapters pass: 00:00 start, '+ch.length+' chapters, 10+ seconds each.</p>';
+    }
+    // hashtags
+    var ht=document.getElementById('hashtags').value.split(',').map(function(t){return t.trim();}).filter(Boolean);
+    var ts=document.getElementById('tagStatus');
+    if(!ht.length){ts.innerHTML='';}
+    else if(ht.length>15){ts.innerHTML='<p class="error">'+ht.length+' hashtags — over the 15 maximum. YouTube ignores ALL hashtags when you use more than 15. Remove at least '+(ht.length-15)+'.</p>';}
+    else{ts.innerHTML='<p class="ok">'+ht.length+' / 15 hashtags.</p>';}
+  }
+  ids.forEach(function(id){document.getElementById(id).addEventListener('input',render);});
+  document.getElementById('loadExample').addEventListener('click',function(){
+    document.getElementById('hook').value='The moment that changed football forever — and nobody saw it coming.';
+    document.getElementById('summary').value='In this video we break down the 1950 World Cup final, the Maracanazo — how Uruguay beat Brazil in front of 200,000 people at the Maracanã, and why Brazilians still talk about it 75 years later.';
+    document.getElementById('chapters').value='00:00 Intro\n0:45 Brazil, the favourites\n2:10 The goal that silenced the Maracanã\n3:30 What happened next';
+    document.getElementById('links').value='Watch next: https://www.youtube.com/watch?v=example';
+    document.getElementById('footer').value='Subscribe for a new football story every day.';
+    document.getElementById('hashtags').value='#football, #documentary, #history';
+    render();
+  });
+  document.getElementById('copyBtn').addEventListener('click',function(){var t=document.getElementById('preview').value;if(!t){showToast('Build a description first.');return;}copyText(t);});
+  document.getElementById('dlBtn').addEventListener('click',function(){var t=document.getElementById('preview').value;if(!t){showToast('Build a description first.');return;}downloadText('description.txt',t);});
+  document.getElementById('clearBtn').addEventListener('click',function(){ids.forEach(function(id){document.getElementById(id).value='';});render();document.getElementById('hook').focus();});
+  render();
+})();
+</script>
+</body></html>

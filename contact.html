@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact Creator Utility Lab — Creator Utility Lab</title>
+<meta name="description" content="Contact Creator Utility Lab: report a mistake or a broken tool. The form opens your own email app — nothing is sent from this site.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/contact.html">
+<meta property="og:title" content="Contact Creator Utility Lab — Creator Utility Lab">
+<meta property="og:description" content="Contact Creator Utility Lab: report a mistake or a broken tool. The form opens your own email app — nothing is sent from this site.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/contact.html">
+<link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="index.html">Home</a><a href="tools/">Tools</a><a href="categories/">Categories</a><a href="resources/">Resources</a><a href="about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> › Contact</nav>
+<h1>Contact</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device.</p>
+<p>Found a mistake in a limit, a tool that misbehaves, or a guide that needs correcting? We would like to hear about it. Use the form below.</p>
+<p><strong>How this form works:</strong> this site has no server and no inbox of its own. When you press "Open my email app", your browser builds an email from what you typed and opens your own email app with it ready to send. <strong>This opens your email app — no message is sent from this site, we have no server, and nothing is sent until you press Send in your email app.</strong></p>
+<p class="warn"><strong>Contact address is a placeholder for now:</strong> <a href="mailto:hello@creator-utility-lab.pages.dev">hello@creator-utility-lab.pages.dev</a> is not a working mailbox yet. The site owner will replace it with a real contact address before public launch — do not expect a reply to mail sent to it in the meantime. If your email app does not open, copy your message and keep it until the real address is published here.</p>
+<form id="contact-form">
+<p><label for="c-name">Your name</label><br><input id="c-name" name="name" type="text" autocomplete="name" required></p>
+<p><label for="c-message">Your message</label><br><textarea id="c-message" name="message" rows="8" required></textarea></p>
+<p><button type="submit">Open my email app</button></p>
+</form>
+<p id="contact-note" role="status"></p>
+<p>Please do not include passwords, account details or anything private in your message. We cannot help with YouTube account problems — for those, contact <a href="https://support.google.com/youtube">YouTube Help</a> directly.</p>
+
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="tools/">All tools</a><br><a href="tools/title-length-checker.html">Title Checker</a><br><a href="tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="resources/">Guides</a><br><a href="about.html">About</a><br><a href="contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="privacy-policy.html">Privacy Policy</a><br><a href="terms-of-service.html">Terms</a><br><a href="disclaimer.html">Disclaimer</a><br><a href="affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="assets/js/common.js"></script>
+<script>
+document.getElementById('contact-form').addEventListener('submit', function(e){
+  e.preventDefault();
+  var name = document.getElementById('c-name').value.trim();
+  var msg = document.getElementById('c-message').value.trim();
+  if(!name || !msg){ showToast('Please fill in your name and your message.'); return; }
+  var subject = encodeURIComponent('Creator Utility Lab — message from ' + name);
+  var body = encodeURIComponent('Name: ' + name + '\n\n' + msg);
+  window.location.href = 'mailto:hello@creator-utility-lab.pages.dev?subject=' + subject + '&body=' + body;
+  document.getElementById('contact-note').textContent = 'Your email app should now open with the message ready to send. Note: hello@creator-utility-lab.pages.dev is a placeholder address, not a working mailbox yet — the owner will publish a real contact address before launch.';
+});
+</script>
+</body></html>

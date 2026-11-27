@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duration &amp; Script Word Calculator — Creator Utility Lab</title>
+<meta name="description" content="Convert script words to video minutes and minutes to words at 130, 150 or 170 words per minute. Free, no sign-up, runs in your browser.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/tools/duration-script-calculator.html">
+<meta property="og:title" content="Duration &amp; Script Word Calculator — Creator Utility Lab">
+<meta property="og:description" content="Convert script words to video minutes and minutes to words at 130, 150 or 170 words per minute. Free, no sign-up, runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/tools/duration-script-calculator.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../tools/">Tools</a><a href="../categories/">Categories</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Duration &amp; Script Word Calculator</nav>
+<h1>Duration &amp; Script Word Calculator</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type leaves your device. Speaking paces checked against YouTube Help on 27 November 2026.</p>
+
+<h2>What it does</h2>
+<p>This tool converts in both directions: <strong>script words → spoken video length</strong> and <strong>target video length → words you need to write</strong>. It uses the standard speaking paces of <strong>130 wpm (slow), 150 wpm (conversational) and 170 wpm (brisk)</strong>, plus any custom pace you enter. The formula is simple: <code>seconds = words ÷ wpm × 60</code>.</p>
+
+<h2>Who needs it</h2>
+<p>Scriptwriters planning a video to a target length, creators who write to a word count, and anyone who has a finished script and wants to know how long the video will run before recording.</p>
+
+<h2>How to use</h2>
+<ol>
+<li>Paste your script below, or type a word count directly.</li>
+<li>Tick <strong>Count only lines starting with SAY:</strong> if your script mixes narration with directions, and <strong>Exclude [stage directions]</strong> to strip bracketed text.</li>
+<li>Pick a pace (130 / 150 / 170 wpm) or enter a custom pace.</li>
+<li>Use the second section to work backwards: enter a target length in minutes and see how many words you need at each pace.</li>
+</ol>
+
+<div class="card">
+<h3>Words → minutes</h3>
+<label for="script">Your script (or paste any text)</label>
+<textarea id="script" rows="8" placeholder="Paste your script here…"></textarea>
+<label for="wordcount">Or enter a word count directly</label>
+<input type="number" id="wordcount" min="0" step="1" placeholder="e.g. 600">
+<p>
+<label><input type="checkbox" id="sayonly"> Count only lines starting with SAY:</label><br>
+<label><input type="checkbox" id="nobrackets" checked> Exclude stage directions in [brackets]</label>
+</p>
+<label for="wpm">Speaking pace (words per minute)</label>
+<div>
+<button class="btn small secondary" type="button" data-wpm="130">130 — slow</button>
+<button class="btn small secondary" type="button" data-wpm="150">150 — conversational</button>
+<button class="btn small secondary" type="button" data-wpm="170">170 — brisk</button>
+<input type="number" id="wpm" min="1" max="400" value="150" style="width:120px;display:inline-block" aria-label="Custom words per minute">
+</div>
+<p style="margin-top:12px">
+<button class="btn" type="button" id="calcBtn">Calculate duration</button>
+<button class="btn secondary" type="button" id="exampleBtn">Load example</button>
+<button class="btn secondary" type="button" id="copyBtn">Copy result</button>
+<button class="btn secondary" type="button" id="clearBtn">Clear</button>
+</p>
+<div class="result" id="result" aria-live="polite">Enter a script or a word count, then press Calculate duration.</div>
+</div>
+
+<div class="card">
+<h3>Minutes → words</h3>
+<p>Working backwards from a target video length:</p>
+<label for="targetMin">Target video length (minutes)</label>
+<input type="number" id="targetMin" min="0" step="0.25" placeholder="e.g. 4">
+<p><button class="btn" type="button" id="calcWordsBtn">Calculate words needed</button></p>
+<div class="result" id="wordsResult" aria-live="polite">Enter a target length in minutes.</div>
+</div>
+
+<h2>Reference table: words needed at each pace</h2>
+<p>How many words you need to write for common video lengths.</p>
+<table>
+<thead><tr><th>Video length</th><th>130 wpm (slow)</th><th>150 wpm (conversational)</th><th>170 wpm (brisk)</th></tr></thead>
+<tbody id="refTable"></tbody>
+</table>
+
+<h2>Example</h2>
+<p>A 600-word script at a conversational 150 wpm runs <strong>4 minutes</strong> (600 ÷ 150 × 60 = 240 seconds). At a slow 130 wpm it runs about 4 min 37 s; at a brisk 170 wpm, about 3 min 32 s. Press <strong>Load example</strong> above to try it with a real script excerpt.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li>These are estimates, not measurements. Pauses, emphasis, on-screen silence, B-roll and music change real runtime.</li>
+<li>Your real pace may differ from 130 / 150 / 170 wpm — time yourself reading a minute of your own script and use the custom pace box.</li>
+<li>Word counting splits on whitespace; hyphenated words and numbers count as one word each. Stage-direction filtering only removes text inside square brackets <code>[like this]</code>.</li>
+<li>This tool says nothing about whether a video will rank or get views.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>Which pace should I pick?</h3>
+<p>150 wpm is a good default for conversational narration. Use 130 wpm for a calm, deliberate delivery and 170 wpm for fast, energetic narration.</p>
+<h3>How do I count only narration in a two-column script?</h3>
+<p>Put <code>SAY:</code> at the start of every narration line and tick “Count only lines starting with SAY:”. Everything else is ignored.</p>
+<h3>Why is my video longer than the estimate?</h3>
+<p>Most often it is pauses between sentences, retakes, or sections with no narration (intros, demonstrations, music). Add 5–10% headroom when planning.</p>
+<h3>Does this work for Shorts?</h3>
+<p>Yes — a 60-second Short needs about 130 words at a slow pace, 150 conversational, or 170 brisk.</p>
+
+<h2>Related tools</h2>
+<p><a href="upload-checklist.html">Upload Checklist</a> · <a href="content-planner.html">30-Day Content Planner</a> · <a href="aspect-ratio-calculator.html">Aspect Ratio Calculator</a> · <a href="title-length-checker.html">Title Length Checker</a> · <a href="tag-character-counter.html">Tag Counter</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var PACES=[130,150,170];
+  function fmtTime(sec){sec=Math.round(sec);var m=Math.floor(sec/60),s=sec%60;return m+' min '+String(s).padStart(2,'0')+' s';}
+  function fmtNum(n){return Math.round(n).toLocaleString('en-US');}
+  function countWords(text){
+    var sayOnly=document.getElementById('sayonly').checked;
+    var noBrackets=document.getElementById('nobrackets').checked;
+    var lines=text.split(/\r?\n/);
+    var kept=[];
+    lines.forEach(function(line){
+      if(sayOnly){var m=line.match(/^\s*SAY:\s*(.*)$/i);if(!m)return;line=m[1];}
+      kept.push(line);
+    });
+    var t=kept.join('\n');
+    if(noBrackets)t=t.replace(/\[[^\]]*\]/g,' ');
+    var words=t.trim().split(/\s+/).filter(Boolean);
+    return {count: text.trim()==='' && !sayOnly ? 0 : words.length, text:t};
+  }
+  function getWpm(){
+    var w=parseFloat(document.getElementById('wpm').value);
+    if(!isFinite(w)||w<=0){return {err:'Enter a speaking pace above 0 wpm.'};}
+    if(w>400){return {err:'That pace is unrealistically fast — enter 400 wpm or less.'};}
+    return {wpm:w};
+  }
+  var lastResult='';
+  function calculate(){
+    var wpmR=getWpm();if(wpmR.err){setResult('result','<span class="error">'+esc(wpmR.err)+'</span>');return;}
+    var wcInput=document.getElementById('wordcount').value.trim();
+    var words,source;
+    if(wcInput!==''){
+      words=parseFloat(wcInput);
+      if(!isFinite(words)||words<0){setResult('result','<span class="error">Word count must be 0 or more.</span>');return;}
+      if(words>1000000){setResult('result','<span class="error">That word count is too large to calculate (over 1,000,000 words).</span>');return;}
+      source='word count entered';
+    }else{
+      var script=document.getElementById('script').value;
+      if(!script.trim()){setResult('result','<span class="error">Paste a script or enter a word count first.</span>');return;}
+      words=countWords(script).count;source='script';
+    }
+    var rows=PACES.map(function(p){return '  • '+p+' wpm: '+fmtTime(words/p*60)+' ('+fmtNum(words/p*60)+' seconds)';}).join('\n');
+    var chosen=fmtTime(words/wpmR.wpm*60);
+    lastResult='Word count: '+fmtNum(words)+' ('+source+')\nAt your pace of '+wpmR.wpm+' wpm: '+chosen+'\n\nAll paces:\n'+rows;
+    setResult('result',esc(lastResult).replace(/\n/g,'<br>'));
+  }
+  function calculateWords(){
+    var mins=parseFloat(document.getElementById('targetMin').value);
+    if(!isFinite(mins)||mins<0){setResult('wordsResult','<span class="error">Enter a target length of 0 minutes or more.</span>');return;}
+    if(mins>600){setResult('wordsResult','<span class="error">That is over 10 hours — enter 600 minutes or less.</span>');return;}
+    var lines=PACES.map(function(p){return p+' wpm: about '+fmtNum(mins*p)+' words';});
+    setResult('wordsResult',esc('For a '+mins+'-minute video you need:\n'+lines.join('\n')).replace(/\n/g,'<br>'));
+  }
+  // Reference table
+  var durations=[0.25,0.5,1,2,3,5,8,10,15,20,30];
+  var tbody=document.getElementById('refTable');
+  var html='';
+  durations.forEach(function(d){
+    var label=d<1?Math.round(d*60)+' s':d+' min';
+    html+='<tr><td>'+label+'</td>'+PACES.map(function(p){return '<td>'+fmtNum(d*p)+' words</td>';}).join('')+'</tr>';
+  });
+  tbody.innerHTML=html;
+  document.getElementById('calcBtn').addEventListener('click',calculate);
+  document.getElementById('calcWordsBtn').addEventListener('click',calculateWords);
+  document.getElementById('clearBtn').addEventListener('click',function(){
+    document.getElementById('script').value='';document.getElementById('wordcount').value='';
+    setResult('result','Enter a script or a word count, then press Calculate duration.');
+  });
+  document.getElementById('exampleBtn').addEventListener('click',function(){
+    document.getElementById('script').value='SAY: Welcome back to the channel. Today we are going to fix the one mistake almost every new creator makes with their thumbnails.\n[Cut to thumbnail examples on screen]\nSAY: Most thumbnails fail for the same reason. They try to say too much. One subject, three words, and a face that tells the story — that is all you need.\n[Show before and after thumbnails]\nSAY: In the next four minutes I will show you the exact checklist I use before I upload, so you can stop guessing and start testing.';
+    document.getElementById('wordcount').value='';
+    calculate();
+  });
+  document.getElementById('copyBtn').addEventListener('click',function(){copyText(lastResult);});
+  document.querySelectorAll('[data-wpm]').forEach(function(b){
+    b.addEventListener('click',function(){document.getElementById('wpm').value=b.getAttribute('data-wpm');calculate();});
+  });
+})();
+</script>
+</body></html>

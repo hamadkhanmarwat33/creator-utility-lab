@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Title Length Checker (100 Characters) — Creator Utility Lab</title>
+<meta name="description" content="Free YouTube title length checker: live 100-character count, truncation previews, keyword position, caps and emoji warnings, and a 3-variant comparison.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/tools/title-length-checker.html">
+<meta property="og:title" content="Title Length Checker (100 Characters) — Creator Utility Lab">
+<meta property="og:description" content="Free YouTube title length checker: live 100-character count, truncation previews, keyword position, caps and emoji warnings, and a 3-variant comparison.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/tools/title-length-checker.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../tools/" aria-current="page">Tools</a><a href="../categories/">Categories</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Title Length Checker</nav>
+<h1>YouTube Title Length Checker</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+
+<h2>What it does</h2>
+<p>YouTube titles can be up to <strong>100 characters</strong> long, and the characters <code>&lt;</code> and <code>&gt;</code> are not allowed. This tool counts your title live, warns you about characters that will be rejected, shows roughly how much of it survives on a phone, on the home page and in search, and compares up to three title variants side by side.</p>
+
+<h2>Who needs it</h2>
+<p>Any creator who has watched a carefully written title get cut off mid-word on a phone. Especially useful if you front-load keywords, use ALL-CAPS hooks, or write titles in more than one language.</p>
+
+<h2>How to use</h2>
+<ol>
+<li>Type or paste your title below. The count updates as you type.</li>
+<li>Check the truncation previews — they are <strong>approximate</strong>: YouTube publishes no cut-off point, so the widths below are typical values, not guarantees.</li>
+<li>Compare up to three variants in the table further down, then copy the winner.</li>
+</ol>
+
+<div class="card">
+<label for="title">Your title</label>
+<textarea id="title" rows="3" maxlength="10000" placeholder="Type or paste your YouTube title here…"></textarea>
+<div class="result" id="countOut" aria-live="polite">Type a title to see the count.</div>
+<div id="warnOut" aria-live="polite"></div>
+<h3>Truncation preview (approximate — YouTube publishes no cut-off)</h3>
+<p class="hint">YouTube cuts titles at different points on different screens. These widths are typical, not exact: phone ≈ 40 characters, home page ≈ 60, search ≈ 70.</p>
+<div class="result" id="truncOut"></div>
+<p><button class="btn small" type="button" id="loadExample">Load example</button>
+<button class="btn small secondary" type="button" id="copyTitle">Copy title</button>
+<button class="btn small secondary" type="button" id="clearTitle">Clear</button></p>
+</div>
+
+<h2>Compare up to 3 variants</h2>
+<p>YouTube Studio's Test &amp; Compare lets you test up to 3 titles. Compare your candidates here first — the table shows length, over-limit status, caps and emoji counts for each.</p>
+<div class="card">
+<label for="v1">Variant 1</label>
+<input type="text" id="v1" maxlength="10000" placeholder="First title variant">
+<label for="v2">Variant 2</label>
+<input type="text" id="v2" maxlength="10000" placeholder="Second title variant (optional)">
+<label for="v3">Variant 3</label>
+<input type="text" id="v3" maxlength="10000" placeholder="Third title variant (optional)">
+<p><button class="btn small" type="button" id="compareBtn">Compare variants</button></p>
+<div id="compareOut"></div>
+</div>
+
+<h2>Example</h2>
+<p>Try: <em>“I Tried the Hardest Football Quiz Ever (You Won't Believe #3)”</em> — 64 characters. The keyword “Football Quiz” sits inside the first 40 characters, so it survives the phone preview; the ALL-CAPS “I Tried” may trigger the caps warning. Click <strong>Load example</strong> above to load it and see the checks run.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>Truncation widths are approximate.</strong> YouTube publishes no cut-off point; the real cut-off depends on screen width, font, language and device. Treat the previews as a guide, not a promise.</li>
+<li><strong>This tool cannot tell you whether a title will rank, get clicks, or get views.</strong> No title checker can — YouTube publishes no ranking signal. It can only tell you whether the title fits and survives truncation.</li>
+<li><strong>Character count is by code point, not by bytes.</strong> Some emoji and accented characters count differently in YouTube's own systems; the count here matches what you see, which is the practical check.</li>
+<li>Checking a title does not check your thumbnail, description or tags — use the related tools below for those.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>How long can a YouTube title be?</h3>
+<p>100 characters. Anything longer is rejected when you publish, so trim before upload day.</p>
+<h3>Why does my title get cut off on phones?</h3>
+<p>YouTube shows roughly 40–70 characters depending on the surface — about 40 on a phone, more on desktop search. Put the most important words in the first 40 characters.</p>
+<h3>Are ALL-CAPS titles against the rules?</h3>
+<p>Not banned, but YouTube discourages excessive caps and viewers often read them as shouting. This tool warns you when most of your title is uppercase so you can decide.</p>
+<h3>Do emoji count toward the 100 characters?</h3>
+<p>Yes — each emoji counts toward the limit, and some count as more than one character internally. The emoji count above helps you see how many you are spending.</p>
+<h3>Can this tool predict which title will perform best?</h3>
+<p>No. The honest test is YouTube Studio's Test &amp; Compare (up to 3 titles, winner by watch-time share). This tool only compares lengths and warnings.</p>
+
+<h2>Related tools</h2>
+<ul>
+<li><a href="thumbnail-preview.html">Thumbnail Preview</a> — see the thumbnail next to this title at real sizes.</li>
+<li><a href="tag-character-counter.html">Tag Character Counter</a> — check your tags against the 500-character limit.</li>
+<li><a href="description-builder.html">Description Builder</a> — build the description that goes under the title.</li>
+<li><a href="chapter-formatter.html">Chapter Formatter</a> — format chapters for the description.</li>
+</ul>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="title-length-checker.html">Title Checker</a><br><a href="thumbnail-preview.html">Thumbnail Preview</a><br><a href="tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var LIMIT=100, input=document.getElementById('title');
+  function analyse(t){
+    var chars=[...t].length;
+    var words=t.trim()?t.trim().split(/\s+/).length:0;
+    var letters=t.replace(/[^A-Za-z]/g,'');
+    var upper=letters.replace(/[^A-Z]/g,'').length;
+    var capsPct=letters.length?Math.round(upper/letters.length*100):0;
+    var emoji=(t.match(/\p{Extended_Pictographic}/gu)||[]).length;
+    var bad=(t.match(/[<>]/g)||[]);
+    return {chars:chars,words:words,capsPct:capsPct,emoji:emoji,bad:bad,first40:t.slice(0,40)};
+  }
+  function trunc(t,n){var c=[...t];return c.length>n?c.slice(0,n).join('')+'…':t;}
+  function render(){
+    var t=input.value, a=analyse(t), out=document.getElementById('countOut'), warn=document.getElementById('warnOut');
+    if(!t){
+      out.textContent='Type a title to see the count.';
+      warn.innerHTML=''; document.getElementById('truncOut').innerHTML='';
+      return;
+    }
+    var remaining=LIMIT-a.chars;
+    var status=a.chars>LIMIT?'<span class="error">'+a.chars+' characters — '+(-remaining)+' over the 100-character limit. Trim before publishing.</span>'
+      :a.chars===LIMIT?'<span class="warn">Exactly 100 characters — at the limit.</span>'
+      :'<span class="ok">'+a.chars+' / 100 characters — '+remaining+' left.</span>';
+    out.innerHTML=status+'<br>Words: '+a.words+' · Emoji: '+a.emoji+' · Keyword zone (first 40 chars): “'+esc(a.first40)+'”';
+    var w=[];
+    if(a.bad.length)w.push('<span class="error">Contains “'+esc(a.bad.join(''))+'” — YouTube does not allow &lt; or &gt; in titles. Remove them.</span>');
+    if(a.capsPct>=60&&a.chars>10)w.push('<span class="warn">ALL-CAPS warning: '+a.capsPct+'% of letters are uppercase. YouTube discourages excessive caps.</span>');
+    if(a.emoji>3)w.push('<span class="warn">'+a.emoji+' emoji — each counts toward the 100 characters.</span>');
+    if(a.chars>LIMIT)w.push('<span class="error">Over the limit: this title cannot be saved as-is on YouTube.</span>');
+    warn.innerHTML=w.length?('<p>'+w.join('</p><p>')+'</p>'):'<p class="ok">No warnings.</p>';
+    document.getElementById('truncOut').innerHTML=
+      '<strong>Phone (~40 chars):</strong> '+esc(trunc(t,40))+'<br>'+
+      '<strong>Home page (~60 chars):</strong> '+esc(trunc(t,60))+'<br>'+
+      '<strong>Search (~70 chars):</strong> '+esc(trunc(t,70));
+  }
+  input.addEventListener('input',render);
+  document.getElementById('loadExample').addEventListener('click',function(){
+    input.value="I Tried the Hardest Football Quiz Ever (You Won't Believe #3)"; render(); input.focus();
+  });
+  document.getElementById('copyTitle').addEventListener('click',function(){copyText(input.value);});
+  document.getElementById('clearTitle').addEventListener('click',function(){input.value='';render();input.focus();});
+  document.getElementById('compareBtn').addEventListener('click',function(){
+    var rows=[];
+    ['v1','v2','v3'].forEach(function(id,i){
+      var t=document.getElementById(id).value;
+      if(!t)return;
+      var a=analyse(t);
+      rows.push('<tr><td>'+(i+1)+'</td><td>'+esc(t)+'</td><td>'+a.chars+'</td><td>'+(a.chars>LIMIT?'<span class="error">Over by '+(a.chars-LIMIT)+'</span>':'<span class="ok">Fits</span>')+'</td><td>'+a.capsPct+'%</td><td>'+a.emoji+'</td><td>'+(a.bad.length?'<span class="error">Has &lt; or &gt;</span>':'<span class="ok">OK</span>')+'</td></tr>');
+    });
+    document.getElementById('compareOut').innerHTML=rows.length
+      ?'<table><thead><tr><th>#</th><th>Variant</th><th>Chars</th><th>Limit</th><th>Uppercase</th><th>Emoji</th><th>&lt; &gt;</th></tr></thead><tbody>'+rows.join('')+'</tbody></table><p class="hint">Shorter is not automatically better — pick the variant whose first 40 characters carry the hook and the keyword.</p>'
+      :'<p class="error">Enter at least one variant to compare.</p>';
+  });
+  render();
+})();
+</script>
+</body></html>

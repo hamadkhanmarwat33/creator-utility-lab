@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30-Day Content Planner — Creator Utility Lab</title>
+<meta name="description" content="Plan 30 days of YouTube videos in a list: title ideas, status, publish dates and deadlines counted backwards. Saves in your browser, exports CSV.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/tools/content-planner.html">
+<meta property="og:title" content="30-Day Content Planner — Creator Utility Lab">
+<meta property="og:description" content="Plan 30 days of YouTube videos in a list: title ideas, status, publish dates and deadlines counted backwards. Saves in your browser, exports CSV.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/tools/content-planner.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../tools/">Tools</a><a href="../categories/">Categories</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › 30-Day Content Planner</nav>
+<h1>30-Day Content Planner</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Your plan is saved on your device only. List view — a calendar-grid view is planned for phase 2.</p>
+
+<h2>What it does</h2>
+<p>Plan your next 30 days of videos in a simple list: day/date, title idea, status (idea → scripted → filmed → edited → scheduled → published) and publish date. Deadlines are counted <strong>backwards from the publish date</strong> — script-by, film-by and edit-by — using lead days you can change. Export the plan as CSV or copy it tab-separated straight into Google Sheets.</p>
+
+<h2>Who needs it</h2>
+<p>Creators who batch-plan a month of uploads and want to see at a glance what is due this week, instead of keeping ideas scattered across notes apps.</p>
+
+<h2>How to use</h2>
+<ol>
+<li>Add a video: enter a title idea, a publish date and a status, then press <strong>Add video</strong>.</li>
+<li>Change the lead days below if your workflow is faster or slower — deadlines update immediately.</li>
+<li>Click <strong>Edit</strong> on any row to change it, or <strong>Delete</strong> to remove it.</li>
+<li>Use <strong>Export CSV</strong> for a spreadsheet file, or <strong>Copy for Sheets</strong> to paste tab-separated rows into Google Sheets.</li>
+</ol>
+
+<div class="card">
+<h3>Lead days (counted backwards from publish date)</h3>
+<div class="two-col">
+<div><label for="leadScript">Script due (days before publish)</label><input type="number" id="leadScript" min="0" max="30" value="7"></div>
+<div><label for="leadFilm">Film due (days before publish)</label><input type="number" id="leadFilm" min="0" max="30" value="4"></div>
+</div>
+<div><label for="leadEdit">Edit due (days before publish)</label><input type="number" id="leadEdit" min="0" max="30" value="2" style="max-width:220px"></div>
+<p class="hint">Example: publish 20 Dec with lead days 7 / 4 / 2 → script by 13 Dec, film by 16 Dec, edit by 18 Dec.</p>
+</div>
+
+<div class="card">
+<h3 id="formTitle">Add a video</h3>
+<input type="hidden" id="editId" value="">
+<label for="vTitle">Title idea</label>
+<input type="text" id="vTitle" placeholder="e.g. 5 thumbnail mistakes that kill clicks">
+<div class="two-col">
+<div><label for="vDate">Publish date</label><input type="date" id="vDate"></div>
+<div><label for="vStatus">Status</label>
+<select id="vStatus">
+<option value="idea">Idea</option><option value="scripted">Scripted</option><option value="filmed">Filmed</option><option value="edited">Edited</option><option value="scheduled">Scheduled</option><option value="published">Published</option>
+</select></div>
+</div>
+<p style="margin-top:12px">
+<button class="btn" type="button" id="addBtn">Add video</button>
+<button class="btn secondary" type="button" id="cancelEditBtn" style="display:none">Cancel edit</button>
+</p>
+<p class="error" id="formError" aria-live="polite"></p>
+</div>
+
+<div class="card">
+<h3>Your plan (<span id="rowCount">0</span> videos)</h3>
+<p>
+<button class="btn secondary" type="button" id="csvBtn">Export CSV</button>
+<button class="btn secondary" type="button" id="copyBtn">Copy for Sheets</button>
+<button class="btn secondary" type="button" id="clearBtn">Clear all</button>
+</p>
+<div id="planWrap" aria-live="polite"></div>
+</div>
+
+<h2>Example</h2>
+<p>The planner starts with 5 example rows you can edit or delete — for instance “How I plan my videos in 30 minutes” publishing soon, with its script-by, film-by and edit-by dates already worked out. Replace them with your own ideas to build a real 30-day plan.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>List view only.</strong> There is no calendar-grid view in this version — the grid is planned for phase 2. The list is the product; nothing here pretends to be a calendar.</li>
+<li>Your plan is stored in this browser only (localStorage key <code>cul_planner</code>). Clearing browser data or switching devices loses it — export a CSV backup regularly.</li>
+<li>Deadlines are simple date arithmetic. They do not know about weekends, holidays or how long your videos actually take to make.</li>
+<li>Nothing here predicts views or ranking; it only organises your publishing schedule.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>Where is my plan saved?</h3>
+<p>In your browser's localStorage, on this device only. Nothing is uploaded or sent anywhere.</p>
+<h3>How do the deadlines work?</h3>
+<p>Each deadline is the publish date minus the lead days you set. Change a lead day or a publish date and every affected deadline updates at once.</p>
+<h3>Can I paste the plan into Google Sheets?</h3>
+<p>Yes — press <strong>Copy for Sheets</strong>, then paste into a sheet. Columns are tab-separated: day, publish date, title, status, script-by, film-by, edit-by.</p>
+<h3>What if I have no videos yet?</h3>
+<p>The list will say so and offer to restore the 5 example rows, so you are never stuck with a blank page.</p>
+
+<h2>Related tools</h2>
+<p><a href="upload-checklist.html">Upload Checklist</a> · <a href="duration-script-calculator.html">Duration Calculator</a> · <a href="aspect-ratio-calculator.html">Aspect Ratio Calculator</a> · <a href="title-length-checker.html">Title Length Checker</a> · <a href="tag-character-counter.html">Tag Counter</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var KEY='cul_planner';
+  var STATUSES=['idea','scripted','filmed','edited','scheduled','published'];
+  function todayPlus(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+  function defaultRows(){
+    return [
+      {id:'ex1',title:'How I plan my videos in 30 minutes',date:todayPlus(3),status:'scripted'},
+      {id:'ex2',title:'5 thumbnail mistakes that kill clicks',date:todayPlus(6),status:'idea'},
+      {id:'ex3',title:'My full upload checklist, explained',date:todayPlus(10),status:'idea'},
+      {id:'ex4',title:'What my first 100 subscribers taught me',date:todayPlus(14),status:'filmed'},
+      {id:'ex5',title:'Q&A: your questions about starting a channel',date:todayPlus(18),status:'idea'}
+    ];
+  }
+  function load(){
+    try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&Array.isArray(p.rows))return p;}}catch(e){}
+    return null;
+  }
+  function save(){
+    try{localStorage.setItem(KEY,JSON.stringify({rows:rows,leads:leads()}));}catch(e){showToast('Could not save the plan in this browser.');}
+  }
+  var stored=load();
+  var rows=stored?stored.rows:defaultRows();
+  var savedLeads=stored&&stored.leads?stored.leads:{script:7,film:4,edit:2};
+  document.getElementById('leadScript').value=savedLeads.script;
+  document.getElementById('leadFilm').value=savedLeads.film;
+  document.getElementById('leadEdit').value=savedLeads.edit;
+  function leads(){
+    function n(id,def){var v=parseInt(document.getElementById(id).value,10);return isFinite(v)&&v>=0&&v<=30?v:def;}
+    return {script:n('leadScript',7),film:n('leadFilm',4),edit:n('leadEdit',2)};
+  }
+  function shift(dateStr,days){
+    if(!dateStr)return '—';
+    var d=new Date(dateStr+'T12:00:00');if(isNaN(d))return '—';
+    d.setDate(d.getDate()-days);return d.toISOString().slice(0,10);
+  }
+  function dayLabel(dateStr){
+    if(!dateStr)return '—';
+    var d=new Date(dateStr+'T12:00:00');if(isNaN(d))return '—';
+    var days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    return days[d.getDay()]+' '+d.getDate();
+  }
+  function sorted(){return rows.slice().sort(function(a,b){return (a.date||'9999')<(b.date||'9999')?-1:1;});}
+  function render(){
+    document.getElementById('rowCount').textContent=rows.length;
+    var wrap=document.getElementById('planWrap');
+    if(!rows.length){
+      wrap.innerHTML='<p>No videos in your plan yet.</p><p><button class="btn secondary" type="button" id="restoreBtn">Restore 5 example rows</button></p>';
+      document.getElementById('restoreBtn').addEventListener('click',function(){rows=defaultRows();save();render();});
+      return;
+    }
+    var L=leads();
+    var html='<table><thead><tr><th>Day</th><th>Publish date</th><th>Title idea</th><th>Status</th><th>Script by</th><th>Film by</th><th>Edit by</th><th>Actions</th></tr></thead><tbody>';
+    sorted().forEach(function(r){
+      html+='<tr><td>'+esc(dayLabel(r.date))+'</td><td>'+esc(r.date||'—')+'</td><td>'+esc(r.title)+'</td><td>'+esc(r.status)+'</td><td>'+esc(shift(r.date,L.script))+'</td><td>'+esc(shift(r.date,L.film))+'</td><td>'+esc(shift(r.date,L.edit))+'</td><td><button class="btn small secondary" type="button" data-edit="'+esc(r.id)+'">Edit</button> <button class="btn small secondary" type="button" data-del="'+esc(r.id)+'">Delete</button></td></tr>';
+    });
+    html+='</tbody></table>';
+    wrap.innerHTML=html;
+    wrap.querySelectorAll('[data-edit]').forEach(function(b){b.addEventListener('click',function(){startEdit(b.getAttribute('data-edit'));});});
+    wrap.querySelectorAll('[data-del]').forEach(function(b){b.addEventListener('click',function(){
+      var id=b.getAttribute('data-del');
+      if(!window.confirm('Delete this video from the plan?'))return;
+      rows=rows.filter(function(r){return r.id!==id;});save();render();showToast('Video deleted.');
+    });});
+  }
+  function startEdit(id){
+    var r=rows.find(function(x){return x.id===id;});if(!r)return;
+    document.getElementById('editId').value=r.id;
+    document.getElementById('vTitle').value=r.title;
+    document.getElementById('vDate').value=r.date||'';
+    document.getElementById('vStatus').value=r.status;
+    document.getElementById('formTitle').textContent='Edit video';
+    document.getElementById('addBtn').textContent='Save changes';
+    document.getElementById('cancelEditBtn').style.display='inline-block';
+    document.getElementById('vTitle').focus();
+  }
+  function resetForm(){
+    document.getElementById('editId').value='';
+    document.getElementById('vTitle').value='';
+    document.getElementById('vDate').value='';
+    document.getElementById('vStatus').value='idea';
+    document.getElementById('formError').textContent='';
+    document.getElementById('formTitle').textContent='Add a video';
+    document.getElementById('addBtn').textContent='Add video';
+    document.getElementById('cancelEditBtn').style.display='none';
+  }
+  document.getElementById('addBtn').addEventListener('click',function(){
+    var title=document.getElementById('vTitle').value.trim();
+    var date=document.getElementById('vDate').value;
+    var status=document.getElementById('vStatus').value;
+    var err=document.getElementById('formError');
+    if(!title){err.textContent='Enter a title idea first.';return;}
+    if(title.length>200){err.textContent='Title idea is too long — keep it under 200 characters.';return;}
+    if(!date){err.textContent='Pick a publish date.';return;}
+    if(!STATUSES.includes(status))status='idea';
+    var id=document.getElementById('editId').value;
+    if(id){
+      var r=rows.find(function(x){return x.id===id;});
+      if(r){r.title=title;r.date=date;r.status=status;}
+      showToast('Video updated.');
+    }else{
+      rows.push({id:'v'+Date.now(),title:title,date:date,status:status});
+      showToast('Video added to the plan.');
+    }
+    save();resetForm();render();
+  });
+  document.getElementById('cancelEditBtn').addEventListener('click',resetForm);
+  ['leadScript','leadFilm','leadEdit'].forEach(function(id){
+    document.getElementById(id).addEventListener('change',function(){save();render();});
+  });
+  function exportRows(sep,ext){
+    var L=leads();
+    var head=['Day','Publish date','Title idea','Status','Script by','Film by','Edit by'];
+    var lines=[head.join(sep)];
+    sorted().forEach(function(r){
+      var cells=[dayLabel(r.date),r.date||'',r.title,r.status,shift(r.date,L.script),shift(r.date,L.film),shift(r.date,L.edit)];
+      if(sep===',')cells=cells.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';});
+      lines.push(cells.join(sep));
+    });
+    return lines.join('\n');
+  }
+  document.getElementById('csvBtn').addEventListener('click',function(){
+    if(!rows.length){showToast('Nothing to export — add a video first.');return;}
+    downloadText('content-plan.csv',exportRows(','),'text/csv;charset=utf-8');
+  });
+  document.getElementById('copyBtn').addEventListener('click',function(){
+    if(!rows.length){showToast('Nothing to copy — add a video first.');return;}
+    copyText(exportRows('\t'));
+  });
+  document.getElementById('clearBtn').addEventListener('click',function(){
+    if(!rows.length){showToast('The plan is already empty.');return;}
+    if(!window.confirm('Clear the whole plan? This deletes all '+rows.length+' videos. Export a CSV first if you want a backup.'))return;
+    rows=[];save();resetForm();render();showToast('Plan cleared.');
+  });
+  render();
+})();
+</script>
+</body></html>

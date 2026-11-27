@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aspect Ratio Calculator — Creator Utility Lab</title>
+<meta name="description" content="Calculate aspect ratios and matching dimensions for YouTube thumbnails, banners, Shorts and profile pictures. Free, no sign-up, runs in your browser.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/tools/aspect-ratio-calculator.html">
+<meta property="og:title" content="Aspect Ratio Calculator — Creator Utility Lab">
+<meta property="og:description" content="Calculate aspect ratios and matching dimensions for YouTube thumbnails, banners, Shorts and profile pictures. Free, no sign-up, runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/tools/aspect-ratio-calculator.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../tools/">Tools</a><a href="../categories/">Categories</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Aspect Ratio Calculator</nav>
+<h1>Aspect Ratio Calculator</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type leaves your device. YouTube sizes checked against YouTube Help on 27 November 2026.</p>
+
+<h2>What it does</h2>
+<p>Works out the aspect ratio of any width × height, reduces it to its simplest form, and calculates the matching height for a new width (or the matching width for a new height). The maths: <code>new height = new width × ratio height ÷ ratio width</code>. One-click YouTube presets cover thumbnails, banners, Shorts and profile pictures.</p>
+
+<h2>Who needs it</h2>
+<p>Creators resizing thumbnails, banners or Shorts artwork, and anyone cropping an image to fit a YouTube surface without stretching it.</p>
+
+<h2>How to use</h2>
+<ol>
+<li>Enter a width and height, or press a YouTube preset button.</li>
+<li>See the simplified ratio (e.g. 3840×2160 → 16:9).</li>
+<li>Enter a new width to get the matching height, or a new height to get the matching width.</li>
+<li>Tick <strong>Round to even numbers</strong> if your editor or encoder needs even dimensions.</li>
+</ol>
+
+<div class="card">
+<h3>YouTube presets</h3>
+<p>
+<button class="btn small secondary" type="button" data-preset="3840,2160" data-label="Thumbnail (recommended)">Thumbnail 3840×2160</button>
+<button class="btn small secondary" type="button" data-preset="1280,720" data-label="Thumbnail (minimum)">Thumbnail 1280×720</button>
+<button class="btn small secondary" type="button" data-preset="2560,1440" data-label="Channel banner">Banner 2560×1440</button>
+<button class="btn small secondary" type="button" data-preset="2160,3840" data-label="Shorts">Shorts 2160×3840</button>
+<button class="btn small secondary" type="button" data-preset="98,98" data-label="Profile picture">Profile 98×98</button>
+</p>
+<p class="hint"><strong>Banner safe area:</strong> on a 2560×1440 banner, only the central <strong>1235×338 px</strong> area is guaranteed visible on every device — keep text and logos inside it.</p>
+</div>
+
+<div class="card">
+<h3>Your dimensions</h3>
+<div class="two-col">
+<div><label for="inW">Width (px)</label><input type="number" id="inW" min="1" step="1" placeholder="e.g. 3840"></div>
+<div><label for="inH">Height (px)</label><input type="number" id="inH" min="1" step="1" placeholder="e.g. 2160"></div>
+</div>
+<p><label><input type="checkbox" id="evenRound"> Round results to even numbers</label></p>
+<p><button class="btn" type="button" id="calcBtn">Calculate ratio</button>
+<button class="btn secondary" type="button" id="copyBtn">Copy result</button></p>
+<div class="result" id="ratioResult" aria-live="polite">Enter a width and height, or pick a preset.</div>
+</div>
+
+<div class="card">
+<h3>Resize to a new size</h3>
+<div class="two-col">
+<div><label for="newW">New width (px)</label><input type="number" id="newW" min="1" step="1" placeholder="e.g. 1280"></div>
+<div><label for="newH">New height (px)</label><input type="number" id="newH" min="1" step="1" placeholder="e.g. 720"></div>
+</div>
+<p><button class="btn" type="button" id="resizeBtn">Calculate matching size</button></p>
+<div class="result" id="resizeResult" aria-live="polite">Calculate a ratio first, then enter a new width or height.</div>
+</div>
+
+<div class="card">
+<h3>Or enter a custom ratio</h3>
+<div class="two-col">
+<div><label for="ratioW">Ratio width</label><input type="number" id="ratioW" min="1" step="1" placeholder="e.g. 16"></div>
+<div><label for="ratioH">Ratio height</label><input type="number" id="ratioH" min="1" step="1" placeholder="e.g. 9"></div>
+</div>
+<p><button class="btn secondary" type="button" id="customBtn">Use this ratio</button></p>
+</div>
+
+<h2>Example</h2>
+<p>A 3840×2160 thumbnail is <strong>16:9</strong>. Resizing it to a width of 1280 px gives a height of 1280 × 9 ÷ 16 = <strong>720 px</strong>. A Shorts frame at 2160×3840 is <strong>9:16</strong> — the same ratio flipped.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li>This tool does the maths only — it does not resize or crop your image files.</li>
+<li>Even-number rounding can change the ratio slightly (by at most 1 px); that is normally invisible but is not pixel-perfect.</li>
+<li>YouTube's recommended sizes change occasionally; check YouTube Help for the current spec before a final export.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>What does 16:9 mean?</h3>
+<p>For every 16 units of width there are 9 units of height. 1920×1080, 1280×720 and 3840×2160 are all 16:9.</p>
+<h3>Why round to even numbers?</h3>
+<p>Some video encoders and editors require even widths and heights. If yours does not, leave the box unticked for exact results.</p>
+<h3>What size should a channel banner be?</h3>
+<p>2560×1440 px, with the important content inside the central 1235×338 px safe area so it shows on TV, desktop and mobile.</p>
+<h3>What about profile pictures?</h3>
+<p>YouTube displays channel profile pictures at 98×98 px. Upload a square image at least that large — it will be shown cropped to a circle.</p>
+
+<h2>Related tools</h2>
+<p><a href="thumbnail-size-checker.html">Thumbnail Size Checker</a> · <a href="thumbnail-preview.html">Thumbnail Preview</a> · <a href="duration-script-calculator.html">Duration Calculator</a> · <a href="content-planner.html">30-Day Content Planner</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var ratio=null,lastResult='';
+  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=b;b=a%b;a=t;}return a||1;}
+  function even(n){return document.getElementById('evenRound').checked?Math.round(n/2)*2:Math.round(n);}
+  function validDim(v){return isFinite(v)&&v>0&&v<=100000;}
+  function calc(){
+    var w=parseFloat(document.getElementById('inW').value);
+    var h=parseFloat(document.getElementById('inH').value);
+    if(!validDim(w)||!validDim(h)){setResult('ratioResult','<span class="error">Enter a width and height above 0 (and under 100,000 px).</span>');ratio=null;return;}
+    var g=gcd(Math.round(w),Math.round(h));
+    ratio={w:Math.round(w)/g,h:Math.round(h)/g};
+    var dec=(Math.round(w)/Math.round(h)).toFixed(3);
+    lastResult=Math.round(w)+'×'+Math.round(h)+' px = '+ratio.w+':'+ratio.h+' (decimal '+dec+')';
+    setResult('ratioResult',esc(lastResult));
+  }
+  document.getElementById('calcBtn').addEventListener('click',calc);
+  document.getElementById('copyBtn').addEventListener('click',function(){copyText(lastResult);});
+  document.querySelectorAll('[data-preset]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var p=b.getAttribute('data-preset').split(',');
+      document.getElementById('inW').value=p[0];document.getElementById('inH').value=p[1];
+      calc();
+      var label=b.getAttribute('data-label')||'Preset';
+      setResult('ratioResult',esc(lastResult+' — '+label));
+    });
+  });
+  document.getElementById('customBtn').addEventListener('click',function(){
+    var w=parseFloat(document.getElementById('ratioW').value);
+    var h=parseFloat(document.getElementById('ratioH').value);
+    if(!validDim(w)||!validDim(h)){setResult('resizeResult','<span class="error">Enter a custom ratio above 0 (e.g. 16 and 9).</span>');return;}
+    var g=gcd(Math.round(w),Math.round(h));
+    ratio={w:Math.round(w)/g,h:Math.round(h)/g};
+    lastResult='Custom ratio '+ratio.w+':'+ratio.h;
+    setResult('ratioResult',esc(lastResult));
+    setResult('resizeResult','Custom ratio '+ratio.w+':'+ratio.h+' set. Enter a new width or height below.');
+  });
+  document.getElementById('resizeBtn').addEventListener('click',function(){
+    if(!ratio){setResult('resizeResult','<span class="error">Calculate a ratio first (enter dimensions or pick a preset).</span>');return;}
+    var nw=document.getElementById('newW').value.trim();
+    var nh=document.getElementById('newH').value.trim();
+    var out='';
+    if(nw!==''){
+      var w=parseFloat(nw);
+      if(!validDim(w)){setResult('resizeResult','<span class="error">New width must be above 0 (and under 100,000 px).</span>');return;}
+      var h=even(w*ratio.h/ratio.w);
+      out='Width '+Math.round(w)+' px → height '+h+' px at '+ratio.w+':'+ratio.h+'.';
+    }else if(nh!==''){
+      var hh=parseFloat(nh);
+      if(!validDim(hh)){setResult('resizeResult','<span class="error">New height must be above 0 (and under 100,000 px).</span>');return;}
+      var ww=even(hh*ratio.w/ratio.h);
+      out='Height '+Math.round(hh)+' px → width '+ww+' px at '+ratio.w+':'+ratio.h+'.';
+    }else{
+      setResult('resizeResult','<span class="error">Enter a new width or a new height.</span>');return;
+    }
+    if(document.getElementById('evenRound').checked)out+=' (Rounded to even numbers.)';
+    setResult('resizeResult',esc(out));
+  });
+})();
+</script>
+</body></html>

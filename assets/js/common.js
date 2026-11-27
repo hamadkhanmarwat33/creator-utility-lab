@@ -1,0 +1,15 @@
+// Creator Utility Lab — shared helpers. No external requests. No tracking.
+(function(){
+  // Mobile nav toggle
+  var btn=document.querySelector('.menu-btn');
+  var links=document.querySelector('.nav-links');
+  if(btn&&links){btn.addEventListener('click',function(){var open=links.classList.toggle('open');btn.setAttribute('aria-expanded',open?'true':'false');});}
+  // Footer year
+  var y=document.querySelectorAll('[data-year]'); y.forEach(function(e){e.textContent=new Date().getFullYear();});
+})();
+function showToast(msg){var t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove();},2200);}
+function copyText(text,btn){if(!text){showToast('Nothing to copy yet.');return;}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){showToast('Copied to clipboard.');}).catch(function(){fallbackCopy(text);});}else{fallbackCopy(text);}}
+function fallbackCopy(text){var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');showToast('Copied to clipboard.');}catch(e){showToast('Copy failed — select the text manually.');}ta.remove();}
+function downloadText(filename,text,mime){var blob=new Blob([text],{type:mime||'text/plain;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function setResult(id,html){var el=document.getElementById(id);if(el){el.innerHTML=html;}}

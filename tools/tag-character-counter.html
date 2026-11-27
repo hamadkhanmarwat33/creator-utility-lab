@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tag Character Counter (500 Characters) — Creator Utility Lab</title>
+<meta name="description" content="Free YouTube tag character counter: count tags against the 500-character limit including commas and quotes, spot duplicates, trim to fit, copy a clean list.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/tools/tag-character-counter.html">
+<meta property="og:title" content="Tag Character Counter (500 Characters) — Creator Utility Lab">
+<meta property="og:description" content="Free YouTube tag character counter: count tags against the 500-character limit including commas and quotes, spot duplicates, trim to fit, copy a clean list.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/tools/tag-character-counter.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../tools/" aria-current="page">Tools</a><a href="../categories/">Categories</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Tag Character Counter</nav>
+<h1>YouTube Tag Character Counter</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+
+<h2>What it does</h2>
+<p>YouTube gives all your tags a shared budget of <strong>500 characters</strong>. Commas between tags count, and a multi-word tag wrapped in quotes counts <strong>+2 characters</strong> for the quote marks. This tool counts your tags the way YouTube does, flags duplicates, warns about very long tags, and trims your list to fit with one click.</p>
+
+<h2>Who needs it</h2>
+<p>Any creator who pastes a long tag list and wonders why the last tags never seem to work — they were probably cut off at 500 characters. Especially useful if you reuse a standard tag block across videos.</p>
+
+<h2>How to use</h2>
+<ol>
+<li>Paste your tags separated by commas — or one tag per line. Both work.</li>
+<li>Check the total against 500, then scan the per-tag table for duplicates and long tags.</li>
+<li>Click <strong>Trim to fit</strong> to drop tags from the end until the list fits, then <strong>Copy clean list</strong>.</li>
+</ol>
+
+<div class="card">
+<label for="tags">Your tags (comma-separated, or one per line)</label>
+<textarea id="tags" rows="5" maxlength="10000" placeholder="football documentary, best goals, world cup history"></textarea>
+<div class="result" id="totalOut" aria-live="polite">Enter tags to see the count.</div>
+<p><button class="btn small" type="button" id="loadExample">Load example</button>
+<button class="btn small" type="button" id="trimBtn">Trim to fit (500)</button>
+<button class="btn small secondary" type="button" id="copyBtn">Copy clean list</button>
+<button class="btn small secondary" type="button" id="clearBtn">Clear</button></p>
+<div id="tableOut"></div>
+</div>
+
+<h2>Example</h2>
+<p>Try the example list: <em>football documentary, best goals, world cup history, "football history documentary", zidane, ronaldo</em> — note how the quoted multi-word tag costs 2 extra characters. Click <strong>Load example</strong> above to see the count and the per-tag table.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>The over-30-character tag warning is this tool's own rule of thumb, not a YouTube rule.</strong> YouTube Help publishes the 500-character total but no per-tag length limit, so we label that warning as unverified against YouTube Help — a very long tag is not rejected, it is just usually a wasted phrase.</li>
+<li><strong>This tool cannot tell you whether tags will help a video rank.</strong> YouTube has said tags play a minimal role in discovery; no tag counter can predict ranking or views.</li>
+<li>Tags are counted by characters as typed. YouTube's internal counting may differ for unusual characters; the count here is the practical check.</li>
+<li>Quoting: wrap a multi-word tag in double quotes to keep it as one tag — the tool counts the 2 quote characters, as YouTube does.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>How many characters can YouTube tags use in total?</h3>
+<p>500 characters across all tags, including the commas between them and the quote marks around multi-word tags.</p>
+<h3>What happens if I go over 500 characters?</h3>
+<p>YouTube cuts off the excess — the tags at the end of your list are simply not saved. Put your most important tags first.</p>
+<h3>Do tags still matter for YouTube SEO?</h3>
+<p>Very little, by YouTube's own account — the title, description and thumbnail do the heavy lifting. Tags mainly help with misspellings and closely related phrases. Fill them in, but don't obsess over them.</p>
+<h3>Should I use quotes around multi-word tags?</h3>
+<p>Yes if you want “world cup history” treated as one tag rather than three separate words. Remember the quotes cost 2 characters.</p>
+<h3>Are duplicate tags a problem?</h3>
+<p>They waste characters in your 500 budget and add nothing. This tool flags them so you can remove them.</p>
+
+<h2>Related tools</h2>
+<ul>
+<li><a href="title-length-checker.html">Title Length Checker</a> — check the title that matters far more than tags.</li>
+<li><a href="description-builder.html">Description Builder</a> — build the description, including hashtags.</li>
+<li><a href="chapter-formatter.html">Chapter Formatter</a> — format chapters for the description.</li>
+</ul>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="title-length-checker.html">Title Checker</a><br><a href="thumbnail-preview.html">Thumbnail Preview</a><br><a href="tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var LIMIT=500, input=document.getElementById('tags');
+  function parseTags(text){
+    var tags=[];
+    var cur='', inQuotes=false;
+    for(var i=0;i<text.length;i++){
+      var ch=text[i];
+      if(ch==='"'){inQuotes=!inQuotes;cur+=ch;continue;}
+      if(!inQuotes&&(ch===','||ch==='\n')){tags.push(cur.trim());cur='';continue;}
+      cur+=ch;
+    }
+    if(cur.trim()||text.trim())tags.push(cur.trim());
+    return tags.filter(function(t){return t.length>0;});
+  }
+  function tagCost(t){
+    // Multi-word tag in quotes counts +2 for the quote marks (already in the string if typed).
+    // Count as typed: characters of the tag itself; commas between tags counted separately.
+    return [...t].length;
+  }
+  function totalChars(tags){
+    if(!tags.length)return 0;
+    var sum=tags.reduce(function(a,t){return a+tagCost(t);},0);
+    return sum+(tags.length-1); // commas between tags
+  }
+  function render(){
+    var tags=parseTags(input.value);
+    var total=totalChars(tags);
+    var out=document.getElementById('totalOut');
+    if(!tags.length){out.textContent='Enter tags to see the count.';document.getElementById('tableOut').innerHTML='';return;}
+    var remaining=LIMIT-total;
+    out.innerHTML=(total>LIMIT
+      ?'<span class="error">'+total+' / 500 characters — '+(total-LIMIT)+' over. Tags at the end will be cut off by YouTube.</span>'
+      :'<span class="ok">'+total+' / 500 characters — '+remaining+' left.</span>')
+      +'<br>'+tags.length+' tag'+(tags.length===1?'':'s')+' · commas between tags count ('+(tags.length-1)+') · quoted multi-word tags already include their 2 quote characters.';
+    var seen={}, rows='';
+    tags.forEach(function(t,i){
+      var key=t.replace(/^"|"$/g,'').toLowerCase();
+      var dup=seen[key]; seen[key]=true;
+      var quoted=/^".*"$/.test(t)&&/\s/.test(t);
+      var warn=[];
+      if(dup)warn.push('<span class="error">Duplicate</span>');
+      if([...t].length>30)warn.push('<span class="warn">Over 30 chars — tool-page guidance only, unverified vs YouTube Help (no per-tag limit published)</span>');
+      if(quoted)warn.push('Quoted multi-word tag (+2 for quotes)');
+      rows+='<tr><td>'+(i+1)+'</td><td>'+esc(t)+'</td><td>'+tagCost(t)+'</td><td>'+(warn.join('<br>')||'<span class="ok">OK</span>')+'</td></tr>';
+    });
+    document.getElementById('tableOut').innerHTML='<table><thead><tr><th>#</th><th>Tag</th><th>Chars</th><th>Notes</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  }
+  input.addEventListener('input',render);
+  document.getElementById('loadExample').addEventListener('click',function(){
+    input.value='football documentary, best goals, world cup history, "football history documentary", zidane, ronaldo, football documentary';
+    render();input.focus();
+  });
+  document.getElementById('trimBtn').addEventListener('click',function(){
+    var tags=parseTags(input.value);
+    if(!tags.length){showToast('Nothing to trim yet.');return;}
+    while(tags.length>1&&totalChars(tags)>LIMIT)tags.pop();
+    if(totalChars(tags)>LIMIT){tags=[tags[0].slice(0,LIMIT)];}
+    input.value=tags.join(', ');
+    render();showToast('Trimmed to fit 500 characters.');
+  });
+  document.getElementById('copyBtn').addEventListener('click',function(){
+    var tags=parseTags(input.value);
+    copyText(tags.join(', '));
+  });
+  document.getElementById('clearBtn').addEventListener('click',function(){input.value='';render();input.focus();});
+  render();
+})();
+</script>
+</body></html>

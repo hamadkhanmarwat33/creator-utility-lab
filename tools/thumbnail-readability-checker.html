@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thumbnail Readability Checker — Creator Utility Lab</title>
+<meta name="description" content="Free YouTube thumbnail readability checker: measure text height at 168px and 360px, check contrast and duration-badge collisions, compare 3 versions. No score, just measurements.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/tools/thumbnail-readability-checker.html">
+<meta property="og:title" content="Thumbnail Readability Checker — Creator Utility Lab">
+<meta property="og:description" content="Free YouTube thumbnail readability checker: measure text height at 168px and 360px, check contrast and duration-badge collisions, compare 3 versions. No score, just measurements.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/tools/thumbnail-readability-checker.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+<style>
+.slot{border:1px solid var(--border);border-radius:8px;padding:12px;margin:12px 0}
+.slot img{width:360px;max-width:100%;display:block;aspect-ratio:16/9;object-fit:cover;background:#0f172a}
+.slot img.squint{filter:blur(2px) grayscale(1)}
+.slot img.side168{width:168px}
+.badge-note{font-size:.85rem}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../tools/" aria-current="page">Tools</a><a href="../categories/">Categories</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Thumbnail Readability Checker</nav>
+<h1>Thumbnail Readability Checker</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+
+<h2>What it does</h2>
+<p>Upload up to three thumbnail versions and measure — not guess — how readable they are: the height of your largest text at the 168px sidebar and 360px home renders, the contrast ratio of your text against its background, and whether text sits where the duration badge will cover it. Results are <strong>measurements, not a score</strong>: this tool gives no SEO score and predicts no click-through rate.</p>
+<p><strong>Your images never leave your device.</strong> They are read locally in your browser and never uploaded.</p>
+
+<h2>Who needs it</h2>
+<p>Creators whose thumbnails look sharp at full size but turn to mush in the sidebar or on a phone. If your main words are under about 10px tall at 168px, most viewers will not read them.</p>
+
+<h2>How to use</h2>
+<ol>
+<li>Upload a thumbnail (JPG or PNG, max 10&nbsp;MB, local only).</li>
+<li>Enter the height, in pixels, of your largest text <em>on the original image</em> — measure it in your editor, or estimate it. The tool scales it to the 168px and 360px renders.</li>
+<li>Pick your main text colour and the colour directly behind it for a contrast ratio.</li>
+<li>Tick the badge-collision box if any text sits in the bottom-right corner.</li>
+<li>Use the squint / blur toggle to see the thumbnail the way a scrolling viewer glances at it.</li>
+</ol>
+
+<div class="card">
+<p><button class="btn small secondary" type="button" id="squintBtn">Turn on squint / blur view</button>
+<button class="btn small secondary" type="button" id="clearAllBtn">Clear all slots</button></p>
+<p class="hint">Squint / blur view applies a blur + grayscale filter to every loaded thumbnail, so you can judge whether the big shapes and words still read at a glance.</p>
+<div id="slots"></div>
+</div>
+
+<h2>Example</h2>
+<p>A thumbnail that is 1280px wide with largest text 140px tall on the original: at the 360px home render that text is about 39px tall (easy to read); at the 168px sidebar render it is about 18px tall (readable). If the same text were only 60px tall on the original, it would be about 8px at 168px — likely unreadable. Load any image above and try your own numbers.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>No score, no predicted CTR.</strong> Readability measurements are real; a “readability score” or a predicted click-through rate would be invented. YouTube publishes no such signal.</li>
+<li>Text height depends on the number you enter. If you estimate instead of measuring in your editor, the result is only as good as the estimate — measure for a real check.</li>
+<li>Contrast here is measured for the two colours you pick. A busy photo background varies across the image, so pick the colour directly behind the text, or the worst (lowest-contrast) spot.</li>
+<li>The 10px guidance for sidebar text is a practical rule of thumb, not a YouTube rule — YouTube publishes no minimum text size.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>How do I measure my largest text height?</h3>
+<p>In your image editor, select the text layer — most editors show its height in pixels. Divide nothing: enter the height on the original image and the tool does the scaling.</p>
+<h3>What contrast ratio should I aim for?</h3>
+<p>For ordinary text, a ratio of 4.5:1 or higher is the widely used accessibility bar (WCAG AA). For large bold headline text, 3:1 is the usual bar. Higher is always safer on a busy photo.</p>
+<h3>Where does the duration badge sit?</h3>
+<p>Bottom-right corner of the thumbnail. Any text or face detail there will be partly covered — keep the corner clear.</p>
+<h3>Why compare three versions?</h3>
+<p>Small changes — bigger text, a darker backing band, a different word — are hard to judge from memory. Side by side, the readable one is usually obvious.</p>
+<h3>Does this tool upload my thumbnails?</h3>
+<p>No. Images are read locally with FileReader / object URLs and never leave your device.</p>
+
+<h2>Related tools</h2>
+<ul>
+<li><a href="thumbnail-preview.html">Thumbnail Preview</a> — see the thumbnail at home, search, sidebar and mobile sizes.</li>
+<li><a href="thumbnail-size-checker.html">Thumbnail Size Checker</a> — check dimensions and file size against YouTube's limits.</li>
+<li><a href="title-length-checker.html">Title Length Checker</a> — check the title shown with the thumbnail.</li>
+</ul>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="title-length-checker.html">Title Checker</a><br><a href="thumbnail-preview.html">Thumbnail Preview</a><br><a href="tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var MAX=10*1024*1024, squint=false, slots=[];
+  var container=document.getElementById('slots');
+  function lum(hex){
+    var r=parseInt(hex.slice(1,3),16)/255, g=parseInt(hex.slice(3,5),16)/255, b=parseInt(hex.slice(5,7),16)/255;
+    function f(c){return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4);}
+    return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);
+  }
+  function contrast(a,b){var l1=lum(a),l2=lum(b);var hi=Math.max(l1,l2),lo=Math.min(l1,l2);return (hi+0.05)/(lo+0.05);}
+  function buildSlot(i){
+    var div=document.createElement('div');div.className='slot';
+    div.innerHTML=
+      '<h3>Version '+(i+1)+'</h3>'+
+      '<label for="file'+i+'">Thumbnail image (JPG/PNG, max 10 MB — local only)</label>'+
+      '<input type="file" id="file'+i+'" accept="image/*">'+
+      '<p class="hint" id="msg'+i+'" role="status"></p>'+
+      '<img id="img'+i+'" alt="" hidden>'+
+      '<p class="hint" id="dim'+i+'"></p>'+
+      '<label for="txtH'+i+'">Largest text height on the original image (px)</label>'+
+      '<input type="number" id="txtH'+i+'" min="1" max="10000" placeholder="e.g. 140">'+
+      '<p class="hint">Measure the text height in your editor, or estimate it. The tool scales it to the 168px and 360px renders.</p>'+
+      '<div class="two-col"><div><label for="fg'+i+'">Main text colour</label><input type="color" id="fg'+i+'" value="#ffffff"></div>'+
+      '<div><label for="bg'+i+'">Colour directly behind the text</label><input type="color" id="bg'+i+'" value="#0f172a"></div></div>'+
+      '<p><label><input type="checkbox" id="badge'+i+'"> Text sits in the bottom-right corner (where the duration badge goes)</label></p>'+
+      '<div class="result" id="out'+i+'" aria-live="polite">Upload an image and enter a text height to see measurements.</div>';
+    container.appendChild(div);
+    var st={i:i,url:null,width:0};
+    slots.push(st);
+    var fileEl=div.querySelector('#file'+i), imgEl=div.querySelector('#img'+i);
+    fileEl.addEventListener('change',function(e){
+      var f=e.target.files&&e.target.files[0];if(!f)return;
+      var msg=div.querySelector('#msg'+i);
+      if(!/^image\//.test(f.type)){msg.innerHTML='<span class="error">Not an image ('+esc(f.type||'unknown type')+'). Choose a JPG or PNG.</span>';e.target.value='';return;}
+      if(f.size>MAX){msg.innerHTML='<span class="error">File is '+(f.size/1048576).toFixed(1)+' MB — over the 10 MB preview limit. Choose a smaller file.</span>';e.target.value='';return;}
+      if(st.url)URL.revokeObjectURL(st.url);
+      st.url=URL.createObjectURL(f);
+      imgEl.src=st.url;imgEl.hidden=false;imgEl.alt='Uploaded thumbnail version '+(i+1);
+      if(squint)imgEl.classList.add('squint');
+      var probe=new Image();
+      probe.onload=function(){st.width=probe.naturalWidth;div.querySelector('#dim'+i).textContent='Original: '+probe.naturalWidth+' × '+probe.naturalHeight+' px · '+(f.size/1024).toFixed(0)+' KB · read locally, never uploaded.';renderSlot(i);};
+      probe.src=st.url;
+      msg.textContent='Loaded locally: '+f.name+'. Never uploaded.';
+    });
+    ['txtH','fg','bg','badge'].forEach(function(p){
+      div.querySelector('#'+p+i).addEventListener(p==='badge'?'change':'input',function(){renderSlot(i);});
+    });
+  }
+  function renderSlot(i){
+    var div=slots[i]&&container.children[i]; if(!div)return;
+    var out=div.querySelector('#out'+i);
+    var st=slots[i];
+    var h=parseFloat(div.querySelector('#txtH'+i).value);
+    var fg=div.querySelector('#fg'+i).value, bg=div.querySelector('#bg'+i).value;
+    var ratio=contrast(fg,bg);
+    var lines=[];
+    if(st.width&&h>0){
+      var h168=h*168/st.width, h360=h*360/st.width;
+      lines.push('Text height at 360px (home/search): <strong>'+h360.toFixed(1)+' px</strong> — '+(h360>=20?'<span class="ok">comfortably readable</span>':h360>=12?'<span class="warn">readable, but small</span>':'<span class="error">small — likely hard to read</span>'));
+      lines.push('Text height at 168px (sidebar): <strong>'+h168.toFixed(1)+' px</strong> — '+(h168>=10?'<span class="ok">readable at sidebar size</span>':'<span class="error">below ~10 px — likely unreadable in the sidebar</span>'));
+    }else if(!st.width){
+      lines.push('<span class="warn">Upload an image first — text height is scaled from the original width.</span>');
+    }else{
+      lines.push('<span class="warn">Enter the largest text height in px (on the original image) to get the scaled measurements.</span>');
+    }
+    lines.push('Contrast ('+esc(fg)+' on '+esc(bg)+'): <strong>'+ratio.toFixed(2)+':1</strong> — '+(ratio>=4.5?'<span class="ok">meets the 4.5:1 bar for ordinary text</span>':ratio>=3?'<span class="warn">meets the 3:1 bar for large bold text only</span>':'<span class="error">below 3:1 — low contrast; add a backing band or darken the background</span>'));
+    if(div.querySelector('#badge'+i).checked){
+      lines.push('<span class="error">Duration-badge collision: text in the bottom-right corner will be partly covered by the duration badge. Move it.</span>');
+    }else{
+      lines.push('<span class="ok">No text reported in the bottom-right corner — badge area is clear (as far as you have told us).</span>');
+    }
+    out.innerHTML=lines.join('<br>');
+  }
+  for(var i=0;i<3;i++)buildSlot(i);
+  document.getElementById('squintBtn').addEventListener('click',function(){
+    squint=!squint;
+    document.querySelectorAll('.slot img').forEach(function(im){im.classList.toggle('squint',squint);});
+    this.textContent=squint?'Turn off squint / blur view':'Turn on squint / blur view';
+  });
+  document.getElementById('clearAllBtn').addEventListener('click',function(){
+    slots.forEach(function(st){if(st.url)URL.revokeObjectURL(st.url);st.url=null;st.width=0;});
+    container.querySelectorAll('input[type=file]').forEach(function(el){el.value='';});
+    container.querySelectorAll('input[type=number]').forEach(function(el){el.value='';});
+    container.querySelectorAll('input[type=checkbox]').forEach(function(el){el.checked=false;});
+    container.querySelectorAll('img').forEach(function(el){el.hidden=true;el.removeAttribute('src');});
+    container.querySelectorAll('[id^=msg]').forEach(function(el){el.textContent='';});
+    container.querySelectorAll('[id^=dim]').forEach(function(el){el.textContent='';});
+    for(var i=0;i<3;i++)renderSlot(i);
+  });
+})();
+</script>
+</body></html>

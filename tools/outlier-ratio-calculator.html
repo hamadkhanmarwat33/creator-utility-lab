@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outlier Ratio Calculator — Creator Utility Lab</title>
+<meta name="description" content="Compare a video's views with your channel's median views. Ratio bands are descriptive only — free, no sign-up, runs in your browser.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/tools/outlier-ratio-calculator.html">
+<meta property="og:title" content="Outlier Ratio Calculator — Creator Utility Lab">
+<meta property="og:description" content="Compare a video's views with your channel's median views. Ratio bands are descriptive only — free, no sign-up, runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/tools/outlier-ratio-calculator.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../tools/">Tools</a><a href="../categories/">Categories</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Outlier Ratio Calculator</nav>
+<h1>Outlier Ratio Calculator</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type leaves your device.</p>
+
+<h2>What it does</h2>
+<p>Compares one video's views with your channel's <strong>median</strong> views: <code>ratio = video views ÷ channel median views</code>. A ratio of 2× means that video got twice as many views as your typical video. The bands below describe what the ratio <em>was</em> — they are <strong>not a prediction</strong> of future performance.</p>
+<p><strong>Why the median, not the mean?</strong> The mean (average) is dragged up by one viral video. The median — the middle value when your videos are sorted by views — describes a typical video, so one hit cannot distort it.</p>
+
+<h2>Who needs it</h2>
+<p>Creators reviewing which topics and formats did unusually well (or badly) compared with their own typical performance, so they can decide what to make more of.</p>
+
+<h2>How to use</h2>
+<ol>
+<li>Enter the video's views.</li>
+<li>Either paste the views of your recent videos (one per line or comma-separated) and let the tool compute the median, or enter a median manually.</li>
+<li>Press <strong>Calculate ratio</strong>. Use the worksheet below to log several videos against the same median and export them as CSV.</li>
+</ol>
+
+<div class="card">
+<h3>Calculate a ratio</h3>
+<label for="videoViews">This video's views</label>
+<input type="number" id="videoViews" min="0" step="1" placeholder="e.g. 24000">
+<label for="recentViews">Recent videos' views (one per line, or comma-separated)</label>
+<textarea id="recentViews" rows="4" placeholder="e.g.&#10;8000&#10;12000&#10;9500&#10;11000&#10;15000"></textarea>
+<label for="manualMedian">Or enter the channel median manually (overrides the list above)</label>
+<input type="number" id="manualMedian" min="0" step="1" placeholder="e.g. 11000">
+<p>
+<button class="btn" type="button" id="calcBtn">Calculate ratio</button>
+<button class="btn secondary" type="button" id="exampleBtn">Load example</button>
+<button class="btn secondary" type="button" id="copyBtn">Copy result</button>
+</p>
+<div class="result" id="result" aria-live="polite">Enter a video's views and either a list of recent views or a manual median.</div>
+</div>
+
+<div class="card">
+<h3>Ratio bands — descriptive only</h3>
+<table>
+<thead><tr><th>Ratio</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td>Below 0.5×</td><td>Well below typical — this video got less than half your median views.</td></tr>
+<tr><td>0.5× – 1.5×</td><td>Typical range — close to your usual performance.</td></tr>
+<tr><td>1.5× – 2×</td><td>Above typical — noticeably more views than your median video.</td></tr>
+<tr><td>Above 2×</td><td>Well above typical — more than double your median. A standout video for your channel.</td></tr>
+</tbody>
+</table>
+<p class="hint">These labels describe past views only. They do not predict how a future video will perform, and they say nothing about why a video did well.</p>
+</div>
+
+<div class="card">
+<h3>Outlier worksheet</h3>
+<p>Log videos against one median and keep the table in this browser (localStorage key <code>cul_outliers</code>).</p>
+<label for="wsMedian">Median views to compare against</label>
+<input type="number" id="wsMedian" min="0" step="1" placeholder="e.g. 11000" style="max-width:220px">
+<div class="two-col">
+<div><label for="wsTitle">Video title</label><input type="text" id="wsTitle" placeholder="e.g. Thumbnail mistakes video"></div>
+<div><label for="wsViews">Video views</label><input type="number" id="wsViews" min="0" step="1" placeholder="e.g. 24000"></div>
+</div>
+<p><button class="btn" type="button" id="wsAddBtn">Add row</button>
+<button class="btn secondary" type="button" id="wsCsvBtn">Export CSV</button>
+<button class="btn secondary" type="button" id="wsClearBtn">Clear worksheet</button></p>
+<p class="error" id="wsError" aria-live="polite"></p>
+<div id="wsWrap"></div>
+</div>
+
+<h2>Example</h2>
+<p>Your recent videos got 8,000 / 12,000 / 9,500 / 11,000 / 15,000 views. Sorted: 8,000, 9,500, 11,000, 12,000, 15,000 — the median is <strong>11,000</strong>. A video with 24,000 views has a ratio of 24,000 ÷ 11,000 = <strong>2.18×</strong>, i.e. well above typical for your channel. Press <strong>Load example</strong> to try it.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li>Ratio bands are <strong>descriptive, not predictive</strong>. A 2× video does not mean the next video on that topic will also get 2×.</li>
+<li>Views depend on the video's age — a 2-day-old video will look weak next to a 2-year-old one's lifetime views. Compare videos of similar age, or use a fixed window (e.g. first 30 days).</li>
+<li>With very few videos the median is unstable; use at least 10 recent videos for a steadier baseline.</li>
+<li>This tool does not fetch your channel data — you enter public view counts yourself.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>Why not use the average?</h3>
+<p>One viral video can double your average while your typical video is unchanged. The median ignores that distortion.</p>
+<h3>How many recent videos should I include?</h3>
+<p>Your last 10–30 videos is a good range. Fewer than 5 makes the median jumpy; more than 30 mixes in old videos from a different era of the channel.</p>
+<h3>What if a video has 0 views?</h3>
+<p>Its ratio is 0× — well below typical. That is valid maths, but check the video is actually public before drawing conclusions.</p>
+<h3>Can I compare Shorts and long videos together?</h3>
+<p>No — keep them separate. Shorts and long-form videos have very different view patterns, so one shared median would mislead you.</p>
+
+<h2>Related tools</h2>
+<p><a href="content-planner.html">30-Day Content Planner</a> · <a href="upload-checklist.html">Upload Checklist</a> · <a href="duration-script-calculator.html">Duration Calculator</a> · <a href="title-length-checker.html">Title Length Checker</a> · <a href="tag-character-counter.html">Tag Counter</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var KEY='cul_outliers';
+  var lastResult='';
+  function medianOf(arr){
+    var s=arr.slice().sort(function(a,b){return a-b;});
+    var n=s.length,mid=Math.floor(n/2);
+    return n%2?s[mid]:(s[mid-1]+s[mid])/2;
+  }
+  function fmt(n){return Math.round(n).toLocaleString('en-US');}
+  function band(r){
+    if(r<0.5)return 'Well below typical';
+    if(r<1.5)return 'Typical range';
+    if(r<=2)return 'Above typical';
+    return 'Well above typical';
+  }
+  function parseViews(text){
+    var parts=text.split(/[\n,]+/).map(function(s){return s.trim();}).filter(Boolean);
+    var nums=[],bad=[];
+    parts.forEach(function(p){var v=Number(p.replace(/[^0-9.]/g,''));if(isFinite(v)&&v>=0&&p!=='')nums.push(v);else bad.push(p);});
+    return {nums:nums,bad:bad};
+  }
+  function calc(){
+    var vv=parseFloat(document.getElementById('videoViews').value);
+    if(!isFinite(vv)||vv<0){setResult('result','<span class="error">Enter the video\u2019s views (0 or more).</span>');return;}
+    if(vv>10000000000){setResult('result','<span class="error">That view count is unrealistically large.</span>');return;}
+    var manual=document.getElementById('manualMedian').value.trim();
+    var med,note='';
+    if(manual!==''){
+      med=parseFloat(manual);
+      if(!isFinite(med)||med<0){setResult('result','<span class="error">Manual median must be 0 or more.</span>');return;}
+      note='Using your manual median.';
+    }else{
+      var parsed=parseViews(document.getElementById('recentViews').value);
+      if(!parsed.nums.length){setResult('result','<span class="error">Paste at least one recent video\u2019s views, or enter a manual median.</span>');return;}
+      if(parsed.bad.length)note='Ignored '+parsed.bad.length+' unreadable entr'+(parsed.bad.length===1?'y':'ies')+': '+parsed.bad.slice(0,3).join(', ')+'.';
+      med=medianOf(parsed.nums);
+      note+=(note?' ':'')+'Median of '+parsed.nums.length+' recent video'+(parsed.nums.length===1?'':'s')+'.';
+    }
+    if(med===0){setResult('result','<span class="error">The median is 0 views, so a ratio cannot be calculated (division by zero). Add videos with views, or enter a median above 0.</span>');return;}
+    var r=vv/med;
+    lastResult='Video views: '+fmt(vv)+'\nChannel median: '+fmt(med)+'\nRatio: '+r.toFixed(2)+'× — '+band(r)+'\n'+note+'\nRemember: this describes past performance only. It does not predict future views.';
+    setResult('result',esc(lastResult).replace(/\n/g,'<br>'));
+  }
+  document.getElementById('calcBtn').addEventListener('click',calc);
+  document.getElementById('copyBtn').addEventListener('click',function(){copyText(lastResult);});
+  document.getElementById('exampleBtn').addEventListener('click',function(){
+    document.getElementById('videoViews').value='24000';
+    document.getElementById('recentViews').value='8000\n12000\n9500\n11000\n15000';
+    document.getElementById('manualMedian').value='';
+    calc();
+  });
+  // Worksheet
+  function loadWs(){
+    try{var p=JSON.parse(localStorage.getItem(KEY)||'null');if(p&&Array.isArray(p.rows))return p;}catch(e){}
+    return {median:'',rows:[]};
+  }
+  var ws=loadWs();
+  if(ws.median)document.getElementById('wsMedian').value=ws.median;
+  function saveWs(){try{localStorage.setItem(KEY,JSON.stringify(ws));}catch(e){showToast('Could not save the worksheet in this browser.');}}
+  function renderWs(){
+    var wrap=document.getElementById('wsWrap');
+    if(!ws.rows.length){wrap.innerHTML='<p class="hint">No rows yet — add a video above.</p>';return;}
+    var html='<table><thead><tr><th>Video</th><th>Views</th><th>Ratio vs median</th><th>Band</th><th>Action</th></tr></thead><tbody>';
+    ws.rows.forEach(function(r){
+      var ratio=ws.median&&Number(ws.median)>0?(r.views/Number(ws.median)):null;
+      html+='<tr><td>'+esc(r.title)+'</td><td>'+esc(fmt(r.views))+'</td><td>'+(ratio===null?'—':esc(ratio.toFixed(2)+'×'))+'</td><td>'+(ratio===null?'—':esc(band(ratio)))+'</td><td><button class="btn small secondary" type="button" data-wsdel="'+esc(r.id)+'">Delete</button></td></tr>';
+    });
+    html+='</tbody></table>';
+    wrap.innerHTML=html;
+    wrap.querySelectorAll('[data-wsdel]').forEach(function(b){b.addEventListener('click',function(){
+      ws.rows=ws.rows.filter(function(r){return r.id!==b.getAttribute('data-wsdel');});
+      saveWs();renderWs();
+    });});
+  }
+  document.getElementById('wsAddBtn').addEventListener('click',function(){
+    var err=document.getElementById('wsError');err.textContent='';
+    var med=document.getElementById('wsMedian').value.trim();
+    var title=document.getElementById('wsTitle').value.trim();
+    var views=parseFloat(document.getElementById('wsViews').value);
+    if(med!==''&&(!isFinite(Number(med))||Number(med)<0)){err.textContent='Median must be 0 or more.';return;}
+    if(!title){err.textContent='Enter the video title.';return;}
+    if(!isFinite(views)||views<0){err.textContent='Enter the video views (0 or more).';return;}
+    ws.median=med;ws.rows.push({id:'w'+Date.now(),title:title,views:views});
+    document.getElementById('wsTitle').value='';document.getElementById('wsViews').value='';
+    saveWs();renderWs();showToast('Row added.');
+  });
+  document.getElementById('wsMedian').addEventListener('change',function(){ws.median=document.getElementById('wsMedian').value.trim();saveWs();renderWs();});
+  document.getElementById('wsCsvBtn').addEventListener('click',function(){
+    if(!ws.rows.length){showToast('Nothing to export — add a row first.');return;}
+    var med=Number(ws.median)||0;
+    var lines=['Video title,Views,Median,Ratio,Band'];
+    ws.rows.forEach(function(r){
+      var ratio=med>0?(r.views/med):'';
+      lines.push('"'+r.title.replace(/"/g,'""')+'",'+r.views+','+med+','+(ratio===''?'':ratio.toFixed(2))+','+(ratio===''?'':band(ratio)));
+    });
+    downloadText('outlier-worksheet.csv',lines.join('\n'),'text/csv;charset=utf-8');
+  });
+  document.getElementById('wsClearBtn').addEventListener('click',function(){
+    if(!ws.rows.length){showToast('The worksheet is already empty.');return;}
+    if(!window.confirm('Clear the whole worksheet?'))return;
+    ws.rows=[];saveWs();renderWs();showToast('Worksheet cleared.');
+  });
+  renderWs();
+})();
+</script>
+</body></html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter Formatter — YouTube Video Chapters — Creator Utility Lab</title>
+<meta name="description" content="Free YouTube chapter formatter: validate timestamps (00:00 start, 3+ chapters, 10+ seconds each), sort, and copy a clean paste-ready chapter list.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/tools/chapter-formatter.html">
+<meta property="og:title" content="Chapter Formatter — YouTube Video Chapters — Creator Utility Lab">
+<meta property="og:description" content="Free YouTube chapter formatter: validate timestamps (00:00 start, 3+ chapters, 10+ seconds each), sort, and copy a clean paste-ready chapter list.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/tools/chapter-formatter.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../tools/" aria-current="page">Tools</a><a href="../categories/">Categories</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Chapter Formatter</nav>
+<h1>YouTube Video Chapter Formatter</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+
+<h2>What it does</h2>
+<p>Paste your chapter timestamps in any common format and get a clean, paste-ready list for your video description. The tool checks YouTube's chapter rules: the first chapter must start at <strong>00:00</strong>, there must be at least <strong>3 chapters</strong>, and each chapter must be at least <strong>10 seconds</strong> long.</p>
+
+<h2>Who needs it</h2>
+<p>Any creator who writes chapters in a notes app and pastes them into the description, only to find YouTube silently ignores them because the first timestamp wasn't 00:00 or two chapters were 6 seconds apart.</p>
+
+<h2>How to use</h2>
+<ol>
+<li>Paste your chapters, one per line: <code>00:00 Intro</code>, <code>1:23 The story begins</code>, <code>1:02:30 The ending</code> — seconds, minutes or hours all work.</li>
+<li>Tick <strong>Sort ascending</strong> if your list is out of order.</li>
+<li>Fix any errors listed, then <strong>Copy clean list</strong> or <strong>Download .txt</strong> and paste it into your description.</li>
+</ol>
+
+<div class="card">
+<label for="chapters">Your chapters (one per line: timestamp + title)</label>
+<textarea id="chapters" rows="8" maxlength="10000" placeholder="00:00 Intro&#10;0:45 The story begins&#10;2:10 The turning point&#10;3:30 The ending"></textarea>
+<p><label><input type="checkbox" id="sortAsc"> Sort chapters ascending by timestamp</label></p>
+<p><button class="btn small" type="button" id="formatBtn">Validate &amp; format</button>
+<button class="btn small secondary" type="button" id="loadExample">Load example</button>
+<button class="btn small secondary" type="button" id="copyBtn">Copy clean list</button>
+<button class="btn small secondary" type="button" id="dlBtn">Download .txt</button>
+<button class="btn small secondary" type="button" id="clearBtn">Clear</button></p>
+<div id="statusOut" aria-live="polite"></div>
+<label for="cleanOut">Clean output</label>
+<textarea id="cleanOut" rows="8" readonly placeholder="Your clean, validated chapter list will appear here."></textarea>
+</div>
+
+<h2>Example</h2>
+<p>Try this — it has an out-of-order line on purpose:</p>
+<pre class="result">00:00 Intro
+2:10 The turning point
+0:45 The story begins
+3:30 The ending</pre>
+<p>Click <strong>Load example</strong>, tick <strong>Sort ascending</strong>, and press <strong>Validate &amp; format</strong> — the tool sorts the chapters and the output passes all three rules.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>This tool cannot tell you whether chapters will improve ranking or watch time.</strong> Chapters help viewers navigate; no formatter can predict their effect on performance.</li>
+<li>Validation only covers what you paste. If a timestamp is later than your video's actual length, YouTube will ignore that chapter — the tool doesn't know your video length unless you tell it (it isn't asked for here).</li>
+<li>Chapter titles are your words. The tool checks format, not spelling, accuracy or whether the title matches what's on screen at that time.</li>
+<li>Lines without a recognisable timestamp at the start (for example a bare title with no time) are listed as errors, not guessed at.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>Why must the first chapter be 00:00?</h3>
+<p>YouTube requires it — without a 00:00 first chapter, none of your chapters appear. The tool flags a missing 00:00 immediately.</p>
+<h3>Why at least 3 chapters and 10 seconds each?</h3>
+<p>Those are YouTube's published minimums. Fewer chapters, or chapters closer together than 10 seconds, are ignored.</p>
+<h3>Can I write timestamps as 0:45 or 00:45?</h3>
+<p>Yes — both are accepted, and the clean output normalises them to <code>00:45</code> (and <code>1:02:30</code> for hours).</p>
+<h3>What if my chapters are out of order?</h3>
+<p>Tick <strong>Sort ascending</strong> before formatting. Out-of-order chapters are otherwise listed as an error, because YouTube expects ascending times.</p>
+<h3>Where do I paste the clean list?</h3>
+<p>Into the video description, on YouTube Studio — or build the whole description with the <a href="description-builder.html">Description Builder</a>, which validates chapters the same way.</p>
+
+<h2>Related tools</h2>
+<ul>
+<li><a href="description-builder.html">Description Builder</a> — build the full description with chapters included.</li>
+<li><a href="duration-script-calculator.html">Duration &amp; Script Word Calculator</a> — check your video length against your chapter times.</li>
+<li><a href="title-length-checker.html">Title Length Checker</a> — check the title before you publish.</li>
+</ul>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="title-length-checker.html">Title Checker</a><br><a href="thumbnail-preview.html">Thumbnail Preview</a><br><a href="tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var input=document.getElementById('chapters'), out=document.getElementById('cleanOut'), statusEl=document.getElementById('statusOut');
+  function parseLine(line){
+    var m=line.trim().match(/^(\d{1,2}:)?(\d{1,2}):(\d{2})\s+(.+)$/)||line.trim().match(/^(\d+)\s+(.+)$/);
+    if(!m)return null;
+    var secs, title;
+    if(m[1]!==undefined&&m[2]!==undefined&&m[3]!==undefined){
+      var h=m[1]?parseInt(m[1].replace(':',''),10):0;
+      secs=h*3600+parseInt(m[2],10)*60+parseInt(m[3],10);title=m[4].trim();
+    }else if(m[2]!==undefined&&m[3]!==undefined){
+      secs=parseInt(m[2],10)*60+parseInt(m[3],10);title=m[4]?m[4].trim():''; // MM:SS without hour group
+      if(!title)return null;
+    }else{
+      secs=parseInt(m[1],10);title=m[2].trim();
+    }
+    if(!title)return null;
+    return {secs:secs,title:title};
+  }
+  function fmt(secs){
+    var h=Math.floor(secs/3600), m=Math.floor(secs%3600/60), s=secs%60;
+    function p(n){return (n<10?'0':'')+n;}
+    return h>0?h+':'+p(m)+':'+p(s):p(m)+':'+p(s);
+  }
+  function format(){
+    var raw=input.value.split('\n');
+    var chapters=[], errors=[];
+    raw.forEach(function(line,i){
+      if(!line.trim())return;
+      var c=parseLine(line);
+      if(!c){errors.push('Line '+(i+1)+': no timestamp found at the start — use “MM:SS Title”, e.g. “01:23 The story begins”. Skipped: “'+line.trim().slice(0,60)+'”');return;}
+      c.line=i+1;chapters.push(c);
+    });
+    if(document.getElementById('sortAsc').checked)chapters.sort(function(a,b){return a.secs-b.secs;});
+    // ascending check (only when not sorted)
+    if(!document.getElementById('sortAsc').checked){
+      for(var i=1;i<chapters.length;i++){
+        if(chapters[i].secs<chapters[i-1].secs)errors.push('Line '+chapters[i].line+': out of order ('+fmt(chapters[i].secs)+' comes after '+fmt(chapters[i-1].secs)+'). Tick “Sort ascending” or reorder.');
+      }
+    }
+    if(chapters.length&&chapters[0].secs!==0)errors.push('First chapter must start at 00:00 — yours starts at '+fmt(chapters[0].secs)+'.');
+    if(chapters.length&&chapters.length<3)errors.push('Only '+chapters.length+' chapter'+(chapters.length===1?'':'s')+' — YouTube needs at least 3.');
+    for(var j=1;j<chapters.length;j++){
+      if(chapters[j].secs-chapters[j-1].secs<10)errors.push('“'+chapters[j].title+'” ('+fmt(chapters[j].secs)+') is less than 10 seconds after the previous chapter ('+fmt(chapters[j-1].secs)+').');
+    }
+    var clean=chapters.map(function(c){return fmt(c.secs)+' '+c.title;}).join('\n');
+    out.value=clean;
+    if(!chapters.length){
+      statusEl.innerHTML='<p class="error">No chapters found. Paste one chapter per line, e.g. “00:00 Intro”.</p>';
+    }else if(errors.length){
+      statusEl.innerHTML='<p class="warn">'+chapters.length+' chapter(s) parsed, but there are problems:</p><ul><li>'+errors.map(esc).join('</li><li>')+'</li></ul><p class="hint">The clean output below is still shown — fix the errors above before pasting it into your description.</p>';
+    }else{
+      statusEl.innerHTML='<p class="ok">All chapter rules pass: starts at 00:00, '+chapters.length+' chapters, every chapter at least 10 seconds. Ready to paste.</p>';
+    }
+  }
+  document.getElementById('formatBtn').addEventListener('click',format);
+  document.getElementById('loadExample').addEventListener('click',function(){
+    input.value='00:00 Intro\n2:10 The turning point\n0:45 The story begins\n3:30 The ending';
+    document.getElementById('sortAsc').checked=true;format();input.focus();
+  });
+  document.getElementById('copyBtn').addEventListener('click',function(){if(!out.value){showToast('Format your chapters first.');return;}copyText(out.value);});
+  document.getElementById('dlBtn').addEventListener('click',function(){if(!out.value){showToast('Format your chapters first.');return;}downloadText('chapters.txt',out.value);});
+  document.getElementById('clearBtn').addEventListener('click',function(){input.value='';out.value='';statusEl.innerHTML='';input.focus();});
+  document.getElementById('sortAsc').addEventListener('change',function(){if(input.value.trim())format();});
+})();
+</script>
+</body></html>

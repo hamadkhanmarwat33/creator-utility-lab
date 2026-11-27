@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO Upload Checklist — Creator Utility Lab</title>
+<meta name="description" content="Interactive YouTube upload checklist: title, description, tags, chapters, thumbnail, cards, end screen and more. Saves progress in your browser, printable.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/tools/upload-checklist.html">
+<meta property="og:title" content="SEO Upload Checklist — Creator Utility Lab">
+<meta property="og:description" content="Interactive YouTube upload checklist: title, description, tags, chapters, thumbnail, cards, end screen and more. Saves progress in your browser, printable.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/tools/upload-checklist.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../tools/">Tools</a><a href="../categories/">Categories</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › SEO Upload Checklist</nav>
+<h1>SEO Upload Checklist</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Your ticks are saved on your device only. Specs checked against YouTube Help on 27 November 2026.</p>
+
+<h2>What it does</h2>
+<p>A printable, interactive checklist of the upload steps creators most often forget — title, description, tags, chapters, thumbnail, cards, end screen, playlist, language, captions and visibility. Tick items off as you go; your progress is saved in your browser so you can close the page and come back.</p>
+<p><strong>Important:</strong> a checklist does not guarantee ranking or views. It only makes sure the basics are done. No checklist, score or tool can predict how YouTube will rank a video.</p>
+
+<h2>Who needs it</h2>
+<p>Any creator who uploads regularly and wants a repeatable pre-publish routine instead of relying on memory — especially useful before scheduling a video you cannot easily fix later.</p>
+
+<h2>How to use</h2>
+<ol>
+<li>Work through the items top to bottom before you press Publish or Schedule.</li>
+<li>Tick each item as you finish it. Progress saves automatically on this device.</li>
+<li>Use <strong>Print</strong> for a paper copy, or <strong>Reset</strong> to start a fresh upload.</li>
+</ol>
+
+<div class="card">
+<h3>Your progress</h3>
+<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><div id="progressFill" style="width:0%"></div></div>
+<p id="progressText">0 of 18 done — 0%</p>
+<p>
+<button class="btn" type="button" id="printBtn">Print checklist</button>
+<button class="btn secondary" type="button" id="resetBtn">Reset checklist</button>
+</p>
+</div>
+
+<div class="card checklist" id="checklist">
+<h3>Title &amp; description</h3>
+<label><input type="checkbox" data-id="title-length"> <span><strong>Title is 100 characters or fewer</strong> — and contains no &lt; or &gt; characters.</span></label>
+<label><input type="checkbox" data-id="title-hook"> <span><strong>Title hook comes first</strong> — the most interesting words are at the start, not buried at the end.</span></label>
+<label><input type="checkbox" data-id="desc-hook"> <span><strong>Description hook in the first 100–150 characters</strong> — this is what shows before “…more”.</span></label>
+<label><input type="checkbox" data-id="desc-length"> <span><strong>Description is 5,000 characters or fewer</strong> and has no keyword stuffing.</span></label>
+<label><input type="checkbox" data-id="desc-links"> <span><strong>Links in the description work</strong> — check every link opens the right page.</span></label>
+<h3>Tags &amp; hashtags</h3>
+<label><input type="checkbox" data-id="tags-length"> <span><strong>Tags total 500 characters or fewer</strong> (commas count; a multi-word tag in quotes counts +2).</span></label>
+<label><input type="checkbox" data-id="hashtags"> <span><strong>15 hashtags or fewer</strong> in the description — only the first 3 show above the title.</span></label>
+<h3>Chapters &amp; thumbnail</h3>
+<label><input type="checkbox" data-id="chapters"> <span><strong>Chapters valid</strong> — start at 00:00, at least 3 chapters, each at least 10 seconds long.</span></label>
+<label><input type="checkbox" data-id="thumbnail"> <span><strong>Custom thumbnail uploaded</strong> — 1280×720 minimum (3840×2160 recommended), readable at small size.</span></label>
+<h3>Engagement &amp; organisation</h3>
+<label><input type="checkbox" data-id="cards"> <span><strong>Cards added</strong> — linking to related videos or a playlist at the right moments.</span></label>
+<label><input type="checkbox" data-id="endscreen"> <span><strong>End screen added</strong> — subscribe button and a next video for viewers to watch.</span></label>
+<label><input type="checkbox" data-id="playlist"> <span><strong>Added to a playlist</strong> — so the video sits with related content.</span></label>
+<label><input type="checkbox" data-id="language"> <span><strong>Video language set</strong> — so captions and recommendations match.</span></label>
+<label><input type="checkbox" data-id="captions"> <span><strong>Captions checked</strong> — auto-captions reviewed and corrected where they are wrong.</span></label>
+<h3>Before you publish</h3>
+<label><input type="checkbox" data-id="category"> <span><strong>Category chosen</strong> — the closest match to the video's topic.</span></label>
+<label><input type="checkbox" data-id="audience"> <span><strong>Audience setting checked</strong> — “made for kids” set correctly for this video.</span></label>
+<label><input type="checkbox" data-id="visibility"> <span><strong>Visibility set</strong> — Public, Unlisted, Private or Scheduled, as intended.</span></label>
+<label><input type="checkbox" data-id="watchthrough"> <span><strong>Watched the video through once</strong> — audio, subtitles and end screen all checked on the final file.</span></label>
+</div>
+
+<h2>Example</h2>
+<p>You finish editing a 6-minute video. You tick off the title, description and tags, then realise you forgot the end screen — the checklist catches it before you schedule. You add the end screen, tick it, print the list, and publish with all 18 items done.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>A checklist does not guarantee ranking or views.</strong> It covers mechanical basics only; topic, quality, audience and timing matter far more.</li>
+<li>Progress is saved in this browser only (localStorage key <code>cul_checklist</code>). Clearing browser data or switching devices resets it.</li>
+<li>Items are not validated against your actual upload — ticking a box does not check YouTube Studio for you.</li>
+<li>YouTube's rules change; re-check the limits (title 100 chars, tags 500 chars, chapters rules) against YouTube Help when in doubt.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>Will my ticks be saved if I close the tab?</h3>
+<p>Yes — on this device and browser. They are stored locally and never sent anywhere.</p>
+<h3>Can I use this for Shorts too?</h3>
+<p>Mostly, yes. Chapters, cards and end screens do not apply to Shorts, so skip those items for Shorts uploads.</p>
+<h3>Does completing the checklist improve my ranking?</h3>
+<p>No tool can promise that. It only ensures you have not missed a basic step that could hold a video back.</p>
+<h3>Can I print it?</h3>
+<p>Yes — press <strong>Print checklist</strong>. Your ticked boxes print as they appear on screen.</p>
+
+<h2>Related tools</h2>
+<p><a href="title-length-checker.html">Title Length Checker</a> · <a href="tag-character-counter.html">Tag Counter</a> · <a href="thumbnail-size-checker.html">Thumbnail Size Checker</a> · <a href="duration-script-calculator.html">Duration Calculator</a> · <a href="content-planner.html">30-Day Content Planner</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var KEY='cul_checklist';
+  var boxes=Array.prototype.slice.call(document.querySelectorAll('#checklist input[type=checkbox]'));
+  var total=boxes.length;
+  function load(){
+    var saved={};
+    try{saved=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){saved={};}
+    boxes.forEach(function(b){b.checked=!!saved[b.getAttribute('data-id')];});
+    update();
+  }
+  function save(){
+    var state={};
+    boxes.forEach(function(b){state[b.getAttribute('data-id')]=b.checked;});
+    try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){showToast('Could not save progress in this browser.');}
+  }
+  function update(){
+    var done=boxes.filter(function(b){return b.checked;}).length;
+    var pct=total?Math.round(done/total*100):0;
+    document.getElementById('progressFill').style.width=pct+'%';
+    document.getElementById('progressBar').setAttribute('aria-valuenow',String(pct));
+    document.getElementById('progressText').textContent=done+' of '+total+' done — '+pct+'%'+(done===total&&total>0?' — ready to publish!':'');
+  }
+  boxes.forEach(function(b){b.addEventListener('change',function(){save();update();});});
+  document.getElementById('printBtn').addEventListener('click',function(){window.print();});
+  document.getElementById('resetBtn').addEventListener('click',function(){
+    if(!window.confirm('Reset the checklist? All ticks will be cleared.'))return;
+    boxes.forEach(function(b){b.checked=false;});
+    try{localStorage.removeItem(KEY);}catch(e){}
+    update();showToast('Checklist reset.');
+  });
+  load();
+})();
+</script>
+</body></html>
