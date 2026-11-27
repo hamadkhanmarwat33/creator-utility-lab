@@ -9,7 +9,7 @@ Note: `TEMPLATE.md` was moved out of `site/` to `hidden_files/TEMPLATE.md` durin
 | # | Bug | Severity | Reproduction | Fix | Retest |
 |---|---|---|---|---|---|
 | 1 | ~~`_headers` contains the Cloudflare recipe noindexing `https://creator-utility-lab.pages.dev/*`. Correct only with a custom domain; if launch is on `*.pages.dev` alone, production is excluded from search.~~ **FIXED 27 Nov 2026 (parent pass):** the pages.dev noindex rule was removed from `site/_headers` — launch is pages.dev-only, so noindexing it would have excluded production from search (the SocialGrabber trap). A comment in `_headers` records when to re-add it (only if a custom domain is added later). | High (launch trap, not a current defect) | Read `site/_headers`; see also `DEPLOYMENT.md` | Rule deleted; `_headers` now carries security headers only | `grep -i noindex site/_headers` — no match; full QA re-run after fix (see below) |
-| 2 | Contact email `hello@creator-utility-lab.pages.dev` is not a working mailbox. | Medium | `site/contact.html` (mailto link) | Owner must supply a real contact address before launch; page now warns visitors plainly (fixed 27 Nov 2026) | Page text verified; mailbox still placeholder until owner supplies one |
+| 2 | ~~Contact email `hello@creator-utility-lab.pages.dev` is not a working mailbox.~~ **FIXED 27 Nov 2026 (post-deploy):** contact address replaced with the owner's real address `hamadkhanmarwat33@gmail.com` in `site/contact.html` (mailto link + submit note); placeholder warning removed. | Medium | `site/contact.html` (mailto link) | Real address supplied by owner (his public GitHub/Google address) and pushed; Cloudflare auto-deploys on push | Page re-read after fix; mailto + note now show the real address |
 
 ## Fixed during QA (27 Nov 2026)
 
@@ -31,7 +31,7 @@ Note: `TEMPLATE.md` was moved out of `site/` to `hidden_files/TEMPLATE.md` durin
 - No `noindex` in any HTML page. No external resource loads (only canonical/OG self-URLs and support.google.com / youtube.com links).
 - 13 inline scripts pass `node --check`. All pages <200KB (site total 388KB; tool pages 4.3–15.4KB).
 - No fake buttons, no fake AI, no SEO/ranking/volume claims found (only the honest disclaimers above).
-- No critical errors open. The site is NOT declared deployed — no deployment was attempted.
+- No critical errors open. **DEPLOYED 27 Nov 2026:** https://creator-utility-lab.pages.dev (Cloudflare Pages, Production, branch main).
 
 ## Parent verification (27 Nov 2026, independent re-run after the `_headers` fix)
 

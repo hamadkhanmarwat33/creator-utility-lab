@@ -26,7 +26,7 @@
 <p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device.</p>
 <p>Found a mistake in a limit, a tool that misbehaves, or a guide that needs correcting? We would like to hear about it. Use the form below.</p>
 <p><strong>How this form works:</strong> this site has no server and no inbox of its own. When you press "Open my email app", your browser builds an email from what you typed and opens your own email app with it ready to send. <strong>This opens your email app — no message is sent from this site, we have no server, and nothing is sent until you press Send in your email app.</strong></p>
-<p class="warn"><strong>Contact address is a placeholder for now:</strong> <a href="mailto:hello@creator-utility-lab.pages.dev">hello@creator-utility-lab.pages.dev</a> is not a working mailbox yet. The site owner will replace it with a real contact address before public launch — do not expect a reply to mail sent to it in the meantime. If your email app does not open, copy your message and keep it until the real address is published here.</p>
+<p>Contact us at <a href="mailto:hamadkhanmarwat33@gmail.com">hamadkhanmarwat33@gmail.com</a>. If your email app does not open, copy your message and send it to that address.</p>
 <form id="contact-form">
 <p><label for="c-name">Your name</label><br><input id="c-name" name="name" type="text" autocomplete="name" required></p>
 <p><label for="c-message">Your message</label><br><textarea id="c-message" name="message" rows="8" required></textarea></p>
@@ -51,8 +51,8 @@ document.getElementById('contact-form').addEventListener('submit', function(e){
   if(!name || !msg){ showToast('Please fill in your name and your message.'); return; }
   var subject = encodeURIComponent('Creator Utility Lab — message from ' + name);
   var body = encodeURIComponent('Name: ' + name + '\n\n' + msg);
-  window.location.href = 'mailto:hello@creator-utility-lab.pages.dev?subject=' + subject + '&body=' + body;
-  document.getElementById('contact-note').textContent = 'Your email app should now open with the message ready to send. Note: hello@creator-utility-lab.pages.dev is a placeholder address, not a working mailbox yet — the owner will publish a real contact address before launch.';
+  window.location.href = 'mailto:hamadkhanmarwat33@gmail.com?subject=' + subject + '&body=' + body;
+  document.getElementById('contact-note').textContent = 'Your email app should now open with the message ready to send to hamadkhanmarwat33@gmail.com.';
 });
 </script>
 </body></html>
