@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Channel Audit (CSV) — Creator Utility Lab</title>
+<meta name="description" content="Audit your own YouTube channel from a Studio CSV export: totals, medians, top and underperforming videos, traffic sources and topics. Free, private, in-browser.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/analytics/channel-audit.html">
+<meta property="og:title" content="Channel Audit (CSV) — Creator Utility Lab">
+<meta property="og:description" content="Audit your own YouTube channel from a Studio CSV export: totals, medians, top and underperforming videos, traffic sources and topics. Free, private, in-browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/analytics/channel-audit.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/" aria-current="page">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Channel Audit (CSV)</nav>
+<h1>Channel Audit (CSV)</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+
+<h2>What it does</h2>
+<p>This tool audits <strong>your own channel</strong> from a CSV export out of YouTube Studio. It totals and medians your views, watch time and subscribers gained, ranks your best and weakest videos against <strong>your own channel median</strong> (never an invented benchmark), breaks down traffic sources, new vs returning viewers, watch time and topics, checks your upload consistency, and turns the findings into recommendations that each cite the actual metric behind them.</p>
+<p>There is no "audit any channel" here — that is impossible by design. YouTube Analytics only returns channels the authorising user owns, and this page has no sign-in at all. You bring your own Studio export; everything is computed in your browser.</p>
+
+<h2>Who needs it</h2>
+<p>Creators doing a regular review of their own channel — what to make more of, what to fix, and whether uploads are consistent — using numbers they already own in YouTube Studio, without handing data to a third party.</p>
+
+<h2>How to use</h2>
+<ol>
+<li>In YouTube Studio, open <strong>Analytics</strong>, pick the date range and report you want (see "Expected columns" below), and export it as CSV.</li>
+<li>Paste the CSV below, or choose the file. Press <strong>Analyse CSV</strong>.</li>
+<li>Read the sections. Any section whose column is missing from your export shows an honest empty state naming the column and where to get it in Studio — nothing is invented to fill the gap.</li>
+<li>Export the audit as CSV or JSON, or save it in this browser (localStorage key <code>cul_audit</code>) to pick up later.</li>
+</ol>
+
+<div class="card">
+<h3>Expected columns</h3>
+<p>The tool accepts flexible header names. At minimum it needs <strong>video title</strong> and <strong>publish date</strong>, plus at least one numeric column. The more columns you include, the more sections fill in.</p>
+<table>
+<thead><tr><th>Column</th><th>Accepted header names</th><th>Where to get it in YouTube Studio</th></tr></thead>
+<tbody>
+<tr><td>Video title</td><td>Video title, Title, Video</td><td>Analytics &gt; Content &gt; See more (export includes titles)</td></tr>
+<tr><td>Publish date</td><td>Publish date, Date, Published, Upload date</td><td>Same export; or Content &gt; Videos list</td></tr>
+<tr><td>Views</td><td>Views, View count</td><td>Analytics &gt; Overview / Content</td></tr>
+<tr><td>Watch time (minutes)</td><td>Watch time (minutes), Watch time, Estimated minutes watched</td><td>Analytics &gt; Overview / Content</td></tr>
+<tr><td>Subscribers gained</td><td>Subscribers gained, Subscribers, Subs gained</td><td>Analytics &gt; Audience &gt; Subscribers</td></tr>
+<tr><td>Impressions</td><td>Impressions</td><td>Analytics &gt; Reach &gt; Impressions</td></tr>
+<tr><td>CTR %</td><td>CTR, CTR %, Impressions click-through rate</td><td>Analytics &gt; Reach &gt; Impressions click-through rate</td></tr>
+<tr><td>Average view duration</td><td>Average view duration, Avg view duration</td><td>Analytics &gt; Content &gt; select a video &gt; Overview</td></tr>
+<tr><td>Average % viewed</td><td>Average % viewed, Average percentage viewed, Avg % viewed</td><td>Analytics &gt; Content &gt; select a video &gt; Overview</td></tr>
+<tr><td>Traffic source</td><td>Traffic source, Traffic source type, Source</td><td>Analytics &gt; Reach &gt; Traffic source types</td></tr>
+<tr><td>New vs returning viewers</td><td>New viewers %, Returning viewers %, New viewers, Returning viewers</td><td>Analytics &gt; Audience &gt; New vs returning viewers</td></tr>
+<tr><td>Topic tag (your own)</td><td>Topic, Topic tag, Tag, Category, Theme</td><td>Add this column yourself before importing — e.g. in a spreadsheet, tag each video with its topic</td></tr>
+</tbody>
+</table>
+<p class="hint">Tip: Studio's per-video "Content" export covers title, date, views, watch time, subscribers and impressions. Audience columns (new vs returning viewers) and traffic-source breakdowns come from their own reports — export those too and combine the columns in a spreadsheet, or import the Content export first and the extra columns separately. Watch time in hours is converted to minutes automatically when the header says "hours".</p>
+</div>
+
+<div class="card">
+<h3>Import your Studio CSV</h3>
+<label for="csvFile">Upload a CSV file (optional)</label>
+<input type="file" id="csvFile" accept=".csv,text/csv">
+<label for="csvText">Or paste CSV text</label>
+<textarea id="csvText" rows="8" placeholder="Video title,Publish date,Views,Watch time (minutes),Subscribers gained,Impressions,CTR %,Average view duration,Average % viewed,Traffic source,New viewers %,Returning viewers %,Topic&#10;How to Sharpen a Kitchen Knife,2026-08-02,18500,6200,210,120000,4.2,201,42,Browse,72,28,Knife skills"></textarea>
+<p>
+<button class="btn" type="button" id="analyseBtn">Analyse CSV</button>
+<button class="btn secondary" type="button" id="exampleBtn">Load example</button>
+<button class="btn secondary" type="button" id="clearBtn">Clear</button>
+</p>
+<p class="hint" id="savedNote"></p>
+<p class="error" id="importError" aria-live="polite"></p>
+<div id="rowErrors" aria-live="polite"></div>
+</div>
+
+<div id="auditWrap">
+<p class="hint">No audit loaded yet — paste or upload a CSV, or press <strong>Load example</strong> to try the tool with a clearly-labelled fictional example dataset.</p>
+</div>
+
+<div class="card" id="exportCard">
+<h3>Export &amp; save</h3>
+<p>
+<button class="btn secondary" type="button" id="exportCsvBtn">Export audit as CSV</button>
+<button class="btn secondary" type="button" id="exportJsonBtn">Export audit as JSON</button>
+<button class="btn secondary" type="button" id="saveBtn">Save audit in this browser</button>
+<button class="btn secondary" type="button" id="clearSavedBtn">Clear saved audit</button>
+</p>
+<p class="hint">Exports and saving need a completed audit first. Saved audits live only in this browser under localStorage key <code>cul_audit</code>; clearing your browser data removes them. Your CSV never leaves your device.</p>
+</div>
+
+<h2>Live Analytics API — not built here (honest empty state)</h2>
+<div class="card">
+<p><strong>Live YouTube Analytics is an owner-authorised step, not a feature of this page.</strong> The YouTube Analytics API returns data only for channels the authorising user owns — it cannot audit any channel — and it needs owner OAuth with the scopes <code>yt-analytics.readonly</code> and <code>youtube.readonly</code>. Its data also has a <strong>48–72 hour latency</strong> (it is not real-time), and the daily quota cap number is not published on Google's official pages, so no number is quoted here.</p>
+<p>Most importantly, tokens must be held server-side — for example in a Cloudflare Worker secret — and <strong>never in static JavaScript</strong>, where anyone could read them. A purely static site cannot hold a refresh token safely, so this page deliberately contains no OAuth code, no sign-in button and no token storage. The CSV path above is the complete, working audit; a live Analytics connection would be a separate owner-authorised step (the owner signs in with their own Google account and authorises their own channel), not something this page pretends to do.</p>
+<p class="hint">For current public counts (views, likes, comments) the YouTube Data API is the right tool instead — see the Outlier Ratio Calculator. For retention detail, YouTube Studio itself is free and shows everything the API would.</p>
+</div>
+
+<h2>Example</h2>
+<p>Press <strong>Load example</strong> to audit a fictional channel, "Example Kitchen Lab" — 12 videos published weekly on Sundays from 2 August to 18 October 2026. This is <strong>example data, not a real channel</strong>. Hand-verified figures: total views <strong>257,500</strong>, median views <strong>17,650</strong>, total watch time <strong>99,900 minutes</strong>, median watch time <strong>6,050 minutes</strong>, subscribers gained <strong>3,320</strong> (median 207.5), median CTR <strong>4.05%</strong>, median average view duration <strong>209 seconds</strong>, median average % viewed <strong>41.5%</strong>. The best topic by median views is Bread (40,500 across 2 videos); the weakest is Pantry (8,500 across 2 videos). The lowest-viewed video, "How to Store Herbs So They Last Weeks" (7,800 views), sits at 0.44× the channel median.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>CSV only.</strong> This page cannot fetch your channel data — there is no sign-in, no API key and no server. If a column is missing from your export, that section stays empty and says so.</li>
+<li><strong>No benchmarks.</strong> Every comparison is against your own channel's median. No "good" or "bad" threshold is applied from outside — a 3% CTR is only described relative to your own median CTR.</li>
+<li><strong>No predictions.</strong> Nothing here forecasts future views, subscribers or revenue. Recommendations describe what already happened and what to look at next.</li>
+<li><strong>Views depend on age.</strong> A video published yesterday will look weak next to a year-old video's lifetime views. Compare videos of similar age, or export a fixed window (e.g. first 28 days) from Studio.</li>
+<li><strong>Analytics latency.</strong> YouTube Studio data itself lags 48–72 hours behind real time; a CSV exported today does not include the last two to three days in full.</li>
+<li><strong>Small samples are jumpy.</strong> With fewer than 10 videos, medians and topic medians move a lot with one video. The tool works with as few as 1 video but says so where the sample is thin.</li>
+<li><strong>Topic tags are yours.</strong> Topic grouping uses a tag column you add yourself, or — if you have none — a tally of words in your titles, clearly labelled as a title-word tally, not as tags.</li>
+<li><strong>Saved audits are local.</strong> localStorage holds about 5 MB per origin and browsers may evict it; keep your original Studio CSV as the master copy.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>How do I export a CSV from YouTube Studio?</h3>
+<p>Open YouTube Studio &gt; Analytics, choose the report (Content for per-video numbers, Reach for traffic sources and CTR, Audience for new vs returning viewers and subscribers), then use the download/export button at the top right of the report. Each report exports its own CSV; combine columns in a spreadsheet if you want every section filled in one import.</p>
+<h3>Can this audit someone else's channel?</h3>
+<p>No. YouTube Analytics only returns data for channels the authorising user owns, and this page has no sign-in at all. Public counts for any channel (views, likes, comments) are a different job — see the Outlier Ratio Calculator.</p>
+<h3>Why the median and not the average?</h3>
+<p>One viral video can double your average while your typical video is unchanged. The median — the middle value when videos are sorted — describes a typical video, so one hit cannot distort it. The mean is shown alongside wherever it helps.</p>
+<h3>What does "0.44× the median" mean?</h3>
+<p>The video got 44% of your median video's views. It is a comparison with your own typical performance, not a grade — a new video, a niche topic or a seasonal video can all sit below the median for good reasons.</p>
+<h3>Where does my data go?</h3>
+<p>Nowhere. The CSV is parsed in your browser; nothing is uploaded. Saving stores the audit in this browser only (localStorage key <code>cul_audit</code>).</p>
+
+<h2>Related tools</h2>
+<p><a href="../tools/outlier-ratio-calculator.html">Outlier Ratio Calculator</a> · <a href="../tools/title-length-checker.html">Title Length Checker</a> · <a href="../tools/thumbnail-preview.html">Thumbnail Preview</a> · <a href="../tools/description-builder.html">Description Builder</a> · <a href="../tools/content-planner.html">30-Day Content Planner</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var KEY='cul_audit';
+  var audit=null; // {rows:[...], columns:{...present flags}, meta:{...}, isExample:bool, savedAt}
+  var EXAMPLE_LABEL='EXAMPLE DATA — fictional channel "Example Kitchen Lab" (12 videos). Not a real channel. Replace it with your own Studio export.';
+
+  // ---------- helpers ----------
+  function medianOf(arr){
+    var s=arr.slice().sort(function(a,b){return a-b;});
+    var n=s.length; if(!n) return null;
+    var mid=Math.floor(n/2);
+    return n%2 ? s[mid] : (s[mid-1]+s[mid])/2;
+  }
+  function meanOf(arr){ if(!arr.length) return null; var t=0; for(var i=0;i<arr.length;i++) t+=arr[i]; return t/arr.length; }
+  function fmt(n){ if(n==null||!isFinite(n)) return '—'; return Math.round(n).toLocaleString('en-US'); }
+  function fmt1(n){ if(n==null||!isFinite(n)) return '—'; return (Math.round(n*10)/10).toLocaleString('en-US'); }
+  function fmtPct(n){ if(n==null||!isFinite(n)) return '—'; return (Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2})+'%'; }
+  function fmtDate(d){ if(!d) return '—'; var y=d.getFullYear(), m=('0'+(d.getMonth()+1)).slice(-2), dd=('0'+d.getDate()).slice(-2); return y+'-'+m+'-'+dd; }
+  function num(v){
+    if(v==null) return null;
+    var s=String(v).trim().replace(/,/g,'').replace(/%$/,'').replace(/\s+/g,'');
+    if(s==='') return null;
+    var n=parseFloat(s);
+    return isFinite(n) ? n : null;
+  }
+  function parseDate(v){
+    if(v==null) return null;
+    var s=String(v).trim(); if(!s) return null;
+    var t=Date.parse(s);
+    if(isFinite(t)) return new Date(t);
+    var m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+    if(m){ var d=new Date(+m[3], +m[2]-1, +m[1]); if(isFinite(d.getTime())) return d; }
+    return null;
+  }
+  function emptyState(col, where){
+    return '<p class="hint"><strong>Not available in this import.</strong> This section needs the <strong>'+esc(col)+'</strong> column, which was not in your CSV. Get it in YouTube Studio: '+esc(where)+'. Nothing is estimated in its place.</p>';
+  }
+  function section(title, body){
+    return '<div class="card"><h3>'+esc(title)+'</h3>'+body+'</div>';
+  }
+  function tableHtml(heads, rows){
+    var h='<table><thead><tr>';
+    heads.forEach(function(x){ h+='<th>'+esc(x)+'</th>'; });
+    h+='</tr></thead><tbody>';
+    rows.forEach(function(r){
+      h+='<tr>';
+      r.forEach(function(c){ h+='<td>'+esc(c)+'</td>'; });
+      h+='</tr>';
+    });
+    return h+'</tbody></table>';
+  }
+
+  // ---------- CSV parsing (quoted fields, CRLF) ----------
+  function parseCSV(text){
+    var rows=[], cur=[''], curField='', inQ=false;
+    for(var i=0;i<text.length;i++){
+      var ch=text[i];
+      if(inQ){
+        if(ch==='"'){ if(text[i+1]==='"'){ curField+='"'; i++; } else inQ=false; }
+        else curField+=ch;
+      } else if(ch==='"'){ inQ=true; }
+      else if(ch===','){ cur.push(curField); curField=''; }
+      else if(ch==='\n'||ch==='\r'){
+        if(ch==='\r'&&text[i+1]==='\n') i++;
+        cur.push(curField); curField='';
+        rows.push(cur); cur=[''];
+      } else curField+=ch;
+    }
+    cur.push(curField);
+    if(cur.length>1||cur[0].trim()!=='') rows.push(cur);
+    return rows.filter(function(r){ return r.some(function(c){ return String(c).trim()!==''; }); });
+  }
+  function normHeader(h){
+    return String(h||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9%]/g,' ').replace(/\s+/g,' ').trim();
+  }
+  // header alias -> field. Order matters: check specific aliases first.
+  var ALIASES=[
+    ['title',['video title','title','video','video name']],
+    ['date',['publish date','published date','upload date','published','date']],
+    ['views',['views','view count','viewcount']],
+    ['watchTime',['watch time','estimated minutes watched','watch time minutes']],
+    ['subs',['subscribers gained','subs gained','subscribers','subs','subscribers gained lost']],
+    ['impressions',['impressions']],
+    ['ctr',['impressions click through rate','click through rate','ctr %','ctr']],
+    ['avd',['average view duration','avg view duration']],
+    ['pctViewed',['average percentage viewed','average % viewed','avg % viewed','percentage viewed','% viewed']],
+    ['traffic',['traffic source type','traffic source','source']],
+    ['newPct',['new viewers %','% new viewers','new viewers']],
+    ['retPct',['returning viewers %','% returning viewers','returning viewers']],
+    ['topic',['topic tag','topic','tag','category','theme']]
+  ];
+  function mapHeaders(headerRow){
+    var map={}, watchHours={};
+    headerRow.forEach(function(h, idx){
+      var nh=normHeader(h);
+      var raw=String(h||'').toLowerCase();
+      for(var i=0;i<ALIASES.length;i++){
+        var field=ALIASES[i][0], names=ALIASES[i][1];
+        if(map[field]!=null) continue;
+        for(var j=0;j<names.length;j++){
+          if(nh===names[j]||nh.indexOf(names[j])===0||names[j].indexOf(nh)===0&&nh.length>3){
+            map[field]=idx;
+            if(field==='watchTime'&&/hour/.test(raw)) watchHours[idx]=true;
+            break;
+          }
+        }
+        if(map[field]!=null) break;
+      }
+    });
+    return {map:map, watchHours:watchHours};
+  }
+
+  function analyse(text, isExample){
+    var err=document.getElementById('importError');
+    var rowErrEl=document.getElementById('rowErrors');
+    err.textContent=''; rowErrEl.innerHTML='';
+    var raw=parseCSV(text);
+    if(raw.length<2){ err.textContent='Could not find a header row and at least one data row. Paste a CSV with headers in the first row.'; return null; }
+    var head=mapHeaders(raw[0]);
+    var map=head.map;
+    if(map.title==null||map.date==null){
+      err.textContent='Missing required column(s): '+(map.title==null?'video title ':'')+(map.date==null?'publish date':'')+'. Your CSV needs at least a video title and a publish date column.';
+      return null;
+    }
+    var rows=[], errors=[];
+    for(var r=1;r<raw.length;r++){
+      var cells=raw[r];
+      var title=String(cells[map.title]||'').trim();
+      var d=parseDate(cells[map.date]);
+      var get=function(f){ return map[f]==null?null:num(cells[map[f]]); };
+      var nums=[get('views'),get('watchTime'),get('subs'),get('impressions'),get('ctr'),get('avd'),get('pctViewed')];
+      var hasNum=nums.some(function(v){ return v!=null; });
+      if(!title||!d||!hasNum){
+        var why=[];
+        if(!title) why.push('no title');
+        if(!d) why.push('unreadable publish date "'+String(cells[map.date]||'').trim()+'"');
+        if(!hasNum) why.push('no numeric values');
+        errors.push('Row '+(r+1)+': skipped — '+why.join('; ')+'.');
+        continue;
+      }
+      var wt=get('watchTime');
+      if(wt!=null&&head.watchHours[map.watchTime]) wt=wt*60;
+      var row={
+        title:title, date:d, views:get('views'), watchTime:wt, subs:get('subs'),
+        impressions:get('impressions'), ctr:get('ctr'), avd:get('avd'), pctViewed:get('pctViewed'),
+        traffic: map.traffic==null?null:String(cells[map.traffic]||'').trim(),
+        newPct: get('newPct'), retPct: get('retPct'),
+        topic: map.topic==null?null:String(cells[map.topic]||'').trim()
+      };
+      rows.push(row);
+    }
+    if(!rows.length){
+      err.textContent='No usable rows found — every data row was skipped. See the row errors below.';
+      if(errors.length) rowErrEl.innerHTML='<div class="card"><h3>Row errors</h3><ul>'+errors.slice(0,20).map(function(e){return '<li>'+esc(e)+'</li>';}).join('')+'</ul>'+(errors.length>20?'<p class="hint">…and '+(errors.length-20)+' more skipped rows.</p>':'')+'</div>';
+      return null;
+    }
+    if(errors.length){
+      rowErrEl.innerHTML='<div class="card"><h3>Row errors ('+errors.length+' skipped)</h3><ul>'+errors.slice(0,20).map(function(e){return '<li>'+esc(e)+'</li>';}).join('')+'</ul>'+(errors.length>20?'<p class="hint">…and '+(errors.length-20)+' more skipped rows.</p>':'')+'<p class="hint">Skipped rows are not counted anywhere in this audit.</p></div>';
+    }
+    var present={};
+    Object.keys(map).forEach(function(k){ present[k]=true; });
+    return {rows:rows, present:present, errors:errors, isExample:!!isExample, savedAt:new Date().toISOString()};
+  }
+
+  // ---------- audit computation ----------
+  function col(rows, f){ return rows.map(function(r){ return r[f]; }).filter(function(v){ return v!=null; }); }
+  function buildAudit(a){
+    var rows=a.rows.slice().sort(function(x,y){ return x.date-y.date; });
+    var dates=rows.map(function(r){ return r.date; });
+    var views=col(rows,'views'), wt=col(rows,'watchTime'), subs=col(rows,'subs');
+    var medViews=medianOf(views), medWt=medianOf(wt), medSubs=medianOf(subs);
+    var medCtr=medianOf(col(rows,'ctr')), medAvd=medianOf(col(rows,'avd')), medPct=medianOf(col(rows,'pctViewed'));
+    var totalViews=views.reduce(function(t,v){ return t+v; },0);
+    var totalWt=wt.reduce(function(t,v){ return t+v; },0);
+    var totalSubs=subs.reduce(function(t,v){ return t+v; },0);
+    var totalImpr=col(rows,'impressions').reduce(function(t,v){ return t+v; },0);
+    var byViews=rows.slice().sort(function(x,y){ return (y.views||0)-(x.views||0); });
+    var byWt=rows.slice().sort(function(x,y){ return (y.watchTime||0)-(x.watchTime||0); });
+    // bottom 5 by views vs median
+    var bottom=byViews.slice(-5).reverse();
+    // gaps
+    var gaps=[];
+    for(var i=1;i<dates.length;i++) gaps.push(Math.round((dates[i]-dates[i-1])/86400000));
+    var longestGap=gaps.length?Math.max.apply(null,gaps):null;
+    var medGap=medianOf(gaps);
+    // uploads per week (Mon-start) and per month
+    var perWeek={}, perMonth={};
+    rows.forEach(function(r){
+      var d=new Date(r.date); var day=(d.getDay()+6)%7; var mon=new Date(d); mon.setDate(d.getDate()-day);
+      var wk=fmtDate(mon); perWeek[wk]=(perWeek[wk]||0)+1;
+      var mo=r.date.getFullYear()+'-'+('0'+(r.date.getMonth()+1)).slice(-2); perMonth[mo]=(perMonth[mo]||0)+1;
+    });
+    // current streak: consecutive calendar weeks (Mon-start) ending at latest upload week with >=1 upload
+    var streak=0;
+    if(rows.length){
+      var last=new Date(dates[dates.length-1]); var day=(last.getDay()+6)%7; var wk=new Date(last); wk.setDate(last.getDate()-day);
+      var cur=new Date(wk);
+      while(perWeek[fmtDate(cur)]){ streak++; cur.setDate(cur.getDate()-7); }
+    }
+    // traffic
+    var traffic={};
+    rows.forEach(function(r){ if(r.traffic){ var k=r.traffic; traffic[k]=traffic[k]||{count:0,views:0}; traffic[k].count++; traffic[k].views+=r.views||0; } });
+    // new vs returning
+    var newVals=col(rows,'newPct'), retVals=col(rows,'retPct');
+    // % viewed bands
+    var bands={'Under 30%':0,'30–39%':0,'40–49%':0,'50% or more':0};
+    col(rows,'pctViewed').forEach(function(v){ if(v<30) bands['Under 30%']++; else if(v<40) bands['30–39%']++; else if(v<50) bands['40–49%']++; else bands['50% or more']++; });
+    // topics
+    var topics={}, titleWords=null;
+    if(a.present.topic){
+      rows.forEach(function(r){ if(r.topic){ var k=r.topic.toLowerCase(); if(!topics[k]) topics[k]={label:r.topic,count:0,views:[]}; topics[k].count++; if(r.views!=null) topics[k].views.push(r.views); } });
+    } else {
+      var stop={'the':1,'and':1,'for':1,'with':1,'your':1,'you':1,'how':1,'why':1,'what':1,'from':1,'that':1,'this':1,'are':1,'not':1,'but':1,'all':1,'can':1,'will':1,'its':1,'into':1,'over':1,'than':1,'then':1,'when':1,'best':1};
+      var tally={};
+      rows.forEach(function(r){
+        var words=r.title.toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/);
+        var seen={};
+        words.forEach(function(w){ if(w.length>=4&&!stop[w]&&!seen[w]){ seen[w]=1; if(!tally[w]) tally[w]={count:0,views:[]}; tally[w].count++; if(r.views!=null) tally[w].views.push(r.views); } });
+      });
+      titleWords=tally;
+    }
+    return {
+      rows:rows, dates:dates, medViews:medViews, medWt:medWt, medSubs:medSubs,
+      medCtr:medCtr, medAvd:medAvd, medPct:medPct,
+      totalViews:totalViews, totalWt:totalWt, totalSubs:totalSubs, totalImpr:totalImpr,
+      byViews:byViews, byWt:byWt, bottom:bottom, gaps:gaps, longestGap:longestGap, medGap:medGap,
+      perWeek:perWeek, perMonth:perMonth, streak:streak, traffic:traffic,
+      newMean:meanOf(newVals), retMean:meanOf(retVals), newCount:newVals.length, retCount:retVals.length,
+      bands:bands, topics:topics, titleWords:titleWords
+    };
+  }
+
+  // ---------- recommendations (each cites the metric behind it) ----------
+  function buildRecs(a, s){
+    var recs=[];
+    if(s.medCtr!=null){
+      var below=s.byViews.filter(function(r){ return r.ctr!=null&&r.ctr<s.medCtr; });
+      var lowest=s.byViews.slice().sort(function(x,y){ return (x.ctr==null?999:x.ctr)-(y.ctr==null?999:y.ctr); })[0];
+      recs.push('Median CTR is '+fmtPct(s.medCtr)+' across '+col(s.rows,'ctr').length+' videos with CTR data. '+below.length+' of those videos sit below the median'+(lowest&&lowest.ctr!=null?' — the lowest is "'+lowest.title+'" at '+fmtPct(lowest.ctr)+'"':'')+'. Review the titles and thumbnails of the below-median videos first; they earned impressions but converted fewer of them into views than your own typical video.');
+    }
+    if(s.medPct!=null){
+      var belowPct=s.rows.filter(function(r){ return r.pctViewed!=null&&r.pctViewed<s.medPct; });
+      recs.push('Median average % viewed is '+fmtPct(s.medPct)+'. '+belowPct.length+' of '+col(s.rows,'pctViewed').length+' videos are watched for less than that share of their length — check where viewers leave in Studio\u2019s retention graph for the lowest ones before changing the format.');
+    }
+    if(s.medViews!=null&&s.bottom.length){
+      var worst=s.bottom[0];
+      var ratio=worst.views/s.medViews;
+      recs.push('"'+worst.title+'" has '+fmt(worst.views)+' views, which is '+ratio.toFixed(2)+'× your median of '+fmt(s.medViews)+' — the furthest below typical in this import. Compare its topic, title and publish timing with your top videos before deciding whether the topic or the packaging is the difference.');
+    }
+    var topicList=Object.keys(s.topics).map(function(k){ return {label:s.topics[k].label,count:s.topics[k].count,med:medianOf(s.topics[k].views)}; }).filter(function(t){ return t.med!=null; }).sort(function(x,y){ return y.med-x.med; });
+    if(topicList.length>=2){
+      recs.push('By topic, "'+topicList[0].label+'" has the highest median views ('+fmt(topicList[0].med)+' across '+topicList[0].count+' video'+(topicList[0].count===1?'':'s')+') and "'+topicList[topicList.length-1].label+'" the lowest ('+fmt(topicList[topicList.length-1].med)+' across '+topicList[topicList.length-1].count+'). That gap is a reason to look at what the stronger topic does differently — it is not proof the weaker topic cannot work.');
+    }
+    if(s.longestGap!=null&&s.medGap!=null){
+      if(s.longestGap>(s.medGap*2+3)) recs.push('Your longest gap between uploads is '+s.longestGap+' days, against a typical gap of '+fmt1(s.medGap)+' days. A gap that long breaks the upload rhythm your returning viewers see — plan the next video before a gap like that opens again.');
+      else recs.push('Uploads are steady: the longest gap is '+s.longestGap+' days against a typical gap of '+fmt1(s.medGap)+' days, and the current run is '+s.streak+' consecutive week'+(s.streak===1?'':'s')+' with at least one upload. Keeping that rhythm matters more than adding extra uploads.');
+    }
+    if(s.newMean!=null&&s.retMean!=null){
+      recs.push('On average '+fmt1(s.newMean)+'% of viewers are new and '+fmt1(s.retMean)+'% are returning (averaged across '+s.newCount+' videos with audience data). If returning share is the smaller side, your videos are mostly reaching new people — a series or a follow-up video gives those new viewers a reason to come back.');
+    }
+    var tKeys=Object.keys(s.traffic);
+    if(tKeys.length){
+      var top=tKeys.map(function(k){ return {k:k,count:s.traffic[k].count,views:s.traffic[k].views}; }).sort(function(x,y){ return y.views-x.views; })[0];
+      var share=s.totalViews?Math.round(top.views/s.totalViews*100):null;
+      recs.push('"'+top.k+'" is your largest traffic source in this import: '+top.count+' video'+(top.count===1?'':'s')+' and '+fmt(top.views)+' views'+(share!=null?' ('+share+'% of the '+fmt(s.totalViews)+' total views)':'')+'. Check whether the videos it favours share a topic or format, and make more of what that source is already rewarding.');
+    }
+    if(s.medSubs!=null&&s.totalSubs!=null){
+      var topSub=s.byViews.slice().sort(function(x,y){ return (y.subs||0)-(x.subs||0); })[0];
+      if(topSub&&topSub.subs!=null) recs.push('Subscribers gained total '+fmt(s.totalSubs)+' (median '+fmt1(s.medSubs)+' per video). "'+topSub.title+'" gained the most at '+fmt(topSub.subs)+'. Look at what that video asked viewers to do — or what it delivered — that the median video did not.');
+    }
+    if(!recs.length) recs.push('Not enough numeric data was imported to build recommendations. Add a Views, Watch time or CTR column to your CSV and re-import.');
+    return recs;
+  }
+
+  // ---------- rendering ----------
+  function render(a){
+    var s=buildAudit(a);
+    var recs=buildRecs(a,s);
+    var html='';
+    if(a.isExample) html+='<p class="warn"><strong>'+esc(EXAMPLE_LABEL)+'</strong></p>';
+    var range=fmtDate(s.dates[0])+' to '+fmtDate(s.dates[s.dates.length-1]);
+    html+='<p class="hint">Audit of <strong>'+s.rows.length+' videos</strong> · Date range: <strong>'+esc(range)+'</strong> · '+(a.savedAt?'Saved/imported '+esc(a.savedAt.slice(0,10)):'')+'</p>';
+
+    // 1. Performance overview
+    var ov='<p>Date range: '+esc(range)+' ('+s.rows.length+' videos).</p>';
+    ov+=tableHtml(['Metric','Total','Median','Mean'],[
+      ['Views',fmt(s.totalViews),fmt(s.medViews),fmt(meanOf(col(s.rows,'views')))],
+      ['Watch time (minutes)',fmt(s.totalWt),fmt(s.medWt),fmt(meanOf(col(s.rows,'watchTime')))],
+      ['Subscribers gained',fmt(s.totalSubs),fmt1(s.medSubs),fmt(meanOf(col(s.rows,'subs')))]
+    ]);
+    if(!a.present.views) ov+=emptyState('Views','Analytics > Overview / Content.');
+    if(!a.present.watchTime) ov+=emptyState('Watch time (minutes)','Analytics > Overview / Content.');
+    if(!a.present.subs) ov+=emptyState('Subscribers gained','Analytics > Audience > Subscribers.');
+    html+=section('Performance overview', ov);
+
+    // 2. Top / underperforming
+    var top='';
+    if(a.present.views){
+      top+='<h3>Top 5 by views</h3>'+tableHtml(['#','Video','Views','vs median'], s.byViews.slice(0,5).map(function(r,i){ return [String(i+1), r.title, fmt(r.views), s.medViews?((r.views/s.medViews).toFixed(2)+'×'):'—']; }));
+      top+='<h3>Top 5 by watch time</h3>';
+      if(a.present.watchTime) top+=tableHtml(['#','Video','Watch time (min)','Views'], s.byWt.slice(0,5).map(function(r,i){ return [String(i+1), r.title, fmt(r.watchTime), fmt(r.views)]; }));
+      else top+=emptyState('Watch time (minutes)','Analytics > Overview / Content.');
+      top+='<h3>Underperforming — bottom 5 by views vs channel median</h3><p class="hint">Rule: ranked by views, compared with the channel median of '+fmt(s.medViews)+' views. Ratio = video views ÷ median views.</p>';
+      top+=tableHtml(['Video','Views','Ratio vs median'], s.bottom.map(function(r){ return [r.title, fmt(r.views), s.medViews?((r.views/s.medViews).toFixed(2)+'×'):'—']; }));
+    } else {
+      top+=emptyState('Views','Analytics > Overview / Content.');
+    }
+    html+=section('Top content & underperforming content', top);
+
+    // 3. Returning vs new
+    var aud='';
+    if(a.present.newPct||a.present.retPct){
+      aud+='<p>Average across videos with audience data: <strong>'+fmtPct(s.newMean)+' new</strong> vs <strong>'+fmtPct(s.retMean)+' returning</strong> viewers ('+s.newCount+' videos).</p>';
+      aud+=tableHtml(['Video','New viewers %','Returning viewers %'], s.rows.map(function(r){ return [r.title, fmtPct(r.newPct), fmtPct(r.retPct)]; }));
+    } else {
+      aud+=emptyState('New viewers % / Returning viewers %','Analytics > Audience > New vs returning viewers.');
+    }
+    html+=section('Returning vs new viewers', aud);
+
+    // 4. Traffic source
+    var tr='';
+    if(a.present.traffic){
+      var tKeys=Object.keys(s.traffic).sort(function(x,y){ return s.traffic[y].views-s.traffic[x].views; });
+      tr+=tableHtml(['Traffic source','Videos','Views','Share of total views'], tKeys.map(function(k){ return [k, String(s.traffic[k].count), fmt(s.traffic[k].views), s.totalViews?Math.round(s.traffic[k].views/s.totalViews*100)+'%':'—']; }));
+    } else {
+      tr+=emptyState('Traffic source','Analytics > Reach > Traffic source types.');
+    }
+    html+=section('Traffic source analysis', tr);
+
+    // 5. Watch-time analysis
+    var wt='';
+    if(a.present.watchTime){
+      wt+='<p>Total watch time: <strong>'+fmt(s.totalWt)+' minutes</strong> ('+fmt1(s.totalWt/60)+' hours). Median watch time per video: <strong>'+fmt(s.medWt)+' minutes</strong>.</p>';
+      if(a.present.avd) wt+='<p>Average view duration: median <strong>'+fmt(s.medAvd)+' seconds</strong> across '+col(s.rows,'avd').length+' videos (mean '+fmt(meanOf(col(s.rows,'avd')))+' seconds).</p>';
+      else wt+=emptyState('Average view duration','Analytics > Content > select a video > Overview.');
+      if(a.present.pctViewed){
+        wt+='<p>Median average % viewed: <strong>'+fmtPct(s.medPct)+'</strong>.</p>';
+        wt+=tableHtml(['Average % viewed band','Videos'], Object.keys(s.bands).map(function(b){ return [b, String(s.bands[b])]; }));
+      } else wt+=emptyState('Average % viewed','Analytics > Content > select a video > Overview.');
+    } else {
+      wt+=emptyState('Watch time (minutes)','Analytics > Overview / Content.');
+    }
+    html+=section('Watch-time analysis', wt);
+
+    // 6. Upload consistency
+    var uc='<p>Uploads in this import: <strong>'+s.rows.length+'</strong> over '+esc(range)+'.</p>';
+    uc+='<p>Longest gap between uploads: <strong>'+(s.longestGap==null?'—':s.longestGap+' days')+'</strong>. Typical (median) gap: <strong>'+(s.medGap==null?'—':fmt1(s.medGap)+' days')+'</strong>.</p>';
+    uc+='<p>Current streak: <strong>'+s.streak+' consecutive week'+(s.streak===1?'':'s')+'</strong> with at least one upload, counting back from the latest upload ('+fmtDate(s.dates[s.dates.length-1])+'). Streaks are computed from your publish dates — a week counts if it has at least one upload.</p>';
+    uc+=tableHtml(['Month','Uploads'], Object.keys(s.perMonth).sort().map(function(m){ return [m, String(s.perMonth[m])]; }));
+    html+=section('Upload consistency', uc);
+
+    // 7. Topic performance
+    var tp='';
+    if(a.present.topic){
+      var tList=Object.keys(s.topics).map(function(k){ return {label:s.topics[k].label,count:s.topics[k].count,med:medianOf(s.topics[k].views),tot:s.topics[k].views.reduce(function(t,v){return t+v;},0)}; }).sort(function(x,y){ return (y.med||0)-(x.med||0); });
+      tp+='<p>Grouped by your own topic-tag column.</p>';
+      tp+=tableHtml(['Topic','Videos','Median views','Total views'], tList.map(function(t){ return [t.label, String(t.count), fmt(t.med), fmt(t.tot)]; }));
+    } else {
+      var wList=Object.keys(s.titleWords||{}).map(function(w){ return {w:w,count:s.titleWords[w].count,med:medianOf(s.titleWords[w].views)}; }).filter(function(t){ return t.count>=2&&t.med!=null; }).sort(function(x,y){ return y.med-x.med; }).slice(0,10);
+      tp+='<p class="hint"><strong>No topic-tag column was imported</strong>, so this is a title-word tally instead: words (4+ letters) appearing in at least 2 titles, with the median views of the videos containing each word. Add a Topic column to your CSV for real topic grouping.</p>';
+      if(wList.length) tp+=tableHtml(['Word in title','Videos','Median views'], wList.map(function(t){ return [t.w, String(t.count), fmt(t.med)]; }));
+      else tp+='<p class="hint">No word appears in 2 or more titles, so no tally could be built.</p>';
+    }
+    html+=section('Topic-level performance', tp);
+
+    // 8. Recommendations
+    var rc='<ol>'+recs.map(function(r){ return '<li>'+esc(r)+'</li>'; }).join('')+'</ol><p class="hint">Every recommendation above cites the metric it comes from and compares your videos only with your own channel median. None of them is a prediction.</p>';
+    html+=section('Actionable recommendations', rc);
+
+    // impressions / CTR note
+    if(a.present.impressions||a.present.ctr){
+      var extra='<p>Total impressions: <strong>'+fmt(s.totalImpr)+'</strong>. Median CTR: <strong>'+fmtPct(s.medCtr)+'</strong> across '+col(s.rows,'ctr').length+' videos with CTR data.</p>';
+      html+=section('Impressions & CTR', extra);
+    }
+    setResult('auditWrap', html);
+    document.getElementById('savedNote').textContent=a.isExample?'Example data loaded — replace it with your own Studio export.':(audit&&audit.savedAt?'Audit ready. Use Export or Save below.':'');
+    return {summary:s, recs:recs};
+  }
+
+  // ---------- example dataset (fictional, hand-verified) ----------
+  var EXAMPLE_CSV=[
+    'Video title,Publish date,Views,Watch time (minutes),Subscribers gained,Impressions,CTR %,Average view duration,Average % viewed,Traffic source,New viewers %,Returning viewers %,Topic',
+    'How to Sharpen a Kitchen Knife,2026-08-02,18500,6200,210,120000,4.2,201,42,Browse,72,28,Knife skills',
+    '5 Pantry Staples You Actually Need,2026-08-09,9200,2800,95,64000,3.1,183,38,Search,81,19,Pantry',
+    'Cast Iron: Season It Once Keep It Forever,2026-08-16,24800,9100,340,150000,5.0,220,46,Browse,66,34,Cast iron',
+    'Why Your Rice Is Always Mushy,2026-08-23,31200,12400,410,210000,4.8,238,51,Suggested,74,26,Rice',
+    'Knife Skills: Dice an Onion in 30 Seconds,2026-08-30,15400,5100,180,98000,3.6,199,40,Search,79,21,Knife skills',
+    'The Only Bread Recipe Beginners Need,2026-09-06,42100,19800,620,310000,5.6,282,58,Browse,58,42,Bread',
+    'Meal Prep Sunday: 5 Lunches in 1 Hour,2026-09-13,11300,3900,120,76000,3.3,207,35,Suggested,83,17,Meal prep',
+    'Cast Iron vs Non-Stick: Honest Test,2026-09-20,27600,10300,380,175000,4.5,224,44,Suggested,69,31,Cast iron',
+    'How to Store Herbs So They Last Weeks,2026-09-27,7800,2100,70,52000,2.9,162,33,Search,85,15,Pantry',
+    'Sourdough Starter From Scratch,2026-10-04,38900,17600,540,260000,5.2,271,55,Browse,61,39,Bread',
+    'Rice Cooker vs Pot: Which Wins?,2026-10-11,13900,4700,150,91000,3.4,203,39,Search,77,23,Rice',
+    'Knife Care: Honing vs Sharpening,2026-10-18,16800,5900,205,110000,3.9,211,41,Browse,70,30,Knife skills'
+  ].join('\n');
+
+  // ---------- exports ----------
+  function csvCell(v){ var s=String(v==null?'':v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+  function exportCSV(){
+    if(!audit){ showToast('Analyse a CSV first.'); return; }
+    var s=buildAudit(audit);
+    var lines=[];
+    lines.push('Creator Utility Lab — Channel Audit'+(audit.isExample?' (EXAMPLE DATA — fictional channel)':''));
+    lines.push('Videos,'+s.rows.length);
+    lines.push('Date range,'+fmtDate(s.dates[0])+' to '+fmtDate(s.dates[s.dates.length-1]));
+    lines.push('Total views,'+s.totalViews);
+    lines.push('Median views,'+(s.medViews==null?'':s.medViews));
+    lines.push('Total watch time (minutes),'+s.totalWt);
+    lines.push('Median watch time (minutes),'+(s.medWt==null?'':s.medWt));
+    lines.push('Total subscribers gained,'+s.totalSubs);
+    lines.push('Median subscribers gained,'+(s.medSubs==null?'':s.medSubs));
+    lines.push('Median CTR %,'+(s.medCtr==null?'':s.medCtr));
+    lines.push('Median average view duration (seconds),'+(s.medAvd==null?'':s.medAvd));
+    lines.push('Median average % viewed,'+(s.medPct==null?'':s.medPct));
+    lines.push('Longest gap between uploads (days),'+(s.longestGap==null?'':s.longestGap));
+    lines.push('Current weekly streak,'+s.streak);
+    lines.push('');
+    lines.push('Recommendations');
+    buildRecs(audit,s).forEach(function(r,i){ lines.push((i+1)+','+csvCell(r)); });
+    lines.push('');
+    lines.push('Video title,Publish date,Views,Watch time (minutes),Subscribers gained,Impressions,CTR %,Average view duration,Average % viewed,Traffic source,New viewers %,Returning viewers %,Topic,Ratio vs median views');
+    s.rows.forEach(function(r){
+      lines.push([r.title,fmtDate(r.date),r.views==null?'':r.views,r.watchTime==null?'':r.watchTime,r.subs==null?'':r.subs,r.impressions==null?'':r.impressions,r.ctr==null?'':r.ctr,r.avd==null?'':r.avd,r.pctViewed==null?'':r.pctViewed,r.traffic||'',r.newPct==null?'':r.newPct,r.retPct==null?'':r.retPct,r.topic||'',(r.views!=null&&s.medViews)?(r.views/s.medViews).toFixed(2):''].map(csvCell).join(','));
+    });
+    downloadText('channel-audit.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+    showToast('Audit exported as CSV.');
+  }
+  function exportJSON(){
+    if(!audit){ showToast('Analyse a CSV first.'); return; }
+    var s=buildAudit(audit);
+    var out={
+      tool:'Creator Utility Lab — Channel Audit (CSV)',
+      example:!!audit.isExample,
+      videos:s.rows.length,
+      dateRange:{from:fmtDate(s.dates[0]), to:fmtDate(s.dates[s.dates.length-1])},
+      totals:{views:s.totalViews, watchTimeMinutes:s.totalWt, subscribersGained:s.totalSubs, impressions:s.totalImpr},
+      medians:{views:s.medViews, watchTimeMinutes:s.medWt, subscribersGained:s.medSubs, ctr:s.medCtr, averageViewDurationSeconds:s.medAvd, averagePctViewed:s.medPct},
+      consistency:{longestGapDays:s.longestGap, medianGapDays:s.medGap, currentWeeklyStreak:s.streak},
+      recommendations:buildRecs(audit,s),
+      videosDetail:s.rows.map(function(r){ return {title:r.title, publishDate:fmtDate(r.date), views:r.views, watchTimeMinutes:r.watchTime, subscribersGained:r.subs, impressions:r.impressions, ctr:r.ctr, averageViewDurationSeconds:r.avd, averagePctViewed:r.pctViewed, trafficSource:r.traffic, newViewersPct:r.newPct, returningViewersPct:r.retPct, topic:r.topic, ratioVsMedianViews:(r.views!=null&&s.medViews)?Math.round(r.views/s.medViews*100)/100:null}; })
+    };
+    downloadText('channel-audit.json', JSON.stringify(out,null,2), 'application/json;charset=utf-8');
+    showToast('Audit exported as JSON.');
+  }
+  function saveAudit(){
+    if(!audit){ showToast('Analyse a CSV first.'); return; }
+    try{
+      localStorage.setItem(KEY, JSON.stringify(audit, function(k,v){ if(k==='date'&&v instanceof Date) return v.toISOString(); return v; }));
+      showToast('Audit saved in this browser.');
+    }catch(e){ showToast('Could not save — browser storage is full or unavailable. Export the audit instead.'); }
+  }
+  function reviveAudit(raw){
+    try{
+      var p=JSON.parse(raw);
+      if(!p||!Array.isArray(p.rows)||!p.rows.length) return null;
+      p.rows.forEach(function(r){ r.date=new Date(r.date); });
+      return p;
+    }catch(e){ return null; }
+  }
+
+  // ---------- wiring ----------
+  function runAnalyse(text, isExample){
+    var a=analyse(text, isExample);
+    if(!a) return;
+    audit=a;
+    render(a);
+    showToast(isExample?'Example audit loaded.':'Audit ready — '+a.rows.length+' videos analysed.');
+  }
+  document.getElementById('analyseBtn').addEventListener('click', function(){
+    var text=document.getElementById('csvText').value;
+    if(!text.trim()){ document.getElementById('importError').textContent='Paste CSV text or choose a CSV file first.'; return; }
+    runAnalyse(text, false);
+  });
+  document.getElementById('exampleBtn').addEventListener('click', function(){
+    document.getElementById('csvText').value=EXAMPLE_CSV;
+    runAnalyse(EXAMPLE_CSV, true);
+  });
+  document.getElementById('clearBtn').addEventListener('click', function(){
+    document.getElementById('csvText').value='';
+    document.getElementById('csvFile').value='';
+    document.getElementById('importError').textContent='';
+    document.getElementById('rowErrors').innerHTML='';
+    audit=null;
+    setResult('auditWrap','<p class="hint">No audit loaded yet — paste or upload a CSV, or press <strong>Load example</strong> to try the tool with a clearly-labelled fictional example dataset.</p>');
+    showToast('Cleared.');
+  });
+  document.getElementById('csvFile').addEventListener('change', function(e){
+    var f=e.target.files&&e.target.files[0];
+    if(!f) return;
+    if(!/\.csv$/i.test(f.name)&&f.type!=='text/csv'){ document.getElementById('importError').textContent='Please choose a .csv file.'; return; }
+    if(f.size>5*1024*1024){ document.getElementById('importError').textContent='That file is over 5 MB — export a smaller date range from Studio and try again.'; return; }
+    var rd=new FileReader();
+    rd.onload=function(){ document.getElementById('csvText').value=String(rd.result||''); runAnalyse(String(rd.result||''), false); };
+    rd.onerror=function(){ document.getElementById('importError').textContent='Could not read that file.'; };
+    rd.readAsText(f);
+  });
+  document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+  document.getElementById('exportJsonBtn').addEventListener('click', exportJSON);
+  document.getElementById('saveBtn').addEventListener('click', saveAudit);
+  document.getElementById('clearSavedBtn').addEventListener('click', function(){
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    document.getElementById('savedNote').textContent='';
+    showToast('Saved audit cleared.');
+  });
+  // restore saved audit
+  try{
+    var saved=localStorage.getItem(KEY);
+    if(saved){
+      var revived=reviveAudit(saved);
+      if(revived){
+        audit=revived;
+        render(revived);
+        document.getElementById('savedNote').textContent='Restored a saved audit from this browser (localStorage key cul_audit). Re-import your CSV to refresh it.';
+      }
+    }
+  }catch(e){}
+})();
+</script>
+</body></html>

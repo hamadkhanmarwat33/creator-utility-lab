@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Channel Creator Workspace — Creator Utility Lab</title>
+<meta name="description" content="Manage multiple YouTube channels, calendars, projects, research and publishing records in one free workspace that saves in your browser only.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/workspace/">
+<meta property="og:title" content="Multi-Channel Creator Workspace — Creator Utility Lab">
+<meta property="og:description" content="Manage multiple YouTube channels, calendars, projects, research and publishing records in one free workspace that saves in your browser only.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/workspace/">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/" aria-current="page">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Multi-Channel Creator Workspace</nav>
+<h1>Multi-Channel Creator Workspace</h1>
+<p class="hint">Free · No sign-up · No login · Runs in your browser · Nothing you type or upload leaves your device.</p>
+
+<div class="card">
+<p class="warn"><strong>Your data lives in this browser only.</strong> It is stored in IndexedDB (with a localStorage fallback) and can be deleted by the browser — under storage pressure, after clearing site data, in private mode, or by Safari after 7 days without a visit. Export a JSON backup regularly from the Backup tab and keep the file somewhere safe. There is no account, no sync and no cloud copy.</p>
+<p id="backendNote" class="hint" aria-live="polite">Checking storage…</p>
+</div>
+
+<div class="card">
+<h2>Workspace sections</h2>
+<p>
+<button class="btn small" type="button" data-tab="channels">Channels</button>
+<button class="btn small secondary" type="button" data-tab="calendar">Calendar</button>
+<button class="btn small secondary" type="button" data-tab="projects">Projects</button>
+<button class="btn small secondary" type="button" data-tab="research">Research</button>
+<button class="btn small secondary" type="button" data-tab="competitors">Competitors</button>
+<button class="btn small secondary" type="button" data-tab="scripts">Scripts</button>
+<button class="btn small secondary" type="button" data-tab="thumbnails">Thumbnails</button>
+<button class="btn small secondary" type="button" data-tab="publishing">Publishing</button>
+<button class="btn small secondary" type="button" data-tab="status">Status</button>
+<button class="btn small secondary" type="button" data-tab="backup">Backup</button>
+</p>
+</div>
+
+<!-- ======================= CHANNELS ======================= -->
+<section id="tab-channels" aria-label="Channels">
+<div class="card">
+<h3 id="chFormTitle">Add a channel</h3>
+<input type="hidden" id="chEditId" value="">
+<label for="chName">Channel name</label>
+<input type="text" id="chName" placeholder="e.g. Football Stories" maxlength="120">
+<div class="two-col">
+<div><label for="chHandle">Handle</label><input type="text" id="chHandle" placeholder="e.g. @footballstories" maxlength="120"></div>
+<div><label for="chNiche">Niche</label><input type="text" id="chNiche" placeholder="e.g. Football history" maxlength="120"></div>
+</div>
+<label for="chSubs">Subscribers (optional — enter your own count; nothing is fetched)</label>
+<input type="number" id="chSubs" min="0" step="1" placeholder="e.g. 1250">
+<label for="chNotes">Notes</label>
+<textarea id="chNotes" placeholder="What is this channel about? What is its upload rhythm?"></textarea>
+<p><button class="btn" type="button" id="chAddBtn">Add channel</button>
+<button class="btn secondary" type="button" id="chCancelBtn" hidden>Cancel edit</button></p>
+<p class="error" id="chError" aria-live="polite"></p>
+</div>
+<div class="card">
+<h3>Your channels (<span id="chCount">0</span>)</h3>
+<p><button class="btn secondary" type="button" id="chCsvBtn">Export channels CSV</button>
+<button class="btn secondary" type="button" id="chClearBtn">Clear all channels</button></p>
+<div id="chList" aria-live="polite"></div>
+</div>
+</section>
+
+<!-- ======================= CALENDAR ======================= -->
+<section id="tab-calendar" aria-label="Content calendar" hidden>
+<div class="card">
+<h3>Month view</h3>
+<p><button class="btn secondary" type="button" id="calPrevBtn">‹ Previous month</button>
+<strong id="calMonthLabel"></strong>
+<button class="btn secondary" type="button" id="calNextBtn">Next month ›</button></p>
+<div id="calGrid" aria-live="polite"></div>
+<p class="hint">Slots with a date appear on their day. Slots without a valid date still appear in the list below.</p>
+</div>
+<div class="card">
+<h3 id="calFormTitle">Add a video slot</h3>
+<input type="hidden" id="calEditId" value="">
+<label for="calTitle">Video title / idea</label>
+<input type="text" id="calTitle" placeholder="e.g. The night Maradona warmed up" maxlength="200">
+<div class="two-col">
+<div><label for="calDate">Date</label><input type="date" id="calDate"></div>
+<div><label for="calChannel">Channel</label><select id="calChannel"></select></div>
+</div>
+<div class="two-col">
+<div><label for="calStatus">Status</label>
+<select id="calStatus">
+<option value="idea">Idea</option><option value="planned">Planned</option><option value="filmed">Filmed</option><option value="edited">Edited</option><option value="scheduled">Scheduled</option><option value="published">Published</option>
+</select></div>
+<div><label for="calNotes">Notes</label><input type="text" id="calNotes" placeholder="Optional note" maxlength="200"></div>
+</div>
+<p><button class="btn" type="button" id="calAddBtn">Add slot</button>
+<button class="btn secondary" type="button" id="calCancelBtn" hidden>Cancel edit</button></p>
+<p class="error" id="calError" aria-live="polite"></p>
+</div>
+<div class="card">
+<h3>All slots (<span id="calCount">0</span>)</h3>
+<p><button class="btn secondary" type="button" id="calCsvBtn">Export calendar CSV</button>
+<button class="btn secondary" type="button" id="calClearBtn">Clear all slots</button></p>
+<div id="calList" aria-live="polite"></div>
+</div>
+</section>
+
+<!-- ======================= PROJECTS ======================= -->
+<section id="tab-projects" aria-label="Production projects" hidden>
+<div class="card">
+<h3 id="prFormTitle">Add a project</h3>
+<input type="hidden" id="prEditId" value="">
+<label for="prTitle">Project title</label>
+<input type="text" id="prTitle" placeholder="e.g. Hillsborough — the full story" maxlength="200">
+<div class="two-col">
+<div><label for="prStage">Stage</label>
+<select id="prStage">
+<option value="idea">Idea</option><option value="script">Script</option><option value="filmed">Filmed</option><option value="edited">Edited</option><option value="published">Published</option>
+</select></div>
+<div><label for="prDue">Due date</label><input type="date" id="prDue"></div>
+</div>
+<label for="prChannel">Channel</label><select id="prChannel"></select>
+<label for="prNotes">Notes</label>
+<textarea id="prNotes" placeholder="Next step, blockers, links to keep with this project…"></textarea>
+<p><button class="btn" type="button" id="prAddBtn">Add project</button>
+<button class="btn secondary" type="button" id="prCancelBtn" hidden>Cancel edit</button></p>
+<p class="error" id="prError" aria-live="polite"></p>
+</div>
+<div class="card">
+<h3>Your projects (<span id="prCount">0</span>)</h3>
+<p><button class="btn secondary" type="button" id="prCsvBtn">Export projects CSV</button>
+<button class="btn secondary" type="button" id="prClearBtn">Clear all projects</button></p>
+<div id="prList" aria-live="polite"></div>
+</div>
+</section>
+
+<!-- ======================= RESEARCH ======================= -->
+<section id="tab-research" aria-label="Research library" hidden>
+<div class="card">
+<h3 id="rsFormTitle">Save a research item</h3>
+<input type="hidden" id="rsEditId" value="">
+<label for="rsTitle">Title</label>
+<input type="text" id="rsTitle" placeholder="e.g. BBC report on the 1989 final" maxlength="200">
+<div class="two-col">
+<div><label for="rsUrl">URL (optional)</label><input type="text" id="rsUrl" placeholder="https://…" maxlength="500"></div>
+<div><label for="rsType">Type</label>
+<select id="rsType"><option value="article">Article</option><option value="video">Video</option><option value="tool">Tool</option><option value="other">Other</option></select></div>
+</div>
+<label for="rsFolder">Folder</label>
+<input type="text" id="rsFolder" placeholder="e.g. Hillsborough / Thumbnails / Ideas" maxlength="120">
+<label for="rsNotes">Notes</label>
+<textarea id="rsNotes" placeholder="Why did you save this? Which fact or idea does it support?"></textarea>
+<p><button class="btn" type="button" id="rsAddBtn">Save research item</button>
+<button class="btn secondary" type="button" id="rsCancelBtn" hidden>Cancel edit</button></p>
+<p class="error" id="rsError" aria-live="polite"></p>
+</div>
+<div class="card">
+<h3>Research library (<span id="rsCount">0</span>)</h3>
+<p><button class="btn secondary" type="button" id="rsCsvBtn">Export research CSV</button>
+<button class="btn secondary" type="button" id="rsClearBtn">Clear all research</button></p>
+<div id="rsList" aria-live="polite"></div>
+</div>
+</section>
+
+<!-- ======================= COMPETITORS ======================= -->
+<section id="tab-competitors" aria-label="Competitor lists" hidden>
+<div class="card">
+<h3 id="cpFormTitle">Add a competitor</h3>
+<input type="hidden" id="cpEditId" value="">
+<label for="cpName">Channel / creator name</label>
+<input type="text" id="cpName" placeholder="e.g. Example Football Docs" maxlength="120">
+<div class="two-col">
+<div><label for="cpHandle">Handle</label><input type="text" id="cpHandle" placeholder="e.g. @exampledocs" maxlength="120"></div>
+<div><label for="cpNiche">Niche</label><input type="text" id="cpNiche" placeholder="e.g. Football documentaries" maxlength="120"></div>
+</div>
+<label for="cpNotes">Notes — what do they do well? What will you do differently?</label>
+<textarea id="cpNotes" placeholder="Your own observations only. No stats are fetched — add numbers yourself if you track them."></textarea>
+<p><button class="btn" type="button" id="cpAddBtn">Add competitor</button>
+<button class="btn secondary" type="button" id="cpCancelBtn" hidden>Cancel edit</button></p>
+<p class="error" id="cpError" aria-live="polite"></p>
+</div>
+<div class="card">
+<h3>Competitors you track (<span id="cpCount">0</span>)</h3>
+<p><button class="btn secondary" type="button" id="cpCsvBtn">Export competitors CSV</button>
+<button class="btn secondary" type="button" id="cpClearBtn">Clear all competitors</button></p>
+<div id="cpList" aria-live="polite"></div>
+</div>
+</section>
+
+<!-- ======================= SCRIPTS ======================= -->
+<section id="tab-scripts" aria-label="Scripts and transcripts" hidden>
+<div class="card">
+<h3 id="scFormTitle">Save a script or transcript</h3>
+<input type="hidden" id="scEditId" value="">
+<label for="scTitle">Title</label>
+<input type="text" id="scTitle" placeholder="e.g. Episode 12 — narration script" maxlength="200">
+<div class="two-col">
+<div><label for="scProject">Linked project</label><select id="scProject"></select></div>
+<div><label for="scKind">Kind</label>
+<select id="scKind"><option value="script">Script</option><option value="transcript">Transcript</option><option value="notes">Notes</option></select></div>
+</div>
+<label for="scText">Text — paste your script or transcript here</label>
+<textarea id="scText" placeholder="Paste the full text. It is stored in this browser only — keep a file backup too."></textarea>
+<p class="hint">Words: <span id="scWordCount">0</span> · At about 150 spoken words a minute, that is roughly <span id="scMinutes">0</span> minutes of narration — a rough arithmetic guide, not a prediction.</p>
+<label for="scNotes">Notes</label>
+<input type="text" id="scNotes" placeholder="Optional note" maxlength="200">
+<p><button class="btn" type="button" id="scAddBtn">Save script</button>
+<button class="btn secondary" type="button" id="scCancelBtn" hidden>Cancel edit</button></p>
+<p class="error" id="scError" aria-live="polite"></p>
+</div>
+<div class="card">
+<h3>Saved scripts &amp; transcripts (<span id="scCount">0</span>)</h3>
+<p><button class="btn secondary" type="button" id="scCsvBtn">Export scripts CSV</button>
+<button class="btn secondary" type="button" id="scClearBtn">Clear all scripts</button></p>
+<div id="scList" aria-live="polite"></div>
+<div class="result" id="scView" hidden></div>
+</div>
+</section>
+
+<!-- ======================= THUMBNAILS ======================= -->
+<section id="tab-thumbnails" aria-label="Thumbnail assets" hidden>
+<div class="card">
+<h3>Record a thumbnail asset</h3>
+<p class="hint">Thumbnail images are <strong>never uploaded</strong> and are not stored by default. This records the local file name, size and your notes so you know which file belongs to which video. Only tick the preview box if you want a small preview (under 200 KB) saved in this browser — it still never leaves your device.</p>
+<label for="thFile">Thumbnail image file (from your device)</label>
+<input type="file" id="thFile" accept="image/*">
+<label for="thProject">Linked project</label><select id="thProject"></select>
+<label for="thNotes">Notes</label>
+<input type="text" id="thNotes" placeholder="e.g. Final version, red background, 3-word hook" maxlength="200">
+<p><label><input type="checkbox" id="thPreviewOpt"> Also store a small preview in this browser (only if the file is under 200 KB)</label></p>
+<p><button class="btn" type="button" id="thAddBtn">Record thumbnail asset</button></p>
+<p class="error" id="thError" aria-live="polite"></p>
+</div>
+<div class="card">
+<h3>Thumbnail assets (<span id="thCount">0</span>)</h3>
+<p><button class="btn secondary" type="button" id="thCsvBtn">Export thumbnails CSV</button>
+<button class="btn secondary" type="button" id="thClearBtn">Clear all thumbnail records</button></p>
+<div id="thList" aria-live="polite"></div>
+</div>
+</section>
+
+<!-- ======================= PUBLISHING ======================= -->
+<section id="tab-publishing" aria-label="Publishing records" hidden>
+<div class="card">
+<h3 id="pbFormTitle">Add a publishing record</h3>
+<input type="hidden" id="pbEditId" value="">
+<label for="pbTitle">Video title</label>
+<input type="text" id="pbTitle" placeholder="e.g. The night Maradona warmed up" maxlength="200">
+<div class="two-col">
+<div><label for="pbChannel">Channel</label><select id="pbChannel"></select></div>
+<div><label for="pbDate">Publish date</label><input type="date" id="pbDate"></div>
+</div>
+<label for="pbUrl">Video URL (optional)</label>
+<input type="text" id="pbUrl" placeholder="https://www.youtube.com/watch?v=…" maxlength="500">
+<div class="two-col">
+<div><label for="pbStatus">Status</label>
+<select id="pbStatus"><option value="draft">Draft</option><option value="scheduled">Scheduled</option><option value="published">Published</option></select></div>
+<div><label for="pbNotes">Notes</label><input type="text" id="pbNotes" placeholder="Optional note" maxlength="200"></div>
+</div>
+<p><button class="btn" type="button" id="pbAddBtn">Add publishing record</button>
+<button class="btn secondary" type="button" id="pbCancelBtn" hidden>Cancel edit</button></p>
+<p class="error" id="pbError" aria-live="polite"></p>
+</div>
+<div class="card">
+<h3>Publishing records (<span id="pbCount">0</span>)</h3>
+<p><button class="btn secondary" type="button" id="pbCsvBtn">Export publishing CSV</button>
+<button class="btn secondary" type="button" id="pbClearBtn">Clear all publishing records</button></p>
+<div id="pbList" aria-live="polite"></div>
+</div>
+</section>
+
+<!-- ======================= STATUS ======================= -->
+<section id="tab-status" aria-label="Project status tracking" hidden>
+<div class="card">
+<h3>Workspace status</h3>
+<div id="stSummary" aria-live="polite"><p>Loading…</p></div>
+</div>
+<div class="card">
+<h3>Due soon (next 7 days)</h3>
+<div id="stUpcoming" aria-live="polite"></div>
+</div>
+<div class="card">
+<h3>Browser storage</h3>
+<div id="stStorage" aria-live="polite"><p>Checking…</p></div>
+<p><button class="btn secondary" type="button" id="stPersistBtn">Ask browser to keep this data (persistent storage)</button></p>
+<p class="hint">Persistent storage only reduces the chance of eviction — it is not a backup. Export a JSON backup from the Backup tab.</p>
+</div>
+</section>
+
+<!-- ======================= BACKUP ======================= -->
+<section id="tab-backup" aria-label="Backup and restore" hidden>
+<div class="card">
+<h3>Export a backup (JSON)</h3>
+<p>Downloads one JSON file with <strong>everything</strong> in this workspace — all sections, in one file. Keep it somewhere safe (your computer, a drive, email it to yourself). That file is your only copy if the browser deletes this data.</p>
+<p><button class="btn" type="button" id="bkExportBtn">Download full backup (JSON)</button></p>
+</div>
+<div class="card">
+<h3>Restore from a backup (JSON)</h3>
+<p>Pick a backup file you exported from this workspace. It is checked first: unknown sections and invalid rows are listed and dropped, and nothing is overwritten until you confirm.</p>
+<label for="bkImportFile">Backup JSON file</label>
+<input type="file" id="bkImportFile" accept=".json,application/json">
+<div class="result" id="bkImportMsg" hidden></div>
+<p><button class="btn" type="button" id="bkRestoreBtn" hidden>Replace all workspace data with this backup</button>
+<button class="btn secondary" type="button" id="bkCancelImportBtn" hidden>Cancel restore</button></p>
+</div>
+<div class="card">
+<h3>Export one section (CSV)</h3>
+<p>CSV files open in Google Sheets or Excel. Scripts export as title/project/kind/word-count — the full text stays in the JSON backup only.</p>
+<div id="bkCsvList"></div>
+</div>
+<div class="card">
+<h3>Delete everything</h3>
+<p>This erases all workspace data from this browser. Export a JSON backup first if you want to keep anything.</p>
+<p><button class="btn secondary" type="button" id="bkWipeBtn">Delete all workspace data</button></p>
+</div>
+</section>
+
+<h2>What it does</h2>
+<p>One place to organise a multi-channel YouTube workflow without an account: your channels, a month-view content calendar, production projects with a stage and due date, a research library with folders, competitor lists, saved scripts and transcripts, thumbnail file records, publishing records, a status overview and a full JSON backup/restore. Everything is typed or pasted by you (or imported from your own files) — nothing is fetched from YouTube and nothing predicts views, ranking or earnings.</p>
+
+<h2>Who needs it</h2>
+<p>Creators running two or more channels, or one channel with a lot of moving parts, who currently keep plans scattered across notes apps and spreadsheets and want a single free workspace that works offline in the browser.</p>
+
+<h2>How to use</h2>
+<ol>
+<li><strong>Channels first:</strong> add each channel you run. Channel names then appear as choices in the Calendar, Projects, Scripts, Thumbnails and Publishing tabs.</li>
+<li><strong>Plan:</strong> add video slots to the Calendar (month view) and track each video as a Project through idea → script → filmed → edited → published.</li>
+<li><strong>Research &amp; write:</strong> save sources in the Research library, keep notes on competitors, and paste scripts and transcripts in the Scripts tab (word count and a rough spoken-minutes guide are shown).</li>
+<li><strong>Publish &amp; track:</strong> record each publish in Publishing, check the Status tab for what is due in the next 7 days, and record which local thumbnail file belongs to which video.</li>
+<li><strong>Back up:</strong> download a JSON backup from the Backup tab after every work session. If this browser ever loses the data, restore that file.</li>
+</ol>
+
+<h2>Example</h2>
+<p>A creator with two channels — “Football Stories” and “Matchday Shorts” — adds both under Channels, plans three videos on the Calendar for December, moves the first one through the project stages, pastes its narration script (about 600 words, roughly 4 minutes spoken), records the thumbnail file name used, and logs the publish date and video URL in Publishing. At the end of the week they download one JSON backup containing all of it.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>One browser, one device.</strong> There is no account, no sync and no cloud copy. Moving to another device means exporting the JSON backup here and importing it there.</li>
+<li><strong>Storage is evictable.</strong> Browsers can delete this data under storage pressure, when site data is cleared, in private mode, or (Safari) after 7 days without a visit. The JSON backup is the only safe copy.</li>
+<li><strong>No live data.</strong> Subscriber counts, views and video stats are numbers you type yourself. Nothing is fetched from YouTube, and nothing here is a rank, score or prediction.</li>
+<li><strong>Thumbnail files are not stored</strong> (only their names, sizes and notes) unless you explicitly opt into a small under-200 KB preview. Keep the actual image files on your computer.</li>
+<li><strong>Calendar is a month grid of your own slots</strong> — it does not publish, schedule or remind you. There are no notifications on a static site.</li>
+<li><strong>CSV export of scripts omits the full text</strong> (title, project, kind, word count only). The JSON backup includes the full text.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>Where is my workspace saved?</h3>
+<p>In this browser only — IndexedDB first, localStorage as a fallback (keys start with <code>cul_ws_</code>). Nothing is sent to any server. The page header tells you which storage is actually in use.</p>
+<h3>What happens if the browser deletes my data?</h3>
+<p>The workspace opens empty, with the same “No … yet” messages you saw the first time. Restore the JSON backup from the Backup tab to get everything back — that is why the page asks you to export one regularly.</p>
+<h3>Can I move my workspace to another device?</h3>
+<p>Yes: download the JSON backup on this device, move the file (email, drive, USB), then use Restore on the other device. Per-section CSV exports are for spreadsheets, not for a full restore.</p>
+<h3>Why are subscriber counts typed by hand?</h3>
+<p>Fetching live channel stats needs a YouTube API key and a server to keep it secret, which a free static site cannot do safely. You type the numbers you already know from YouTube Studio.</p>
+<h3>Are my thumbnail images uploaded anywhere?</h3>
+<p>No. By default only the file name, size and your notes are recorded. A small preview is stored only if you tick the box and the file is under 200 KB — and even then it stays in your browser.</p>
+
+<h2>Related tools</h2>
+<p><a href="../tools/content-planner.html">30-Day Content Planner</a> · <a href="../tools/upload-checklist.html">Upload Checklist</a> · <a href="../tools/description-builder.html">Description Builder</a> · <a href="../tools/chapter-formatter.html">Chapter Formatter</a> · <a href="../tools/thumbnail-preview.html">Thumbnail Preview</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
+<script>
+(function(){
+  'use strict';
+  if (typeof CULStore === 'undefined') { document.getElementById('backendNote').textContent = 'Storage library failed to load — the workspace cannot save data. Reload the page.'; return; }
+
+  var data = {};
+  var curMonth = CULStore.todayISO().slice(0, 7);
+  var pendingImport = null;
+
+  var TABS = ['channels','calendar','projects','research','competitors','scripts','thumbnails','publishing','status','backup'];
+
+  /* Per-section form configuration. Element ids are prefix + Capitalised
+   * field name (e.g. channels prefix "ch" -> chName, chHandle). */
+  var CFG = {
+    channels:    { prefix:'ch', fields:['name','handle','niche','subs','notes'], addLabel:'Add channel',    formTitle:'Add a channel',    editTitle:'Edit channel',    empty:'No channels yet — add one below.', sort:function(a,b){return (a.name||'').localeCompare(b.name||'');} },
+    calendar:    { prefix:'cal', fields:['title','date','channel','status','notes'], addLabel:'Add slot',  formTitle:'Add a video slot', editTitle:'Edit slot',       empty:'No video slots yet — add one below.', sort:function(a,b){return (a.date||'9999')<(b.date||'9999')?-1:1;} },
+    projects:    { prefix:'pr', fields:['title','stage','due','channel','notes'], addLabel:'Add project',   formTitle:'Add a project',    editTitle:'Edit project',    empty:'No projects yet — add one below.', sort:function(a,b){return (a.due||'9999')<(b.due||'9999')?-1:1;} },
+    research:    { prefix:'rs', fields:['title','url','type','folder','notes'], addLabel:'Save research item', formTitle:'Save a research item', editTitle:'Edit research item', empty:'No research saved yet — save an item below.', sort:function(a,b){return ((a.folder||'')+(a.title||'')).localeCompare((b.folder||'')+(b.title||''));} },
+    competitors: { prefix:'cp', fields:['name','handle','niche','notes'], addLabel:'Add competitor',  formTitle:'Add a competitor', editTitle:'Edit competitor', empty:'No competitors tracked yet — add one below.', sort:function(a,b){return (a.name||'').localeCompare(b.name||'');} },
+    scripts:     { prefix:'sc', fields:['title','project','kind','text','notes'], addLabel:'Save script', formTitle:'Save a script or transcript', editTitle:'Edit script', empty:'No scripts or transcripts saved yet — paste one below.', sort:function(a,b){return (a.title||'').localeCompare(b.title||'');} },
+    publishing:  { prefix:'pb', fields:['title','channel','date','url','status','notes'], addLabel:'Add publishing record', formTitle:'Add a publishing record', editTitle:'Edit publishing record', empty:'No publishing records yet — add one below.', sort:function(a,b){return (a.date||'')<(b.date||'')?1:-1;} }
+  };
+
+  function $(id){ return document.getElementById(id); }
+  function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+  function fieldId(section, field){ return CFG[section].prefix + cap(field); }
+  function fmtNum(n){ return (n === '' || n === undefined || n === null) ? '—' : Number(n).toLocaleString('en-GB'); }
+  function cellVal(section, row, key){
+    var v = row[key];
+    if (v === undefined || v === null || v === '') return '—';
+    if (key === 'subs' || key === 'size') return fmtNum(v);
+    if (key === 'words') return String(CULStore.wordCount(row.text || ''));
+    if (key === 'date' || key === 'due') return CULStore.formatDate(v);
+    if (key === 'url') return '<span data-link></span>'; /* anchor built via DOM below — never as an href string in innerHTML */
+    return esc(v);
+  }
+
+  /* ---------- persistence ---------- */
+  function save(name){ return CULStore.saveSection(name, data[name] || []); }
+
+  /* ---------- generic table rendering (all values escaped) ---------- */
+  function renderSection(name){
+    var cfg = CFG[name];
+    var rows = (data[name] || []).slice().sort(cfg.sort);
+    var listEl = $(cfg.prefix + 'List');
+    var countEl = $(cfg.prefix + 'Count');
+    if (countEl) countEl.textContent = rows.length;
+    if (!rows.length) {
+      listEl.innerHTML = '<p>' + esc(cfg.empty) + '</p>';
+      return;
+    }
+    var cols = CULStore.SECTIONS[name].columns;
+    var html = '<table><thead><tr>';
+    cols.forEach(function(c){ html += '<th>' + esc(c.label) + '</th>'; });
+    html += '<th>Actions</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      html += '<tr>';
+      cols.forEach(function(c){ html += '<td>' + cellVal(name, r, c.key) + '</td>'; });
+      html += '<td>';
+      if (name === 'scripts') html += '<button class="btn small secondary" type="button" data-view="' + esc(r.id) + '">View</button> ';
+      html += '<button class="btn small secondary" type="button" data-edit="' + esc(r.id) + '">Edit</button> ';
+      html += '<button class="btn small secondary" type="button" data-del="' + esc(r.id) + '">Delete</button></td></tr>';
+    });
+    html += '</tbody></table>';
+    listEl.innerHTML = html;
+    /* URL cells: build anchors via the DOM (http/https only, validated on save) — never as href strings. */
+    listEl.querySelectorAll('[data-link]').forEach(function(span, i){
+      var r = rows[i], v = r && r.url;
+      if (v && /^https?:\/\//i.test(v)) {
+        var a = document.createElement('a');
+        a.href = v; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Link';
+        span.replaceWith(a);
+      } else { span.textContent = v ? 'Invalid URL' : '—'; }
+    });
+    listEl.querySelectorAll('[data-edit]').forEach(function(b){
+      b.addEventListener('click', function(){ startEdit(name, b.getAttribute('data-edit')); });
+    });
+    listEl.querySelectorAll('[data-del]').forEach(function(b){
+      b.addEventListener('click', function(){
+        if (!window.confirm('Delete this item? This cannot be undone — export a backup first if you need it.')) return;
+        data[name] = (data[name] || []).filter(function(r){ return r.id !== b.getAttribute('data-del'); });
+        save(name).then(function(){ renderAll(); showToast('Deleted.'); });
+      });
+    });
+    listEl.querySelectorAll('[data-view]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var r = (data.scripts || []).find(function(x){ return x.id === b.getAttribute('data-view'); });
+        if (!r) return;
+        var view = $('scView');
+        view.hidden = false;
+        view.textContent = r.title + ' (' + (r.kind || 'script') + ', ' + CULStore.wordCount(r.text || '') + ' words)\n\n' + (r.text || '');
+        view.scrollIntoView();
+      });
+    });
+  }
+
+  /* ---------- thumbnails (custom: file-based, name-only by default) ---------- */
+  function renderThumbnails(){
+    var rows = (data.thumbnails || []).slice().sort(function(a,b){ return (a.name||'').localeCompare(b.name||''); });
+    $('thCount').textContent = rows.length;
+    var listEl = $('thList');
+    if (!rows.length) { listEl.innerHTML = '<p>No thumbnail assets recorded yet — pick a file above to record one.</p>'; return; }
+    var html = '<table><thead><tr><th>File name</th><th>Size</th><th>Project</th><th>Preview</th><th>Notes</th><th>Actions</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      html += '<tr><td>' + esc(r.name) + '</td><td>' + fmtNum(r.size) + ' bytes</td><td>' + esc(r.project || '—') + '</td><td>' + (r.preview ? 'Saved (small preview)' : 'Name only') + '</td><td>' + esc(r.notes || '—') + '</td><td><button class="btn small secondary" type="button" data-del="' + esc(r.id) + '">Delete</button></td></tr>';
+    });
+    html += '</tbody></table>';
+    listEl.innerHTML = html;
+    listEl.querySelectorAll('[data-del]').forEach(function(b){
+      b.addEventListener('click', function(){
+        if (!window.confirm('Delete this thumbnail record? The image file on your computer is not affected.')) return;
+        data.thumbnails = data.thumbnails.filter(function(r){ return r.id !== b.getAttribute('data-del'); });
+        save('thumbnails').then(function(){ renderAll(); showToast('Thumbnail record deleted.'); });
+      });
+    });
+    /* Previews (user-opted-in data URLs only) are added as <img> elements
+     * with the src set as a property — never through innerHTML. */
+    rows.forEach(function(r){
+      if (!r.preview) return;
+      var img = document.createElement('img');
+      img.alt = 'Preview of ' + r.name;
+      img.src = r.preview;
+      img.width = 160;
+      var p = document.createElement('p');
+      p.textContent = r.name + ' — preview:';
+      p.appendChild(document.createElement('br'));
+      p.appendChild(img);
+      listEl.appendChild(p);
+    });
+  }
+
+  /* ---------- calendar month grid ---------- */
+  var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function renderCalendarGrid(){
+    var parts = curMonth.split('-');
+    var year = parseInt(parts[0], 10), month = parseInt(parts[1], 10) - 1;
+    $('calMonthLabel').textContent = MONTH_NAMES[month] + ' ' + year;
+    var first = new Date(year, month, 1);
+    var daysInMonth = new Date(year, month + 1, 0).getDate();
+    var slots = (data.calendar || []).filter(function(r){ return (r.date || '').slice(0, 7) === curMonth; });
+    var html = '<table><thead><tr><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead><tbody><tr>';
+    var dow = first.getDay();
+    var d;
+    for (d = 0; d < dow; d++) html += '<td></td>';
+    for (d = 1; d <= daysInMonth; d++) {
+      if ((dow + d - 1) % 7 === 0 && d !== 1) html += '</tr><tr>';
+      var iso = curMonth + '-' + (d < 10 ? '0' : '') + d;
+      var daySlots = slots.filter(function(r){ return r.date === iso; });
+      html += '<td><strong>' + d + '</strong>';
+      daySlots.forEach(function(s){ html += '<br>' + esc(s.title) + ' (' + esc(s.status || 'idea') + ')'; });
+      html += '</td>';
+    }
+    var trailing = (dow + daysInMonth) % 7;
+    if (trailing !== 0) { for (d = trailing; d < 7; d++) html += '<td></td>'; }
+    html += '</tr></tbody></table>';
+    $('calGrid').innerHTML = html;
+  }
+
+  /* ---------- status tab ---------- */
+  function renderStatus(){
+    var counts = CULStore.SECTION_NAMES.map(function(n){
+      return { name: CULStore.SECTIONS[n].label, count: (data[n] || []).length };
+    });
+    var stages = {};
+    (data.projects || []).forEach(function(p){ stages[p.stage || 'idea'] = (stages[p.stage || 'idea'] || 0) + 1; });
+    var published = (data.publishing || []).filter(function(r){ return r.status === 'published'; }).length;
+    var totalWords = (data.scripts || []).reduce(function(a, r){ return a + CULStore.wordCount(r.text || ''); }, 0);
+    var html = '<table><thead><tr><th>Section</th><th>Items</th></tr></thead><tbody>';
+    counts.forEach(function(c){ html += '<tr><td>' + esc(c.name) + '</td><td>' + c.count + '</td></tr>'; });
+    html += '</tbody></table>';
+    html += '<p>Projects by stage: ' + ['idea','script','filmed','edited','published'].map(function(s){ return esc(s) + ' ' + (stages[s] || 0); }).join(' · ') + '</p>';
+    html += '<p>Published videos recorded: ' + published + ' · Total script/transcript words saved: ' + totalWords.toLocaleString('en-GB') + '</p>';
+    $('stSummary').innerHTML = html;
+
+    var upcoming = [];
+    (data.calendar || []).forEach(function(r){
+      var n = CULStore.daysUntil(r.date);
+      if (n !== null && n >= 0 && n <= 7) upcoming.push({ date: r.date, label: 'Calendar: ' + r.title + ' (' + (r.status || 'idea') + ')' });
+    });
+    (data.projects || []).forEach(function(r){
+      var n = CULStore.daysUntil(r.due);
+      if (n !== null && n >= 0 && n <= 7) upcoming.push({ date: r.due, label: 'Project due: ' + r.title + ' (' + (r.stage || 'idea') + ')' });
+    });
+    upcoming.sort(function(a, b){ return a.date < b.date ? -1 : 1; });
+    if (!upcoming.length) { $('stUpcoming').innerHTML = '<p>Nothing due in the next 7 days.</p>'; }
+    else {
+      var u = '<ul>';
+      upcoming.forEach(function(x){ u += '<li>' + esc(CULStore.formatDate(x.date)) + ' — ' + esc(x.label) + '</li>'; });
+      $('stUpcoming').innerHTML = u + '</ul>';
+    }
+    CULStore.storageEstimate().then(function(e){
+      if (!e) { $('stStorage').innerHTML = '<p>Storage estimate is not available in this browser.</p>'; return; }
+      var mb = function(bytes){ return (bytes / 1048576).toFixed(1) + ' MB'; };
+      $('stStorage').innerHTML = '<p>Using ' + esc(mb(e.usage)) + ' of about ' + esc(mb(e.quota)) + ' available (' + esc(String(e.percent)) + '%). ' +
+        'This is the whole browser origin quota, shared with other sites’ data — not a workspace limit. Persistent storage: ' + (e.persistent ? 'on' : 'off') + '.</p>';
+    });
+  }
+
+  /* ---------- channel / project selects ---------- */
+  function fillSelect(el, items, placeholder){
+    var current = el.value;
+    el.innerHTML = '';
+    var opt0 = document.createElement('option');
+    opt0.value = '';
+    opt0.textContent = placeholder;
+    el.appendChild(opt0);
+    items.forEach(function(name){
+      var o = document.createElement('option');
+      o.value = name; o.textContent = name;
+      el.appendChild(o);
+    });
+    if (current && items.indexOf(current) !== -1) el.value = current;
+  }
+  function fillSelects(){
+    var channels = (data.channels || []).map(function(c){ return c.name; }).filter(Boolean);
+    var projects = (data.projects || []).map(function(p){ return p.title; }).filter(Boolean);
+    fillSelect($('calChannel'), channels, 'No channel — add one in the Channels tab');
+    fillSelect($('prChannel'), channels, 'No channel — add one in the Channels tab');
+    fillSelect($('pbChannel'), channels, 'No channel — add one in the Channels tab');
+    fillSelect($('scProject'), projects, 'No project yet');
+    fillSelect($('thProject'), projects, 'No project yet');
+  }
+
+  function renderAll(){
+    Object.keys(CFG).forEach(renderSection);
+    renderThumbnails();
+    renderCalendarGrid();
+    renderStatus();
+    fillSelects();
+  }
+
+  /* ---------- generic add/edit forms ---------- */
+  function readForm(name){
+    var cfg = CFG[name];
+    var item = {};
+    cfg.fields.forEach(function(f){
+      var el = $(fieldId(name, f));
+      var v = el ? el.value : '';
+      if (f === 'subs') item[f] = v.trim() === '' ? '' : Number(v);
+      else item[f] = typeof v === 'string' ? v.trim() : v;
+    });
+    return item;
+  }
+  function fillForm(name, item){
+    CFG[name].fields.forEach(function(f){
+      var el = $(fieldId(name, f));
+      if (el) el.value = item[f] === undefined || item[f] === null ? '' : item[f];
+    });
+  }
+  function resetForm(name){
+    var cfg = CFG[name];
+    $(cfg.prefix + 'EditId').value = '';
+    CFG[name].fields.forEach(function(f){
+      var el = $(fieldId(name, f));
+      if (!el) return;
+      if (el.tagName === 'SELECT') el.selectedIndex = 0;
+      else el.value = '';
+    });
+    $(cfg.prefix + 'Error').textContent = '';
+    $(cfg.prefix + 'FormTitle').textContent = cfg.formTitle;
+    $(cfg.prefix + 'AddBtn').textContent = cfg.addLabel;
+    $(cfg.prefix + 'CancelBtn').hidden = true;
+    if (name === 'scripts') updateScriptCount();
+  }
+  function startEdit(name, id){
+    var cfg = CFG[name];
+    var item = (data[name] || []).find(function(r){ return r.id === id; });
+    if (!item) return;
+    fillForm(name, item);
+    $(cfg.prefix + 'EditId').value = id;
+    $(cfg.prefix + 'FormTitle').textContent = cfg.editTitle;
+    $(cfg.prefix + 'AddBtn').textContent = 'Save changes';
+    $(cfg.prefix + 'CancelBtn').hidden = false;
+    $(fieldId(name, cfg.fields[0])).focus();
+    if (name === 'scripts') updateScriptCount();
+    showTab(name === 'calendar' ? 'calendar' : name);
+  }
+  Object.keys(CFG).forEach(function(name){
+    var cfg = CFG[name];
+    $(cfg.prefix + 'AddBtn').addEventListener('click', function(){
+      var item = readForm(name);
+      var errEl = $(cfg.prefix + 'Error');
+      var editId = $(cfg.prefix + 'EditId').value;
+      var problems;
+      if (editId) {
+        var existing = (data[name] || []).find(function(r){ return r.id === editId; });
+        if (!existing) { errEl.textContent = 'That item no longer exists.'; return; }
+        var merged = {};
+        Object.keys(existing).forEach(function(k){ merged[k] = existing[k]; });
+        Object.keys(item).forEach(function(k){ merged[k] = item[k]; });
+        problems = CULStore.validateItem(name, merged);
+        if (problems.length) { errEl.textContent = problems.join(' '); return; }
+        Object.keys(item).forEach(function(k){ existing[k] = item[k]; });
+        existing.updatedAt = new Date().toISOString();
+        save(name).then(function(){ resetForm(name); renderAll(); showToast('Saved.'); });
+      } else {
+        item.id = CULStore.newId(name.slice(0, 2));
+        item.createdAt = new Date().toISOString();
+        problems = CULStore.validateItem(name, item);
+        if (problems.length) { errEl.textContent = problems.join(' '); return; }
+        data[name] = data[name] || [];
+        data[name].push(item);
+        save(name).then(function(){ resetForm(name); renderAll(); showToast('Added.'); });
+      }
+    });
+    $(cfg.prefix + 'CancelBtn').addEventListener('click', function(){ resetForm(name); });
+    $(cfg.prefix + 'CsvBtn').addEventListener('click', function(){
+      if (!(data[name] || []).length) { showToast('Nothing to export — add an item first.'); return; }
+      downloadText(name + '.csv', CULStore.exportCSV(name, data[name]), 'text/csv;charset=utf-8');
+    });
+    $(cfg.prefix + 'ClearBtn').addEventListener('click', function(){
+      if (!(data[name] || []).length) { showToast('This section is already empty.'); return; }
+      if (!window.confirm('Clear all ' + (data[name] || []).length + ' items in ' + CULStore.SECTIONS[name].label + '? Export a backup first if you want to keep them.')) return;
+      data[name] = [];
+      save(name).then(function(){ resetForm(name); renderAll(); showToast('Section cleared.'); });
+    });
+  });
+
+  /* ---------- scripts: live word count ---------- */
+  function updateScriptCount(){
+    var words = CULStore.wordCount($('scText').value);
+    $('scWordCount').textContent = words.toLocaleString('en-GB');
+    $('scMinutes').textContent = (words / 150).toFixed(1);
+  }
+  $('scText').addEventListener('input', updateScriptCount);
+
+  /* ---------- thumbnails: file input ---------- */
+  $('thAddBtn').addEventListener('click', function(){
+    var errEl = $('thError');
+    errEl.textContent = '';
+    var file = $('thFile').files && $('thFile').files[0];
+    if (!file) { errEl.textContent = 'Pick a thumbnail image file first.'; return; }
+    if (file.type.indexOf('image/') !== 0) { errEl.textContent = 'That file is not an image.'; return; }
+    var wantPreview = $('thPreviewOpt').checked;
+    if (wantPreview && file.size > 200 * 1024) {
+      errEl.textContent = 'Preview storage is only for files under 200 KB (this one is ' + Math.round(file.size / 1024) + ' KB). Untick the preview box to record the file name only.';
+      return;
+    }
+    var record = {
+      id: CULStore.newId('th'), name: file.name, size: file.size,
+      project: $('thProject').value, notes: $('thNotes').value.trim(),
+      createdAt: new Date().toISOString()
+    };
+    function finish(rec){
+      var problems = CULStore.validateItem('thumbnails', rec);
+      if (problems.length) { errEl.textContent = problems.join(' '); return; }
+      data.thumbnails = data.thumbnails || [];
+      data.thumbnails.push(rec);
+      save('thumbnails').then(function(){
+        $('thFile').value = ''; $('thNotes').value = ''; $('thPreviewOpt').checked = false;
+        renderAll(); showToast('Thumbnail asset recorded.');
+      });
+    }
+    if (wantPreview) {
+      var reader = new FileReader();
+      reader.onload = function(){ record.preview = String(reader.result); finish(record); };
+      reader.onerror = function(){ errEl.textContent = 'Could not read the file — the name was not recorded.'; };
+      reader.readAsDataURL(file);
+    } else { finish(record); }
+  });
+  $('thCsvBtn').addEventListener('click', function(){
+    if (!(data.thumbnails || []).length) { showToast('Nothing to export — record a thumbnail first.'); return; }
+    downloadText('thumbnails.csv', CULStore.exportCSV('thumbnails', data.thumbnails), 'text/csv;charset=utf-8');
+  });
+  $('thClearBtn').addEventListener('click', function(){
+    if (!(data.thumbnails || []).length) { showToast('Thumbnail records are already empty.'); return; }
+    if (!window.confirm('Clear all thumbnail records? The image files on your computer are not affected.')) return;
+    data.thumbnails = [];
+    save('thumbnails').then(function(){ renderAll(); showToast('Thumbnail records cleared.'); });
+  });
+
+  /* ---------- calendar month navigation ---------- */
+  function shiftMonth(delta){
+    var parts = curMonth.split('-');
+    var d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1 + delta, 1);
+    curMonth = d.getFullYear() + '-' + (d.getMonth() + 1 < 10 ? '0' : '') + (d.getMonth() + 1);
+    renderCalendarGrid();
+  }
+  $('calPrevBtn').addEventListener('click', function(){ shiftMonth(-1); });
+  $('calNextBtn').addEventListener('click', function(){ shiftMonth(1); });
+
+  /* ---------- tabs ---------- */
+  function showTab(name){
+    TABS.forEach(function(t){
+      var sec = $('tab-' + t);
+      if (sec) sec.hidden = (t !== name);
+    });
+    document.querySelectorAll('[data-tab]').forEach(function(b){
+      var active = b.getAttribute('data-tab') === name;
+      b.classList.toggle('btn', active);
+      b.classList.toggle('secondary', !active);
+      b.classList.toggle('small', true);
+    });
+    try { CULStore.saveSettings({ activeTab: name }); } catch (e) { /* tab memory is non-essential */ }
+    if (name === 'status') renderStatus();
+  }
+  document.querySelectorAll('[data-tab]').forEach(function(b){
+    b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); });
+  });
+
+  /* ---------- backup & restore ---------- */
+  $('bkExportBtn').addEventListener('click', function(){
+    CULStore.exportJSON().then(function(text){
+      downloadText('creator-utility-lab-workspace-backup-' + CULStore.todayISO() + '.json', text, 'application/json;charset=utf-8');
+      showToast('Backup downloaded — keep the file somewhere safe.');
+    });
+  });
+  var bkCsvList = $('bkCsvList');
+  CULStore.SECTION_NAMES.forEach(function(name){
+    var b = document.createElement('button');
+    b.className = 'btn small secondary';
+    b.type = 'button';
+    b.textContent = 'Export ' + CULStore.SECTIONS[name].label + ' CSV';
+    b.addEventListener('click', function(){
+      if (!(data[name] || []).length) { showToast('Nothing to export in ' + CULStore.SECTIONS[name].label + '.'); return; }
+      downloadText(name + '.csv', CULStore.exportCSV(name, data[name]), 'text/csv;charset=utf-8');
+    });
+    bkCsvList.appendChild(b);
+    bkCsvList.appendChild(document.createTextNode(' '));
+  });
+  $('bkImportFile').addEventListener('change', function(){
+    var file = $('bkImportFile').files && $('bkImportFile').files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      CULStore.importJSON(String(reader.result)).then(function(result){
+        pendingImport = result.data;
+        var lines = ['Backup file checked.'];
+        CULStore.SECTION_NAMES.forEach(function(n){
+          lines.push(CULStore.SECTIONS[n].label + ': ' + (result.data[n] || []).length + ' items');
+        });
+        if (result.errors.length) {
+          lines.push('');
+          lines.push('Warnings — these rows were dropped:');
+          result.errors.forEach(function(e){ lines.push('• ' + e); });
+        }
+        lines.push('');
+        lines.push('Press “Replace all workspace data with this backup” to overwrite everything currently in this browser. Nothing has been changed yet.');
+        var msg = $('bkImportMsg');
+        msg.hidden = false;
+        msg.textContent = lines.join('\n');
+        $('bkRestoreBtn').hidden = false;
+        $('bkCancelImportBtn').hidden = false;
+      }).catch(function(e){
+        pendingImport = null;
+        var msg = $('bkImportMsg');
+        msg.hidden = false;
+        msg.textContent = 'Could not read this backup: ' + e.message + ' Nothing has been changed.';
+        $('bkRestoreBtn').hidden = true;
+        $('bkCancelImportBtn').hidden = false;
+      });
+    };
+    reader.onerror = function(){
+      var msg = $('bkImportMsg');
+      msg.hidden = false;
+      msg.textContent = 'Could not read the file. Nothing has been changed.';
+    };
+    reader.readAsText(file);
+  });
+  $('bkRestoreBtn').addEventListener('click', function(){
+    if (!pendingImport) return;
+    var total = CULStore.SECTION_NAMES.reduce(function(a, n){ return a + (pendingImport[n] || []).length; }, 0);
+    if (!window.confirm('Replace ALL workspace data in this browser with this backup (' + total + ' items)? Your current data will be lost unless you exported a backup first.')) return;
+    CULStore.saveAll(pendingImport).then(function(){
+      return CULStore.getAll();
+    }).then(function(all){
+      data = all;
+      pendingImport = null;
+      $('bkImportFile').value = '';
+      $('bkImportMsg').hidden = true;
+      $('bkRestoreBtn').hidden = true;
+      $('bkCancelImportBtn').hidden = true;
+      Object.keys(CFG).forEach(resetForm);
+      renderAll();
+      showToast('Workspace restored from backup.');
+    });
+  });
+  $('bkCancelImportBtn').addEventListener('click', function(){
+    pendingImport = null;
+    $('bkImportFile').value = '';
+    $('bkImportMsg').hidden = true;
+    $('bkRestoreBtn').hidden = true;
+    $('bkCancelImportBtn').hidden = true;
+  });
+  $('bkWipeBtn').addEventListener('click', function(){
+    var total = CULStore.SECTION_NAMES.reduce(function(a, n){ return a + ((data[n] || []).length); }, 0);
+    if (!total) { showToast('The workspace is already empty.'); return; }
+    if (!window.confirm('Delete ALL ' + total + ' items from this browser? Export a JSON backup first if you want to keep anything.')) return;
+    var empty = {};
+    CULStore.SECTION_NAMES.forEach(function(n){ empty[n] = []; });
+    CULStore.saveAll(empty).then(function(){
+      data = empty;
+      Object.keys(CFG).forEach(resetForm);
+      renderAll();
+      showToast('All workspace data deleted.');
+    });
+  });
+  $('stPersistBtn').addEventListener('click', function(){
+    CULStore.requestPersistence().then(function(ok){
+      showToast(ok ? 'Browser will try to keep this data.' : 'Browser did not grant persistent storage — keep exporting backups.');
+      renderStatus();
+    });
+  });
+
+  /* ---------- init ---------- */
+  CULStore.init().then(function(backend){
+    var note = $('backendNote');
+    if (backend === 'indexeddb') note.textContent = 'Storage in use: IndexedDB (large capacity). Still evictable — export a backup regularly.';
+    else if (backend === 'localstorage') note.textContent = 'Storage in use: localStorage fallback (IndexedDB unavailable — about 5 MB limit). Export a backup regularly.';
+    else note.textContent = 'Warning: no browser storage is available — data will last only until you leave this page. Export a backup before closing.';
+    return CULStore.getAll();
+  }).then(function(all){
+    data = all;
+    CULStore.SECTION_NAMES.forEach(function(n){ if (!Array.isArray(data[n])) data[n] = []; });
+    var settings = {};
+    try { settings = CULStore.getSettings() || {}; } catch (e) { settings = {}; }
+    renderAll();
+    showTab(settings.activeTab && TABS.indexOf(settings.activeTab) !== -1 ? settings.activeTab : 'channels');
+  }).catch(function(){
+    $('backendNote').textContent = 'Could not load saved workspace data. Try reloading the page.';
+  });
+})();
+</script>
+</body></html>

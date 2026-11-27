@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content Strategy Simulator — Creator Utility Lab</title>
+<meta name="description" content="Compare YouTube content strategies from your own past video numbers and stated assumptions. Arithmetic on your averages — no forecasts, free, in your browser.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/strategy/content-simulator.html">
+<meta property="og:title" content="Content Strategy Simulator — Creator Utility Lab">
+<meta property="og:description" content="Compare YouTube content strategies from your own past video numbers and stated assumptions. Arithmetic on your averages — no forecasts, free, in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/strategy/content-simulator.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/" aria-current="page">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Content Strategy Simulator</nav>
+<h1>Content Strategy Simulator</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+
+<h2>What it does</h2>
+<p>Compares content strategies — evergreen, trending, educational, series-based, Shorts vs long-form, and publishing frequency — using <strong>your own past numbers</strong> and <strong>assumptions you state and can edit</strong>. Every result is simple arithmetic on your past averages: <code>total views = your average views per video × videos per month</code>. That is a calculation about the past, <strong>not a forecast</strong> of what a future video will get. This tool never promises future views, subscribers, rankings or revenue.</p>
+<p><strong>Correlation is not causation.</strong> If your series videos averaged more views than your trending videos, that does not prove series <em>cause</em> more views — the topics, titles, timing and audience may all differ. Treat every comparison as a question to test, not an answer.</p>
+
+<h2>Who needs it</h2>
+<p>Creators deciding where their limited production hours should go next month: more evergreen videos, a series, more Shorts, or simply publishing more often — judged against what their own channel has actually done, not against another channel's numbers.</p>
+
+<h2>How to use</h2>
+<ol>
+<li><strong>Add your data</strong> — either paste a CSV of your past videos (columns: title, type, publish date, views, watch time) or enter your channel averages manually. Without your data the tool shows an empty state, never invented projections.</li>
+<li><strong>Set your assumptions</strong> — hours to produce one long-form video, hours for one Short, and how many videos per week each scenario publishes. Edit the views-decay note if your videos are of very different ages.</li>
+<li>Press <strong>Compare strategies</strong>. Read the assumptions printed beside every result — the numbers mean nothing without them.</li>
+</ol>
+
+<div class="card">
+<h3>Step 1 — Your past videos (CSV)</h3>
+<p class="hint">Paste a CSV with a header row. Accepted columns: <code>title</code>, <code>type</code> (Evergreen, Educational, Trending, Series, Shorts), <code>publish date</code>, <code>views</code>, <code>watch time</code> (minutes). Any subset works — missing columns are simply not used. Or upload the same file instead of pasting.</p>
+<label for="csvInput">Paste your CSV here</label>
+<textarea id="csvInput" rows="8" placeholder="Title,Type,Publish date,Views,Watch time (minutes)&#10;How to frame a photo,Evergreen,2026-09-01,12000,3600"></textarea>
+<label for="csvFile">Or upload a CSV file</label>
+<input type="file" id="csvFile" accept=".csv,text/csv">
+<p>
+<button class="btn secondary" type="button" id="loadCsvBtn">Use pasted CSV</button>
+<button class="btn secondary" type="button" id="exampleBtn">Load example</button>
+<button class="btn secondary" type="button" id="clearDataBtn">Clear data</button>
+</p>
+<p class="error" id="csvError" aria-live="polite"></p>
+<div id="dataSummary" aria-live="polite"><p class="hint">No data loaded yet — paste a CSV, upload a file, load the example, or enter averages manually below.</p></div>
+</div>
+
+<div class="card">
+<h3>Step 1b — Or enter channel averages manually</h3>
+<p class="hint">Use this if you do not have a CSV. These averages are used for any strategy type with no CSV data. If you load a CSV, its per-type averages replace the matching manual values.</p>
+<div class="two-col">
+<div><label for="manualAvgLong">Average views per long-form video</label><input type="number" id="manualAvgLong" min="0" step="1" placeholder="e.g. 10000"></div>
+<div><label for="manualAvgShort">Average views per Short</label><input type="number" id="manualAvgShort" min="0" step="1" placeholder="e.g. 30000"></div>
+</div>
+<label for="manualAvgWatch">Average watch time per video (minutes, optional)</label>
+<input type="number" id="manualAvgWatch" min="0" step="1" placeholder="e.g. 2500">
+</div>
+
+<div class="card">
+<h3>Step 2 — Assumptions (shown with every result)</h3>
+<div class="two-col">
+<div><label for="hoursLong">Hours to produce one long-form video</label><input type="number" id="hoursLong" min="0" step="0.5" value="6"></div>
+<div><label for="hoursShort">Hours to produce one Short</label><input type="number" id="hoursShort" min="0" step="0.5" value="1.5"></div>
+</div>
+<label for="frequency">Publishing frequency for the strategy comparison</label>
+<select id="frequency">
+<option value="1">1 video per week</option>
+<option value="2" selected>2 videos per week</option>
+<option value="3">3 videos per week</option>
+<option value="5">5 videos per week</option>
+</select>
+<label for="decayNote">Views-decay note (your own words — printed with the results)</label>
+<textarea id="decayNote" rows="3">Past views are lifetime totals. Older videos have had more time to collect views than newer ones, so these averages mix videos of different ages. Averages also hide big differences between individual videos.</textarea>
+<p class="hint">One month is counted as 4 weeks in every calculation below, so 1 video per week = 4 videos per month, 2 per week = 8, 3 per week = 12, and 5 per week = 20.</p>
+<p>
+<button class="btn" type="button" id="compareBtn">Compare strategies</button>
+<button class="btn secondary" type="button" id="exportBtn">Export scenarios as CSV</button>
+</p>
+</div>
+
+<div class="card">
+<h3>Scenario comparison</h3>
+<div id="results" aria-live="polite">
+<p class="hint"><strong>Empty state — no scenarios yet.</strong> This tool cannot compare strategies without your numbers, so it shows nothing rather than inventing projections. Paste your CSV, upload a file, load the example, or enter averages manually, then press <strong>Compare strategies</strong>.</p>
+</div>
+</div>
+
+<div class="card">
+<h3>Frequency comparison</h3>
+<p class="hint">The same strategy at 1, 2, 3 and 5 videos per week — same averages, same hours per video, only the count changes. This shows the workload trade-off, not a promise that more uploads mean more views per video.</p>
+<label for="freqStrategy">Strategy to compare across frequencies</label>
+<select id="freqStrategy">
+<option value="Evergreen">Evergreen</option>
+<option value="Educational">Educational</option>
+<option value="Trending">Trending</option>
+<option value="Series">Series-based</option>
+<option value="Shorts">Shorts</option>
+</select>
+<div id="freqResults" aria-live="polite"><p class="hint">Run <strong>Compare strategies</strong> first — the frequency table uses the same data and assumptions.</p></div>
+</div>
+
+<h2>Example</h2>
+<p>Press <strong>Load example</strong>. The example dataset is <strong>fictional, labelled as an example</strong>, and you should replace it with your own numbers before making any decision. It contains 12 videos: 4 Evergreen (12,000 / 9,000 / 15,000 / 6,000 views — average <strong>10,500</strong>), 2 Educational (8,000 / 10,000 — average <strong>9,000</strong>), 2 Trending (20,000 / 4,000 — average <strong>12,000</strong>), 2 Series (14,000 / 16,000 — average <strong>15,000</strong>) and 2 Shorts (50,000 / 30,000 — average <strong>40,000</strong>). At 2 videos per week (8 per month) and 6 hours per long-form video, the Series scenario is 8 videos, 48 hours, 15,000 × 8 = <strong>120,000 total views</strong> (arithmetic on the past average — not a forecast). The Shorts scenario is 8 videos, 12 hours (1.5 hours each), 40,000 × 8 = <strong>320,000 total views</strong>. Shorts look cheaper per view here only because this fictional channel's Shorts averaged more views and took less time to make — your channel's numbers may say the opposite.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>Not a forecast.</strong> Multiplying a past average by a future upload count assumes the future behaves like the past. It will not, exactly. YouTube's recommendations, your audience, and the topics you choose all change.</li>
+<li><strong>Views decay and age.</strong> Lifetime view totals favour older videos. A type whose videos are mostly old will look better than a type whose videos are mostly new, even if the new type is actually performing better in its first 30 days. Compare videos of similar age where you can.</li>
+<li><strong>Averages hide spread.</strong> The Trending average above (12,000) comes from one 20,000-view video and one 4,000-view video. The average describes neither video well. Check the per-video list, not just the average.</li>
+<li><strong>Correlation is not causation.</strong> A type with higher average views may simply have had better topics, better timing, or more promotion. The simulator cannot tell you <em>why</em> a type did well.</li>
+<li><strong>No subscriber, ranking or revenue numbers.</strong> The tool works only with the views and watch time you supply. It cannot estimate subscribers gained, search position, or earnings.</li>
+<li><strong>No live data.</strong> Nothing is fetched from YouTube. You supply the numbers yourself; the tool only does the arithmetic.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>Why is the results area empty when I first open the page?</h3>
+<p>Because the tool has no data about your channel. Showing a ready-made projection would be inventing numbers about a channel it has never seen. Load the example to see how it works, then replace it with your own data.</p>
+<h3>What counts as a "type"?</h3>
+<p>Whatever you put in the <code>type</code> column. The five built-in scenarios are Evergreen, Educational, Trending, Series and Shorts. Other type values are listed in the per-type averages table so you can see them, but they do not get their own scenario row.</p>
+<h3>Why is a month counted as 4 weeks?</h3>
+<p>To keep the arithmetic checkable by hand: 1 video per week = 4 per month. A real calendar month has about 4.33 weeks, so these monthly totals are slightly understated — the assumption is printed with every result so you can adjust for it.</p>
+<h3>Can I compare a mix, like 1 long-form + 3 Shorts per week?</h3>
+<p>Not in one row yet — each scenario row is a single strategy at one frequency. Compare the two rows side by side and add their videos, hours and total views yourself; both rows use the same stated assumptions.</p>
+<h3>Does more uploads per week mean more total views?</h3>
+<p>In this arithmetic, yes — more videos × the same average = a bigger total. In reality, more uploads can lower the average per video (less time per video, audience fatigue, weaker topics). The simulator does not model that. Treat the frequency table as a workload comparison, not a prediction.</p>
+
+<h2>Related tools</h2>
+<p><a href="../tools/outlier-ratio-calculator.html">Outlier Ratio Calculator</a> · <a href="../tools/content-planner.html">30-Day Content Planner</a> · <a href="../tools/duration-script-calculator.html">Duration Calculator</a> · <a href="../analytics/performance-diagnosis.html">Video Performance Diagnosis</a> · <a href="../tools/upload-checklist.html">Upload Checklist</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var EXAMPLE=[
+    'Title,Type,Publish date,Views,Watch time (minutes)',
+    'How to frame a photo,Evergreen,2026-09-01,12000,3600',
+    'Best budget tripod,Evergreen,2026-09-08,9000,2700',
+    'Golden hour explained,Evergreen,2026-09-15,15000,4500',
+    'Lens cleaning mistakes,Evergreen,2026-09-22,6000,1800',
+    'Exposure triangle basics,Educational,2026-09-05,8000,3200',
+    'Rule of thirds tutorial,Educational,2026-09-12,10000,4000',
+    'Camera news this week,Trending,2026-09-03,20000,3000',
+    'Viral photo challenge,Trending,2026-09-10,4000,600',
+    'My photo journey part 1,Series,2026-09-02,14000,5600',
+    'My photo journey part 2,Series,2026-09-09,16000,6400',
+    'Quick tip: leading lines,Shorts,2026-09-04,50000,833',
+    'Quick tip: framing,Shorts,2026-09-11,30000,500'
+  ].join('\n');
+  var STRATEGIES=[
+    {key:'Evergreen',label:'Evergreen',format:'Long-form'},
+    {key:'Educational',label:'Educational',format:'Long-form'},
+    {key:'Trending',label:'Trending',format:'Long-form'},
+    {key:'Series',label:'Series-based',format:'Long-form'},
+    {key:'Shorts',label:'Shorts',format:'Shorts'}
+  ];
+  var data=null; // {videos:[{title,type,date,views,watch}], source:'csv'|'manual'|'example', label}
+  var lastScenarios=null; // rows for CSV export
+  var lastAssumptions='';
+
+  function fmt(n){return Math.round(n).toLocaleString('en-US');}
+  function fmt1(n){return (Math.round(n*10)/10).toLocaleString('en-US');}
+
+  function parseCsv(text){
+    var rows=[],row=[],cur='',inQ=false;
+    for(var i=0;i<text.length;i++){
+      var c=text[i];
+      if(inQ){
+        if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else{inQ=false;}}
+        else{cur+=c;}
+      }else if(c==='"'){inQ=true;}
+      else if(c===','){row.push(cur);cur='';}
+      else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cur);cur='';if(row.length>1||row[0].trim()!=='')rows.push(row);row=[];}
+      else{cur+=c;}
+    }
+    if(cur!==''||row.length){row.push(cur);rows.push(row);}
+    return rows.filter(function(r){return r.some(function(x){return String(x).trim()!=='';});});
+  }
+  function normHeader(h){return String(h||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+  function num(v){
+    if(v==null)return null;
+    var s=String(v).trim().replace(/,/g,'').replace(/%/g,'');
+    if(s==='')return null;
+    var n=Number(s);
+    return isFinite(n)?n:null;
+  }
+  function normType(t){
+    var s=String(t||'').trim().toLowerCase();
+    if(!s)return 'Untyped';
+    if(s==='short'||s==='shorts'||s==='shorts video')return 'Shorts';
+    if(s==='evergreen')return 'Evergreen';
+    if(s==='educational'||s==='education'||s==='how-to'||s==='howto'||s==='tutorial')return 'Educational';
+    if(s==='trending'||s==='trend'||s==='news')return 'Trending';
+    if(s==='series'||s==='series-based'||s==='seriesbased'||s==='part'||s==='episode')return 'Series';
+    return String(t).trim();
+  }
+
+  function loadCsvText(text,sourceLabel){
+    var err=document.getElementById('csvError');err.textContent='';
+    var rows=parseCsv(text);
+    if(rows.length<2){err.textContent='The CSV needs a header row and at least one video row.';return false;}
+    var headers=rows[0].map(normHeader);
+    function col(names){for(var i=0;i<names.length;i++){var j=headers.indexOf(names[i]);if(j>=0)return j;}return -1;}
+    var cTitle=col(['title','videotitle','video','name']);
+    var cType=col(['type','format','videotype','category']);
+    var cDate=col(['publishdate','date','publisheddate','uploaddate']);
+    var cViews=col(['views','viewcount']);
+    var cWatch=col(['watchtime','watchtimeminutes','watchtimemin','watchtimehours']);
+    if(cViews<0){err.textContent='No "views" column found. The CSV needs at least a views column (plus title and type if you want per-type averages).';return false;}
+    var videos=[],skipped=0;
+    for(var r=1;r<rows.length;r++){
+      var v=num(rows[r][cViews]);
+      if(v===null||v<0){skipped++;continue;}
+      var w=cWatch>=0?num(rows[r][cWatch]):null;
+      if(w!==null&&cWatch>=0&&headers[cWatch]==='watchtimehours')w=w*60;
+      videos.push({
+        title:cTitle>=0?String(rows[r][cTitle]||'').trim():'(untitled)',
+        type:cType>=0?normType(rows[r][cType]):'Untyped',
+        date:cDate>=0?String(rows[r][cDate]||'').trim():'',
+        views:v,
+        watch:(w!==null&&w>=0)?w:null
+      });
+    }
+    if(!videos.length){err.textContent='No usable video rows found — every row was missing a valid views number.';return false;}
+    data={videos:videos,source:sourceLabel};
+    renderDataSummary(skipped);
+    showToast('Loaded '+videos.length+' video'+(videos.length===1?'':'s')+'.');
+    return true;
+  }
+
+  function typeStats(){
+    var map={};
+    data.videos.forEach(function(v){
+      var s=map[v.type]||(map[v.type]={count:0,views:0,watch:0,watchN:0});
+      s.count++;s.views+=v.views;
+      if(v.watch!==null){s.watch+=v.watch;s.watchN++;}
+    });
+    Object.keys(map).forEach(function(k){
+      var s=map[k];
+      s.avgViews=s.views/s.count;
+      s.avgWatch=s.watchN?s.watch/s.watchN:null;
+    });
+    return map;
+  }
+
+  function renderDataSummary(skipped){
+    var el=document.getElementById('dataSummary');
+    if(!data){el.innerHTML='<p class="hint">No data loaded yet — paste a CSV, upload a file, load the example, or enter averages manually below.</p>';return;}
+    var stats=typeStats();
+    var totalViews=data.videos.reduce(function(a,v){return a+v.views;},0);
+    var html='<p><strong>'+esc(String(data.videos.length))+' videos loaded</strong> ('+esc(data.source)+'). Total views: '+esc(fmt(totalViews))+'. Overall average views per video: '+esc(fmt1(totalViews/data.videos.length))+'.'+(skipped?' '+esc(String(skipped))+' row(s) skipped (no valid views number).':'')+'</p>';
+    html+='<table><thead><tr><th>Type</th><th>Videos</th><th>Average views</th><th>Average watch time (min)</th></tr></thead><tbody>';
+    Object.keys(stats).sort().forEach(function(k){
+      var s=stats[k];
+      html+='<tr><td>'+esc(k)+'</td><td>'+esc(String(s.count))+'</td><td>'+esc(fmt(s.avgViews))+'</td><td>'+(s.avgWatch===null?'—':esc(fmt(s.avgWatch)))+'</td></tr>';
+    });
+    html+='</tbody></table>';
+    html+='<p class="hint">Check these averages against your own records before using them — a wrong average here makes every scenario wrong in the same way.</p>';
+    el.innerHTML=html;
+  }
+
+  function manualAvg(isShort){
+    var v=parseFloat(document.getElementById(isShort?'manualAvgShort':'manualAvgLong').value);
+    return (isFinite(v)&&v>=0)?v:null;
+  }
+
+  function avgFor(key){
+    var stats=data? typeStats():{};
+    if(stats[key])return {avg:stats[key].avgViews,from:'your CSV ('+stats[key].count+' video'+(stats[key].count===1?'':'s')+')'};
+    var m=manualAvg(key==='Shorts');
+    if(m!==null)return {avg:m,from:'your manual average'};
+    return null;
+  }
+
+  function readAssumptions(){
+    var hl=parseFloat(document.getElementById('hoursLong').value);
+    var hs=parseFloat(document.getElementById('hoursShort').value);
+    var freq=parseInt(document.getElementById('frequency').value,10);
+    return {
+      hoursLong:(isFinite(hl)&&hl>=0)?hl:null,
+      hoursShort:(isFinite(hs)&&hs>=0)?hs:null,
+      freq:freq,
+      decay:document.getElementById('decayNote').value.trim()
+    };
+  }
+
+  function compare(){
+    var a=readAssumptions();
+    var out=document.getElementById('results');
+    var freqOut=document.getElementById('freqResults');
+    if(a.hoursLong===null){out.innerHTML='<p class="error">Enter the hours to produce one long-form video (0 or more).</p>';return;}
+    if(a.hoursShort===null){out.innerHTML='<p class="error">Enter the hours to produce one Short (0 or more).</p>';return;}
+    var hasData=!!data;
+    var hasManual=manualAvg(false)!==null||manualAvg(true)!==null;
+    if(!hasData&&!hasManual){
+      out.innerHTML='<p class="hint"><strong>Empty state — no scenarios yet.</strong> This tool cannot compare strategies without your numbers, so it shows nothing rather than inventing projections. Paste your CSV, upload a file, load the example, or enter averages manually, then press <strong>Compare strategies</strong>.</p>';
+      freqOut.innerHTML='<p class="hint">Run <strong>Compare strategies</strong> first — the frequency table uses the same data and assumptions.</p>';
+      return;
+    }
+    var vidsPerMonth=a.freq*4;
+    lastAssumptions='Assumptions: '+a.freq+' video(s) per week = '+vidsPerMonth+' videos per month (1 month = 4 weeks). Hours per video: long-form '+a.hoursLong+', Short '+a.hoursShort+'. Averages: see the "Average from" column. '+(a.decay||'');
+    var html='<p><strong>'+esc(lastAssumptions)+'</strong></p>';
+    html+='<p class="hint">Total views = average views per video × videos per month. This is arithmetic on your past averages, <strong>not a forecast</strong> of future views. Views per production hour = total views ÷ hours per month.</p>';
+    html+='<table><thead><tr><th>Strategy</th><th>Format</th><th>Average views / video</th><th>Average from</th><th>Videos / month</th><th>Hours / month</th><th>Total views (arithmetic)</th><th>Views / production hour</th></tr></thead><tbody>';
+    lastScenarios=[];
+    STRATEGIES.forEach(function(st){
+      var got=avgFor(st.key);
+      var hoursPer=st.format==='Shorts'?a.hoursShort:a.hoursLong;
+      var hoursMonth=vidsPerMonth*hoursPer;
+      if(!got){
+        html+='<tr><td>'+esc(st.label)+'</td><td>'+esc(st.format)+'</td><td colspan="6"><span class="warn">No data for this type.</span> Add videos of this type to your CSV, or enter a manual average, to see this scenario.</td></tr>';
+        lastScenarios.push({strategy:st.label,format:st.format,avg:'',from:'no data',videos:vidsPerMonth,hours:hoursMonth,total:'',perHour:''});
+        return;
+      }
+      var total=got.avg*vidsPerMonth;
+      var perHour=hoursMonth>0?total/hoursMonth:null;
+      html+='<tr><td>'+esc(st.label)+'</td><td>'+esc(st.format)+'</td><td>'+esc(fmt(got.avg))+'</td><td>'+esc(got.from)+'</td><td>'+esc(String(vidsPerMonth))+'</td><td>'+esc(fmt(hoursMonth))+'</td><td>'+esc(fmt(total))+'</td><td>'+(perHour===null?'— (0 hours)':esc(fmt(perHour)))+'</td></tr>';
+      lastScenarios.push({strategy:st.label,format:st.format,avg:Math.round(got.avg),from:got.from,videos:vidsPerMonth,hours:hoursMonth,total:Math.round(total),perHour:perHour===null?'':Math.round(perHour)});
+    });
+    html+='</tbody></table>';
+    html+='<p class="hint"><strong>Correlation is not causation.</strong> A higher average for one strategy does not prove that strategy causes more views. Topics, titles, timing and audience differences may explain the gap. Use the table to decide what to test next, not what will happen.</p>';
+    out.innerHTML=html;
+    renderFreq(a);
+    showToast('Scenarios compared.');
+  }
+
+  function renderFreq(a){
+    var key=document.getElementById('freqStrategy').value;
+    var st=null;
+    STRATEGIES.forEach(function(s){if(s.key===key)st=s;});
+    var freqOut=document.getElementById('freqResults');
+    var got=avgFor(st.key);
+    if(!got){
+      freqOut.innerHTML='<p class="warn">No data for '+esc(st.label)+' — add videos of this type to your CSV or enter a manual average, then press <strong>Compare strategies</strong> again.</p>';
+      return;
+    }
+    var hoursPer=st.format==='Shorts'?a.hoursShort:a.hoursLong;
+    var html='<p><strong>'+esc(lastAssumptions)+'</strong></p>';
+    html+='<table><thead><tr><th>Videos / week</th><th>Videos / month</th><th>Hours / month</th><th>Total views (arithmetic)</th><th>Views / production hour</th></tr></thead><tbody>';
+    [1,2,3,5].forEach(function(f){
+      var vpm=f*4, hm=vpm*hoursPer, total=got.avg*vpm;
+      html+='<tr><td>'+esc(String(f))+'</td><td>'+esc(String(vpm))+'</td><td>'+esc(fmt(hm))+'</td><td>'+esc(fmt(total))+'</td><td>'+(hm>0?esc(fmt(total/hm)):'—')+'</td></tr>';
+    });
+    html+='</tbody></table>';
+    html+='<p class="hint">Average views per video used: '+esc(fmt(got.avg))+' ('+esc(got.from)+'). More uploads raise the arithmetic total only if the average per video holds — in practice it often does not. This table compares workload, not future performance.</p>';
+    freqOut.innerHTML=html;
+  }
+
+  document.getElementById('loadCsvBtn').addEventListener('click',function(){
+    var t=document.getElementById('csvInput').value;
+    if(!t.trim()){document.getElementById('csvError').textContent='Paste a CSV first, or upload a file.';return;}
+    loadCsvText(t,'your pasted CSV');
+  });
+  document.getElementById('csvFile').addEventListener('change',function(){
+    var f=this.files&&this.files[0];
+    if(!f)return;
+    if(f.size>10*1024*1024){document.getElementById('csvError').textContent='That file is over 10 MB. Export a smaller CSV from YouTube Studio and try again.';return;}
+    var reader=new FileReader();
+    reader.onload=function(){document.getElementById('csvInput').value=String(reader.result||'');loadCsvText(String(reader.result||''),'your uploaded file ('+f.name+')');};
+    reader.onerror=function(){document.getElementById('csvError').textContent='Could not read that file. Try pasting the CSV instead.';};
+    reader.readAsText(f);
+  });
+  document.getElementById('exampleBtn').addEventListener('click',function(){
+    document.getElementById('csvInput').value=EXAMPLE;
+    loadCsvText(EXAMPLE,'EXAMPLE dataset (fictional — replace with your own numbers)');
+    compare();
+  });
+  document.getElementById('clearDataBtn').addEventListener('click',function(){
+    data=null;lastScenarios=null;
+    document.getElementById('csvInput').value='';
+    document.getElementById('csvFile').value='';
+    document.getElementById('csvError').textContent='';
+    renderDataSummary(0);
+    document.getElementById('results').innerHTML='<p class="hint"><strong>Empty state — no scenarios yet.</strong> This tool cannot compare strategies without your numbers, so it shows nothing rather than inventing projections. Paste your CSV, upload a file, load the example, or enter averages manually, then press <strong>Compare strategies</strong>.</p>';
+    document.getElementById('freqResults').innerHTML='<p class="hint">Run <strong>Compare strategies</strong> first — the frequency table uses the same data and assumptions.</p>';
+    showToast('Data cleared.');
+  });
+  document.getElementById('compareBtn').addEventListener('click',compare);
+  document.getElementById('freqStrategy').addEventListener('change',function(){
+    if(lastScenarios){var a=readAssumptions();if(a.hoursLong!==null&&a.hoursShort!==null)renderFreq(a);}
+  });
+  document.getElementById('exportBtn').addEventListener('click',function(){
+    if(!lastScenarios){showToast('Nothing to export — compare strategies first.');return;}
+    var lines=['Strategy,Format,Average views per video,Average from,Videos per month,Hours per month,Total views (arithmetic on past averages),Views per production hour,Assumptions'];
+    lastScenarios.forEach(function(r){
+      lines.push('"'+r.strategy.replace(/"/g,'""')+'","'+r.format+'",'+r.avg+',"'+String(r.from).replace(/"/g,'""')+'",'+r.videos+','+r.hours+','+r.total+','+r.perHour+',"'+lastAssumptions.replace(/"/g,'""')+'"');
+    });
+    lines.push('');
+    lines.push('"Note: totals are arithmetic on past averages, not a forecast of future views, subscribers, rankings or revenue. Correlation is not causation."');
+    downloadText('content-strategy-scenarios.csv',lines.join('\n'),'text/csv;charset=utf-8');
+  });
+})();
+</script>
+</body></html>

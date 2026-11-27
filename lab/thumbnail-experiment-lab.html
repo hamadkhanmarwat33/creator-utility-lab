@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thumbnail Experiment Lab — Creator Utility Lab</title>
+<meta name="description" content="Compare up to 3 YouTube thumbnail concepts side by side, measure readability, log CTR and watch time, and prepare a YouTube Studio Test & Compare experiment.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/lab/thumbnail-experiment-lab.html">
+<meta property="og:title" content="Thumbnail Experiment Lab — Creator Utility Lab">
+<meta property="og:description" content="Compare up to 3 YouTube thumbnail concepts side by side, measure readability, log CTR and watch time, and prepare a YouTube Studio Test & Compare experiment.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/lab/thumbnail-experiment-lab.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/" aria-current="page">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Thumbnail Experiment Lab</nav>
+<h1>Thumbnail Experiment Lab</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+
+<h2>What it does</h2>
+<p>Prepare and keep a journal for a thumbnail experiment. Upload up to three thumbnail concepts, pair each with a title, see them at the 168px mobile-feed and 360px desktop sizes on dark and light backgrounds, and read measurements of each one (brightness, estimated text-area contrast, colourfulness). Then, when you run the real test in YouTube Studio, log the impressions, clicks and watch time per concept here and compare the numbers side by side.</p>
+<p><strong>This lab does not test thumbnails itself and cannot predict a winner.</strong> The real test happens in YouTube Studio's free <a href="https://support.google.com/youtube/answer/12461133">Test &amp; Compare</a>, which shows up to three thumbnails/titles to real viewers and picks a winner by watch-time share over up to two weeks. This page is the preparation and journal for that test: it helps you shortlist concepts worth testing and keeps your results in one place.</p>
+<p><strong>Your images never leave your device.</strong> They are read locally in your browser and never uploaded to any server — there is no server to upload them to.</p>
+
+<h2>Who needs it</h2>
+<p>Creators who make two or three thumbnail versions for the same video and want to decide, with measurements and real numbers, which one to put into Studio's Test &amp; Compare — instead of guessing from memory or trusting a "score" no tool can honestly give.</p>
+
+<h2>How to use</h2>
+<ol>
+<li>Upload up to three thumbnail concepts (JPG or PNG, max 10&nbsp;MB each, local only). Or click <strong>Load example concepts</strong> to try the lab with three built-in coloured placeholders.</li>
+<li>Give each concept a title — or tick <strong>Use one shared title for all concepts</strong> and type it once.</li>
+<li>Read the measurements under each concept. They are measurements, not a score — no single number ranks your thumbnails.</li>
+<li>Run the real test in YouTube Studio's Test &amp; Compare (free, up to 3 thumbnails/titles, winner by watch-time share, up to 2 weeks).</li>
+<li>When Studio reports numbers, enter impressions, clicks, average view duration and watch-time share per concept below. The lab computes CTR (clicks ÷ impressions) and lays the results out in a comparison table.</li>
+<li>Save the experiment to your history, add notes, and export it as CSV or JSON. History lives in this browser only.</li>
+</ol>
+
+<div class="card">
+<h3>Experiment setup</h3>
+<label for="expName">Experiment name</label>
+<input type="text" id="expName" maxlength="120" placeholder="e.g. How I Fixed My Sleep — thumbnail test">
+<p><label><input type="checkbox" id="sharedTitleChk"> Use one shared title for all concepts</label></p>
+<label for="sharedTitle">Shared title (used for all concepts when the box above is ticked)</label>
+<input type="text" id="sharedTitle" maxlength="100" placeholder="Your video title">
+<p>
+<button class="btn small" type="button" id="exampleBtn">Load example concepts</button>
+<button class="btn small secondary" type="button" id="clearBtn">Clear all concepts</button>
+</p>
+<p class="hint">Example concepts are coloured placeholders drawn in your browser with canvas and labelled as examples — no stock images are downloaded. Upload your own thumbnails for a real check.</p>
+<div id="concepts"></div>
+</div>
+
+<div class="card">
+<h3>Results — enter what YouTube Studio reports</h3>
+<p>Enter the numbers Studio's Test &amp; Compare shows for each concept. CTR is computed as clicks ÷ impressions. <strong>Rule of thumb: fewer than 1,000 impressions per variant is too small to call a winner</strong> — small samples are unreliable, and a lead of a few clicks at that size is usually noise, not a real difference.</p>
+<div id="results"></div>
+<p><button class="btn small" type="button" id="compareBtn">Compare results</button></p>
+<div class="result" id="compareOut" aria-live="polite">Enter results above and click “Compare results”. No winner is declared here — YouTube Studio declares the winner by watch-time share.</div>
+</div>
+
+<div class="card">
+<h3>Save this experiment</h3>
+<label for="expNotes">Notes (what you changed between concepts, what you expect, what Studio said — your own words)</label>
+<textarea id="expNotes" maxlength="2000" placeholder="e.g. A: face + 3 words. B: no face, big number. C: face + question. Studio test started 28 Nov."></textarea>
+<p><button class="btn small" type="button" id="saveBtn">Save experiment to history</button></p>
+<p class="hint" id="saveMsg" role="status"></p>
+<p class="hint">History is stored in this browser only (localStorage, key <code>cul_thumb_lab</code>). Only a small 160px preview of each thumbnail is saved with it — full images are not stored, so reloaded experiments show small previews and you re-upload the full image if you want to re-measure it. Export a backup: history in one browser can be deleted by the browser at any time.</p>
+</div>
+
+<div class="card">
+<h3>Experiment history</h3>
+<p>
+<button class="btn small secondary" type="button" id="exportCsvBtn">Export history as CSV</button>
+<button class="btn small secondary" type="button" id="exportJsonBtn">Export history as JSON</button>
+<button class="btn small secondary" type="button" id="clearHistoryBtn">Delete all history</button>
+</p>
+<div id="historyList" aria-live="polite"><p class="hint">No saved experiments yet.</p></div>
+</div>
+
+<h2>Run the real test: YouTube Studio Test &amp; Compare</h2>
+<p>YouTube Studio's <a href="https://support.google.com/youtube/answer/12461133">Test &amp; Compare</a> is free and built into YouTube Studio. You can test up to <strong>3 thumbnails</strong> (and titles) for one video. YouTube shows the variants to different viewers and, after up to <strong>2 weeks</strong>, declares a winner based on <strong>watch-time share</strong> — the share of total watch time each variant earned — not on CTR alone. A thumbnail can win clicks and still lose on watch time if viewers leave quickly, which is why watch-time share is the deciding metric.</p>
+<p>How to run it: in YouTube Studio, open the video, choose <strong>Test &amp; Compare</strong> under the thumbnail section, upload up to three thumbnails (and optionally different titles), and start the test. When it finishes, copy the impressions, clicks, average view duration and watch-time share for each variant into the results section above, save the experiment, and you have a permanent record of what you tested and what happened.</p>
+
+<h2>Example</h2>
+<p>Click <strong>Load example concepts</strong>. Concept A is a dark blue card with the words "SAMPLE A" in white, Concept B is a red card with "SAMPLE B", Concept C is a green card with "SAMPLE C". Their measurements differ — B is brightest, A is darkest — but none of them is "the winner": they are placeholders. Try entering results for them: give A 900 impressions and 45 clicks (CTR 5.00%), B 1,200 impressions and 48 clicks (CTR 4.00%), C 1,100 impressions and 66 clicks (CTR 6.00%). The comparison table shows C ahead on CTR, but A is under the 1,000-impression rule, so the lab warns you the sample is too small to call anything — exactly the situation Studio's two-week test is designed to fix.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>No CTR prediction and no predicted winner.</strong> This lab measures images and organises numbers you enter. It cannot know which thumbnail viewers will click — only a real test with real viewers can show that.</li>
+<li><strong>Measurements, not a score.</strong> Brightness, estimated text-area contrast and colourfulness are deterministic image maths. There is no single "thumbnail score" — any tool that shows one is inventing it.</li>
+<li><strong>The contrast figure is an estimate.</strong> It compares the brightest and darkest quarters of the image as a proxy for text against background. Real text contrast depends on the exact colours behind each word — for a precise check, use the <a href="../tools/thumbnail-readability-checker.html">Thumbnail Readability Checker</a> with the colours you actually used.</li>
+<li><strong>The subject-area note is a colour estimate, not face detection.</strong> This page cannot detect faces. It reports how much of the centre of the image is strongly coloured, which is only a rough hint at where the subject sits.</li>
+<li><strong>History is local and fragile.</strong> Experiments live in this browser's localStorage (key <code>cul_thumb_lab</code>). Browsers can clear it, and it does not sync to other devices. Export CSV/JSON as your backup.</li>
+<li><strong>Full images are not saved with history.</strong> Only a small 160px preview is stored, to stay inside the ~5&nbsp;MB localStorage limit. Reloading an experiment restores titles, notes, measurements and results — re-upload the full image to re-measure it.</li>
+<li><strong>CTR from small samples is unreliable.</strong> Fewer than 1,000 impressions per variant is too small to call a winner. Even above that, a small lead can be chance — let Studio's test run its full course.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>Does this lab run an A/B test?</h3>
+<p>No. A real A/B test needs YouTube to show different thumbnails to different viewers and count what happens — only YouTube Studio's free Test &amp; Compare does that. This lab prepares the concepts and records the outcome.</p>
+<h3>Why is there no thumbnail score?</h3>
+<p>Because no honest one exists. YouTube publishes no formula that turns a thumbnail into a number, so any score would be invented. The lab shows the underlying measurements instead, so you can judge them yourself.</p>
+<h3>How long should a Test &amp; Compare run?</h3>
+<p>Up to two weeks, which is YouTube's maximum. Shorter tests on low-traffic videos may never reach 1,000 impressions per variant — in that case, treat the result as a hint, not a verdict, and keep the variant with the best watch-time share.</p>
+<h3>Are my thumbnails uploaded anywhere?</h3>
+<p>No. Images are read locally with FileReader / object URLs and never leave your device. Saved history stores only a small 160px preview in this browser.</p>
+<h3>What if a concept gets 0 impressions?</h3>
+<p>Then there is no CTR to compute — clicks ÷ 0 is undefined, so the lab shows a dash and says "no data yet" instead of inventing a number. The same applies to any variant you have not entered results for.</p>
+
+<h2>Related tools</h2>
+<ul>
+<li><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a> — see one thumbnail at home, search, sidebar and mobile sizes.</li>
+<li><a href="../tools/thumbnail-readability-checker.html">Thumbnail Readability Checker</a> — measure text height and exact text/background contrast.</li>
+<li><a href="../tools/thumbnail-size-checker.html">Thumbnail Size Checker</a> — check dimensions and file size against YouTube's limits.</li>
+<li><a href="../tools/title-length-checker.html">Title Length Checker</a> — check the title shown with each thumbnail.</li>
+</ul>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var MAX=10*1024*1024, KEY='cul_thumb_lab';
+  var conceptsEl=document.getElementById('concepts');
+  var resultsEl=document.getElementById('results');
+  var concepts=[]; // {img, url, name, size, width, height, thumbUrl, diag}
+  var LETTERS=['A','B','C'];
+
+  function lum255(r,g,b){
+    function f(c){c/=255;return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4);}
+    return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);
+  }
+  // Deterministic pixel measurements from a downscaled copy. No score.
+  function measure(img){
+    var cv=document.createElement('canvas');cv.width=64;cv.height=36;
+    var g=cv.getContext('2d');if(!g)return null; /* canvas unavailable (e.g. jsdom) — no crash */
+    g.drawImage(img,0,0,64,36);
+    var d=g.getImageData(0,0,64,36).data;
+    var n=64*36, sumB=0, lums=[], satSum=0, centreSat=0, centreN=0;
+    for(var i=0;i<n;i++){
+      var r=d[i*4],gg=d[i*4+1],b=d[i*4+2];
+      sumB+=(0.2126*r+0.7152*gg+0.0722*b);
+      lums.push(lum255(r,gg,b));
+      var mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);
+      var sat=mx===0?0:(mx-mn)/mx; satSum+=sat;
+      var x=i%64,y=(i/64)|0;
+      if(x>=21&&x<43&&y>=9&&y<27){centreSat+=sat;centreN++;}
+    }
+    lums.sort(function(a,b){return a-b;});
+    var q=Math.floor(n/4);
+    var darkAvg=0,brightAvg=0;
+    for(var j=0;j<q;j++){darkAvg+=lums[j];brightAvg+=lums[n-1-j];}
+    darkAvg/=q;brightAvg/=q;
+    var contrast=(brightAvg+0.05)/(darkAvg+0.05);
+    // Hasler-Susstrunk colourfulness approximation on the same samples.
+    var rg=[],yb=[];
+    for(var k=0;k<n;k++){
+      var rr=d[k*4],ggg=d[k*4+1],bb=d[k*4+2];
+      rg.push(rr-ggg);yb.push(0.5*(rr+ggg)-bb);
+    }
+    function mean(a){var s=0;for(var t=0;t<a.length;t++)s+=a[t];return s/a.length;}
+    function sd(a,m){var s=0;for(var t=0;t<a.length;t++)s+=(a[t]-m)*(a[t]-m);return Math.sqrt(s/a.length);}
+    var mrg=mean(rg),myb=mean(yb),srg=sd(rg,mrg),syb=sd(yb,myb);
+    var colour=Math.sqrt(srg*srg+syb*syb)+0.3*Math.sqrt(mrg*mrg+myb*myb);
+    return {
+      brightness:sumB/n,
+      contrast:contrast,
+      colour:colour,
+      centreSat:centreN?centreSat/centreN:0
+    };
+  }
+  function diagText(diag){
+    if(!diag)return 'No image loaded yet — measurements appear here once a thumbnail is uploaded.';
+    var bright=diag.brightness>=170?'bright overall':diag.brightness>=110?'mid-brightness':diag.brightness>=60?'fairly dark':'very dark';
+    var col=diag.colour>=45?'very colourful':diag.colour>=25?'moderately colourful':'muted / low colour';
+    var centre=diag.centreSat>=0.35?'strongly coloured centre — the middle of the image carries a lot of colour (rough estimate only; this is not face detection)':'centre is not strongly coloured — the middle of the image is fairly plain (rough estimate only; this is not face detection)';
+    return 'Average brightness: '+diag.brightness.toFixed(0)+' / 255 ('+bright+').\n'+
+      'Estimated text-area contrast: '+diag.contrast.toFixed(2)+':1 — brightest vs darkest quarters of the image, as a proxy for text on background. Above 4.5:1 is the usual bar for ordinary text; above 3:1 for large bold text. This is an estimate, not a measurement of your actual text colours.\n'+
+      'Colourfulness: '+diag.colour.toFixed(0)+' ('+col+'). Higher means more saturated, busier colour.\n'+
+      'Subject-area note: '+centre+'.';
+  }
+  function drawPreviews(i){
+    var c=concepts[i]; if(!c||!c.img)return;
+    [['pvM168',168,95],['pvM360',360,203],['pvD168',168,95],['pvD360',360,203]].forEach(function(spec){
+      var cv=document.getElementById(spec[0]+i);
+      if(!cv)return; cv.width=spec[1]; cv.height=spec[2];
+      var pg=cv.getContext('2d'); if(pg)pg.drawImage(c.img,0,0,spec[1],spec[2]);
+    });
+  }
+  function updateTitles(){
+    var shared=document.getElementById('sharedTitleChk').checked;
+    var st=document.getElementById('sharedTitle').value;
+    for(var i=0;i<3;i++){
+      var inp=document.getElementById('title'+i);
+      if(inp)inp.disabled=shared;
+      var shown=shared?st:(inp?inp.value:'');
+      document.querySelectorAll('[data-title-show="'+i+'"]').forEach(function(e){e.textContent=shown||'Your video title';});
+    }
+  }
+  function buildConcept(i){
+    var div=document.createElement('div');div.className='card';
+    var h=document.createElement('h3');h.textContent='Concept '+LETTERS[i];div.appendChild(h);
+    var lab=document.createElement('label');lab.setAttribute('for','file'+i);
+    lab.textContent='Thumbnail image (JPG/PNG, max 10 MB — local only)';div.appendChild(lab);
+    var file=document.createElement('input');file.type='file';file.id='file'+i;file.accept='image/*';div.appendChild(file);
+    var msg=document.createElement('p');msg.className='hint';msg.id='msg'+i;msg.setAttribute('role','status');div.appendChild(msg);
+    var dim=document.createElement('p');dim.className='hint';dim.id='dim'+i;div.appendChild(dim);
+    // Previews: 168px mobile + 360px desktop, each on light and dark backgrounds.
+    var grid=document.createElement('div');grid.className='two-col';
+    [['Mobile feed — 168px, light','pvM168',false],['Mobile feed — 168px, dark','pvD168',true],['Desktop — 360px, light','pvM360',false],['Desktop — 360px, dark','pvD360',true]].forEach(function(spec){
+      var box=document.createElement('div');box.className='mock'+(spec[2]?' dark':'');
+      var cv=document.createElement('canvas');cv.id=spec[1]+i;cv.width=spec[1].indexOf('168')>-1?168:360;cv.height=spec[1].indexOf('168')>-1?95:203;
+      cv.setAttribute('aria-label','Concept '+LETTERS[i]+' preview, '+spec[0]);
+      box.appendChild(cv);
+      var t=document.createElement('div');t.className='mock-title';t.setAttribute('data-title-show',String(i));t.textContent='Your video title';box.appendChild(t);
+      var cap=document.createElement('p');cap.className='hint';cap.textContent=spec[0];box.appendChild(cap);
+      grid.appendChild(box);
+    });
+    div.appendChild(grid);
+    var tlab=document.createElement('label');tlab.setAttribute('for','title'+i);
+    tlab.textContent='Title paired with concept '+LETTERS[i];div.appendChild(tlab);
+    var tin=document.createElement('input');tin.type='text';tin.id='title'+i;tin.maxLength=100;
+    tin.placeholder='Title for concept '+LETTERS[i];div.appendChild(tin);
+    var hlab=document.createElement('label');hlab.setAttribute('for','txtH'+i);
+    hlab.textContent='Largest text height on the original image (px) — optional';div.appendChild(hlab);
+    var hin=document.createElement('input');hin.type='number';hin.id='txtH'+i;hin.min='1';hin.max='10000';hin.placeholder='e.g. 140';div.appendChild(hin);
+    var hhint=document.createElement('p');hhint.className='hint';
+    hhint.textContent='Measure the text height in your editor. The tool scales it to the 168px and 360px renders below.';div.appendChild(hhint);
+    var out=document.createElement('div');out.className='result';out.id='out'+i;out.setAttribute('aria-live','polite');
+    out.textContent='Upload an image to see measurements.';div.appendChild(out);
+    conceptsEl.appendChild(div);
+    concepts.push({img:null,url:null,name:'',size:0,width:0,height:0,thumbUrl:null,diag:null});
+    file.addEventListener('change',function(e){
+      var f=e.target.files&&e.target.files[0];if(!f)return;
+      if(!/^image\//.test(f.type)){msg.textContent='Not an image ('+(f.type||'unknown type')+'). Choose a JPG or PNG.';msg.className='error';e.target.value='';return;}
+      if(f.size>MAX){msg.textContent='File is '+(f.size/1048576).toFixed(1)+' MB — over the 10 MB limit. Choose a smaller file.';msg.className='error';e.target.value='';return;}
+      loadImageFile(i,f,msg,dim);
+    });
+    tin.addEventListener('input',updateTitles);
+    hin.addEventListener('input',function(){renderDiag(i);});
+  }
+  function loadImageFile(i,f,msg,dim){
+    var c=concepts[i];
+    if(c.url)URL.revokeObjectURL(c.url);
+    c.url=URL.createObjectURL(f);
+    var img=new Image();
+    img.onload=function(){
+      c.img=img;c.name=f.name;c.size=f.size;c.width=img.naturalWidth;c.height=img.naturalHeight;
+      c.diag=measure(img);
+      // Small 160px preview for history storage (full image is never stored).
+      var tc=document.createElement('canvas');tc.width=160;tc.height=90;
+      var tcCtx=tc.getContext('2d'); if(tcCtx)tcCtx.drawImage(img,0,0,160,90);
+      try{c.thumbUrl=tc.toDataURL('image/jpeg',0.6);}catch(e){c.thumbUrl=null;}
+      msg.textContent='Loaded locally: '+f.name+'. Never uploaded.';msg.className='hint';
+      dim.textContent='Original: '+img.naturalWidth+' × '+img.naturalHeight+' px · '+(f.size/1024).toFixed(0)+' KB · read locally, never uploaded.';
+      drawPreviews(i);renderDiag(i);
+    };
+    img.onerror=function(){msg.textContent='That file could not be read as an image. Try a different JPG or PNG.';msg.className='error';};
+    img.src=c.url;
+  }
+  function renderDiag(i){
+    var out=document.getElementById('out'+i);if(!out)return;
+    var c=concepts[i];var lines=[diagText(c.diag)];
+    var h=parseFloat((document.getElementById('txtH'+i)||{}).value);
+    if(c.width&&h>0){
+      var h168=h*168/c.width,h360=h*360/c.width;
+      lines.push('Largest text at 360px (desktop): '+h360.toFixed(1)+' px — '+(h360>=20?'comfortably readable':h360>=12?'readable, but small':'small — likely hard to read'));
+      lines.push('Largest text at 168px (mobile feed): '+h168.toFixed(1)+' px — '+(h168>=10?'readable at mobile size':'below ~10 px — likely unreadable at mobile size'));
+    }else if(c.width){
+      lines.push('Enter the largest text height (px) above to get the scaled text-size measurements.');
+    }
+    out.textContent=lines.join('\n');
+  }
+  function buildResult(i){
+    var div=document.createElement('div');div.className='card';
+    var h=document.createElement('h3');h.textContent='Concept '+LETTERS[i];div.appendChild(h);
+    var grid=document.createElement('div');grid.className='two-col';
+    var fields=[
+      ['imp','Impressions','e.g. 1200'],['clk','Clicks','e.g. 60'],
+      ['avd','Average view duration (seconds)','e.g. 145'],['wts','Watch-time share (%)','e.g. 38']
+    ];
+    fields.forEach(function(f){
+      var cell=document.createElement('div');
+      var lab=document.createElement('label');lab.setAttribute('for','r'+f[0]+i);lab.textContent=f[1];cell.appendChild(lab);
+      var inp=document.createElement('input');inp.type='number';inp.id='r'+f[0]+i;inp.min='0';inp.step='any';inp.placeholder=f[2];cell.appendChild(inp);
+      grid.appendChild(cell);
+    });
+    div.appendChild(grid);
+    var p=document.createElement('p');p.className='hint';
+    p.textContent='Leave blank (or 0 impressions) for any concept with no data yet — the lab shows a dash instead of inventing a CTR.';div.appendChild(p);
+    resultsEl.appendChild(div);
+  }
+  function num(id){var v=parseFloat((document.getElementById(id)||{}).value);return isNaN(v)?null:v;}
+  function fmtDur(sec){
+    if(sec==null||sec<0)return '—';
+    var m=Math.floor(sec/60),s=Math.round(sec%60);
+    return m+':'+(s<10?'0':'')+s;
+  }
+  document.getElementById('compareBtn').addEventListener('click',function(){
+    var rows=[],small=[];
+    for(var i=0;i<3;i++){
+      var imp=num('rimp'+i),clk=num('rclk'+i),avd=num('ravd'+i),wts=num('rwts'+i);
+      var ctr=(imp!=null&&imp>0&&clk!=null)?(clk/imp*100):null;
+      if(imp!=null&&imp>0&&imp<1000)small.push(LETTERS[i]);
+      rows.push({i:i,imp:imp,clk:clk,ctr:ctr,avd:avd,wts:wts});
+    }
+    var tbl=document.createElement('table');
+    var thead=document.createElement('thead');var tr=document.createElement('tr');
+    ['Concept','Impressions','Clicks','CTR','Avg view duration','Watch-time share'].forEach(function(t){
+      var th=document.createElement('th');th.textContent=t;tr.appendChild(th);
+    });
+    thead.appendChild(tr);tbl.appendChild(thead);
+    var tb=document.createElement('tbody');
+    rows.forEach(function(r){
+      var row=document.createElement('tr');
+      var cells=[
+        'Concept '+LETTERS[r.i],
+        r.imp==null?'—':String(r.imp),
+        r.clk==null?'—':String(r.clk),
+        r.ctr==null?'— (no data yet)':r.ctr.toFixed(2)+'%',
+        fmtDur(r.avd),
+        r.wts==null?'—':r.wts.toFixed(1)+'%'
+      ];
+      cells.forEach(function(c){var td=document.createElement('td');td.textContent=c;row.appendChild(td);});
+      tb.appendChild(row);
+    });
+    tbl.appendChild(tb);
+    var out=document.getElementById('compareOut');
+    out.textContent='';
+    out.appendChild(tbl);
+    var note=document.createElement('p');
+    var withWts=rows.filter(function(r){return r.wts!=null;});
+    if(withWts.length){
+      var top=withWts.reduce(function(a,b){return b.wts>a.wts?b:a;});
+      note.textContent='Highest entered watch-time share: Concept '+LETTERS[top.i]+' ('+top.wts.toFixed(1)+'%). That is the largest number you entered — it is not a verdict. YouTube Studio declares the winner by watch-time share when its test finishes.';
+    }else{
+      note.textContent='No watch-time share entered yet — Studio declares the winner by watch-time share, so that is the number that matters most.';
+    }
+    out.appendChild(note);
+    var warn=document.createElement('p');
+    if(small.length){
+      warn.className='warn';
+      warn.textContent='Small sample warning: concept '+small.join(', ')+' has fewer than 1,000 impressions. That is too small to call a winner — a lead at this size is usually noise. Let the Studio test run longer.';
+    }else{
+      warn.className='ok';
+      warn.textContent='Sample-size check: every concept with data has at least 1,000 impressions. That clears the minimum rule of thumb — it still does not make a small lead a certainty, so let Studio finish the test before acting on it.';
+    }
+    out.appendChild(warn);
+    var none=rows.every(function(r){return r.imp==null||r.imp===0;});
+    if(none){
+      var p=document.createElement('p');p.className='hint';
+      p.textContent='No impressions entered yet — CTR is shown as a dash where impressions are 0 or blank, because clicks ÷ 0 has no answer.';out.appendChild(p);
+    }
+  });
+
+  // Example concepts: canvas-drawn placeholders, labelled as examples.
+  document.getElementById('exampleBtn').addEventListener('click',function(){
+    var defs=[
+      {bg:'#1d4ed8',fg:'#ffffff',acc:'#fde68a',word:'SAMPLE A',sub:'EXAMPLE CONCEPT'},
+      {bg:'#dc2626',fg:'#ffffff',acc:'#fde68a',word:'SAMPLE B',sub:'EXAMPLE CONCEPT'},
+      {bg:'#15803d',fg:'#ffffff',acc:'#fde68a',word:'SAMPLE C',sub:'EXAMPLE CONCEPT'}
+    ];
+    defs.forEach(function(d,i){
+      var cv=document.createElement('canvas');cv.width=1280;cv.height=720;
+      var g=cv.getContext('2d');if(!g){showToast('Canvas is not available in this browser, so example concepts cannot be drawn.');return;}
+      g.fillStyle=d.bg;g.fillRect(0,0,1280,720);
+      g.fillStyle='rgba(255,255,255,0.15)';g.beginPath();g.arc(1020,180,220,0,7);g.fill();
+      g.fillStyle=d.fg;g.font='900 120px system-ui, sans-serif';g.fillText(d.word,70,330);
+      g.fillStyle=d.acc;g.font='700 56px system-ui, sans-serif';g.fillText(d.sub,70,430);
+      var c=concepts[i];
+      if(c.url)URL.revokeObjectURL(c.url);
+      c.url=cv.toDataURL('image/png');
+      var img=new Image();
+      img.onload=function(){
+        c.img=img;c.name='Example concept '+LETTERS[i]+' (canvas placeholder)';c.size=0;
+        c.width=1280;c.height=720;c.diag=measure(img);
+        var tc=document.createElement('canvas');tc.width=160;tc.height=90;
+        var tcCtx=tc.getContext('2d'); if(tcCtx)tcCtx.drawImage(img,0,0,160,90);
+        try{c.thumbUrl=tc.toDataURL('image/jpeg',0.6);}catch(e){c.thumbUrl=null;}
+        var msg=document.getElementById('msg'+i);if(msg){msg.textContent='Example concept loaded (canvas placeholder — labelled as an example, not a real thumbnail).';msg.className='hint';}
+        var dim=document.getElementById('dim'+i);if(dim){dim.textContent='Original: 1280 × 720 px · drawn locally, never uploaded.';}
+        drawPreviews(i);renderDiag(i);
+      };
+      img.src=c.url;
+    });
+    showToast('Example concepts loaded.');
+  });
+  document.getElementById('clearBtn').addEventListener('click',function(){
+    concepts.forEach(function(c,i){
+      if(c.url)URL.revokeObjectURL(c.url);
+      concepts[i]={img:null,url:null,name:'',size:0,width:0,height:0,thumbUrl:null,diag:null};
+      var f=document.getElementById('file'+i);if(f)f.value='';
+      var t=document.getElementById('title'+i);if(t)t.value='';
+      var h=document.getElementById('txtH'+i);if(h)h.value='';
+      var m=document.getElementById('msg'+i);if(m)m.textContent='';
+      var d=document.getElementById('dim'+i);if(d)d.textContent='';
+      var o=document.getElementById('out'+i);if(o)o.textContent='Upload an image to see measurements.';
+      ['pvM168','pvM360','pvD168','pvD360'].forEach(function(p){
+        var cv=document.getElementById(p+i);
+        if(cv)cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+      });
+    });
+    updateTitles();showToast('Concepts cleared.');
+  });
+  document.getElementById('sharedTitleChk').addEventListener('change',updateTitles);
+  document.getElementById('sharedTitle').addEventListener('input',updateTitles);
+
+  // ---- History (localStorage, cul_thumb_lab) ----
+  function loadHistory(){
+    try{var raw=localStorage.getItem(KEY);if(!raw)return[];var arr=JSON.parse(raw);return Array.isArray(arr)?arr:[];}
+    catch(e){return[];}
+  }
+  function saveHistory(arr){
+    try{localStorage.setItem(KEY,JSON.stringify(arr));return true;}
+    catch(e){return false;}
+  }
+  function renderHistory(){
+    var list=document.getElementById('historyList');list.textContent='';
+    var arr=loadHistory();
+    if(!arr.length){var p=document.createElement('p');p.className='hint';p.textContent='No saved experiments yet.';list.appendChild(p);return;}
+    arr.forEach(function(exp,idx){
+      var box=document.createElement('div');box.className='card';
+      var h=document.createElement('h3');h.textContent=exp.name||'Untitled experiment';box.appendChild(h);
+      var meta=document.createElement('p');meta.className='hint';
+      meta.textContent='Saved '+(exp.date||'unknown date')+' · '+(exp.concepts||[]).length+' concept(s)';box.appendChild(meta);
+      (exp.concepts||[]).forEach(function(c,j){
+        var row=document.createElement('p');
+        var label=document.createElement('strong');label.textContent='Concept '+LETTERS[j]+': ';row.appendChild(label);
+        row.appendChild(document.createTextNode((c.title||'(no title)')+' — '+(c.fileName||'no image')+(c.diag?(' · brightness '+c.diag.brightness.toFixed(0)+'/255, est. contrast '+c.diag.contrast.toFixed(2)+':1, colourfulness '+c.diag.colour.toFixed(0)):'')+(c.results&&c.results.impressions!=null?(' · '+c.results.impressions+' impressions, CTR '+(c.results.ctr==null?'—':c.results.ctr.toFixed(2)+'%')):'')));
+        box.appendChild(row);
+        if(c.thumbUrl){
+          var im=document.createElement('img');im.src=c.thumbUrl;im.alt='Saved 160px preview of concept '+LETTERS[j]+' (small preview only — full image not stored)';im.width=160;im.height=90;box.appendChild(im);
+        }
+      });
+      if(exp.notes){var n=document.createElement('p');n.textContent='Notes: '+exp.notes;box.appendChild(n);}
+      var btns=document.createElement('p');
+      var load=document.createElement('button');load.type='button';load.className='btn small';load.textContent='Reload';
+      load.addEventListener('click',function(){reloadExperiment(idx);});
+      var del=document.createElement('button');del.type='button';del.className='btn small secondary';del.textContent='Delete';
+      del.addEventListener('click',function(){
+        var a=loadHistory();a.splice(idx,1);saveHistory(a);renderHistory();showToast('Experiment deleted.');
+      });
+      btns.appendChild(load);btns.appendChild(document.createTextNode(' '));btns.appendChild(del);
+      box.appendChild(btns);
+      list.appendChild(box);
+    });
+  }
+  function reloadExperiment(idx){
+    var arr=loadHistory();var exp=arr[idx];if(!exp)return;
+    document.getElementById('expName').value=exp.name||'';
+    document.getElementById('expNotes').value=exp.notes||'';
+    document.getElementById('sharedTitleChk').checked=false;
+    (exp.concepts||[]).forEach(function(c,j){
+      var t=document.getElementById('title'+j);if(t)t.value=c.title||'';
+      var r=concepts[j];
+      if(c.thumbUrl){
+        var img=new Image();
+        img.onload=function(){
+          r.img=img;r.width=img.naturalWidth;r.height=img.naturalHeight;
+          r.diag=c.diag||measure(img);r.thumbUrl=c.thumbUrl;r.name=c.fileName||'';
+          drawPreviews(j);renderDiag(j);
+        };
+        img.src=c.thumbUrl;
+        var m=document.getElementById('msg'+j);if(m)m.textContent='Reloaded small preview from history — re-upload the full image to re-measure it.';
+        var d=document.getElementById('dim'+j);if(d)d.textContent='Preview only (160px). Full image was not stored.';
+      }
+      if(c.results){
+        var set=function(id,v){var el=document.getElementById(id);if(el&&v!=null)el.value=v;};
+        set('rimp'+j,c.results.impressions);set('rclk'+j,c.results.clicks);
+        set('ravd'+j,c.results.avgViewDuration);set('rwts'+j,c.results.watchTimeShare);
+      }
+    });
+    updateTitles();
+    showToast('Experiment reloaded (small previews only — re-upload full images to re-measure).');
+  }
+  document.getElementById('saveBtn').addEventListener('click',function(){
+    var name=document.getElementById('expName').value.trim()||'Untitled experiment';
+    var shared=document.getElementById('sharedTitleChk').checked;
+    var st=document.getElementById('sharedTitle').value.trim();
+    var exp={name:name,date:new Date().toISOString().slice(0,10),notes:document.getElementById('expNotes').value.trim(),concepts:[]};
+    for(var i=0;i<3;i++){
+      var imp=num('rimp'+i),clk=num('rclk'+i);
+      exp.concepts.push({
+        title:shared?st:((document.getElementById('title'+i)||{}).value||''),
+        fileName:concepts[i].name||'',
+        width:concepts[i].width||0,height:concepts[i].height||0,
+        diag:concepts[i].diag||null,thumbUrl:concepts[i].thumbUrl||null,
+        results:{impressions:imp,clicks:clk,ctr:(imp!=null&&imp>0&&clk!=null)?(clk/imp*100):null,avgViewDuration:num('ravd'+i),watchTimeShare:num('rwts'+i)}
+      });
+    }
+    var arr=loadHistory();arr.unshift(exp);
+    var msg=document.getElementById('saveMsg');
+    if(saveHistory(arr)){msg.textContent='Saved “'+name+'” to history ('+arr.length+' saved).';renderHistory();showToast('Experiment saved.');}
+    else{msg.textContent='Could not save — browser storage is full or unavailable. Export your history as a backup and try deleting old experiments.';msg.className='error';}
+  });
+  function csvCell(v){
+    if(v==null)return '';
+    var s=String(v);
+    return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+  }
+  document.getElementById('exportCsvBtn').addEventListener('click',function(){
+    var arr=loadHistory();
+    if(!arr.length){showToast('No history to export yet.');return;}
+    var lines=[['experiment','date','concept','title','file','brightness','est_contrast','colourfulness','impressions','clicks','ctr_pct','avg_view_duration_s','watch_time_share_pct','notes'].join(',')];
+    arr.forEach(function(exp){
+      (exp.concepts||[]).forEach(function(c,j){
+        lines.push([exp.name,exp.date,LETTERS[j],c.title,c.fileName,
+          c.diag?c.diag.brightness.toFixed(1):'',c.diag?c.diag.contrast.toFixed(2):'',c.diag?c.diag.colour.toFixed(1):'',
+          c.results?c.results.impressions:'',c.results?c.results.clicks:'',
+          c.results&&c.results.ctr!=null?c.results.ctr.toFixed(2):'',
+          c.results?c.results.avgViewDuration:'',c.results?c.results.watchTimeShare:'',
+          exp.notes||''].map(csvCell).join(','));
+      });
+    });
+    downloadText('thumbnail-experiment-history.csv',lines.join('\n'),'text/csv;charset=utf-8');
+    showToast('History exported as CSV.');
+  });
+  document.getElementById('exportJsonBtn').addEventListener('click',function(){
+    var arr=loadHistory();
+    if(!arr.length){showToast('No history to export yet.');return;}
+    downloadText('thumbnail-experiment-history.json',JSON.stringify(arr,null,2),'application/json;charset=utf-8');
+    showToast('History exported as JSON.');
+  });
+  document.getElementById('clearHistoryBtn').addEventListener('click',function(){
+    if(!loadHistory().length){showToast('History is already empty.');return;}
+    try{localStorage.removeItem(KEY);}catch(e){}
+    renderHistory();showToast('All history deleted.');
+  });
+
+  for(var i=0;i<3;i++){buildConcept(i);buildResult(i);}
+  updateTitles();renderHistory();
+})();
+</script>
+</body></html>

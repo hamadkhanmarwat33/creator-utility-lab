@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Niche &amp; Content Gap Discovery — Creator Utility Lab</title>
+<meta name="description" content="Compare your video titles with competitors' to find topics they cover that you don't — and vice versa. Counts only, no volume or difficulty claims. Free.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/intelligence/niche-gap-discovery.html">
+<meta property="og:title" content="Niche &amp; Content Gap Discovery — Creator Utility Lab">
+<meta property="og:description" content="Compare your video titles with competitors' to find topics they cover that you don't — and vice versa. Counts only, no volume or difficulty claims. Free.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/intelligence/niche-gap-discovery.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/" aria-current="page">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › Niche &amp; Content Gap Discovery</nav>
+<h1>Niche &amp; Content Gap Discovery</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+
+<h2>What it does</h2>
+<p>Paste video titles from competing channels and your own video titles, pick a niche, and this tool tallies which of the niche's subtopics each side covers. It then lists the gaps: subtopics competitors cover that you do not, subtopics you cover that competitors do not, and subtopics nobody in your pasted set covers. Everything is shown as <strong>counts of pasted titles</strong> — how many titles matched each subtopic — never as a prediction, a ranking, or a measured audience figure.</p>
+<p><strong>What this tool does not do:</strong> it does not measure keyword volume, keyword difficulty, search demand, or competition strength. YouTube publishes no search volume, and every vendor figure for those is a proprietary estimate, so the Lab does not show them at all. It also does not search YouTube live or across niches — that needs an indexed database of millions of videos, which a free static site cannot run. You bring the titles; the tool counts them.</p>
+
+<h2>Who needs it</h2>
+<p>Creators planning their next videos in a niche they already know, who want a structured way to see which subtopics nearby channels have covered and which ones are still open in their own catalogue — before doing their own research on YouTube search and Google Trends.</p>
+
+<h2>How to use</h2>
+<ol>
+<li>Pick your niche from the list below. The starter lists are editorial, hand-written lists — read the label on them before you trust them.</li>
+<li>Paste competitor video titles (one per line) into the first box. Optional format per line: <code>Title | YYYY-MM-DD</code> to include the publish date, or <code>Channel name | Title | YYYY-MM-DD</code> to include the channel too. Dates are only used for the evergreen-vs-trending rule below.</li>
+<li>Paste your own video titles (same format) into the second box.</li>
+<li>Press <strong>Find gaps</strong>. Read the coverage table, then the gap table — it is sorted by coverage gap (largest difference first).</li>
+<li>Label each gap topic yourself (evergreen or trending) or leave the automatic rule in place, add a note, and press <strong>Save research</strong> to keep it in this browser, or <strong>Export CSV</strong> to take it with you.</li>
+<li>Follow the research links under each subtopic to check YouTube search and Google Trends yourself — the Lab does not fetch their data.</li>
+</ol>
+
+<h2>How matching works — the rule, stated plainly</h2>
+<p>A title counts towards a subtopic if the title contains <strong>any of that subtopic's listed keywords</strong> (case-insensitive, whole phrase, e.g. “world cup” matches “The 1950 World Cup Final”). One title can count towards more than one subtopic. A subtopic is “covered” by a side when at least one of that side's pasted titles matches it. Titles that match no subtopic in the chosen niche are counted separately and listed — they may belong to a subtopic the starter list does not have yet.</p>
+
+<h2>Evergreen vs trending — classification method</h2>
+<p>Each subtopic gets one of two labels, and the method is shown next to it:</p>
+<ul>
+<li><strong>Trending (observed)</strong> — only when <strong>3 or more</strong> pasted competitor videos matching that subtopic were published in the <strong>last 30 days</strong> (counted from today, using the dates you supplied). It means “recently active among the titles you pasted”, not “trending on YouTube”.</li>
+<li><strong>Evergreen (editorial judgement)</strong> — everything else. The topic is treated as long-lived unless the recent-activity rule above says otherwise. If you supplied no dates at all, every subtopic is labelled this way and the result says so.</li>
+</ul>
+<p>You can override the automatic label for any gap topic in the gap table. Your override is saved with your research.</p>
+
+<h2>Editorial starter lists</h2>
+<p><strong>Editorial starter lists, curated 27 November 2026 — not measured search data. Replace with your own research.</strong> These are hand-written starting points for brainstorming, not data about what audiences search for. No volume numbers, no difficulty numbers, no competition figures are attached to any of them, because the Lab does not measure those things.</p>
+
+<div class="card">
+<h3>Football history</h3>
+<ul>
+<li>World Cup finals — keywords: world cup, final, maracana, maracanazo</li>
+<li>Legendary players — keywords: pele, maradona, ronaldo, messi, zidane, cruyff, best player, greatest player</li>
+<li>Famous upsets — keywords: upset, shock win, giant killing, underdog, miracle, greece 2004, leicester</li>
+<li>Tragic moments — keywords: tragedy, disaster, hillsborough, munich, heysel, escobar</li>
+<li>Tactics &amp; formations — keywords: tactics, formation, tiki-taka, catenaccio, total football, pressing</li>
+<li>Club dynasties — keywords: dynasty, greatest team, invincibles, treble, dominance, unbeaten season</li>
+</ul>
+<p><strong>Audience question prompts — prompts to research, not measured search queries:</strong></p>
+<ul>
+<li>What happened when [team A] met [team B] in [year]?</li>
+<li>Why does [moment] still divide fans today?</li>
+<li>Who really deserves to be called the greatest [player / team] of [era]?</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Tech explainers</h3>
+<ul>
+<li>How AI works — keywords: artificial intelligence, how ai, machine learning, neural network, chatbot, llm</li>
+<li>Smartphones explained — keywords: smartphone, iphone, android, phone camera, battery life</li>
+<li>How the internet works — keywords: how the internet, wifi, how wifi, dns, server, cloud</li>
+<li>Cybersecurity basics — keywords: password, hacking, hacked, phishing, cybersecurity, two-factor, vpn</li>
+<li>Gadgets &amp; reviews — keywords: review, unboxing, gadget, headphones, laptop, best tech</li>
+<li>History of software — keywords: history of, first computer, windows, apple history, dos, open source</li>
+</ul>
+<p><strong>Audience question prompts — prompts to research, not measured search queries:</strong></p>
+<ul>
+<li>How does [technology] actually work, in plain words?</li>
+<li>Why does [device / feature] do [surprising thing]?</li>
+<li>What happened when [company / product] tried [bold move]?</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Personal finance basics</h3>
+<ul>
+<li>Budgeting — keywords: budget, budgeting, spending plan, 50/30/20, track spending</li>
+<li>Saving money — keywords: save money, saving, emergency fund, savings account</li>
+<li>Investing basics — keywords: invest, investing, index fund, stocks for beginners, compound interest</li>
+<li>Getting out of debt — keywords: debt, pay off, credit card debt, loan</li>
+<li>Taxes basics — keywords: tax, taxes, tax return, tax bracket</li>
+<li>Money mistakes — keywords: money mistake, financial mistake, waste money, broke</li>
+</ul>
+<p><strong>Audience question prompts — prompts to research, not measured search queries:</strong></p>
+<ul>
+<li>How do I start [budgeting / saving / investing] with [small amount]?</li>
+<li>Why does [common habit] quietly cost money?</li>
+<li>What happened when [person] tried [money challenge] for 30 days?</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Cooking</h3>
+<ul>
+<li>Weeknight dinners — keywords: weeknight, dinner in, quick dinner, 30-minute, easy dinner</li>
+<li>Baking basics — keywords: baking, bake bread, cake, cookies, sourdough</li>
+<li>Budget meals — keywords: budget meal, cheap meal, meals under, cook on a budget</li>
+<li>Street food — keywords: street food, food tour, market food</li>
+<li>Knife skills — keywords: knife skills, how to chop, knife sharpening</li>
+<li>Meal prep — keywords: meal prep, meal planning, batch cook, lunch prep</li>
+</ul>
+<p><strong>Audience question prompts — prompts to research, not measured search queries:</strong></p>
+<ul>
+<li>How do I cook [dish] with [few ingredients]?</li>
+<li>Why does [technique] make [dish] taste better?</li>
+<li>What happened when I cooked like [chef / country] for a week?</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Fitness</h3>
+<ul>
+<li>Beginner workouts — keywords: beginner workout, workout for beginners, first workout, start exercising</li>
+<li>Home workouts — keywords: home workout, no equipment, workout at home, bodyweight</li>
+<li>Running — keywords: running, run a 5k, marathon, couch to 5k</li>
+<li>Strength training — keywords: strength, lift weights, muscle, deadlift, squat</li>
+<li>Stretching &amp; mobility — keywords: stretch, stretching, mobility, flexibility, yoga</li>
+<li>Nutrition for training — keywords: protein, what to eat, nutrition, pre-workout, post-workout</li>
+</ul>
+<p><strong>Audience question prompts — prompts to research, not measured search queries:</strong></p>
+<ul>
+<li>How do I start [exercise] without [equipment / gym]?</li>
+<li>Why does [common mistake] stall progress?</li>
+<li>What happened when I did [challenge] every day for 30 days?</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Gaming</h3>
+<ul>
+<li>Game reviews — keywords: review, game review, is it worth, should you buy</li>
+<li>Speedruns — keywords: speedrun, world record run, any%, speed run</li>
+<li>Gaming history — keywords: history of, retro, first game, arcade, console history</li>
+<li>Beginner guides — keywords: beginner guide, how to play, tips for beginners, getting started</li>
+<li>Esports — keywords: esports, tournament, pro player, competitive</li>
+<li>Hidden gems — keywords: hidden gem, underrated, games you missed, best indie</li>
+</ul>
+<p><strong>Audience question prompts — prompts to research, not measured search queries:</strong></p>
+<ul>
+<li>How do I beat [boss / level] without [rare item]?</li>
+<li>Why does [game] still have players after [years]?</li>
+<li>What happened when [developer] remade [classic]?</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Study skills</h3>
+<ul>
+<li>Memory techniques — keywords: memory, remember, memorise, memorize, spaced repetition</li>
+<li>Exam prep — keywords: exam, test prep, revise, revision, study for</li>
+<li>Note-taking — keywords: note-taking, notes, cornell, mind map</li>
+<li>Focus &amp; productivity — keywords: focus, procrastination, productivity, deep work, pomodoro</li>
+<li>Language learning — keywords: learn english, learn spanish, learn a language, language learning</li>
+<li>Speed reading — keywords: speed reading, read faster, reading speed</li>
+</ul>
+<p><strong>Audience question prompts — prompts to research, not measured search queries:</strong></p>
+<ul>
+<li>How do I remember [topic] without re-reading it ten times?</li>
+<li>Why does [study habit] feel productive but fail in exams?</li>
+<li>What happened when I studied with [method] for a month?</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Travel</h3>
+<ul>
+<li>Budget travel — keywords: budget travel, travel cheap, cheap flights, travel on a budget</li>
+<li>City guides — keywords: city guide, things to do in, 48 hours in, weekend in</li>
+<li>Packing — keywords: packing, pack light, what to pack, carry-on</li>
+<li>Solo travel — keywords: solo travel, travelling alone, travel alone</li>
+<li>Food travel — keywords: food tour, what to eat in, best food in, eat like a local</li>
+<li>Hidden places — keywords: hidden, secret places, off the beaten, unknown places, underrated places</li>
+</ul>
+<p><strong>Audience question prompts — prompts to research, not measured search queries:</strong></p>
+<ul>
+<li>How do I visit [place] on [budget] a day?</li>
+<li>Why does [destination] surprise first-time visitors?</li>
+<li>What happened when I followed only locals' advice in [city]?</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Find your gaps</h3>
+<label for="nicheSelect">Your niche</label>
+<select id="nicheSelect">
+<option value="football-history">Football history</option>
+<option value="tech-explainers">Tech explainers</option>
+<option value="personal-finance">Personal finance basics</option>
+<option value="cooking">Cooking</option>
+<option value="fitness">Fitness</option>
+<option value="gaming">Gaming</option>
+<option value="study-skills">Study skills</option>
+<option value="travel">Travel</option>
+</select>
+<p class="hint">The analysis uses only the subtopics of the niche you pick here.</p>
+<div class="two-col">
+<div>
+<label for="compTitles">Competitor video titles (one per line)</label>
+<textarea id="compTitles" rows="10" placeholder="e.g.&#10;The 1950 World Cup Final: Maracanazo Explained | 2026-11-20&#10;Channel name | Video title | 2026-11-15"></textarea>
+<p class="hint">One video per line. Add <code>| YYYY-MM-DD</code> for the publish date and, before the title, <code>Channel name |</code> for the channel. Dates are only used for the evergreen-vs-trending rule.</p>
+</div>
+<div>
+<label for="myTitles">Your video titles (one per line)</label>
+<textarea id="myTitles" rows="10" placeholder="e.g.&#10;Hillsborough: What Really Happened in 1989 | 2026-11-19&#10;My Top 10 World Cup Finals Ranked | 2026-11-03"></textarea>
+<p class="hint">Same format as the competitor box. Only titles you actually published (or plan to publish) belong here.</p>
+</div>
+</div>
+<p>
+<button class="btn" type="button" id="analyseBtn">Find gaps</button>
+<button class="btn secondary" type="button" id="exampleBtn">Load example</button>
+<button class="btn secondary" type="button" id="saveBtn">Save research</button>
+<button class="btn secondary" type="button" id="csvBtn">Export CSV</button>
+<button class="btn secondary" type="button" id="clearBtn">Clear</button>
+</p>
+<p class="error" id="formError" aria-live="polite"></p>
+<div class="result" id="summary" aria-live="polite">Paste titles on both sides (or press Load example) and press Find gaps.</div>
+<div id="coverageWrap"></div>
+<div id="gapWrap"></div>
+<div id="unmatchedWrap"></div>
+</div>
+
+<div class="card">
+<h3>Research source links</h3>
+<p>These are plain links for your own follow-up. <strong>The Lab does not fetch data from YouTube or Google Trends</strong> — clicking a link opens their site, where you do the checking yourself. The links below are generated for the niche you picked above.</p>
+<div id="linksWrap"><p class="hint">Pick a niche and press Find gaps (or Load example) to generate the links.</p></div>
+<p><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube search (home)</a> · <a href="https://trends.google.com/trends/" target="_blank" rel="noopener">Google Trends (home)</a></p>
+</div>
+
+<h2>Example</h2>
+<p><strong>Example data — fictional football-history niche, made-up titles and dates for demonstration only.</strong> Ten competitor titles and five of your own titles, all about football history, with publish dates in November 2026. Press <strong>Load example</strong> to try it.</p>
+<p>Expected result (counted from the example titles, as of 27 November 2026): competitor coverage — World Cup finals 2, Legendary players 5, Famous upsets 2, Tragic moments 1, Tactics &amp; formations 2, Club dynasties 0. Your coverage — World Cup finals 1, Legendary players 0, Famous upsets 0, Tragic moments 1, Tactics &amp; formations 2, Club dynasties 1. Gaps: <strong>2 topics competitors cover that you do not</strong> (Legendary players, 5 vs 0; Famous upsets, 2 vs 0), <strong>1 topic you cover that competitors do not</strong> (Club dynasties, 0 vs 1), <strong>0 topics nobody covers</strong>. Classification: only Legendary players is “Trending (observed)” — 5 matching competitor videos dated within the last 30 days; every other subtopic is “Evergreen (editorial judgement)”. No title matches no subtopic.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>Counts, not demand.</strong> A subtopic with 5 competitor titles and 0 of yours is a gap in coverage, not proof of audience demand. Check demand yourself with the research links before you make the video.</li>
+<li><strong>Keyword matching is crude.</strong> It matches words in titles, not meaning. A title can match a subtopic it is not really about (“final” also matches “final exam”), and a title can be about a subtopic without using any listed keyword. Read the matched titles before acting.</li>
+<li><strong>Starter lists are editorial, not measured.</strong> They were hand-written on 27 November 2026. Niches change; subtopics the list misses will show up as “matched no subtopic” instead of as gaps.</li>
+<li><strong>Trending means “recent in your pasted set”, nothing more.</strong> Three recent competitor videos is a weak signal, and it depends entirely on the dates you type in. Without dates, everything is labelled evergreen.</li>
+<li><strong>Your pasted set is your sample.</strong> A handful of titles from one or two channels is not the whole niche. The gaps are gaps in what you pasted, not gaps in YouTube.</li>
+<li><strong>No live data.</strong> This page does not fetch titles, views, or trends. If a competitor published a video after you pasted their titles, it is not in your results until you paste it in.</li>
+<li><strong>No volume, difficulty, or competition figures anywhere on this page, by design.</strong> If you need those, you need a different kind of tool — the Lab will not invent them.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>Why are there no search-volume or difficulty numbers?</h3>
+<p>YouTube publishes no search volume, and every vendor number for volume or difficulty is a proprietary estimate made by that vendor. Showing one would present an estimate as a fact. The Lab shows only counts you can check yourself: how many pasted titles matched each subtopic.</p>
+<h3>Can this tool search YouTube for gaps in my niche?</h3>
+<p>No. A live cross-niche search needs a continuously updated index of millions of channels and videos. A free static site cannot run one, and the YouTube Data API's search is capped at 100 searches a day and ranks by relevance, not by gaps. You paste the titles; the tool counts them.</p>
+<h3>What counts as a “gap”?</h3>
+<p>Three kinds: (a) a subtopic with at least one matching competitor title and none of yours; (b) a subtopic with at least one of your titles and none from competitors; (c) a subtopic with no matching titles on either side. Shared subtopics — covered by both sides — are shown in the coverage table but not in the gap table.</p>
+<h3>What if a title matches no subtopic?</h3>
+<p>It is counted and listed under “Titles that matched no subtopic”. It usually means the title is about something the starter list does not cover yet — treat it as a prompt to extend the list with your own research, not as an error.</p>
+<h3>Where is my research saved?</h3>
+<p>In this browser only, under localStorage key <code>cul_niche_gap</code>. Nothing is uploaded anywhere. Clearing your browser data removes it; the CSV export is the way to keep a copy.</p>
+
+<h2>Related tools</h2>
+<p><a href="../tools/outlier-ratio-calculator.html">Outlier Ratio Calculator</a> · <a href="../tools/content-planner.html">30-Day Content Planner</a> · <a href="../tools/title-length-checker.html">Title Length Checker</a> · <a href="../tools/tag-character-counter.html">Tag Counter</a> · <a href="../tools/upload-checklist.html">Upload Checklist</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var KEY='cul_niche_gap';
+  var CLUSTERS={
+    'football-history':{name:'Football history',topics:[
+      {name:'World Cup finals',keywords:['world cup','final','maracana','maracanazo']},
+      {name:'Legendary players',keywords:['pele','maradona','ronaldo','messi','zidane','cruyff','best player','greatest player']},
+      {name:'Famous upsets',keywords:['upset','shock win','giant killing','underdog','miracle','greece 2004','leicester']},
+      {name:'Tragic moments',keywords:['tragedy','disaster','hillsborough','munich','heysel','escobar']},
+      {name:'Tactics & formations',keywords:['tactics','formation','tiki-taka','catenaccio','total football','pressing']},
+      {name:'Club dynasties',keywords:['dynasty','greatest team','invincibles','treble','dominance','unbeaten season']}]},
+    'tech-explainers':{name:'Tech explainers',topics:[
+      {name:'How AI works',keywords:['artificial intelligence','how ai','machine learning','neural network','chatbot','llm']},
+      {name:'Smartphones explained',keywords:['smartphone','iphone','android','phone camera','battery life']},
+      {name:'How the internet works',keywords:['how the internet','wifi','how wifi','dns','server','cloud']},
+      {name:'Cybersecurity basics',keywords:['password','hacking','hacked','phishing','cybersecurity','two-factor','vpn']},
+      {name:'Gadgets & reviews',keywords:['review','unboxing','gadget','headphones','laptop','best tech']},
+      {name:'History of software',keywords:['history of','first computer','windows','apple history','dos','open source']}]},
+    'personal-finance':{name:'Personal finance basics',topics:[
+      {name:'Budgeting',keywords:['budget','budgeting','spending plan','50/30/20','track spending']},
+      {name:'Saving money',keywords:['save money','saving','emergency fund','savings account']},
+      {name:'Investing basics',keywords:['invest','investing','index fund','stocks for beginners','compound interest']},
+      {name:'Getting out of debt',keywords:['debt','pay off','credit card debt','loan']},
+      {name:'Taxes basics',keywords:['tax','taxes','tax return','tax bracket']},
+      {name:'Money mistakes',keywords:['money mistake','financial mistake','waste money','broke']}]},
+    'cooking':{name:'Cooking',topics:[
+      {name:'Weeknight dinners',keywords:['weeknight','dinner in','quick dinner','30-minute','easy dinner']},
+      {name:'Baking basics',keywords:['baking','bake bread','cake','cookies','sourdough']},
+      {name:'Budget meals',keywords:['budget meal','cheap meal','meals under','cook on a budget']},
+      {name:'Street food',keywords:['street food','food tour','market food']},
+      {name:'Knife skills',keywords:['knife skills','how to chop','knife sharpening']},
+      {name:'Meal prep',keywords:['meal prep','meal planning','batch cook','lunch prep']}]},
+    'fitness':{name:'Fitness',topics:[
+      {name:'Beginner workouts',keywords:['beginner workout','workout for beginners','first workout','start exercising']},
+      {name:'Home workouts',keywords:['home workout','no equipment','workout at home','bodyweight']},
+      {name:'Running',keywords:['running','run a 5k','marathon','couch to 5k']},
+      {name:'Strength training',keywords:['strength','lift weights','muscle','deadlift','squat']},
+      {name:'Stretching & mobility',keywords:['stretch','stretching','mobility','flexibility','yoga']},
+      {name:'Nutrition for training',keywords:['protein','what to eat','nutrition','pre-workout','post-workout']}]},
+    'gaming':{name:'Gaming',topics:[
+      {name:'Game reviews',keywords:['review','game review','is it worth','should you buy']},
+      {name:'Speedruns',keywords:['speedrun','world record run','any%','speed run']},
+      {name:'Gaming history',keywords:['history of','retro','first game','arcade','console history']},
+      {name:'Beginner guides',keywords:['beginner guide','how to play','tips for beginners','getting started']},
+      {name:'Esports',keywords:['esports','tournament','pro player','competitive']},
+      {name:'Hidden gems',keywords:['hidden gem','underrated','games you missed','best indie']}]},
+    'study-skills':{name:'Study skills',topics:[
+      {name:'Memory techniques',keywords:['memory','remember','memorise','memorize','spaced repetition']},
+      {name:'Exam prep',keywords:['exam','test prep','revise','revision','study for']},
+      {name:'Note-taking',keywords:['note-taking','notes','cornell','mind map']},
+      {name:'Focus & productivity',keywords:['focus','procrastination','productivity','deep work','pomodoro']},
+      {name:'Language learning',keywords:['learn english','learn spanish','learn a language','language learning']},
+      {name:'Speed reading',keywords:['speed reading','read faster','reading speed']}]},
+    'travel':{name:'Travel',topics:[
+      {name:'Budget travel',keywords:['budget travel','travel cheap','cheap flights','travel on a budget']},
+      {name:'City guides',keywords:['city guide','things to do in','48 hours in','weekend in']},
+      {name:'Packing',keywords:['packing','pack light','what to pack','carry-on']},
+      {name:'Solo travel',keywords:['solo travel','travelling alone','travel alone']},
+      {name:'Food travel',keywords:['food tour','what to eat in','best food in','eat like a local']},
+      {name:'Hidden places',keywords:['hidden','secret places','off the beaten','unknown places','underrated places']}]}
+  };
+  var DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
+  function parseLines(text){
+    var out=[];
+    String(text||'').split(/\n/).forEach(function(line){
+      var s=line.trim();
+      if(!s)return;
+      var parts=s.split('|').map(function(p){return p.trim();}).filter(function(p){return p!=='';});
+      var date=null,rest=[];
+      parts.forEach(function(p){
+        if(DATE_RE.test(p)){
+          var d=new Date(p+'T00:00:00Z');
+          if(!isNaN(d.getTime()))date=d; else rest.push(p);
+        }else rest.push(p);
+      });
+      var channel='',title='';
+      if(rest.length>=2){channel=rest[0];title=rest.slice(1).join(' | ');}
+      else if(rest.length===1){title=rest[0];}
+      if(title)out.push({channel:channel,title:title,date:date});
+    });
+    return out;
+  }
+  function matches(title,topic){
+    var t=' '+title.toLowerCase()+' ';
+    return topic.keywords.some(function(k){return t.indexOf(k.toLowerCase())!==-1;});
+  }
+  function analyse(nicheId,compList,userList,refDate){
+    var cluster=CLUSTERS[nicheId]||CLUSTERS['football-history'];
+    var ref=refDate||new Date();
+    var cutoff=new Date(Date.UTC(ref.getUTCFullYear(),ref.getUTCMonth(),ref.getUTCDate()-30));
+    var anyDates=false;
+    compList.concat(userList).forEach(function(v){if(v.date)anyDates=true;});
+    var rows=cluster.topics.map(function(topic){
+      var comp=compList.filter(function(v){return matches(v.title,topic);});
+      var user=userList.filter(function(v){return matches(v.title,topic);});
+      var recent=comp.filter(function(v){return v.date&&v.date>=cutoff;}).length;
+      var gapType=comp.length>0&&user.length===0?'competitor-only':(user.length>0&&comp.length===0?'user-only':(comp.length===0&&user.length===0?'uncovered':'shared'));
+      return {topic:topic.name,comp:comp.length,user:user.length,recent:recent,
+        classification:recent>=3?'Trending (observed)':'Evergreen (editorial judgement)',
+        gapType:gapType,gap:Math.abs(comp.length-user.length)};
+    });
+    function unmatched(list){return list.filter(function(v){return !cluster.topics.some(function(t){return matches(v.title,t);});});}
+    return {niche:cluster.name,rows:rows,anyDates:anyDates,
+      compUnmatched:unmatched(compList),userUnmatched:unmatched(userList),
+      compTotal:compList.length,userTotal:userList.length};
+  }
+  function gapLabel(r){return r.gapType==='competitor-only'?'Competitors cover, you do not':(r.gapType==='user-only'?'You cover, competitors do not':'Nobody in the pasted set covers');}
+  var lastResult=null,labels={},notes={};
+  function getLabel(r){
+    var o=labels[r.topic];
+    if(o==='Evergreen'||o==='Trending')return o==='Evergreen'?'Evergreen (your label)':'Trending (your label)';
+    return r.classification;
+  }
+  function saveState(){
+    try{localStorage.setItem(KEY,JSON.stringify({
+      niche:document.getElementById('nicheSelect').value,
+      comp:document.getElementById('compTitles').value,
+      user:document.getElementById('myTitles').value,
+      labels:labels,notes:notes}));}catch(e){showToast('Could not save in this browser.');}
+  }
+  function loadState(){
+    try{var p=JSON.parse(localStorage.getItem(KEY)||'null');if(!p)return;}catch(e){return;}
+    if(p.niche&&CLUSTERS[p.niche])document.getElementById('nicheSelect').value=p.niche;
+    if(typeof p.comp==='string')document.getElementById('compTitles').value=p.comp;
+    if(typeof p.user==='string')document.getElementById('myTitles').value=p.user;
+    labels=p.labels||{};notes=p.notes||{};
+  }
+  function csvCell(s){return '"'+String(s==null?'':s).replace(/"/g,'""')+'"';}
+  function buildCsv(){
+    if(!lastResult)return '';
+    var lines=['Subtopic,Niche,Competitor videos,Your videos,Coverage gap,Gap type,Classification (automatic rule),Your label,Notes'];
+    lastResult.rows.filter(function(r){return r.gapType!=='shared';})
+      .sort(function(a,b){return b.gap-a.gap||b.comp-a.comp;})
+      .forEach(function(r){
+        lines.push([csvCell(r.topic),csvCell(lastResult.niche),r.comp,r.user,r.gap,csvCell(gapLabel(r)),csvCell(r.classification),csvCell(labels[r.topic]||''),csvCell(notes[r.topic]||'')].join(','));
+      });
+    return lines.join('\n');
+  }
+  function renderLinks(){
+    var nicheId=document.getElementById('nicheSelect').value;
+    var cluster=CLUSTERS[nicheId]||CLUSTERS['football-history'];
+    var html='<table><thead><tr><th>Subtopic</th><th>Check it yourself</th></tr></thead><tbody>';
+    cluster.topics.forEach(function(t){
+      var q=encodeURIComponent(t.name+' '+cluster.name);
+      html+='<tr><td>'+esc(t.name)+'</td><td><a href="https://www.youtube.com/results?search_query='+q+'" target="_blank" rel="noopener">YouTube search</a> · <a href="https://trends.google.com/trends/explore?q='+encodeURIComponent(t.name)+'" target="_blank" rel="noopener">Google Trends</a></td></tr>';
+    });
+    html+='</tbody></table>';
+    document.getElementById('linksWrap').innerHTML=html;
+  }
+  function run(){
+    var err=document.getElementById('formError');err.textContent='';
+    var nicheId=document.getElementById('nicheSelect').value;
+    var comp=parseLines(document.getElementById('compTitles').value);
+    var user=parseLines(document.getElementById('myTitles').value);
+    if(!comp.length&&!user.length){
+      setResult('summary','<span class="error">Paste at least one video title — competitor titles, your titles, or both.</span>');
+      document.getElementById('coverageWrap').innerHTML='';
+      document.getElementById('gapWrap').innerHTML='';
+      document.getElementById('unmatchedWrap').innerHTML='';
+      return;
+    }
+    lastResult=analyse(nicheId,comp,user,new Date());
+    var a=lastResult.rows.filter(function(r){return r.gapType==='competitor-only';}).length;
+    var b=lastResult.rows.filter(function(r){return r.gapType==='user-only';}).length;
+    var c=lastResult.rows.filter(function(r){return r.gapType==='uncovered';}).length;
+    var s=lastResult.rows.filter(function(r){return r.gapType==='shared';}).length;
+    var summary='Niche: '+lastResult.niche+'\nCompetitor titles pasted: '+lastResult.compTotal+' ('+lastResult.compUnmatched.length+' matched no subtopic)\nYour titles pasted: '+lastResult.userTotal+' ('+lastResult.userUnmatched.length+' matched no subtopic)\n'+
+      'Topics competitors cover that you do not: '+a+'\nTopics you cover that competitors do not: '+b+'\nTopics nobody in the pasted set covers: '+c+'\nTopics covered by both sides: '+s+'\n'+
+      (lastResult.anyDates?'Trending rule used the dates you supplied (last 30 days from today).':'No dates supplied — every subtopic is labelled Evergreen (editorial judgement).');
+    setResult('summary',esc(summary).replace(/\n/g,'<br>'));
+    var cov='<h3>Coverage per subtopic</h3><table><thead><tr><th>Subtopic</th><th>Competitor videos</th><th>Your videos</th><th>Recent competitor videos (last 30 days)</th><th>Classification</th><th>Gap type</th></tr></thead><tbody>';
+    lastResult.rows.forEach(function(r){
+      cov+='<tr><td>'+esc(r.topic)+'</td><td>'+r.comp+'</td><td>'+r.user+'</td><td>'+r.recent+'</td><td>'+esc(getLabel(r))+'</td><td>'+esc(gapLabel(r)==='Nobody in the pasted set covers'?'Nobody covers':(r.gapType==='shared'?'Covered by both':gapLabel(r)))+'</td></tr>';
+    });
+    cov+='</tbody></table><p class="hint">Counts are numbers of pasted titles that matched each subtopic. One title can count towards more than one subtopic.</p>';
+    document.getElementById('coverageWrap').innerHTML=cov;
+    var gaps=lastResult.rows.filter(function(r){return r.gapType!=='shared';}).sort(function(x,y){return y.gap-x.gap||y.comp-x.comp;});
+    var g='<h3>Opportunity comparison — gap topics, sorted by coverage gap</h3>';
+    if(!gaps.length){g+='<p>No gaps in this pasted set — every subtopic is covered by both sides.</p>';}
+    else{
+      g+='<table><thead><tr><th>Subtopic</th><th>Competitor videos</th><th>Your videos</th><th>Coverage gap</th><th>Gap type</th><th>Your label</th><th>Notes</th></tr></thead><tbody>';
+      gaps.forEach(function(r){
+        var lab=labels[r.topic]||'auto';
+        g+='<tr><td>'+esc(r.topic)+'<br><span class="hint">'+esc(r.classification)+'</span></td><td>'+r.comp+'</td><td>'+r.user+'</td><td>'+r.gap+'</td><td>'+esc(gapLabel(r))+'</td>'+
+          '<td><label class="sr-only" for="lab-'+esc(r.topic)+'">Label for '+esc(r.topic)+'</label><select id="lab-'+esc(r.topic)+'" data-label="'+esc(r.topic)+'"><option value="auto"'+(lab==='auto'?' selected':'')+'>Auto (rule)</option><option value="Evergreen"'+(lab==='Evergreen'?' selected':'')+'>Evergreen</option><option value="Trending"'+(lab==='Trending'?' selected':'')+'>Trending</option></select></td>'+
+          '<td><label class="sr-only" for="note-'+esc(r.topic)+'">Notes for '+esc(r.topic)+'</label><input type="text" id="note-'+esc(r.topic)+'" data-note="'+esc(r.topic)+'" value="'+esc(notes[r.topic]||'')+'" placeholder="e.g. check demand first"></td></tr>';
+      });
+      g+='</tbody></table><p class="hint">Coverage gap = the difference between the two counts. Sort order: largest gap first. Labels and notes are saved with your research.</p>';
+    }
+    document.getElementById('gapWrap').innerHTML=g;
+    document.querySelectorAll('#gapWrap [data-label]').forEach(function(sel){
+      sel.addEventListener('change',function(){labels[sel.getAttribute('data-label')]=sel.value==='auto'?'auto':sel.value;saveState();run();});
+    });
+    document.querySelectorAll('#gapWrap [data-note]').forEach(function(inp){
+      inp.addEventListener('change',function(){notes[inp.getAttribute('data-note')]=inp.value;saveState();});
+    });
+    var u='';
+    if(lastResult.compUnmatched.length||lastResult.userUnmatched.length){
+      u='<h3>Titles that matched no subtopic</h3><p>These may belong to a subtopic the starter list does not have yet.</p>';
+      if(lastResult.compUnmatched.length){u+='<p><strong>Competitor titles ('+lastResult.compUnmatched.length+'):</strong></p><ul>'+lastResult.compUnmatched.slice(0,10).map(function(v){return '<li>'+esc(v.title)+'</li>';}).join('')+'</ul>';}
+      if(lastResult.userUnmatched.length){u+='<p><strong>Your titles ('+lastResult.userUnmatched.length+'):</strong></p><ul>'+lastResult.userUnmatched.slice(0,10).map(function(v){return '<li>'+esc(v.title)+'</li>';}).join('')+'</ul>';}
+    }
+    document.getElementById('unmatchedWrap').innerHTML=u;
+    renderLinks();
+    saveState();
+  }
+  var EXAMPLE_COMP=[
+    'The 1950 World Cup Final: Maracanazo Explained | 2026-11-20',
+    'Pele vs Maradona: Who Was Better? | 2026-11-15',
+    'Greece Euro 2004: The Greatest Upset in Football | 2026-11-10',
+    'Hillsborough: The Tragedy That Changed Football | 2026-10-05',
+    'Total Football: How Cruyff Changed Tactics Forever | 2026-11-22',
+    'Zidane\u2019s Last Act: The 2006 World Cup Final | 2026-11-05',
+    'Leicester City: The 5000-1 Miracle | 2026-11-25',
+    'Maradona and the Hand of God | 2026-11-08',
+    'Catenaccio: The Art of Italian Defending | 2026-11-21',
+    'Cruyff: The Player Who Changed Football | 2026-11-18'
+  ].join('\n');
+  var EXAMPLE_USER=[
+    'Hillsborough: What Really Happened in 1989 | 2026-11-19',
+    'Catenaccio Explained: Italian Defending | 2026-11-11',
+    'My Top 10 World Cup Finals Ranked | 2026-11-03',
+    'Why Total Football Still Matters | 2026-11-24',
+    'The Invincibles: Arsenal\u2019s Unbeaten Season | 2026-11-16'
+  ].join('\n');
+  document.getElementById('analyseBtn').addEventListener('click',run);
+  document.getElementById('nicheSelect').addEventListener('change',function(){renderLinks();});
+  document.getElementById('exampleBtn').addEventListener('click',function(){
+    document.getElementById('nicheSelect').value='football-history';
+    document.getElementById('compTitles').value=EXAMPLE_COMP;
+    document.getElementById('myTitles').value=EXAMPLE_USER;
+    run();
+    showToast('Example loaded — fictional football-history data.');
+  });
+  document.getElementById('saveBtn').addEventListener('click',function(){
+    if(!lastResult)run();
+    saveState();showToast('Research saved in this browser.');
+  });
+  document.getElementById('csvBtn').addEventListener('click',function(){
+    if(!lastResult)run();
+    var csv=buildCsv();
+    if(!csv){showToast('Nothing to export — run the analysis first.');return;}
+    downloadText('niche-gap-discovery.csv',csv,'text/csv;charset=utf-8');
+  });
+  document.getElementById('clearBtn').addEventListener('click',function(){
+    if(!window.confirm('Clear both title boxes and the saved research?'))return;
+    document.getElementById('compTitles').value='';
+    document.getElementById('myTitles').value='';
+    labels={};notes={};lastResult=null;
+    try{localStorage.removeItem(KEY);}catch(e){}
+    setResult('summary','Paste titles on both sides (or press Load example) and press Find gaps.');
+    document.getElementById('coverageWrap').innerHTML='';
+    document.getElementById('gapWrap').innerHTML='';
+    document.getElementById('unmatchedWrap').innerHTML='';
+    renderLinks();showToast('Cleared.');
+  });
+  loadState();
+  renderLinks();
+  if(document.getElementById('compTitles').value||document.getElementById('myTitles').value)run();
+  window.__culNiche={CLUSTERS:CLUSTERS,parseLines:parseLines,analyse:analyse,matches:matches};
+})();
+</script>
+</body></html>

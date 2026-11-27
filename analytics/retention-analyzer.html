@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audience Retention &amp; Drop-Off Analyzer — Creator Utility Lab</title>
+<meta name="description" content="Analyse a YouTube Studio retention CSV: first-30-second drop, biggest drop-offs, spikes and average view duration. Compare up to 3 videos, add notes.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/analytics/retention-analyzer.html">
+<meta property="og:title" content="Audience Retention &amp; Drop-Off Analyzer — Creator Utility Lab">
+<meta property="og:description" content="Analyse a YouTube Studio retention CSV: first-30-second drop, biggest drop-offs, spikes and average view duration. Compare up to 3 videos, add notes.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/analytics/retention-analyzer.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/" aria-current="page">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Retention Analyzer</nav>
+<h1>Audience Retention &amp; Drop-Off Analyzer</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+
+<h2>What it does</h2>
+<p>Takes a YouTube Studio audience-retention export — pasted or uploaded as a CSV — draws the retention curve, and finds the moments that matter: the <strong>first-30-seconds drop</strong>, the <strong>5 largest drop-offs</strong>, the <strong>3 biggest spikes</strong>, and the average view duration and average percentage viewed. You can compare up to 3 videos and attach timestamp notes to any moment. Suggestions are always tied to an actual drop in <em>your</em> data ("review what happens at 0:42") — the tool never claims to know <em>why</em> viewers left.</p>
+
+<h2>Who needs it</h2>
+<p>Creators who export retention data from YouTube Studio and want to see, in one place, where viewers leave, where they re-engage, and how several videos compare — so editing decisions are based on the curve, not on guesswork.</p>
+
+<h2>How to use</h2>
+<ol>
+<li>In YouTube Studio, open a video's Analytics → Audience retention, export the data as a CSV, and paste it below or upload the file. A simple two-column paste (time, percentage viewed) works too.</li>
+<li>Enter the video's title. If Studio shows an average view duration or average percentage viewed, enter those too — otherwise the tool estimates them from the curve and labels them as estimates.</li>
+<li>Press <strong>Add video &amp; analyse</strong>. Repeat for up to 3 videos, tick them, and press <strong>Compare selected</strong>.</li>
+<li>Add timestamp notes to record what happens at a drop ("intro ends", "sponsor read") — notes are saved in this browser.</li>
+</ol>
+
+<div class="card">
+<h3>Import a retention CSV</h3>
+<label for="vidTitle">Video title</label>
+<input type="text" id="vidTitle" placeholder="e.g. My latest video">
+<label for="csvText">Paste the retention CSV — flexible headers accepted (time/seconds + percentage viewed), or a simple two-column paste</label>
+<textarea id="csvText" rows="8" placeholder="e.g.&#10;Time (seconds),Percentage viewed&#10;0,100&#10;10,92&#10;20,85&#10;30,78&#10;42,60"></textarea>
+<label for="csvFile">Or upload a Studio CSV export</label>
+<input type="file" id="csvFile" accept=".csv,text/csv">
+<div class="two-col">
+<div><label for="avgDur">Average view duration from Studio (optional) — mm:ss</label><input type="text" id="avgDur" placeholder="e.g. 2:34"></div>
+<div><label for="avgPct">Average percentage viewed from Studio (optional) — 0 to 100</label><input type="number" id="avgPct" min="0" max="100" step="0.1" placeholder="e.g. 48.5"></div>
+</div>
+<p class="hint">Leave the two Studio figures blank and the tool estimates them from the curve (area under the curve ÷ video length) and labels them "estimated from the curve". Nothing is invented — an estimate is only ever computed from the data you imported.</p>
+<p><button class="btn" type="button" id="addVidBtn">Add video &amp; analyse</button>
+<button class="btn secondary" type="button" id="exampleBtn">Load example</button></p>
+<p class="error" id="importError" aria-live="polite"></p>
+</div>
+
+<div class="card">
+<h3>Your videos</h3>
+<div id="videoList" aria-live="polite"><p>No retention data — import a Studio export. Retention data exists only in the owner's Analytics/Studio; there is no public retention data for any video.</p></div>
+</div>
+
+<div class="card">
+<h3>Analysis</h3>
+<div id="analysisWrap" aria-live="polite"><p class="hint">Add a video above to see its retention curve and drop-off analysis here.</p></div>
+</div>
+
+<div class="card">
+<h3>Compare up to 3 videos</h3>
+<p class="hint">Tick the compare boxes on the videos above (maximum 3), then press Compare.</p>
+<p><button class="btn" type="button" id="compareBtn">Compare selected</button></p>
+<div id="compareWrap" aria-live="polite"></div>
+</div>
+
+<div class="card">
+<h3>Timestamp notes</h3>
+<p>Notes are saved in this browser (localStorage key <code>cul_retention</code>). Add a note at any timestamp — for example, what happens in the video at a drop-off point.</p>
+<div class="two-col">
+<div><label for="noteVideo">Video</label><select id="noteVideo"></select></div>
+<div><label for="noteTime">Timestamp — mm:ss or seconds</label><input type="text" id="noteTime" placeholder="e.g. 0:42"></div>
+</div>
+<label for="noteText">Note</label>
+<input type="text" id="noteText" placeholder="e.g. Intro ends, main topic starts">
+<p><button class="btn" type="button" id="noteAddBtn">Add note</button></p>
+<p class="error" id="noteError" aria-live="polite"></p>
+<div id="noteList" aria-live="polite"><p class="hint">No notes yet.</p></div>
+</div>
+
+<div class="card">
+<h3>Export</h3>
+<p>Download the computed stats, drop-offs and notes for your records.</p>
+<p><button class="btn secondary" type="button" id="exportCsvBtn">Export analysis (CSV)</button>
+<button class="btn secondary" type="button" id="exportJsonBtn">Export all data (JSON)</button></p>
+</div>
+
+<h2>Example</h2>
+<p>Press <strong>Load example</strong> to load a clearly-labelled <strong>EXAMPLE retention curve (fictional data — not from a real video)</strong>: 100% at 0:00, 92% at 0:10, 85% at 0:20, 78% at 0:30, 60% at 0:42, 58% at 1:00, 55% at 1:30, 50% at 2:00, 53% at 2:30, 48% at 3:00, 42% at 4:00, 40% at 5:00. The first-30-seconds drop is 100 − 78 = <strong>22 percentage points</strong>. The largest drop between consecutive points is at <strong>0:42</strong> (78% → 60%, an 18-point drop). The biggest rise is at <strong>2:30</strong> (50% → 53%, a 3-point rise).</p>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>No retention data exists for videos you do not own.</strong> Retention curves live only in the owner's YouTube Studio/Analytics. There is no public retention data for any video, so this tool can never analyse a competitor's retention — only your own exports.</li>
+<li>The tool never claims a <em>cause</em> for a drop. A drop at 0:42 means viewers left around 0:42; it does not prove the intro, the sponsor read, or anything else caused it. Suggestions say "review what happens there", nothing more.</li>
+<li>Average view duration and average percentage viewed are taken from Studio when you enter them. When you leave them blank they are <em>estimated from the curve</em> (area under the curve ÷ video length) — an approximation, because the export is sampled, not second-by-second.</li>
+<li>First-30-seconds drop compares the earliest point in your data with the point nearest 0:30. If your export starts after 0:00 or has no point near 0:30, the tool says so instead of guessing.</li>
+<li>The curve is drawn from the points in your export. Sparse exports (few points) give a coarse curve; the drop rankings only compare consecutive points in the data you supplied.</li>
+<li>Data lives in this browser only (localStorage key <code>cul_retention</code>). Export CSV/JSON regularly; if the browser clears storage, the videos and notes are gone.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>Where do I get a retention CSV?</h3>
+<p>In YouTube Studio: open the video, go to Analytics → Audience retention, and use the export/download option. Paste the file's contents here, or upload the file. Only the owner of the channel can see this data.</p>
+<h3>What format does the CSV need to be?</h3>
+<p>Two columns: a time column and a percentage-viewed column. Headers are flexible — "Time (seconds)", "seconds", "timestamp" for time, and "Percentage viewed", "% viewed", "retention" for the percentage. Times can be seconds (42) or mm:ss (0:42). A headerless two-column paste works too.</p>
+<h3>Why is the largest drop at 0:42, not at the start?</h3>
+<p>Drops are measured between consecutive points in your data. The start (0:00 → 0:10) is one interval among many; a bigger fall later in the video outranks it. The first-30-seconds drop is reported separately so the opening is never hidden.</p>
+<h3>Can I compare my video with a competitor's?</h3>
+<p>No — retention data is private to each channel's owner, so no competitor retention data exists to compare against. You can only compare your own videos, imported one at a time.</p>
+<h3>What should I do about a big drop?</h3>
+<p>Watch the video at that timestamp and note what happens there — a topic change, a slow section, a sponsor read, an on-screen graphic. The tool points at the moment; the fix is an editing judgement, not something the curve can decide for you.</p>
+
+<h2>Related tools</h2>
+<p><a href="../research/competitor-radar.html">Competitor Intelligence Radar</a> · <a href="../tools/outlier-ratio-calculator.html">Outlier Ratio Calculator</a> · <a href="../tools/duration-script-calculator.html">Duration Calculator</a> · <a href="../tools/chapter-formatter.html">Chapter Formatter</a> · <a href="../tools/title-length-checker.html">Title Length Checker</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var KEY='cul_retention';
+  var COLORS=['#dc2626','#1d4ed8','#15803d'];
+  function load(){
+    try{var p=JSON.parse(localStorage.getItem(KEY)||'null');if(p&&Array.isArray(p.videos))return p;}catch(e){}
+    return {videos:[],notes:[]};
+  }
+  var state=load();
+  var currentId=null;
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){showToast('Could not save in this browser — export a backup.');}}
+  function fmtTime(sec){
+    sec=Math.round(sec);var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+    if(h)return h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+    return m+':'+String(s).padStart(2,'0');
+  }
+  function parseTime(s){
+    s=String(s==null?'':s).trim();if(!s)return null;
+    if(/^\d+(\.\d+)?$/.test(s))return Number(s);
+    var p=s.split(':').map(Number);
+    if(p.some(function(v){return !isFinite(v)||v<0;}))return null;
+    if(p.length===2)return p[0]*60+p[1];
+    if(p.length===3)return p[0]*3600+p[1]*60+p[2];
+    return null;
+  }
+  function parsePct(s){
+    s=String(s==null?'':s).trim().replace('%','');if(s==='')return null;
+    var v=Number(s);if(!isFinite(v)||v<0||v>100)return null;return v;
+  }
+  function splitRow(line){
+    if(line.indexOf('\t')>=0)return line.split('\t');
+    if(line.indexOf(';')>=0)return line.split(';');
+    return line.split(',');
+  }
+  function parseCSV(text){
+    var lines=text.split(/\r?\n/).map(function(l){return l.trim();}).filter(Boolean);
+    if(lines.length<2)return {points:[],error:'Need at least 2 rows of data (time + percentage viewed).'};
+    var start=0,timeCol=0,pctCol=1;
+    var first=splitRow(lines[0]).map(function(c){return c.trim().toLowerCase();});
+    var hasHeader=first.some(function(c){return /time|second|timestamp|elapsed|minute/.test(c)||/percent|%|viewed|retention|audience/.test(c);});
+    if(hasHeader){
+      start=1;
+      first.forEach(function(c,i){if(/time|second|timestamp|elapsed|minute/.test(c))timeCol=i;});
+      first.forEach(function(c,i){if(/percent|%|viewed|retention|audience/.test(c))pctCol=i;});
+      if(timeCol===pctCol)return {points:[],error:'Could not tell the time column from the percentage column. Use headers like "Time (seconds),Percentage viewed".'};
+    }
+    var points=[],bad=0;
+    for(var i=start;i<lines.length;i++){
+      var cols=splitRow(lines[i]);
+      if(cols.length<=Math.max(timeCol,pctCol)){bad++;continue;}
+      var t=parseTime(cols[timeCol]),p=parsePct(cols[pctCol]);
+      if(t===null||p===null){bad++;continue;}
+      points.push({t:t,pct:p});
+    }
+    points.sort(function(a,b){return a.t-b.t;});
+    var dedup=[];
+    points.forEach(function(pt){if(dedup.length&&dedup[dedup.length-1].t===pt.t)dedup[dedup.length-1]=pt;else dedup.push(pt);});
+    if(dedup.length<2)return {points:[],error:'Need at least 2 valid rows. Each row: a time (seconds or mm:ss) and a percentage viewed (0–100).'};
+    return {points:dedup,bad:bad};
+  }
+  function analyse(v){
+    var pts=v.points;
+    var nearest=function(target){var best=pts[0];pts.forEach(function(p){if(Math.abs(p.t-target)<Math.abs(best.t-target))best=p;});return best;};
+    var p0=nearest(0),p30=nearest(30);
+    var first30=null;
+    if(p0&&p30&&p30.t!==p0.t)first30={from:p0,to:p30,drop:p0.pct-p30.pct};
+    var drops=[],spikes=[];
+    for(var i=1;i<pts.length;i++){
+      var d=pts[i-1].pct-pts[i].pct;
+      if(d>0)drops.push({at:pts[i].t,from:pts[i-1].pct,to:pts[i].pct,drop:d});
+      else if(d<0)spikes.push({at:pts[i].t,from:pts[i-1].pct,to:pts[i].pct,rise:-d});
+    }
+    drops.sort(function(a,b){return b.drop-a.drop;});
+    spikes.sort(function(a,b){return b.rise-a.rise;});
+    var totalT=pts[pts.length-1].t;
+    var area=0;
+    for(var j=1;j<pts.length;j++){area+=(pts[j-1].pct+pts[j].pct)/2*(pts[j].t-pts[j-1].t);}
+    var estAvgPct=totalT>0?area/totalT:null;
+    var avgPct=v.avgPct!=null?v.avgPct:estAvgPct;
+    var avgPctSrc=v.avgPct!=null?'from Studio (as entered)':'estimated from the curve';
+    var avgDur=v.avgDurSec!=null?v.avgDurSec:(avgPct!=null&&totalT>0?avgPct/100*totalT:null);
+    var avgDurSrc=v.avgDurSec!=null?'from Studio (as entered)':'estimated from the curve';
+    return {p0:p0,p30:p30,first30:first30,drops:drops.slice(0,5),spikes:spikes.slice(0,3),totalT:totalT,avgPct:avgPct,avgPctSrc:avgPctSrc,avgDur:avgDur,avgDurSrc:avgDurSrc,estAvgPct:estAvgPct};
+  }
+  function svgCurve(videos,opts){
+    opts=opts||{};
+    var W=640,H=280,PL=44,PR=12,PT=14,PB=34;
+    var maxT=0;videos.forEach(function(v){v.points.forEach(function(p){if(p.t>maxT)maxT=p.t;});});
+    if(maxT<=0)maxT=1;
+    var x=function(t){return PL+(t/maxT)*(W-PL-PR);};
+    var y=function(p){return PT+(1-p/100)*(H-PT-PB);};
+    var s='<svg width="100%" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Audience retention curve">';
+    [0,25,50,75,100].forEach(function(g){
+      s+='<line x1="'+PL+'" y1="'+y(g)+'" x2="'+(W-PR)+'" y2="'+y(g)+'" stroke="#e2e8f0" stroke-width="1"/>';
+      s+='<text x="'+(PL-6)+'" y="'+(y(g)+4)+'" font-size="11" fill="#475569" text-anchor="end">'+g+'%</text>';
+    });
+    [0,0.25,0.5,0.75,1].forEach(function(f){
+      s+='<text x="'+x(maxT*f)+'" y="'+(H-10)+'" font-size="11" fill="#475569" text-anchor="middle">'+esc(fmtTime(maxT*f))+'</text>';
+    });
+    videos.forEach(function(v,vi){
+      var pts=v.points.map(function(p){return x(p.t).toFixed(1)+','+y(p.pct).toFixed(1);}).join(' ');
+      s+='<polyline points="'+pts+'" fill="none" stroke="'+COLORS[vi%COLORS.length]+'" stroke-width="2"/>';
+      if(opts.markDrops){
+        var a=analyse(v);
+        a.drops.slice(0,1).forEach(function(d){
+          var pt=null;v.points.forEach(function(p){if(p.t===d.at)pt=p;});
+          if(pt)s+='<circle cx="'+x(pt.t).toFixed(1)+'" cy="'+y(pt.pct).toFixed(1)+'" r="5" fill="#dc2626" stroke="#fff" stroke-width="1.5"/>';
+        });
+      }
+    });
+    s+='</svg>';
+    return s;
+  }
+  function renderAnalysis(v){
+    var a=analyse(v);
+    var html='<h4>'+esc(v.title)+'</h4>';
+    if(v.example)html+='<p class="warn">EXAMPLE DATA — fictional retention curve, not from a real video.</p>';
+    html+=svgCurve([v],{markDrops:true});
+    html+='<p class="hint">Red dot = largest drop-off. Curve drawn from the '+v.points.length+' points you imported; video length in the data: '+esc(fmtTime(a.totalT))+'.</p>';
+    html+='<table><thead><tr><th>Measure</th><th>Value</th><th>How it was worked out</th></tr></thead><tbody>';
+    if(a.first30){
+      html+='<tr><td>First-30-seconds drop</td><td><strong>'+esc(a.first30.drop.toFixed(1)+' percentage points')+'</strong> ('+esc(a.first30.from.pct.toFixed(1)+'% at '+fmtTime(a.first30.from.t)+' → '+a.first30.to.pct.toFixed(1)+'% at '+fmtTime(a.first30.to.t))+')</td><td>Earliest point vs the point nearest 0:30</td></tr>';
+    }else{
+      html+='<tr><td>First-30-seconds drop</td><td>Cannot be computed</td><td>Your data has no two distinct points spanning 0:00–0:30</td></tr>';
+    }
+    html+='<tr><td>Average view duration</td><td><strong>'+(a.avgDur==null?'—':esc(fmtTime(a.avgDur)))+'</strong></td><td>'+esc(a.avgDurSrc)+'</td></tr>';
+    html+='<tr><td>Average percentage viewed</td><td><strong>'+(a.avgPct==null?'—':esc(a.avgPct.toFixed(1)+'%'))+'</strong></td><td>'+esc(a.avgPctSrc)+'</td></tr>';
+    html+='<tr><td>Retention at the end of the data</td><td>'+esc(v.points[v.points.length-1].pct.toFixed(1)+'% at '+fmtTime(a.totalT))+'</td><td>Last point imported</td></tr>';
+    html+='</tbody></table>';
+    html+='<h4>5 largest drop-offs (between consecutive points)</h4>';
+    if(a.drops.length){
+      html+='<table><thead><tr><th>At</th><th>From → to</th><th>Drop</th><th>Suggestion</th></tr></thead><tbody>';
+      a.drops.forEach(function(d){
+        html+='<tr><td>'+esc(fmtTime(d.at))+'</td><td>'+esc(d.from.toFixed(1)+'% → '+d.to.toFixed(1)+'%')+'</td><td>'+esc(d.drop.toFixed(1)+' points')+'</td><td>Review what happens at '+esc(fmtTime(d.at))+' — watch that moment and note what changes there.</td></tr>';
+      });
+      html+='</tbody></table>';
+    }else html+='<p class="hint">No drops between consecutive points in this data.</p>';
+    html+='<h4>3 biggest rises (viewers re-engaging)</h4>';
+    if(a.spikes.length){
+      html+='<table><thead><tr><th>At</th><th>From → to</th><th>Rise</th></tr></thead><tbody>';
+      a.spikes.forEach(function(sp){
+        html+='<tr><td>'+esc(fmtTime(sp.at))+'</td><td>'+esc(sp.from.toFixed(1)+'% → '+sp.to.toFixed(1)+'%')+'</td><td>'+esc(sp.rise.toFixed(1)+' points')+'</td></tr>';
+      });
+      html+='</tbody></table>';
+    }else html+='<p class="hint">No rises between consecutive points in this data — retention falls throughout.</p>';
+    html+='<p class="hint">These suggestions point at moments in your data. They do not claim a cause: a drop shows viewers left around that timestamp, not why they left.</p>';
+    setResult('analysisWrap',html);
+  }
+  function renderList(){
+    var wrap=document.getElementById('videoList');
+    if(!state.videos.length){
+      wrap.innerHTML='<p>No retention data — import a Studio export. Retention data exists only in the owner\u2019s Analytics/Studio; there is no public retention data for any video.</p>';
+      renderNotes();renderNoteSelect();return;
+    }
+    var html='';
+    state.videos.forEach(function(v){
+      var a=analyse(v);
+      html+='<div class="card"><h3>'+esc(v.title)+(v.example?' <span class="warn">EXAMPLE — fictional data</span>':'')+'</h3>';
+      html+='<p class="hint">'+v.points.length+' points · length in data '+esc(fmtTime(a.totalT))+' · starts '+esc(v.points[0].pct.toFixed(1)+'%')+' · ends '+esc(v.points[v.points.length-1].pct.toFixed(1)+'%')+(a.first30?' · first-30s drop '+esc(a.first30.drop.toFixed(1)+' points'):'')+'</p>';
+      html+='<label><input type="checkbox" class="cmp-check" value="'+esc(v.id)+'"> Compare this video (max 3)</label>';
+      html+='<p><button class="btn small" type="button" data-view="'+esc(v.id)+'">View analysis</button> <button class="btn small secondary" type="button" data-remove="'+esc(v.id)+'">Remove video</button></p></div>';
+    });
+    wrap.innerHTML=html;
+    wrap.querySelectorAll('[data-view]').forEach(function(b){b.addEventListener('click',function(){
+      var v=null;state.videos.forEach(function(x){if(x.id===b.getAttribute('data-view'))v=x;});
+      if(v){currentId=v.id;renderAnalysis(v);}
+    });});
+    wrap.querySelectorAll('[data-remove]').forEach(function(b){b.addEventListener('click',function(){
+      if(!window.confirm('Remove this video and its notes?'))return;
+      var id=b.getAttribute('data-remove');
+      state.videos=state.videos.filter(function(x){return x.id!==id;});
+      state.notes=state.notes.filter(function(n){return n.videoId!==id;});
+      if(currentId===id){currentId=null;setResult('analysisWrap','<p class="hint">Add a video above to see its retention curve and drop-off analysis here.</p>');}
+      save();renderList();
+    });});
+    renderNotes();renderNoteSelect();
+  }
+  function renderNoteSelect(){
+    var sel=document.getElementById('noteVideo');
+    sel.innerHTML=state.videos.map(function(v){return '<option value="'+esc(v.id)+'">'+esc(v.title)+'</option>';}).join('');
+  }
+  function renderNotes(){
+    var wrap=document.getElementById('noteList');
+    if(!state.notes.length){wrap.innerHTML='<p class="hint">No notes yet.</p>';return;}
+    var html='<table><thead><tr><th>Video</th><th>Timestamp</th><th>Note</th><th>Action</th></tr></thead><tbody>';
+    state.notes.slice().sort(function(a,b){return a.t-b.t;}).forEach(function(n){
+      var v=null;state.videos.forEach(function(x){if(x.id===n.videoId)v=x;});
+      html+='<tr><td>'+esc(v?v.title:'(removed video)')+'</td><td>'+esc(fmtTime(n.t))+'</td><td>'+esc(n.note)+'</td><td><button class="btn small secondary" type="button" data-notedel="'+esc(n.id)+'">Delete</button></td></tr>';
+    });
+    html+='</tbody></table>';
+    wrap.innerHTML=html;
+    wrap.querySelectorAll('[data-notedel]').forEach(function(b){b.addEventListener('click',function(){
+      state.notes=state.notes.filter(function(n){return n.id!==b.getAttribute('data-notedel');});
+      save();renderNotes();
+    });});
+  }
+  document.getElementById('csvFile').addEventListener('change',function(){
+    var f=this.files[0];if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){document.getElementById('csvText').value=String(r.result);showToast('CSV loaded — press Add video & analyse.');};
+    r.readAsText(f);
+  });
+  document.getElementById('addVidBtn').addEventListener('click',function(){
+    var err=document.getElementById('importError');err.textContent='';
+    var title=document.getElementById('vidTitle').value.trim();
+    if(!title){err.textContent='Enter the video title.';return;}
+    var parsed=parseCSV(document.getElementById('csvText').value);
+    if(!parsed.points.length){err.textContent=parsed.error||'Could not read the CSV.';return;}
+    var avgDurSec=null,avgPct=null;
+    var ad=document.getElementById('avgDur').value.trim();
+    if(ad!==''){avgDurSec=parseTime(ad);if(avgDurSec===null){err.textContent='Average view duration must be mm:ss (e.g. 2:34).';return;}}
+    var ap=document.getElementById('avgPct').value.trim();
+    if(ap!==''){avgPct=Number(ap);if(!isFinite(avgPct)||avgPct<0||avgPct>100){err.textContent='Average percentage viewed must be between 0 and 100.';return;}}
+    var v={id:'v'+Date.now()+Math.floor(Math.random()*1000),title:title,points:parsed.points,avgDurSec:avgDurSec,avgPct:avgPct,example:false};
+    state.videos.push(v);
+    if(parsed.bad)err.textContent='Imported '+parsed.points.length+' points. Ignored '+parsed.bad+' unreadable row(s).';
+    document.getElementById('vidTitle').value='';document.getElementById('csvText').value='';document.getElementById('avgDur').value='';document.getElementById('avgPct').value='';
+    save();renderList();currentId=v.id;renderAnalysis(v);
+    showToast('Video added and analysed.');
+  });
+  document.getElementById('exampleBtn').addEventListener('click',function(){
+    var pts=[[0,100],[10,92],[20,85],[30,78],[42,60],[60,58],[90,55],[120,50],[150,53],[180,48],[240,42],[300,40]].map(function(p){return {t:p[0],pct:p[1]};});
+    var v={id:'vex'+Date.now(),title:'Example video — fictional retention curve',points:pts,avgDurSec:null,avgPct:null,example:true};
+    state.videos.push(v);
+    save();renderList();currentId=v.id;renderAnalysis(v);
+    showToast('Example loaded — fictional data, clearly labelled.');
+  });
+  document.getElementById('compareBtn').addEventListener('click',function(){
+    var checked=Array.prototype.slice.call(document.querySelectorAll('.cmp-check:checked')).map(function(c){return c.value;});
+    var wrap=document.getElementById('compareWrap');
+    if(!checked.length){wrap.innerHTML='<p class="error">Tick at least one video to compare.</p>';return;}
+    if(checked.length>3){wrap.innerHTML='<p class="error">Compare at most 3 videos at a time — untick one.</p>';return;}
+    var vids=checked.map(function(id){var f=null;state.videos.forEach(function(x){if(x.id===id)f=x;});return f;}).filter(Boolean);
+    var html='<p>Compared videos (in chart order): '+vids.map(function(v,i){return esc((i+1)+'. '+v.title);}).join(' · ')+'</p>';
+    html+=svgCurve(vids,{markDrops:false});
+    html+='<table><thead><tr><th>Measure</th>'+vids.map(function(v){return '<th>'+esc(v.title)+'</th>';}).join('')+'</tr></thead><tbody>';
+    var rows=[
+      ['First-30s drop',function(a){return a.first30?a.first30.drop.toFixed(1)+' points':'Cannot be computed';}],
+      ['Largest drop',function(a){return a.drops.length?fmtTime(a.drops[0].at)+' ('+a.drops[0].drop.toFixed(1)+' points)':'None';}],
+      ['Biggest rise',function(a){return a.spikes.length?fmtTime(a.spikes[0].at)+' (+'+a.spikes[0].rise.toFixed(1)+' points)':'None';}],
+      ['Average view duration',function(a){return a.avgDur==null?'—':fmtTime(a.avgDur)+' ('+a.avgDurSrc+')';}],
+      ['Average % viewed',function(a){return a.avgPct==null?'—':a.avgPct.toFixed(1)+'% ('+a.avgPctSrc+')';}],
+      ['End retention',function(a,v){return v.points[v.points.length-1].pct.toFixed(1)+'% at '+fmtTime(a.totalT);}],
+    ];
+    rows.forEach(function(r){
+      html+='<tr><td>'+esc(r[0])+'</td>'+vids.map(function(v){return '<td>'+esc(r[1](analyse(v),v))+'</td>';}).join('')+'</tr>';
+    });
+    html+='</tbody></table><p class="hint">Only your own imported videos can be compared — retention data is private to each channel\u2019s owner.</p>';
+    wrap.innerHTML=html;
+  });
+  document.getElementById('noteAddBtn').addEventListener('click',function(){
+    var err=document.getElementById('noteError');err.textContent='';
+    var vid=document.getElementById('noteVideo').value;
+    var t=parseTime(document.getElementById('noteTime').value);
+    var note=document.getElementById('noteText').value.trim();
+    if(!vid){err.textContent='Add a video first.';return;}
+    if(t===null||t<0){err.textContent='Enter a valid timestamp (mm:ss or seconds).';return;}
+    if(!note){err.textContent='Enter the note.';return;}
+    state.notes.push({id:'n'+Date.now(),videoId:vid,t:t,note:note});
+    document.getElementById('noteTime').value='';document.getElementById('noteText').value='';
+    save();renderNotes();showToast('Note saved.');
+  });
+  document.getElementById('exportCsvBtn').addEventListener('click',function(){
+    if(!state.videos.length){showToast('Nothing to export — import a video first.');return;}
+    var lines=['Video title,Points,Length in data (seconds),First-30s drop (points),Largest drop at,Largest drop (points),Biggest rise at,Biggest rise (points),Average view duration (seconds),Average view duration source,Average % viewed,Average % viewed source'];
+    state.videos.forEach(function(v){
+      var a=analyse(v);
+      lines.push('"'+v.title.replace(/"/g,'""')+'",'+v.points.length+','+a.totalT+','+(a.first30?a.first30.drop.toFixed(1):'')+','+(a.drops.length?fmtTime(a.drops[0].at):'')+','+(a.drops.length?a.drops[0].drop.toFixed(1):'')+','+(a.spikes.length?fmtTime(a.spikes[0].at):'')+','+(a.spikes.length?a.spikes[0].rise.toFixed(1):'')+','+(a.avgDur==null?'':Math.round(a.avgDur))+','+a.avgDurSrc+','+(a.avgPct==null?'':a.avgPct.toFixed(1))+','+a.avgPctSrc);
+    });
+    lines.push('');
+    lines.push('Timestamp notes');
+    lines.push('Video title,Timestamp,Note');
+    state.notes.forEach(function(n){
+      var v=null;state.videos.forEach(function(x){if(x.id===n.videoId)v=x;});
+      lines.push('"'+(v?v.title:'(removed video)').replace(/"/g,'""')+'",'+fmtTime(n.t)+',"'+n.note.replace(/"/g,'""')+'"');
+    });
+    downloadText('retention-analysis.csv',lines.join('\n'),'text/csv;charset=utf-8');
+  });
+  document.getElementById('exportJsonBtn').addEventListener('click',function(){
+    if(!state.videos.length&&!state.notes.length){showToast('Nothing to export yet.');return;}
+    downloadText('retention-analysis.json',JSON.stringify(state,null,2),'application/json;charset=utf-8');
+  });
+  renderList();
+})();
+</script>
+</body></html>

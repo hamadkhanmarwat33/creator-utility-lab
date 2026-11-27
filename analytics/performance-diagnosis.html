@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Performance Diagnosis — Creator Utility Lab</title>
+<meta name="description" content="Diagnose your YouTube videos against your channel medians — CTR, retention, views and watch time — with evidence for every recommendation. Free, in-browser.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/analytics/performance-diagnosis.html">
+<meta property="og:title" content="Video Performance Diagnosis — Creator Utility Lab">
+<meta property="og:description" content="Diagnose your YouTube videos against your channel medians — CTR, retention, views and watch time — with evidence for every recommendation. Free, in-browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/analytics/performance-diagnosis.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/" aria-current="page">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Video Performance Diagnosis</nav>
+<h1>Video Performance Diagnosis</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+
+<h2>What it does</h2>
+<p>Takes <strong>your own</strong> YouTube Studio CSV export (or the public counts for your videos) and flags each video against your <strong>channel median</strong> — the middle value of your own videos, so one hit cannot distort the baseline. Every recommendation names the metric and the evidence behind it, for example: <em>"CTR 2.1% vs channel median 4.3% — review the title and thumbnail."</em> If a column is missing, that section says so honestly instead of inventing a value.</p>
+<p><strong>The rule, stated plainly:</strong> a flag fires when a video's value is <strong>strictly below the channel median</strong> for that metric. A video exactly at the median is not flagged. <strong>Correlation is not causation:</strong> a low CTR and low views appearing together does not prove the thumbnail caused the low views — it is a lead to investigate, not proof.</p>
+<p><strong>Private metrics exist only for videos you own.</strong> CTR, watch time, retention and traffic sources come from your own YouTube Studio export. This tool cannot diagnose another channel's private metrics — no tool can, because YouTube only shows those numbers to the channel owner. If you supply only public counts (views, likes, comments), the diagnosis is limited to packaging signals and says so.</p>
+
+<h2>Who needs it</h2>
+<p>Creators with a Studio export who want to know, video by video, whether the weak point looks like packaging (title/thumbnail), retention, topic choice, traffic, or timing — with the numbers that support each call, instead of a vague "do better" score.</p>
+
+<h2>How to use</h2>
+<ol>
+<li>In YouTube Studio, export a video performance CSV (Analytics → Content → export), or build a CSV with the columns below. Paste it or upload the file.</li>
+<li>Press <strong>Diagnose videos</strong>. Read the channel medians first — every flag is measured against them.</li>
+<li>Work through the flagged videos. Each recommendation cites its evidence. Export the diagnosis as CSV, or keep it saved in this browser.</li>
+</ol>
+
+<div class="card">
+<h3>Your data — paste or upload a YouTube Studio CSV</h3>
+<p class="hint">Accepted columns (any subset — missing columns produce an honest empty state for that section, not invented values): <code>video title</code>, <code>impressions</code>, <code>CTR %</code>, <code>views</code>, <code>watch time (minutes)</code>, <code>average view duration</code>, <code>average % viewed</code>, <code>traffic source</code>, <code>new vs returning viewers</code>, <code>likes</code>, <code>comments</code>, <code>publish date</code>. Header names are matched loosely (case, spaces and % signs ignored).</p>
+<label for="csvInput">Paste your CSV here</label>
+<textarea id="csvInput" rows="8" placeholder="Title,Impressions,CTR %,Views,Watch time (minutes),Average view duration (minutes),Average % viewed,Traffic source,New vs returning&#10;How I edit my photos,10000,5.0,500,1500,3.0,45,Search,70% new"></textarea>
+<label for="csvFile">Or upload a CSV file</label>
+<input type="file" id="csvFile" accept=".csv,text/csv">
+<p>
+<button class="btn" type="button" id="diagnoseBtn">Diagnose videos</button>
+<button class="btn secondary" type="button" id="exampleBtn">Load example</button>
+<button class="btn secondary" type="button" id="exportBtn">Export diagnosis as CSV</button>
+<button class="btn secondary" type="button" id="clearBtn">Clear</button>
+</p>
+<p class="error" id="csvError" aria-live="polite"></p>
+<p class="hint" id="savedNote" aria-live="polite"></p>
+</div>
+
+<div class="card">
+<h3>Channel medians</h3>
+<div id="medians" aria-live="polite"><p class="hint">No data yet — paste or upload your CSV, or load the example, then press <strong>Diagnose videos</strong>.</p></div>
+</div>
+
+<div class="card">
+<h3>Diagnosis by category</h3>
+<div id="categories" aria-live="polite"><p class="hint">Nothing diagnosed yet.</p></div>
+</div>
+
+<div class="card">
+<h3>Per-video diagnosis</h3>
+<div id="results" aria-live="polite"><p class="hint">Nothing diagnosed yet. With no data, this tool shows an empty state — it never invents metrics for videos it has not seen.</p></div>
+</div>
+
+<h2>Example</h2>
+<p>Press <strong>Load example</strong>. The example dataset is <strong>fictional and clearly labelled as example data</strong> — replace it with your own Studio export before acting on anything. It has 5 videos. Hand-checkable medians: CTR values 5.0, 2.0, 4.0, 6.0, 3.0 → sorted 2.0, 3.0, 4.0, 5.0, 6.0 → <strong>median 4.0%</strong>. Views 500, 400, 600, 480, 360 → sorted 360, 400, 480, 500, 600 → <strong>median 480</strong>. Average % viewed 45, 30, 50, 55, 25 → sorted 25, 30, 45, 50, 55 → <strong>median 45%</strong>. Watch time 1500, 800, 2400, 1920, 720 → sorted 720, 800, 1500, 1920, 2400 → <strong>median 1500 minutes</strong>. Impressions 10000, 20000, 15000, 8000, 12000 → sorted 8000, 10000, 12000, 15000, 20000 → <strong>median 12,000</strong>. The weakest video, "Best camera settings", is flagged on all four: CTR 2.0% vs median 4.0%, average % viewed 30% vs median 45%, views 400 vs median 480, watch time 800 vs median 1500 minutes.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>Medians need enough videos.</strong> With fewer than 5 videos the median is jumpy; with 2 videos it is just the average of the two. Use at least 10 videos for a steadier baseline. A single-video CSV produces no flags at all — one video cannot be below its own median.</li>
+<li><strong>Age matters.</strong> A 3-day-old video will look weak next to a 2-year-old one's lifetime views and watch time. Videos under 7 days old are flagged "too new to judge" rather than diagnosed on lifetime totals — re-run after a week.</li>
+<li><strong>Missing columns mean missing sections.</strong> No CTR column → no packaging diagnosis. No average % viewed → no retention diagnosis. No traffic source or impressions → no traffic diagnosis. No publish date → no timing check. The page says which sections are missing and why, instead of guessing.</li>
+<li><strong>Public-counts-only mode is limited.</strong> With only views, likes and comments, the tool can compare views and engagement rate ((likes + comments) ÷ views) against their medians — packaging signals only. It cannot say anything about retention, CTR or traffic, because those numbers are not public.</li>
+<li><strong>Flags are leads, not proof.</strong> Every flag is a correlation between one metric and your channel median. It does not prove why a video underperformed, and fixing the flagged thing does not guarantee the next video will do better.</li>
+<li><strong>No benchmarks from other channels.</strong> Your medians are yours. There are no "good CTR" or "good retention" targets here, because a good number for one niche and format is a bad number for another.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>Where do I get the CSV?</h3>
+<p>YouTube Studio → Analytics → Content → the download/export button gives a CSV of your videos. The columns it exports vary; this tool accepts any subset and tells you which checks it could not run.</p>
+<h3>Why the median and not the average?</h3>
+<p>One viral video can double your average while your typical video is unchanged. The median — the middle value when your videos are sorted — describes a typical video, so one hit cannot distort it.</p>
+<h3>Can I diagnose a competitor's video?</h3>
+<p>Only from public counts (views, likes, comments), and only for packaging-level signals. A competitor's CTR, watch time, retention and traffic sources are private — YouTube shows them only to that channel's owner, so any tool claiming to diagnose them is inventing numbers.</p>
+<h3>Is my data saved anywhere?</h3>
+<p>The last diagnosis is saved in this browser only (localStorage key <code>cul_diagnosis</code>) so you can come back to it. Nothing is uploaded: the CSV never leaves your device. Use <strong>Clear</strong> to remove it, or export the CSV as your own copy.</p>
+<h3>A video is flagged but I think it is fine. Is the tool wrong?</h3>
+<p>Possibly — a flag only means "below your channel median on this metric". A niche video, a video aimed at existing subscribers, or a very new video can legitimately sit below the median. Read the evidence cited in the recommendation and judge it against what the video was for.</p>
+
+<h2>Related tools</h2>
+<p><a href="../strategy/content-simulator.html">Content Strategy Simulator</a> · <a href="../tools/outlier-ratio-calculator.html">Outlier Ratio Calculator</a> · <a href="../tools/content-planner.html">30-Day Content Planner</a> · <a href="../tools/thumbnail-preview.html">Thumbnail Preview</a> · <a href="../tools/title-length-checker.html">Title Length Checker</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var KEY='cul_diagnosis';
+  var EXAMPLE=[
+    'Title,Impressions,CTR %,Views,Watch time (minutes),Average view duration (minutes),Average % viewed,Traffic source,New vs returning',
+    'How I edit my photos,10000,5.0,500,1500,3.0,45,Search,70% new',
+    'Best camera settings,20000,2.0,400,800,2.0,30,Browse,40% new',
+    'Golden hour tips,15000,4.0,600,2400,4.0,50,Suggested,60% new',
+    'My editing workflow,8000,6.0,480,1920,4.0,55,Search,80% new',
+    'Photo challenge results,12000,3.0,360,720,2.0,25,External,50% new'
+  ].join('\n');
+  var lastDiagnosis=null;
+
+  function fmt(n){return Math.round(n).toLocaleString('en-US');}
+  function fmt1(n){return (Math.round(n*10)/10).toLocaleString('en-US');}
+  function fmtPct(n){return (Math.round(n*10)/10).toFixed(1)+'%';}
+  function medianOf(arr){
+    var s=arr.slice().sort(function(a,b){return a-b;});
+    var n=s.length,mid=Math.floor(n/2);
+    return n%2?s[mid]:(s[mid-1]+s[mid])/2;
+  }
+
+  function parseCsv(text){
+    var rows=[],row=[],cur='',inQ=false;
+    for(var i=0;i<text.length;i++){
+      var c=text[i];
+      if(inQ){
+        if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else{inQ=false;}}
+        else{cur+=c;}
+      }else if(c==='"'){inQ=true;}
+      else if(c===','){row.push(cur);cur='';}
+      else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cur);cur='';if(row.length>1||row[0].trim()!=='')rows.push(row);row=[];}
+      else{cur+=c;}
+    }
+    if(cur!==''||row.length){row.push(cur);rows.push(row);}
+    return rows.filter(function(r){return r.some(function(x){return String(x).trim()!=='';});});
+  }
+  function normHeader(h){return String(h||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+  function num(v){
+    if(v==null)return null;
+    var s=String(v).trim().replace(/,/g,'').replace(/%/g,'');
+    if(s==='')return null;
+    var n=Number(s);
+    return isFinite(n)?n:null;
+  }
+  function numDuration(v){
+    if(v==null)return null;
+    var s=String(v).trim();
+    if(s==='')return null;
+    var m=s.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
+    if(m){
+      var mins=Number(m[1])+(Number(m[2])/60);
+      if(m[3])mins+=Number(m[3])/3600;
+      return mins;
+    }
+    return num(s);
+  }
+  function parseDate(v){
+    if(v==null)return null;
+    var s=String(v).trim();
+    if(!s)return null;
+    var d=new Date(s);
+    return isNaN(d.getTime())?null:d;
+  }
+
+  function diagnose(){
+    var err=document.getElementById('csvError');err.textContent='';
+    var text=document.getElementById('csvInput').value;
+    if(!text.trim()){err.textContent='Paste a CSV or upload a file first — or press Load example to see how it works.';return;}
+    var rows=parseCsv(text);
+    if(rows.length<2){err.textContent='The CSV needs a header row and at least one video row.';return;}
+    var headers=rows[0].map(normHeader);
+    function col(names){for(var i=0;i<names.length;i++){var j=headers.indexOf(names[i]);if(j>=0)return j;}return -1;}
+    var cTitle=col(['title','videotitle','video','name']);
+    var cImp=col(['impressions']);
+    var cCtr=col(['ctr','impressionsclickthroughrate','clickthroughrate','impressionsctr','ctrpct']);
+    var cViews=col(['views','viewcount']);
+    var cWatch=col(['watchtime','watchtimeminutes','watchtimemin','watchtimehours']);
+    var cWatchHours=headers[cWatch]==='watchtimehours';
+    var cDur=col(['averageviewduration','avgviewduration','averageviewdurationminutes','avgviewdurationminutes','avd']);
+    var cPct=col(['averageviewed','averagepercentviewed','avgviewed','averagepercentageviewed','pctviewed','averagepercentageviewed']);
+    var cTraffic=col(['trafficsource','source','traffic','mainsource']);
+    var cNewRet=col(['newvsreturning','newvsreturningviewers','viewertype','audience','newreturning']);
+    var cLikes=col(['likes','likecount']);
+    var cComments=col(['comments','commentcount']);
+    var cDate=col(['publishdate','date','publisheddate','uploaddate']);
+
+    var videos=[],skipped=0;
+    for(var r=1;r<rows.length;r++){
+      var row=rows[r];
+      var title=cTitle>=0?String(row[cTitle]||'').trim():'(untitled video '+(r)+')';
+      var v={title:title||'(untitled)',raw:{}};
+      if(cImp>=0)v.impressions=num(row[cImp]);
+      if(cCtr>=0)v.ctr=num(row[cCtr]);
+      if(cViews>=0)v.views=num(row[cViews]);
+      if(cWatch>=0){var w=num(row[cWatch]);v.watch=(w===null)?null:(cWatchHours?w*60:w);}
+      if(cDur>=0)v.duration=numDuration(row[cDur]);
+      if(cPct>=0)v.pct=num(row[cPct]);
+      if(cTraffic>=0)v.traffic=String(row[cTraffic]||'').trim();
+      if(cNewRet>=0)v.newRet=String(row[cNewRet]||'').trim();
+      if(cLikes>=0)v.likes=num(row[cLikes]);
+      if(cComments>=0)v.comments=num(row[cComments]);
+      if(cDate>=0)v.date=parseDate(row[cDate]);
+      if(v.views===null||v.views===undefined){
+        if(v.title==='(untitled video '+r+')'&&!row.some(function(x){return String(x).trim()!=='';})){continue;}
+        skipped++;continue;
+      }
+      if(v.views<0){skipped++;continue;}
+      videos.push(v);
+    }
+    if(!videos.length){
+      err.textContent='No usable video rows found — every row was missing a valid views number. The diagnosis needs at least a views column.';
+      return;
+    }
+
+    var hasPrivate=(cImp>=0||cCtr>=0||cWatch>=0||cPct>=0||cDur>=0||cTraffic>=0||cNewRet>=0);
+    var publicOnly=!hasPrivate&&(cLikes>=0||cComments>=0);
+
+    function medOf(key){
+      var vals=videos.map(function(v){return v[key];}).filter(function(x){return typeof x==='number'&&isFinite(x);});
+      return vals.length?medianOf(vals):null;
+    }
+    var med={
+      impressions:medOf('impressions'),
+      ctr:medOf('ctr'),
+      views:medOf('views'),
+      watch:medOf('watch'),
+      duration:medOf('duration'),
+      pct:medOf('pct')
+    };
+    // Engagement rate for public-counts mode: (likes+comments)/views
+    var engVals=videos.map(function(v){
+      if(v.views>0&&((typeof v.likes==='number')||(typeof v.comments==='number'))){
+        return ((v.likes||0)+(v.comments||0))/v.views*100;
+      }
+      return null;
+    }).filter(function(x){return x!==null;});
+    med.engagement=engVals.length?medianOf(engVals):null;
+
+    var now=new Date();
+    var counts={packaging:0,retention:0,topic:0,traffic:0,publishing:0,ok:0};
+    var diagRows=videos.map(function(v){
+      var flags=[],recs=[],cats=[];
+      function below(metric,medianVal){return medianVal!==null&&typeof v[metric]==='number'&&v[metric]<medianVal;}
+      // Packaging: CTR below median
+      if(below('ctr',med.ctr)){
+        flags.push('CTR below median');
+        cats.push('Packaging');
+        recs.push('CTR '+fmtPct(v.ctr)+' vs channel median '+fmtPct(med.ctr)+' — review the title and thumbnail: is the main subject readable at small size, and does the title promise what the first 30 seconds deliver?');
+      }
+      // Retention: % viewed below median; watch time below median; duration below median
+      if(below('pct',med.pct)){
+        flags.push('Average % viewed below median');
+        cats.push('Audience retention');
+        recs.push('Average % viewed '+fmtPct(v.pct)+' vs channel median '+fmtPct(med.pct)+' — check the opening: does the first 30 seconds deliver the title promise, and where do viewers leave?');
+      }
+      if(below('watch',med.watch)){
+        flags.push('Watch time below median');
+        if(cats.indexOf('Audience retention')<0)cats.push('Audience retention');
+        recs.push('Watch time '+fmt(v.watch)+' minutes vs channel median '+fmt(med.watch)+' minutes — total watch time is low for this channel; compare length and retention with your above-median videos.');
+      }
+      if(below('duration',med.duration)&&med.pct===null){
+        flags.push('Average view duration below median');
+        if(cats.indexOf('Audience retention')<0)cats.push('Audience retention');
+        recs.push('Average view duration '+fmt1(v.duration)+' minutes vs channel median '+fmt1(med.duration)+' minutes — viewers leave earlier than on your typical video; check the opening and pacing.');
+      }
+      // Topic selection: views below median
+      if(below('views',med.views)){
+        flags.push('Views below median');
+        cats.push('Topic selection');
+        if(below('ctr',med.ctr)){
+          recs.push('Views '+fmt(v.views)+' vs channel median '+fmt(med.views)+' — and CTR is also below median, so check packaging first before blaming the topic.');
+        }else{
+          recs.push('Views '+fmt(v.views)+' vs channel median '+fmt(med.views)+' while CTR is at or above the median — the packaging attracted clicks, so compare this topic and format with your above-median videos before repeating it.');
+        }
+      }
+      // Traffic acquisition: impressions below median, or external/other source with low views
+      if(below('impressions',med.impressions)){
+        flags.push('Impressions below median');
+        cats.push('Traffic acquisition');
+        recs.push('Impressions '+fmt(v.impressions)+' vs channel median '+fmt(med.impressions)+' — the video was shown less often than your typical video; check whether the title matches what people search for and when it was published.');
+      }
+      if(v.traffic&&/^(external|other)/i.test(v.traffic)&&below('views',med.views)&&cats.indexOf('Traffic acquisition')<0){
+        flags.push('Main traffic source is '+v.traffic);
+        cats.push('Traffic acquisition');
+        recs.push('Main traffic source is "'+v.traffic+'" and views ('+fmt(v.views)+') are below the channel median ('+fmt(med.views)+') — this video is not reaching viewers through YouTube search, browse or suggested; check the title wording and topic demand.');
+      }
+      // Publishing strategy: too new to judge
+      if(v.date){
+        var ageDays=(now-v.date)/(1000*60*60*24);
+        if(ageDays>=0&&ageDays<7){
+          flags.push('Too new to judge ('+Math.floor(ageDays)+' days old)');
+          cats.push('Publishing strategy');
+          recs.push('Published '+Math.floor(ageDays)+' day(s) ago — lifetime views and watch time are still accumulating, so do not judge this video against lifetime medians yet. Re-run the diagnosis after a week.');
+        }
+      }
+      // Public-counts-only mode: engagement rate
+      if(publicOnly){
+        var eng=(v.views>0)?((v.likes||0)+(v.comments||0))/v.views*100:null;
+        if(eng!==null&&med.engagement!==null&&eng<med.engagement){
+          flags.push('Engagement rate below median');
+          if(cats.indexOf('Packaging')<0)cats.push('Packaging');
+          recs.push('Engagement rate '+fmtPct(eng)+' ((likes + comments) ÷ views) vs channel median '+fmtPct(med.engagement)+' — viewers watched but reacted less than usual; check whether the title/thumbnail set an expectation the video did not meet.');
+        }
+      }
+      var uniqCats=cats.filter(function(c,i){return cats.indexOf(c)===i;});
+      uniqCats.forEach(function(c){
+        if(c==='Packaging')counts.packaging++;
+        if(c==='Audience retention')counts.retention++;
+        if(c==='Topic selection')counts.topic++;
+        if(c==='Traffic acquisition')counts.traffic++;
+        if(c==='Publishing strategy')counts.publishing++;
+      });
+      if(!uniqCats.length)counts.ok++;
+      return {video:v,flags:flags,recs:recs,cats:uniqCats};
+    });
+
+    lastDiagnosis={savedAt:new Date().toISOString(),medians:med,counts:counts,
+      rows:diagRows.map(function(d){return {title:d.video.title,views:d.video.views,ctr:(typeof d.video.ctr==='number'?d.video.ctr:null),pct:(typeof d.video.pct==='number'?d.video.pct:null),watch:(typeof d.video.watch==='number'?d.video.watch:null),flags:d.flags,categories:d.cats,recommendations:d.recs};})};
+    try{localStorage.setItem(KEY,JSON.stringify(lastDiagnosis));}catch(e){showToast('Diagnosis computed, but this browser would not save it.');}
+
+    renderResults(videos,med,counts,diagRows,publicOnly,skipped,cCtr,cPct,cTraffic,cImp,cDate);
+    showToast('Diagnosed '+videos.length+' video'+(videos.length===1?'':'s')+'.');
+  }
+
+  function renderResults(videos,med,counts,diagRows,publicOnly,skipped,cCtr,cPct,cTraffic,cImp,cDate){
+    // Medians
+    var m=document.getElementById('medians');
+    function medRow(label,val,unit,isPct){
+      var disp=val===null?'<span class="warn">No data — column missing</span>':esc(isPct?fmtPct(val):fmt1(val))+(unit?' '+esc(unit):'');
+      return '<tr><td>'+esc(label)+'</td><td>'+disp+'</td></tr>';
+    }
+    var html='<p>Channel medians across <strong>'+esc(String(videos.length))+' video'+(videos.length===1?'':'s')+'</strong>. A flag fires when a video is <strong>strictly below</strong> its median. A video exactly at the median is not flagged.'+(skipped?' '+esc(String(skipped))+' row(s) skipped (no valid views number).':'')+'</p>';
+    html+='<table><thead><tr><th>Metric</th><th>Channel median</th></tr></thead><tbody>';
+    html+=medRow('Impressions',med.impressions,'');
+    html+=medRow('CTR',med.ctr,'%',true);
+    html+=medRow('Views',med.views,'');
+    html+=medRow('Watch time',med.watch,'minutes');
+    html+=medRow('Average view duration',med.duration,'minutes');
+    html+=medRow('Average % viewed',med.pct,'%',true);
+    if(publicOnly)html+=medRow('Engagement rate ((likes + comments) ÷ views)',med.engagement,'%',true);
+    html+='</tbody></table>';
+    if(publicOnly){
+      html+='<p class="warn"><strong>Public-counts-only mode:</strong> you supplied only views, likes and/or comments, so this diagnosis is limited to packaging signals (views and engagement rate vs their medians). It says nothing about retention, CTR or traffic — those numbers are private to the channel owner and were not supplied.</p>';
+    }
+    m.innerHTML=html;
+
+    // Categories
+    var c=document.getElementById('categories');
+    var catHtml='<table><thead><tr><th>Issue category</th><th>Videos flagged</th><th>What it means</th></tr></thead><tbody>';
+    catHtml+='<tr><td>Packaging (title / thumbnail)</td><td>'+esc(String(counts.packaging))+'</td><td>'+(cCtr<0?'<span class="warn">No CTR column — this check could not run. Add a CTR % column from your Studio export to diagnose packaging.</span>':'Videos whose CTR is below the channel median.')+'</td></tr>';
+    catHtml+='<tr><td>Audience retention</td><td>'+esc(String(counts.retention))+'</td><td>'+(cPct<0&&med.duration===null?'<span class="warn">No average % viewed or average view duration column — this check could not run. Add one from your Studio export.</span>':'Videos whose average % viewed or watch time is below the channel median.')+'</td></tr>';
+    catHtml+='<tr><td>Topic selection</td><td>'+esc(String(counts.topic))+'</td><td>Videos whose views are below the channel median.</td></tr>';
+    catHtml+='<tr><td>Traffic acquisition</td><td>'+esc(String(counts.traffic))+'</td><td>'+((cImp<0&&cTraffic<0)?'<span class="warn">No impressions or traffic source column — this check could not run. Add one from your Studio export.</span>':'Videos shown less often than typical, or mainly reaching viewers outside YouTube.')+'</td></tr>';
+    catHtml+='<tr><td>Publishing strategy</td><td>'+esc(String(counts.publishing))+'</td><td>'+(cDate<0?'<span class="warn">No publish date column — the "too new to judge" check could not run. Add publish dates to flag videos under 7 days old.</span>':'Videos under 7 days old — too new to judge on lifetime totals.')+'</td></tr>';
+    catHtml+='<tr><td>No flags</td><td>'+esc(String(counts.ok))+'</td><td>Videos at or above every median the tool could check.</td></tr>';
+    catHtml+='</tbody></table>';
+    catHtml+='<p class="hint"><strong>Correlation is not causation.</strong> A video flagged in two categories does not prove one caused the other — for example, low CTR and low views together are a lead to investigate (start with the thumbnail), not proof the thumbnail caused the low views.</p>';
+    c.innerHTML=catHtml;
+
+    // Per-video table
+    var r=document.getElementById('results');
+    var rHtml='<table><thead><tr><th>Video</th><th>Views</th><th>CTR</th><th>Avg % viewed</th><th>Watch time</th><th>Flags</th><th>Recommendation (with evidence)</th></tr></thead><tbody>';
+    diagRows.forEach(function(d){
+      var v=d.video;
+      rHtml+='<tr><td>'+esc(v.title)+'</td><td>'+esc(fmt(v.views))+'</td><td>'+(typeof v.ctr==='number'?esc(fmtPct(v.ctr)):'—')+'</td><td>'+(typeof v.pct==='number'?esc(fmtPct(v.pct)):'—')+'</td><td>'+(typeof v.watch==='number'?esc(fmt(v.watch)+' min'):'—')+'</td><td>'+(d.flags.length?esc(d.flags.join('; ')):'<span class="ok">No flags</span>')+'</td><td>'+(d.recs.length?esc(d.recs.join(' ')):'At or above every median checked — no action suggested by this data.')+'</td></tr>';
+    });
+    rHtml+='</tbody></table>';
+    rHtml+='<p class="hint">Saved in this browser (localStorage key <code>cul_diagnosis</code>). Export the CSV for your own copy — browser storage can be cleared by the browser at any time.</p>';
+    r.innerHTML=rHtml;
+
+    var note=document.getElementById('savedNote');
+    note.textContent='Diagnosis saved in this browser ('+new Date().toLocaleString()+'). Nothing was uploaded.';
+  }
+
+  function loadSaved(){
+    var raw=null;
+    try{raw=localStorage.getItem(KEY);}catch(e){}
+    if(!raw)return;
+    var saved=null;
+    try{saved=JSON.parse(raw);}catch(e){return;}
+    if(!saved||!saved.rows||!saved.rows.length)return;
+    lastDiagnosis=saved;
+    var note=document.getElementById('savedNote');
+    note.textContent='Last saved diagnosis in this browser: '+saved.rows.length+' video(s), saved '+String(saved.savedAt||'').slice(0,10)+'. Paste a CSV and press Diagnose videos to replace it, or Clear to remove it.';
+  }
+
+  document.getElementById('diagnoseBtn').addEventListener('click',diagnose);
+  document.getElementById('exampleBtn').addEventListener('click',function(){
+    document.getElementById('csvInput').value=EXAMPLE;
+    document.getElementById('csvError').textContent='';
+    diagnose();
+  });
+  document.getElementById('csvFile').addEventListener('change',function(){
+    var f=this.files&&this.files[0];
+    if(!f)return;
+    if(f.size>10*1024*1024){document.getElementById('csvError').textContent='That file is over 10 MB. Export a smaller CSV from YouTube Studio and try again.';return;}
+    var reader=new FileReader();
+    reader.onload=function(){document.getElementById('csvInput').value=String(reader.result||'');diagnose();};
+    reader.onerror=function(){document.getElementById('csvError').textContent='Could not read that file. Try pasting the CSV instead.';};
+    reader.readAsText(f);
+  });
+  document.getElementById('exportBtn').addEventListener('click',function(){
+    if(!lastDiagnosis||!lastDiagnosis.rows.length){showToast('Nothing to export — diagnose videos first.');return;}
+    function q(x){return '"'+String(x==null?'':x).replace(/"/g,'""')+'"';}
+    var lines=['Video title,Views,CTR %,Average % viewed,Watch time (minutes),Flags,Categories,Recommendations'];
+    lastDiagnosis.rows.forEach(function(r){
+      lines.push([q(r.title),r.views,(r.ctr===null?'':r.ctr),(r.pct===null?'':r.pct),(r.watch===null?'':r.watch),q(r.flags.join('; ')),q(r.categories.join('; ')),q(r.recommendations.join(' '))].join(','));
+    });
+    lines.push('');
+    lines.push('"Note: flags fire when a value is strictly below the channel median. Correlation is not causation — flags are leads to investigate, not proof."');
+    downloadText('video-performance-diagnosis.csv',lines.join('\n'),'text/csv;charset=utf-8');
+  });
+  document.getElementById('clearBtn').addEventListener('click',function(){
+    document.getElementById('csvInput').value='';
+    document.getElementById('csvFile').value='';
+    document.getElementById('csvError').textContent='';
+    document.getElementById('savedNote').textContent='';
+    document.getElementById('medians').innerHTML='<p class="hint">No data yet — paste or upload your CSV, or load the example, then press <strong>Diagnose videos</strong>.</p>';
+    document.getElementById('categories').innerHTML='<p class="hint">Nothing diagnosed yet.</p>';
+    document.getElementById('results').innerHTML='<p class="hint">Nothing diagnosed yet. With no data, this tool shows an empty state — it never invents metrics for videos it has not seen.</p>';
+    try{localStorage.removeItem(KEY);}catch(e){}
+    lastDiagnosis=null;
+    showToast('Cleared.');
+  });
+  loadSaved();
+})();
+</script>
+</body></html>

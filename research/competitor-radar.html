@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competitor Intelligence Radar — Creator Utility Lab</title>
+<meta name="description" content="Compare up to 3 competitor channels from upload data you paste: frequency, outlier videos, topics and lengths. Manual snapshots only — no alerts, no backfill.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/research/competitor-radar.html">
+<meta property="og:title" content="Competitor Intelligence Radar — Creator Utility Lab">
+<meta property="og:description" content="Compare up to 3 competitor channels from upload data you paste: frequency, outlier videos, topics and lengths. Manual snapshots only — no alerts, no backfill.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/research/competitor-radar.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/" aria-current="page">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Competitor Intelligence Radar</nav>
+<h1>Competitor Intelligence Radar</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+
+<h2>What it does</h2>
+<p>Tracks up to 3 competitor channels side by side, using upload data <strong>you paste or import</strong> (public titles, view counts, publish dates and durations). For each channel it computes upload frequency, top videos, outlier videos (views ÷ the median of the channel's last 10 uploads, with the median and mean shown and the 10-video list visible), the words that recur in titles, and the median video length. Snapshots are <strong>forward-only</strong>: history starts the day you first snapshot a channel — there is no backfill, because YouTube's API only exposes current titles, thumbnails and views.</p>
+<p>This tool does <strong>not</strong> watch YouTube in the background, send alerts, or claim to be real-time. To refresh a channel, paste its latest uploads again and press <strong>Check now</strong> — the numbers are recomputed from the data you just pasted.</p>
+
+<h2>Who needs it</h2>
+<p>Creators who want to see, in numbers, how often competitors upload, which of their videos performed unusually well, which topics and formats they repeat, and how their video lengths compare — before deciding what to make next.</p>
+
+<h2>How to use</h2>
+<ol>
+<li>Add a competitor channel (name, handle, niche, subscriber count). All fields are entered by you — nothing is fetched automatically.</li>
+<li>For that channel, paste its recent uploads, one per line, in this format: <code>Title | views | YYYY-MM-DD | duration</code> — duration as <code>mm:ss</code> or seconds. Or import a CSV file with the same four columns (header row <code>title,views,date,duration</code>).</li>
+<li>Press <strong>Analyse channel</strong>. Tick up to 3 channels to compare them side by side.</li>
+<li>Press <strong>Save snapshot</strong> to store today's stats. The next snapshot shows the change since the previous one only.</li>
+<li>Export your channels and uploads as CSV or JSON at any time.</li>
+</ol>
+
+<div class="card">
+<h3>Add a competitor channel</h3>
+<div class="two-col">
+<div><label for="chName">Channel name</label><input type="text" id="chName" placeholder="e.g. Example Fitness"></div>
+<div><label for="chHandle">Handle</label><input type="text" id="chHandle" placeholder="e.g. @examplefitness"></div>
+</div>
+<div class="two-col">
+<div><label for="chNiche">Niche</label><input type="text" id="chNiche" placeholder="e.g. Home workouts"></div>
+<div><label for="chSubs">Subscriber count (as shown publicly)</label><input type="number" id="chSubs" min="0" step="1" placeholder="e.g. 125000"></div>
+</div>
+<p><button class="btn" type="button" id="addChBtn">Add channel</button>
+<button class="btn secondary" type="button" id="exampleBtn">Load example</button>
+<button class="btn secondary" type="button" id="clearAllBtn">Clear all channels</button></p>
+<p class="error" id="chError" aria-live="polite"></p>
+</div>
+
+<div class="card">
+<h3>Your channels</h3>
+<div id="channelList"><p class="hint">No channels yet — add one above, or press Load example to try the tool with clearly-labelled example data.</p></div>
+</div>
+
+<div class="card">
+<h3>Compare up to 3 channels</h3>
+<p class="hint">Tick the compare boxes on the channels above (maximum 3), then press Compare.</p>
+<p><button class="btn" type="button" id="compareBtn">Compare selected</button>
+<button class="btn secondary" type="button" id="checkNowBtn">Check now — recompute from pasted data</button></p>
+<div id="compareWrap" aria-live="polite"></div>
+</div>
+
+<div class="card">
+<h3>Snapshots — forward-only history</h3>
+<p>History starts the day you first snapshot a channel — no backfill: YouTube's API only exposes current titles/thumbnails/views. Each snapshot stores the channel stats and the date (localStorage key <code>cul_radar</code>). The comparison below shows the change versus the <strong>previous snapshot only</strong>.</p>
+<p><button class="btn" type="button" id="snapBtn">Save snapshot</button>
+<button class="btn secondary" type="button" id="snapCsvBtn">Export snapshots CSV</button>
+<button class="btn secondary" type="button" id="snapClearBtn">Delete snapshots</button></p>
+<div id="snapWrap" aria-live="polite"><p class="hint">No snapshots yet.</p></div>
+</div>
+
+<div class="card">
+<h3>Export</h3>
+<p>Download everything you entered and every computed stat, so your data is never trapped in this browser.</p>
+<p><button class="btn secondary" type="button" id="exportCsvBtn">Export channels + uploads (CSV)</button>
+<button class="btn secondary" type="button" id="exportJsonBtn">Export all data (JSON)</button></p>
+</div>
+
+<div class="card">
+<h3>Live data from the YouTube Data API — not connected yet</h3>
+<p>This page currently works only from data you paste or import. A live connection is possible later, but it is <strong>not set up</strong> and this page never asks you for an API key. To connect it, the site owner must:</p>
+<ol>
+<li>Create a Google Cloud project (no billing account needed at this scale) and enable the YouTube Data API v3.</li>
+<li>Create an API key in that project and keep it as a secret — never put it in this page's code or in the browser.</li>
+<li>Put the key in a Cloudflare Workers Free proxy (100,000 requests/day) that calls the API server-side, caches responses, and rate-limits visitors.</li>
+<li>Point this page at that proxy. Until then, the paste/import path above is the whole tool — and it works fully without a key.</li>
+</ol>
+<p class="hint">YouTube Data API limits that apply to any future live path: 10,000 quota units/day per project, 100 search.list calls/day, and cached channel/video metadata must be refreshed within 30 days.</p>
+</div>
+
+<h2>Example</h2>
+<p>Press <strong>Load example</strong>. Channel "Example Fitness" has 10 uploads; their views are 1,000 / 1,200 / 900 / 1,100 / 1,500 / 800 / 1,300 / 1,000 / 1,400 / 20,000. Sorted: 800, 900, 1,000, 1,000, 1,100, 1,200, 1,300, 1,400, 1,500, 20,000 — the median of the last 10 is <strong>1,150</strong> and the mean is <strong>3,020</strong>. The 20,000-view video has an outlier ratio of 20,000 ÷ 1,150 = <strong>17.39×</strong> its channel's median. The 10 videos span 28 Sep – 30 Nov 2026 (9.0 weeks), so the upload frequency is 10 ÷ 9.0 = <strong>1.11 videos/week</strong>.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>No alerts, no push feed, no background monitoring, no "real-time" claim.</strong> This is a static page: it only recomputes when you press Check now with freshly pasted data.</li>
+<li><strong>No historical backfill.</strong> Snapshots start on the day you first save one. Past subscriber counts, past view counts and past titles cannot be recovered — YouTube's API exposes only current values.</li>
+<li><strong>No competitor tags.</strong> A competitor's tags are not in the public YouTube Data API, so this tool never shows them.</li>
+<li>All numbers come from data you enter. If the pasted view counts are out of date, the ratios are out of date too — re-paste to refresh.</li>
+<li>Views depend on a video's age. A 2-day-old video will look weak next to a 2-year-old one's lifetime views; compare videos of similar age, or use a fixed window such as the first 30 days.</li>
+<li>Title word tallies are simple counts of the words in the titles you pasted (common words excluded). They show what a channel repeats — they do not show why a video performed well.</li>
+<li>Data lives in this browser only (localStorage key <code>cul_radar</code>). Export CSV/JSON regularly; if the browser clears storage, the channels and snapshots are gone.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>Where does the data come from?</h3>
+<p>From you. Paste public view counts, titles, dates and durations from a channel's Videos tab, or import a CSV you prepared. Nothing is fetched from YouTube automatically on this page yet.</p>
+<h3>Why the median of the last 10 uploads?</h3>
+<p>The median describes a typical video: one viral hit cannot drag it up the way it drags the mean. The ratio is views ÷ median of the last 10 uploads, the mean is shown alongside, and the 10-video list is always visible so you can check the maths.</p>
+<h3>What does "Check now" do?</h3>
+<p>It recomputes every stat from the upload lists currently pasted for each channel. It does not contact YouTube — it is a manual refresh, and it is the honest substitute for background monitoring on a static site.</p>
+<h3>Can I track more than 3 channels?</h3>
+<p>You can add as many channels as you like; the side-by-side comparison is limited to 3 at a time so the table stays readable. Compare a different set by unticking and ticking other channels.</p>
+<h3>Why can't I see what a channel did last year?</h3>
+<p>YouTube's API only exposes current titles, thumbnails and views. History can only be built forward, one snapshot at a time, from the day you start. That is why snapshots are labelled "no backfill".</p>
+
+<h2>Related tools</h2>
+<p><a href="../tools/outlier-ratio-calculator.html">Outlier Ratio Calculator</a> · <a href="../analytics/retention-analyzer.html">Retention Analyzer</a> · <a href="../tools/title-length-checker.html">Title Length Checker</a> · <a href="../tools/content-planner.html">30-Day Content Planner</a> · <a href="../tools/duration-script-calculator.html">Duration Calculator</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var KEY='cul_radar';
+  var STOP={'the':1,'a':1,'an':1,'and':1,'or':1,'of':1,'to':1,'in':1,'on':1,'for':1,'with':1,'how':1,'why':1,'what':1,'is':1,'are':1,'you':1,'your':1,'my':1,'i':1,'it':1,'this':1,'that':1,'vs':1,'top':1,'best':1,'new':1,'free':1,'tips':1,'ways':1,'day':1,'days':1,'week':1,'make':1,'get':1,'can':1,'will':1,'do':1,'does':1,'did':1,'be':1,'by':1,'at':1,'from':1,'as':1,'we':1,'our':1,'their':1,'they':1,'he':1,'she':1,'his':1,'her':1,'not':1,'no':1,'if':1,'but':1,'so':1,'up':1,'out':1,'all':1,'more':1,'most':1,'every':1,'after':1,'before':1,'into':1,'over':1,'under':1,'than':1,'then':1,'when':1,'where':1,'who':1,'which':1,'should':1,'could':1,'would':1,'just':1,'only':1,'also':1,'very':1,'really':1,'like':1,'use':1,'used':1,'using':1,'one':1,'two':1,'three':1,'first':1,'part':1};
+  function load(){
+    try{var p=JSON.parse(localStorage.getItem(KEY)||'null');if(p&&Array.isArray(p.channels))return p;}catch(e){}
+    return {channels:[],snapshots:[]};
+  }
+  var state=load();
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){showToast('Could not save in this browser — export a backup.');}}
+  function medianOf(a){var s=a.slice().sort(function(x,y){return x-y;});var n=s.length,m=Math.floor(n/2);return n%2?s[m]:(s[m-1]+s[m])/2;}
+  function meanOf(a){return a.reduce(function(t,v){return t+v;},0)/a.length;}
+  function fmt(n){return Math.round(n).toLocaleString('en-US');}
+  function fmtDur(sec){if(sec==null||!isFinite(sec))return '—';sec=Math.round(sec);var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;if(h)return h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');return m+':'+String(s).padStart(2,'0');}
+  function parseDur(s){
+    s=String(s||'').trim();if(!s)return null;
+    if(/^\d+(\.\d+)?$/.test(s))return Number(s);
+    var p=s.split(':').map(Number);
+    if(p.some(function(v){return !isFinite(v)||v<0;}))return null;
+    if(p.length===2)return p[0]*60+p[1];
+    if(p.length===3)return p[0]*3600+p[1]*60+p[2];
+    return null;
+  }
+  function parseUploads(text){
+    var lines=text.split(/\r?\n/),out=[],bad=[];
+    lines.forEach(function(line){
+      line=line.trim();if(!line)return;
+      if(/^title[|,]/i.test(line))return; // header row
+      var parts=line.split('|');
+      if(parts.length<4)parts=line.split('\t');
+      if(parts.length<4){ // CSV-style: title may contain commas — last 3 fields are views, date, duration
+        var c=line.split(',');
+        if(c.length>=4){var dur=c.pop(),dt=c.pop(),vw=c.pop();parts=[c.join(','),vw,dt,dur];}
+      }
+      if(parts.length<4){bad.push(line);return;}
+      var title=parts[0].trim().replace(/^"|"$/g,'');
+      var views=Number(String(parts[1]).replace(/[^0-9.]/g,''));
+      var date=String(parts[2]).trim();
+      var dur=parseDur(parts[3]);
+      if(!title||!isFinite(views)||views<0||!/^\d{4}-\d{2}-\d{2}$/.test(date)||dur===null||dur<0){bad.push(line);return;}
+      out.push({title:title,views:views,date:date,durSec:dur});
+    });
+    return {videos:out,bad:bad};
+  }
+  function stats(ch){
+    var vids=ch.videos.slice().sort(function(a,b){return a.date<b.date?-1:1;});
+    var last10=vids.slice(-10);
+    var views10=last10.map(function(v){return v.views;});
+    var med=views10.length?medianOf(views10):null;
+    var mean=views10.length?meanOf(views10):null;
+    var top=vids.slice().sort(function(a,b){return b.views-a.views;}).slice(0,5);
+    var freq=null,freqNote='';
+    if(vids.length>=2){
+      var first=new Date(vids[0].date+'T00:00:00Z'),last=new Date(vids[vids.length-1].date+'T00:00:00Z');
+      var days=Math.max(1,Math.round((last-first)/86400000));
+      var weeks=days/7;
+      freq=vids.length/weeks;
+      freqNote=vids.length+' videos from '+vids[0].date+' to '+vids[vids.length-1].date+' ('+weeks.toFixed(1)+' weeks)';
+    }else if(vids.length===1){freqNote='Only 1 video pasted — upload frequency needs at least 2 videos with different dates.';}
+    var durs=vids.map(function(v){return v.durSec;}).filter(function(d){return d!=null;});
+    var medDur=durs.length?medianOf(durs):null;
+    var counts={};
+    vids.forEach(function(v){
+      v.title.toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).forEach(function(w){
+        if(w.length<3||STOP[w])return;counts[w]=(counts[w]||0)+1;
+      });
+    });
+    var words=Object.keys(counts).map(function(w){return {w:w,c:counts[w]};}).sort(function(a,b){return b.c-a.c||(a.w<b.w?-1:1);}).slice(0,10);
+    return {sorted:vids,last10:last10,median:med,mean:mean,top:top,freq:freq,freqNote:freqNote,medDur:medDur,words:words};
+  }
+  function renderChannels(){
+    var wrap=document.getElementById('channelList');
+    if(!state.channels.length){wrap.innerHTML='<p class="hint">No channels yet — add one above, or press Load example to try the tool with clearly-labelled example data.</p>';return;}
+    var html='';
+    state.channels.forEach(function(ch){
+      var st=stats(ch);
+      html+='<div class="card"><h3>'+esc(ch.name)+(ch.handle?' <span class="hint">'+esc(ch.handle)+'</span>':'')+'</h3>';
+      html+='<p class="hint">Niche: '+esc(ch.niche||'—')+' · Subscribers: '+(ch.subs!=null&&ch.subs!==''?esc(fmt(Number(ch.subs))):'—')+' · Videos pasted: '+ch.videos.length+'</p>';
+      html+='<label><input type="checkbox" class="cmp-check" value="'+esc(ch.id)+'"> Compare this channel (max 3)</label>';
+      html+='<label for="up-'+esc(ch.id)+'">Recent uploads — one per line: Title | views | YYYY-MM-DD | duration (mm:ss or seconds)</label>';
+      html+='<textarea id="up-'+esc(ch.id)+'" rows="6" placeholder="e.g.&#10;10 minute morning workout | 20000 | 2026-11-30 | 10:24&#10;5 minute core routine | 1400 | 2026-11-23 | 5:10"></textarea>';
+      html+='<label for="file-'+esc(ch.id)+'">Or import a CSV file (title,views,date,duration)</label>';
+      html+='<input type="file" id="file-'+esc(ch.id)+'" accept=".csv,text/csv">';
+      html+='<p><button class="btn" type="button" data-analyse="'+esc(ch.id)+'">Analyse channel</button> <button class="btn secondary" type="button" data-remove="'+esc(ch.id)+'">Remove channel</button></p>';
+      html+='<p class="error" id="err-'+esc(ch.id)+'" aria-live="polite"></p>';
+      html+='<div id="res-'+esc(ch.id)+'" aria-live="polite"></div>';
+      html+='</div>';
+    });
+    wrap.innerHTML=html;
+    state.channels.forEach(function(ch){
+      var ta=document.getElementById('up-'+ch.id);
+      ta.value=ch.videos.map(function(v){return v.title+' | '+v.views+' | '+v.date+' | '+fmtDur(v.durSec);}).join('\n');
+      var fi=document.getElementById('file-'+ch.id);
+      fi.addEventListener('change',function(){
+        var f=fi.files[0];if(!f)return;
+        var r=new FileReader();
+        r.onload=function(){ta.value=(ta.value?ta.value+'\n':'')+String(r.result);showToast('CSV loaded into the paste box — press Analyse channel.');};
+        r.readAsText(f);
+      });
+    });
+    wrap.querySelectorAll('[data-analyse]').forEach(function(b){b.addEventListener('click',function(){analyseChannel(b.getAttribute('data-analyse'));});});
+    wrap.querySelectorAll('[data-remove]').forEach(function(b){b.addEventListener('click',function(){
+      if(!window.confirm('Remove this channel and its uploads?'))return;
+      state.channels=state.channels.filter(function(c){return c.id!==b.getAttribute('data-remove');});
+      save();renderChannels();renderSnaps();
+    });});
+  }
+  function analyseChannel(id){
+    var ch=null;state.channels.forEach(function(c){if(c.id===id)ch=c;});
+    if(!ch)return;
+    var err=document.getElementById('err-'+id);
+    var parsed=parseUploads(document.getElementById('up-'+id).value);
+    if(!parsed.videos.length){err.textContent='No valid uploads found. Use one line per video: Title | views | YYYY-MM-DD | duration.';return;}
+    err.textContent=parsed.bad.length?('Ignored '+parsed.bad.length+' unreadable line(s). Check the format: Title | views | YYYY-MM-DD | duration.'):'';
+    ch.videos=parsed.videos;save();
+    var st=stats(ch);
+    var html='<h4>Results for '+esc(ch.name)+'</h4>';
+    html+='<p><strong>Upload frequency:</strong> '+(st.freq==null?esc(st.freqNote):esc(st.freq.toFixed(2)+' videos/week — '+st.freqNote))+'</p>';
+    html+='<p><strong>Median of last 10 uploads:</strong> '+(st.median==null?'—':esc(fmt(st.median)+' views'))+' · <strong>Mean of last 10:</strong> '+(st.mean==null?'—':esc(fmt(st.mean)+' views'))+'</p>';
+    html+='<p><strong>Median video length:</strong> '+esc(fmtDur(st.medDur))+'</p>';
+    html+='<h4>Top videos</h4><table><thead><tr><th>Video</th><th>Views</th><th>Date</th><th>Ratio vs median</th></tr></thead><tbody>';
+    st.top.forEach(function(v){
+      html+='<tr><td>'+esc(v.title)+'</td><td>'+esc(fmt(v.views))+'</td><td>'+esc(v.date)+'</td><td>'+(st.median?esc((v.views/st.median).toFixed(2)+'×'):'—')+'</td></tr>';
+    });
+    html+='</tbody></table>';
+    html+='<h4>Last 10 uploads — the outlier baseline (visible so the maths is auditable)</h4><table><thead><tr><th>Video</th><th>Views</th><th>Date</th><th>Ratio vs median</th></tr></thead><tbody>';
+    st.last10.slice().sort(function(a,b){return b.views-a.views;}).forEach(function(v){
+      html+='<tr><td>'+esc(v.title)+'</td><td>'+esc(fmt(v.views))+'</td><td>'+esc(v.date)+'</td><td>'+(st.median?esc((v.views/st.median).toFixed(2)+'×'):'—')+'</td></tr>';
+    });
+    html+='</tbody></table>';
+    html+='<h4>Title word tallies (words appearing in the pasted titles)</h4>';
+    html+=st.words.length?'<p>'+st.words.map(function(w){return esc(w.w)+' ('+w.c+')';}).join(' · ')+'</p>':'<p class="hint">No repeated words found in these titles.</p>';
+    html+='<p class="hint">Outlier ratio = views ÷ median of the last 10 uploads. Above 1.5× is above typical; above 2× is well above typical. These labels describe past views only — they do not predict future performance.</p>';
+    setResult('res-'+id,html);
+    showToast('Channel analysed.');
+  }
+  document.getElementById('compareBtn').addEventListener('click',function(){
+    var checked=Array.prototype.slice.call(document.querySelectorAll('.cmp-check:checked')).map(function(c){return c.value;});
+    var wrap=document.getElementById('compareWrap');
+    if(!checked.length){wrap.innerHTML='<p class="error">Tick at least one channel to compare.</p>';return;}
+    if(checked.length>3){wrap.innerHTML='<p class="error">Compare at most 3 channels at a time — untick one.</p>';return;}
+    var chans=checked.map(function(id){var f=null;state.channels.forEach(function(c){if(c.id===id)f=c;});return f;}).filter(Boolean);
+    var rows=[
+      ['Subscribers',function(ch){return ch.subs!=null&&ch.subs!==''?fmt(Number(ch.subs)):'—';}],
+      ['Videos pasted',function(ch){return String(ch.videos.length);}],
+      ['Upload frequency',function(ch){var st=stats(ch);return st.freq==null?'—':st.freq.toFixed(2)+' videos/week';}],
+      ['Frequency window',function(ch){var st=stats(ch);return st.freqNote||'—';}],
+      ['Median views (last 10)',function(ch){var st=stats(ch);return st.median==null?'—':fmt(st.median);}],
+      ['Mean views (last 10)',function(ch){var st=stats(ch);return st.mean==null?'—':fmt(st.mean);}],
+      ['Top video',function(ch){var st=stats(ch);return st.top.length?st.top[0].title+' ('+fmt(st.top[0].views)+' views, '+(st.median?(st.top[0].views/st.median).toFixed(2)+'×':'—')+')':'—';}],
+      ['Median video length',function(ch){var st=stats(ch);return fmtDur(st.medDur);}],
+      ['Top title words',function(ch){var st=stats(ch);return st.words.slice(0,3).map(function(w){return w.w+' ('+w.c+')';}).join(', ')||'—';}]
+    ];
+    var html='<table><thead><tr><th>Metric</th>'+chans.map(function(ch){return '<th>'+esc(ch.name)+'</th>';}).join('')+'</tr></thead><tbody>';
+    rows.forEach(function(r){
+      html+='<tr><td>'+esc(r[0])+'</td>'+chans.map(function(ch){return '<td>'+esc(r[1](ch))+'</td>';}).join('')+'</tr>';
+    });
+    html+='</tbody></table><p class="hint">Ratios are views ÷ the channel\u2019s own median of its last 10 uploads — never compare raw view counts across channels of very different sizes.</p>';
+    wrap.innerHTML=html;
+  });
+  document.getElementById('checkNowBtn').addEventListener('click',function(){
+    var n=0;
+    state.channels.forEach(function(ch){
+      var ta=document.getElementById('up-'+ch.id);
+      if(ta&&ta.value.trim()){analyseChannel(ch.id);n++;}
+    });
+    if(!n)showToast('Nothing to refresh — paste uploads for a channel first.');
+    else showToast('Refreshed from the data you pasted. This is a manual check, not live monitoring.');
+  });
+  function snapSummary(ch){
+    var st=stats(ch);
+    return {name:ch.name,handle:ch.handle||'',subs:ch.subs===''||ch.subs==null?null:Number(ch.subs),videos:ch.videos.length,median:st.median,mean:st.mean,freq:st.freq,medDur:st.medDur};
+  }
+  function renderSnaps(){
+    var wrap=document.getElementById('snapWrap');
+    if(!state.snapshots.length){wrap.innerHTML='<p class="hint">No snapshots yet.</p>';return;}
+    var html='<p>History starts the day you first snapshot a channel — no backfill: YouTube\u2019s API only exposes current titles/thumbnails/views.</p>';
+    state.snapshots.forEach(function(s,i){
+      html+='<h4>Snapshot '+esc(s.date)+'</h4><table><thead><tr><th>Channel</th><th>Subscribers</th><th>Videos</th><th>Median (last 10)</th><th>Videos/week</th><th>Change vs previous snapshot</th></tr></thead><tbody>';
+      s.channels.forEach(function(c){
+        var change='—';
+        if(i>0){
+          var prev=null;state.snapshots[i-1].channels.forEach(function(p){if(p.name===c.name)prev=p;});
+          if(prev){
+            var bits=[];
+            if(c.subs!=null&&prev.subs!=null&&c.subs!==prev.subs)bits.push('subs '+(c.subs>prev.subs?'+':'')+fmt(c.subs-prev.subs));
+            if(c.median!=null&&prev.median!=null&&c.median!==prev.median)bits.push('median '+(c.median>prev.median?'+':'')+fmt(c.median-prev.median));
+            if(c.videos!==prev.videos)bits.push('videos '+(c.videos>prev.videos?'+':'')+(c.videos-prev.videos));
+            change=bits.length?bits.join('; '):'No change';
+          }else change='New channel since previous snapshot';
+        }else change='First snapshot — nothing to compare against yet';
+        html+='<tr><td>'+esc(c.name)+'</td><td>'+(c.subs==null?'—':esc(fmt(c.subs)))+'</td><td>'+esc(String(c.videos))+'</td><td>'+(c.median==null?'—':esc(fmt(c.median)))+'</td><td>'+(c.freq==null?'—':esc(c.freq.toFixed(2)))+'</td><td>'+esc(change)+'</td></tr>';
+      });
+      html+='</tbody></table>';
+    });
+    wrap.innerHTML=html;
+  }
+  document.getElementById('snapBtn').addEventListener('click',function(){
+    if(!state.channels.length){showToast('Add a channel first.');return;}
+    var d=new Date();
+    state.snapshots.push({date:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),channels:state.channels.map(snapSummary)});
+    save();renderSnaps();showToast('Snapshot saved for today.');
+  });
+  document.getElementById('snapCsvBtn').addEventListener('click',function(){
+    if(!state.snapshots.length){showToast('No snapshots to export yet.');return;}
+    var lines=['Snapshot date,Channel,Handle,Subscribers,Videos,Median views (last 10),Mean views (last 10),Videos per week,Median duration (seconds)'];
+    state.snapshots.forEach(function(s){
+      s.channels.forEach(function(c){
+        lines.push(s.date+',"'+c.name.replace(/"/g,'""')+'","'+(c.handle||'').replace(/"/g,'""')+'",'+(c.subs==null?'':c.subs)+','+c.videos+','+(c.median==null?'':Math.round(c.median))+','+(c.mean==null?'':Math.round(c.mean))+','+(c.freq==null?'':c.freq.toFixed(2))+','+(c.medDur==null?'':Math.round(c.medDur)));
+      });
+    });
+    downloadText('competitor-radar-snapshots.csv',lines.join('\n'),'text/csv;charset=utf-8');
+  });
+  document.getElementById('snapClearBtn').addEventListener('click',function(){
+    if(!state.snapshots.length){showToast('No snapshots to delete.');return;}
+    if(!window.confirm('Delete all snapshots? Channels and uploads stay.'))return;
+    state.snapshots=[];save();renderSnaps();showToast('Snapshots deleted.');
+  });
+  document.getElementById('exportCsvBtn').addEventListener('click',function(){
+    if(!state.channels.length){showToast('Nothing to export — add a channel first.');return;}
+    var lines=['Channel,Handle,Niche,Subscribers,Video title,Views,Publish date,Duration (seconds),Ratio vs channel median (last 10)'];
+    state.channels.forEach(function(ch){
+      var st=stats(ch);
+      if(!ch.videos.length){lines.push('"'+ch.name.replace(/"/g,'""')+'","'+(ch.handle||'').replace(/"/g,'""')+'","'+(ch.niche||'').replace(/"/g,'""')+'",'+(ch.subs==null?'':ch.subs)+',,,,,' );return;}
+      ch.videos.forEach(function(v){
+        lines.push('"'+ch.name.replace(/"/g,'""')+'","'+(ch.handle||'').replace(/"/g,'""')+'","'+(ch.niche||'').replace(/"/g,'""')+'",'+(ch.subs==null?'':ch.subs)+',"'+v.title.replace(/"/g,'""')+'",'+v.views+','+v.date+','+v.durSec+','+(st.median?(v.views/st.median).toFixed(2):''));
+      });
+    });
+    downloadText('competitor-radar.csv',lines.join('\n'),'text/csv;charset=utf-8');
+  });
+  document.getElementById('exportJsonBtn').addEventListener('click',function(){
+    if(!state.channels.length&&!state.snapshots.length){showToast('Nothing to export yet.');return;}
+    downloadText('competitor-radar.json',JSON.stringify(state,null,2),'application/json;charset=utf-8');
+  });
+  document.getElementById('addChBtn').addEventListener('click',function(){
+    var err=document.getElementById('chError');err.textContent='';
+    var name=document.getElementById('chName').value.trim();
+    var handle=document.getElementById('chHandle').value.trim();
+    var niche=document.getElementById('chNiche').value.trim();
+    var subs=document.getElementById('chSubs').value.trim();
+    if(!name){err.textContent='Enter the channel name.';return;}
+    if(subs!==''&&(!isFinite(Number(subs))||Number(subs)<0)){err.textContent='Subscriber count must be 0 or more.';return;}
+    state.channels.push({id:'c'+Date.now()+Math.floor(Math.random()*1000),name:name,handle:handle,niche:niche,subs:subs===''?'':Number(subs),videos:[]});
+    document.getElementById('chName').value='';document.getElementById('chHandle').value='';document.getElementById('chNiche').value='';document.getElementById('chSubs').value='';
+    save();renderChannels();showToast('Channel added.');
+  });
+  document.getElementById('clearAllBtn').addEventListener('click',function(){
+    if(!state.channels.length){showToast('No channels to clear.');return;}
+    if(!window.confirm('Remove ALL channels and their uploads? Snapshots stay.'))return;
+    state.channels=[];save();renderChannels();showToast('Channels cleared.');
+  });
+  document.getElementById('exampleBtn').addEventListener('click',function(){
+    if(state.channels.length&&!window.confirm('Load the example? This replaces your current channels (snapshots stay).'))return;
+    state.channels=[
+      {id:'ex1',name:'Example Fitness',handle:'@examplefitness',niche:'Home workouts',subs:125000,videos:[
+        {title:'10 minute morning workout for beginners',views:1000,date:'2026-09-28',durSec:624},
+        {title:'5 minute core routine at home',views:1200,date:'2026-10-05',durSec:310},
+        {title:'Full body stretch routine',views:900,date:'2026-10-12',durSec:742},
+        {title:'10 minute morning workout no equipment',views:1100,date:'2026-10-19',durSec:618},
+        {title:'Beginner legs workout at home',views:1500,date:'2026-10-26',durSec:805},
+        {title:'Morning mobility routine',views:800,date:'2026-11-02',durSec:430},
+        {title:'10 minute HIIT workout for beginners',views:1300,date:'2026-11-09',durSec:645},
+        {title:'Core routine before bed',views:1000,date:'2026-11-16',durSec:298},
+        {title:'Home workout with no equipment',views:1400,date:'2026-11-23',durSec:690},
+        {title:'I tried the viral 30 day workout challenge',views:20000,date:'2026-11-30',durSec:912}
+      ]},
+      {id:'ex2',name:'Example Kitchen',handle:'@examplekitchen',niche:'Quick recipes',subs:98000,videos:[
+        {title:'15 minute pasta dinner',views:4000,date:'2026-10-03',durSec:540},
+        {title:'Easy chicken curry recipe',views:4500,date:'2026-10-10',durSec:720},
+        {title:'One pan breakfast recipe',views:5000,date:'2026-10-17',durSec:480},
+        {title:'15 minute pasta with garlic',views:5500,date:'2026-10-24',durSec:555},
+        {title:'Quick soup recipe for winter',views:6000,date:'2026-10-31',durSec:610},
+        {title:'Easy chicken curry with rice',views:4200,date:'2026-11-07',durSec:735},
+        {title:'Pasta dinner for busy nights',views:4800,date:'2026-11-14',durSec:520},
+        {title:'One pan chicken recipe',views:5200,date:'2026-11-21',durSec:640},
+        {title:'15 minute pasta bake',views:5800,date:'2026-11-28',durSec:590},
+        {title:'We cooked every viral pasta recipe',views:9000,date:'2026-12-05',durSec:840}
+      ]}
+    ];
+    save();renderChannels();showToast('Example channels loaded — fictional data, for trying the tool.');
+    analyseChannel('ex1');
+  });
+  renderChannels();renderSnaps();
+})();
+</script>
+</body></html>

@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viral Outlier Intelligence Engine — Creator Utility Lab</title>
+<meta name="description" content="Paste or upload a channel's video stats and find genuine outliers: ratio vs the median of the last 10 uploads, with mean, views per day and patterns.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/intelligence/outlier-engine.html">
+<meta property="og:title" content="Viral Outlier Intelligence Engine — Creator Utility Lab">
+<meta property="og:description" content="Paste or upload a channel's video stats and find genuine outliers: ratio vs the median of the last 10 uploads, with mean, views per day and patterns.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/intelligence/outlier-engine.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/" aria-current="page">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Viral Outlier Intelligence Engine</nav>
+<h1>Viral Outlier Intelligence Engine</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+
+<h2>What it does</h2>
+<p>Paste or upload a channel's public video stats and this engine finds the videos that performed unusually well <em>for that channel</em> — not the videos with the most views in absolute terms. The published definition used on this page, everywhere, is:</p>
+<p><strong>Outlier ratio = video views ÷ median views of the channel's last 10 uploads.</strong> The mean (average) of those same 10 videos is shown alongside, and the 10-video list itself is always visible below, so you can check the maths yourself. A ratio of 2× means the video got twice as many views as the channel's typical recent video. The bands are descriptive only — they describe what happened, they do not predict what will happen next, and they are not any vendor's proprietary score.</p>
+<p>It also shows <strong>approximate views per day</strong> (views ÷ days since publication), labelled approximate because public data gives only a publish date and a current view count — not a day-by-day history. It never calls a video "viral" based on views alone, and it never invents keyword volume, search volume, or a ranking prediction.</p>
+
+<h2>Who needs it</h2>
+<p>Creators reviewing their own channel — or a benchmark channel they follow — to see which topics and formats beat that channel's own typical performance, so they can decide what to make more of. It is built for one channel at a time: import that channel's videos, read the ratios, and compare the standouts side by side.</p>
+
+<h2>How to use</h2>
+<ol>
+<li><strong>Import data.</strong> Paste rows into the box below, or upload a CSV file. Columns, in order: title, views, publish date (YYYY-MM-DD), duration in seconds (or mm:ss), likes, comments. Only title and views are required — the rest are optional. You can also paste just view counts, one per line. Commas, tabs and semicolons all work as separators. Bad rows are listed with their row number and reason, and skipped — they never fail the whole import.</li>
+<li><strong>Check the baseline.</strong> The engine takes the channel's last 10 uploads (by publish date) and shows their median and mean, with the full 10-video list visible so the maths is auditable.</li>
+<li><strong>Filter and sort.</strong> Narrow by topic tag, date range, long-form vs Shorts, and add your subscriber count to see the channel-size bucket. Sort by ratio, views, views per day, or date.</li>
+<li><strong>Compare and save.</strong> Tick up to 3 videos to compare side by side. Save the research in this browser, or export it as CSV.</li>
+<li><strong>Read the patterns.</strong> For the top outliers, the page tallies the words that appear in their titles and the duration bands they fall in — presented as observed patterns, never as a cause of success.</li>
+</ol>
+
+<div class="card">
+<h3>1. Import video data</h3>
+<p class="hint">Columns: title, views, publish date (YYYY-MM-DD), duration in seconds or mm:ss, likes, comments. Only title and views are required. Or paste view counts only, one per line. Nothing you paste or upload leaves your device.</p>
+<label for="pasteInput">Paste video rows (comma, tab or semicolon separated)</label>
+<textarea id="pasteInput" rows="8" placeholder="Title,Views,Publish date,Duration (s),Likes,Comments&#10;How to Grow Tomatoes in Pots,48200,2026-11-20,620,2400,180&#10;5 Tomato Mistakes Beginners Make,12400,2026-11-15,480,610,42"></textarea>
+<label for="fileInput">Or upload a CSV file (same columns, header row optional)</label>
+<input type="file" id="fileInput" accept=".csv,text/csv,text/plain">
+<p>
+<button class="btn" type="button" id="importBtn">Import data</button>
+<button class="btn secondary" type="button" id="exampleBtn">Load example</button>
+<button class="btn secondary" type="button" id="clearBtn">Clear data</button>
+</p>
+<div id="exampleBanner" aria-live="polite"></div>
+<p class="error" id="importErrors" aria-live="polite"></p>
+<div class="result" id="importSummary" aria-live="polite">No data imported yet. Paste rows or press “Load example”.</div>
+</div>
+
+<div class="card">
+<h3>2. Baseline — the last 10 uploads</h3>
+<p class="hint">The median and mean below are computed from the channel's last 10 uploads by publish date. If fewer than 10 dated videos are imported, the baseline uses all of them and says so. If no publish dates are supplied at all, the baseline uses the last 10 rows in pasted order and says so.</p>
+<div id="baselineBox" aria-live="polite"><p class="hint">Import data or load the example to see the 10-video baseline list here.</p></div>
+</div>
+
+<div class="card">
+<h3>3. Filter, sort and compare</h3>
+<div class="two-col">
+<div>
+<label for="tagFilter">Topic / niche tag (matches words in video titles)</label>
+<input type="text" id="tagFilter" placeholder="e.g. tomato">
+<label for="dateFrom">Published from</label>
+<input type="date" id="dateFrom">
+<label for="dateTo">Published to</label>
+<input type="date" id="dateTo">
+</div>
+<div>
+<label for="formatFilter">Format</label>
+<select id="formatFilter">
+<option value="all">All formats</option>
+<option value="long">Long-form only (60 seconds or more)</option>
+<option value="shorts">Shorts only (under 60 seconds)</option>
+</select>
+<label for="subsInput">Channel subscribers (optional — shows the size bucket)</label>
+<input type="number" id="subsInput" min="0" step="1" placeholder="e.g. 25000">
+<p class="hint" id="bucketLabel" aria-live="polite">Channel-size bucket: not entered yet. Buckets: under 1k · 1k–10k · 10k–100k · 100k–1M · 1M+.</p>
+<label for="sortSelect">Sort results by</label>
+<select id="sortSelect">
+<option value="ratio">Outlier ratio (highest first)</option>
+<option value="views">Views (highest first)</option>
+<option value="vpd">Views per day, approximate (highest first)</option>
+<option value="newest">Publish date (newest first)</option>
+<option value="oldest">Publish date (oldest first)</option>
+</select>
+</div>
+</div>
+<p>
+<button class="btn" type="button" id="compareBtn">Compare selected (up to 3)</button>
+<button class="btn secondary" type="button" id="copySummaryBtn">Copy summary</button>
+<button class="btn secondary" type="button" id="exportBtn">Export CSV</button>
+<button class="btn secondary" type="button" id="saveBtn">Save research in this browser</button>
+<button class="btn secondary" type="button" id="clearSavedBtn">Clear saved research</button>
+</p>
+<p class="hint" id="savedNote" aria-live="polite">Saved research lives in this browser only (localStorage key <code>cul_outlier_engine</code>). Export a CSV if you want a copy that survives clearing browser data. Stored video data is a cache: re-import or re-fetch it if the browser ever clears it, and treat anything older than 30 days as stale.</p>
+<div id="resultsWrap" aria-live="polite"><p class="hint">No videos yet.</p></div>
+<div id="compareWrap" aria-live="polite"></div>
+</div>
+
+<div class="card">
+<h3>4. Pattern explainer — what the top outliers have in common</h3>
+<p class="hint">Counts are taken from the titles and durations of the top 3 videos by outlier ratio in the current filtered list. These are observed patterns only. A shared word or duration band did not necessarily cause the views — it is a starting point for your own judgement, not proof.</p>
+<div id="patternBox" aria-live="polite"><p class="hint">Import data to see the pattern tallies here.</p></div>
+</div>
+
+<div class="card">
+<h3>Live YouTube data — not connected yet</h3>
+<p>This page does not fetch live data from YouTube, and it does not ask for an API key. There is no API-key field on this page, on purpose: a key typed into a static page's JavaScript would be visible to anyone who views the page source, and anyone could copy it and drain the project's quota.</p>
+<p><strong>Cross-niche indexed search is postponed.</strong> Searching all of YouTube for outliers in a niche ("show me every breakout video about gardening") needs a continuously crawled, indexed database of millions of channels and videos. No free API quota and no static site can do that — YouTube Data API <code>search.list</code> is capped at 100 calls per day and returns relevance-ranked results, not outlier-ranked ones. That sub-feature is not built here. The working alternative on this page is the user-supplied benchmark-channel path: pick a channel in the niche, paste or upload its public video stats (or fetch them once the live path below is set up), and this engine computes the outliers for that channel.</p>
+<p><strong>To enable live data, the site owner completes these steps himself</strong> (no account or key is created by this page):</p>
+<ol>
+<li>Create a Google Cloud project and enable the YouTube Data API v3. Start at the official guide: <a href="https://developers.google.com/youtube/v3/getting-started">developers.google.com/youtube/v3/getting-started</a>.</li>
+<li>Create an API key in that project. Do not attach a billing account and do not start the $300 free trial — neither is needed for the YouTube Data API.</li>
+<li>Restrict the key in Cloud Console to the YouTube Data API v3 only.</li>
+<li>Build a thin Cloudflare Workers (free tier, 100,000 requests/day) proxy that holds the key as a Worker secret, caches responses and rate-limits visitors. The static site calls the Worker's own endpoint — the key must never appear in static JavaScript.</li>
+<li>Until that proxy exists, this box stays as it is and the CSV/paste path above is the full working version of the tool. Live quotas to design within: 10,000 units/day per project for list calls, 100 <code>search.list</code> calls/day, reset at midnight Pacific Time.</li>
+</ol>
+<p class="hint">Public counts only: the live path can return public views, likes, comments, dates and durations. It cannot return retention, click-through rate, watch time or revenue for channels the owner does not own — those exist only in the owner's own YouTube Analytics.</p>
+</div>
+
+<h2>Example</h2>
+<p>Press <strong>Load example</strong> to load a clearly-labelled example dataset: a fictional channel, "Example Garden Channel", with 12 videos. It is example data, not real YouTube data. Its last 10 uploads by date have views 48,200 / 12,400 / 9,800 / 11,200 / 8,600 / 15,300 / 9,100 / 10,400 / 7,900 / 12,800. Sorted: 7,900, 8,600, 9,100, 9,800, 10,400, 11,200, 12,400, 12,800, 15,300, 48,200 — so the median is (10,400 + 11,200) ÷ 2 = <strong>10,800</strong> and the mean is 145,700 ÷ 10 = <strong>14,570</strong>. The top video, "How to Grow Tomatoes in Pots" (48,200 views), has a ratio of 48,200 ÷ 10,800 = <strong>4.46×</strong> — well above typical for that fictional channel. The two oldest videos (6,400 and 7,100 views) are outside the last 10, so they do not affect the baseline.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>Descriptive, not predictive.</strong> A 4.46× ratio describes one past video. It does not predict that the next video on the same topic will perform the same way, and it says nothing about why the video did well.</li>
+<li><strong>Views depend on age.</strong> A 2-day-old video will look weak next to a 2-year-old one's lifetime views. Views per day is approximate (views ÷ days since publication, with a video published today counted as day 1) — public data gives the publish date and the current view count only, not a daily history. Compare videos of similar age where you can.</li>
+<li><strong>One channel at a time.</strong> The baseline is that channel's last 10 uploads. Mixing two channels' videos in one import makes the median meaningless — import one channel per analysis.</li>
+<li><strong>Keep Shorts and long-form separate.</strong> Shorts and long-form videos have very different view patterns, so one shared median misleads. The format filter exists for this: a video under 60 seconds is treated as a Short, 60 seconds or more as long-form.</li>
+<li><strong>With fewer than 10 videos the median is unstable.</strong> The page says so when it happens. Use at least 10 recent videos for a steadier baseline.</li>
+<li><strong>No cross-niche indexed search.</strong> Searching all of YouTube for outliers in a niche is postponed (see the live-data box above). The CSV/paste path and the benchmark-channel path are the working alternatives.</li>
+<li><strong>No live data yet, no backfill.</strong> The live API path is an empty state until the owner sets up a Cloudflare Workers proxy (see above). The API returns current counts only — there is no historical views-over-time backfill.</li>
+<li><strong>Saved research is this browser only.</strong> It lives in localStorage (key <code>cul_outlier_engine</code>), can be cleared by the browser, and is not synced to other devices. Export a CSV for a durable copy, and treat saved video data older than 30 days as stale.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>Why the median of the last 10, and not the average?</h3>
+<p>One huge video can double the average while the channel's typical video is unchanged. The median — the middle value when the last 10 are sorted by views — describes a typical video, so one hit cannot distort it. The mean is still shown alongside, so you can see when the two disagree.</p>
+<h3>Why the last 10 uploads, and not all videos ever?</h3>
+<p>A channel changes over time. The last 10 uploads describe what "typical" means for the channel now. Older videos from a different era of the channel would drag the baseline away from current performance. This matches the published outlier definition used across this site: views ÷ median of the last 10 uploads.</p>
+<h3>What does "well above typical" mean?</h3>
+<p>It is a plain-language band for the ratio: below 0.5× is well below typical, 0.5×–1.5× is the typical range, 1.5×–2× is above typical, and above 2× is well above typical. The bands describe past views only. No video is called "viral" on this page based on views alone.</p>
+<h3>Why is views per day labelled approximate?</h3>
+<p>Public YouTube data gives a publish date and a current view count. Dividing one by the other assumes views arrived evenly, which they did not — most videos get most views early. Treat it as a rough pace for comparing videos of different ages, not as a daily measurement.</p>
+<h3>Can I analyse a competitor's channel?</h3>
+<p>Yes, with that channel's public stats — views, likes, comments, publish dates and durations are public. Paste or upload them the same way. You cannot get that channel's retention, click-through rate or watch time: those are private and exist only in the channel owner's own YouTube Analytics.</p>
+<h3>Does this page send my data anywhere?</h3>
+<p>No. Everything runs in your browser. Pasted rows and uploaded files are parsed locally, saved research stays in this browser's localStorage, and the page makes no network requests of its own.</p>
+
+<h2>Related tools</h2>
+<p><a href="../tools/outlier-ratio-calculator.html">Outlier Ratio Calculator</a> · <a href="../tools/content-planner.html">30-Day Content Planner</a> · <a href="../tools/duration-script-calculator.html">Duration Calculator</a> · <a href="../tools/title-length-checker.html">Title Length Checker</a> · <a href="../tools/tag-character-counter.html">Tag Counter</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  var KEY='cul_outlier_engine';
+  var MAX_ROWS=500;
+  var videos=[];          // {id,title,views,date,duration,likes,comments,source}
+  var selected={};        // id -> true, max 3
+  var lastSummary='';
+  var exampleLoaded=false;
+
+  var EXAMPLE_CSV=[
+    'Title,Views,Publish date,Duration (s),Likes,Comments',
+    '"How to Grow Tomatoes in Pots",48200,2026-11-20,620,2400,180',
+    '"5 Tomato Mistakes Beginners Make",12400,2026-11-15,480,610,42',
+    '"Best Soil for Container Gardening",9800,2026-11-10,545,430,31',
+    '"Watering Tomatoes the Right Way",11200,2026-11-05,390,520,27',
+    '"Pruning Tomato Plants for Bigger Harvests",8600,2026-10-30,705,380,19',
+    '"Cheap DIY Raised Beds",15300,2026-10-25,540,940,88',
+    '"When to Plant Tomatoes Outdoors",9100,2026-10-20,455,410,22',
+    '"Tomato Pests and How to Stop Them",10400,2026-10-15,590,470,35',
+    '"Compost Tea Recipe for Beginners",7900,2026-10-10,510,290,14',
+    '"30-Second Tomato Tip",12800,2026-10-05,45,900,64',
+    '"My First Garden Tour",6400,2026-09-28,660,210,12',
+    '"Why My First Tomatoes Failed",7100,2026-09-20,575,260,18'
+  ].join('\n');
+
+  var STOPWORDS={a:1,an:1,the:1,and:1,or:1,of:1,to:1,in:1,on:1,for:1,how:1,why:1,what:1,when:1,my:1,your:1,with:1,by:1,at:1,is:1,are:1,do:1,does:1,can:1,should:1,best:1,top:1,new:1,more:1,than:1,from:1,it:1,its:1,this:1,that:1,you:1,we:1,our:1,not:1,no:1,so:1,if:1,up:1,out:1,into:1,over:1,after:1,before:1,first:1,make:1,makes:1,made:1,get:1,gets:1,getting:1};
+
+  function $(id){return document.getElementById(id);}
+  function fmt(n){return Math.round(n).toLocaleString('en-US');}
+  function medianOf(arr){
+    var s=arr.slice().sort(function(a,b){return a-b;});
+    var n=s.length,mid=Math.floor(n/2);
+    return n%2?s[mid]:(s[mid-1]+s[mid])/2;
+  }
+  function meanOf(arr){
+    var t=0;arr.forEach(function(v){t+=v;});
+    return arr.length?t/arr.length:0;
+  }
+  function band(r){
+    if(r===null||!isFinite(r))return '—';
+    if(r<0.5)return 'Well below typical';
+    if(r<1.5)return 'Typical range';
+    if(r<=2)return 'Above typical';
+    return 'Well above typical';
+  }
+  function todayUTC(){
+    var d=new Date();
+    return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
+  }
+  function parseDate(str){
+    var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+    if(!m)return null;
+    var y=+m[1],mo=+m[2],da=+m[3];
+    if(mo<1||mo>12||da<1||da>31)return null;
+    var t=Date.UTC(y,mo-1,da);
+    var chk=new Date(t);
+    if(chk.getUTCFullYear()!==y||chk.getUTCMonth()!==mo-1||chk.getUTCDate()!==da)return null;
+    return t;
+  }
+  function ageDays(dateStr){
+    if(!dateStr)return null;
+    var t=parseDate(dateStr);
+    if(t===null)return null;
+    return Math.max(0,Math.floor((todayUTC()-t)/86400000));
+  }
+  function viewsPerDay(v){
+    var age=ageDays(v.date);
+    if(age===null)return null;
+    return v.views/Math.max(1,age);
+  }
+  function isShort(v){return v.duration!==null&&v.duration<60;}
+  function formatLabel(v){
+    if(v.duration===null)return 'Unknown';
+    return isShort(v)?'Shorts':'Long-form';
+  }
+  function fmtDuration(sec){
+    if(sec===null)return '—';
+    sec=Math.round(sec);
+    var h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+    function p(n){return (n<10?'0':'')+n;}
+    return h>0?h+':'+p(m)+':'+p(s):m+':'+p(s);
+  }
+  function parseNumber(raw){
+    if(raw===null||raw===undefined)return null;
+    var s=String(raw).trim().replace(/,/g,'').replace(/_/g,'');
+    if(s==='')return null;
+    var mult=1,last=s.slice(-1).toLowerCase();
+    if(last==='k'){mult=1000;s=s.slice(0,-1);}
+    else if(last==='m'){mult=1000000;s=s.slice(0,-1);}
+    else if(last==='b'){mult=1000000000;s=s.slice(0,-1);}
+    if(!/^\d+(\.\d+)?$/.test(s))return NaN;
+    var v=parseFloat(s)*mult;
+    return isFinite(v)?v:NaN;
+  }
+  function parseDuration(raw){
+    if(raw===null||raw===undefined)return null;
+    var s=String(raw).trim();
+    if(s==='')return null;
+    if(/^\d+:\d{2}(:\d{2})?$/.test(s)){
+      var parts=s.split(':').map(Number);
+      if(parts.length===2)return parts[0]*60+parts[1];
+      return parts[0]*3600+parts[1]*60+parts[2];
+    }
+    var v=parseNumber(s);
+    if(typeof v==='number'&&isFinite(v))return v;
+    return NaN;
+  }
+  // Split one line respecting double-quoted fields.
+  function splitLine(line,delim){
+    var out=[],cur='',inQ=false;
+    for(var i=0;i<line.length;i++){
+      var c=line[i];
+      if(c==='"'){
+        if(inQ&&line[i+1]==='"'){cur+='"';i++;}
+        else inQ=!inQ;
+      }else if(c===delim&&!inQ){out.push(cur);cur='';}
+      else cur+=c;
+    }
+    out.push(cur);
+    return out.map(function(f){return f.trim();});
+  }
+  function detectDelim(line){
+    if(line.indexOf('\t')>=0)return '\t';
+    if(line.indexOf(';')>=0)return ';';
+    return ',';
+  }
+  var HEADER_WORDS={title:1,video:1,videotitle:1,views:1,viewcount:1,date:1,publishdate:1,published:1,duration:1,likes:1,comments:1,commentcount:1};
+  function isHeader(fields){
+    return fields.some(function(f){
+      return HEADER_WORDS[f.toLowerCase().replace(/[^a-z]/g,'')]===1;
+    });
+  }
+
+  function importText(text,source){
+    var lines=text.split(/\r\n|\r|\n/);
+    var errors=[],added=0,viewsOnlyCount=0;
+    var started=false;
+    lines.forEach(function(rawLine,idx){
+      var lineNo=idx+1;
+      var line=rawLine.trim();
+      if(!line)return;
+      var delim=detectDelim(line);
+      var fields=splitLine(line,delim);
+      if(!started){
+        started=true;
+        if(isHeader(fields))return;
+      }
+      if(videos.length+added>=MAX_ROWS){errors.push({row:lineNo,reason:'Row skipped — import limit is '+MAX_ROWS+' videos.'});return;}
+      // Views-only paste: a single numeric field.
+      if(fields.length===1){
+        var only=parseNumber(fields[0]);
+        if(typeof only==='number'&&isFinite(only)&&only>=0&&only<=10000000000){
+          videos.push({id:'v'+Date.now()+'_'+added+'_'+Math.floor(Math.random()*100000),title:'Video '+(videos.length+added+1),views:Math.round(only),date:'',duration:null,likes:null,comments:null,source:source});
+          added++;viewsOnlyCount++;
+        }else{
+          errors.push({row:lineNo,reason:'Not a valid view count: "'+fields[0].slice(0,40)+'".'});
+        }
+        return;
+      }
+      var title=fields[0]||'';
+      if(!title){errors.push({row:lineNo,reason:'Missing video title.'});return;}
+      var views=parseNumber(fields[1]);
+      if(fields[1]===undefined||fields[1]===''||typeof views!=='number'||!isFinite(views)||views<0){
+        errors.push({row:lineNo,reason:'Views must be a number, 0 or more.'});return;
+      }
+      if(views>10000000000){errors.push({row:lineNo,reason:'View count is unrealistically large (over 10 billion).'});return;}
+      var dateStr=(fields[2]||'').trim();
+      if(dateStr){
+        var t=parseDate(dateStr);
+        if(t===null){errors.push({row:lineNo,reason:'Publish date must be a real date in YYYY-MM-DD format.'});return;}
+        if(t>todayUTC()){errors.push({row:lineNo,reason:'Publish date is in the future.'});return;}
+      }
+      var dur=parseDuration(fields[3]);
+      if(typeof dur==='number'&&!isFinite(dur)){errors.push({row:lineNo,reason:'Duration must be seconds (or mm:ss).'});return;}
+      if(dur!==null&&dur<0){errors.push({row:lineNo,reason:'Duration cannot be negative.'});return;}
+      var likes=parseNumber(fields[4]);
+      if(fields[4]!==undefined&&fields[4]!==''&&(typeof likes!=='number'||!isFinite(likes)||likes<0)){
+        errors.push({row:lineNo,reason:'Likes must be a number, 0 or more.'});return;
+      }
+      var comments=parseNumber(fields[5]);
+      if(fields[5]!==undefined&&fields[5]!==''&&(typeof comments!=='number'||!isFinite(comments)||comments<0)){
+        errors.push({row:lineNo,reason:'Comments must be a number, 0 or more.'});return;
+      }
+      videos.push({
+        id:'v'+Date.now()+'_'+added+'_'+Math.floor(Math.random()*100000),
+        title:title,views:Math.round(views),date:dateStr,
+        duration:(dur===null?null:Math.round(dur)),
+        likes:(likes===null?null:Math.round(likes)),
+        comments:(comments===null?null:Math.round(comments)),
+        source:source
+      });
+      added++;
+    });
+    return {added:added,errors:errors,viewsOnly:viewsOnlyCount};
+  }
+
+  function baseline(){
+    var dated=videos.filter(function(v){return v.date;});
+    var pool,note;
+    if(dated.length){
+      pool=dated.slice().sort(function(a,b){return b.date.localeCompare(a.date);}).slice(0,10);
+      note=dated.length>=10?'Last 10 uploads by publish date.':'Only '+dated.length+' dated video'+(dated.length===1?'':'s')+' imported — baseline uses all of them. Add more videos for a steadier baseline.';
+    }else if(videos.length){
+      pool=videos.slice(-10);
+      note='No publish dates supplied — baseline uses the last 10 rows in pasted order. Add publish dates for a date-based baseline.';
+    }else{
+      return null;
+    }
+    var views=pool.map(function(v){return v.views;});
+    return {pool:pool,median:medianOf(views),mean:meanOf(views),note:note,n:pool.length};
+  }
+
+  function bucketLabel(subs){
+    if(subs===null||subs===''||!isFinite(Number(subs)))return 'not entered yet';
+    var n=Number(subs);
+    if(n<1000)return 'under 1k';
+    if(n<10000)return '1k–10k';
+    if(n<100000)return '10k–100k';
+    if(n<1000000)return '100k–1M';
+    return '1M+';
+  }
+
+  function filteredVideos(){
+    var tag=$('tagFilter').value.trim().toLowerCase();
+    var from=$('dateFrom').value, to=$('dateTo').value;
+    var fmtSel=$('formatFilter').value;
+    var list=videos.filter(function(v){
+      if(tag&&v.title.toLowerCase().indexOf(tag)<0)return false;
+      if(from&&(!v.date||v.date<from))return false;
+      if(to&&(!v.date||v.date>to))return false;
+      if(fmtSel==='long'&&(v.duration===null||v.duration<60))return false;
+      if(fmtSel==='shorts'&&(v.duration===null||v.duration>=60))return false;
+      return true;
+    });
+    var sort=$('sortSelect').value;
+    var base=baseline();
+    function ratio(v){return base&&base.median>0?v.views/base.median:null;}
+    list.sort(function(a,b){
+      if(sort==='views')return b.views-a.views;
+      if(sort==='vpd'){
+        var av=viewsPerDay(a),bv=viewsPerDay(b);
+        return (bv===null?-1:bv)-(av===null?-1:av);
+      }
+      if(sort==='newest')return (b.date||'').localeCompare(a.date||'');
+      if(sort==='oldest')return (a.date||'').localeCompare(b.date||'');
+      var ar=ratio(a),br=ratio(b);
+      return (br===null?-1:br)-(ar===null?-1:ar);
+    });
+    return list;
+  }
+
+  function renderBaseline(){
+    var box=$('baselineBox');
+    var base=baseline();
+    if(!base){box.innerHTML='<p class="hint">Import data or load the example to see the 10-video baseline list here.</p>';return;}
+    var html='';
+    if(base.median>0){
+      html+='<p><strong>Median of last '+base.n+': '+fmt(base.median)+' views</strong> · Mean of last '+base.n+': '+fmt(base.mean)+' views</p>';
+    }else{
+      html+='<p class="error">The median of the last '+base.n+' is 0 views, so ratios cannot be calculated (division by zero). Add videos with views.</p>';
+    }
+    html+='<p class="hint">'+esc(base.note)+'</p>';
+    html+='<table><thead><tr><th>#</th><th>Video (most recent first)</th><th>Publish date</th><th>Views</th></tr></thead><tbody>';
+    base.pool.forEach(function(v,i){
+      html+='<tr><td>'+(i+1)+'</td><td>'+esc(v.title)+'</td><td>'+esc(v.date||'—')+'</td><td>'+fmt(v.views)+'</td></tr>';
+    });
+    html+='</tbody></table>';
+    box.innerHTML=html;
+  }
+
+  function renderResults(){
+    var wrap=$('resultsWrap');
+    var base=baseline();
+    var list=filteredVideos();
+    if(!videos.length){wrap.innerHTML='<p class="hint">No videos yet.</p>';}
+    else if(!list.length){wrap.innerHTML='<p class="hint">No videos match the current filters. Loosen the topic tag, date range or format filter.</p>';}
+    else{
+      var html='<p>'+list.length+' video'+(list.length===1?'':'s')+' shown of '+videos.length+' imported.</p>';
+      html+='<table><thead><tr><th>Compare</th><th>Video</th><th>Views</th><th>Ratio vs median</th><th>Band</th><th>Age</th><th>Views/day (approx.)</th><th>Duration</th><th>Format</th><th>Likes</th><th>Comments</th></tr></thead><tbody>';
+      list.forEach(function(v){
+        var r=(base&&base.median>0)?v.views/base.median:null;
+        var age=ageDays(v.date);
+        var vpd=viewsPerDay(v);
+        html+='<tr><td><input type="checkbox" data-cmp="'+esc(v.id)+'" aria-label="Compare '+esc(v.title)+'"'+(selected[v.id]?' checked':'')+'></td>'
+          +'<td>'+esc(v.title)+'</td>'
+          +'<td>'+fmt(v.views)+'</td>'
+          +'<td>'+(r===null?'—':r.toFixed(2)+'×')+'</td>'
+          +'<td>'+esc(band(r))+'</td>'
+          +'<td>'+(age===null?'—':age+(age===1?' day':' days'))+'</td>'
+          +'<td>'+(vpd===null?'—':fmt(vpd)+' / day')+'</td>'
+          +'<td>'+fmtDuration(v.duration)+'</td>'
+          +'<td>'+esc(formatLabel(v))+'</td>'
+          +'<td>'+(v.likes===null?'—':fmt(v.likes))+'</td>'
+          +'<td>'+(v.comments===null?'—':fmt(v.comments))+'</td></tr>';
+      });
+      html+='</tbody></table>';
+      html+='<p class="hint">Ratio = views ÷ median of the last 10 uploads'+(base?' ('+fmt(base.median)+')':'')+'. Mean of the last 10'+(base?' ('+fmt(base.mean)+')':'')+' is shown in the baseline box above. Views/day is approximate: views ÷ days since publication (a video published today counts as day 1).</p>';
+      wrap.innerHTML=html;
+      wrap.querySelectorAll('[data-cmp]').forEach(function(cb){
+        cb.addEventListener('change',function(){
+          var id=cb.getAttribute('data-cmp');
+          if(cb.checked){
+            if(Object.keys(selected).length>=3){cb.checked=false;showToast('Compare holds up to 3 videos — untick one first.');return;}
+            selected[id]=true;
+          }else{delete selected[id];}
+        });
+      });
+    }
+    renderPatterns(list,base);
+    buildSummary(list,base);
+  }
+
+  function renderPatterns(list,base){
+    var box=$('patternBox');
+    if(!list||!list.length){box.innerHTML='<p class="hint">Import data to see the pattern tallies here.</p>';return;}
+    var top=list.slice().sort(function(a,b){
+      var ar=base&&base.median>0?a.views/base.median:-1;
+      var br=base&&base.median>0?b.views/base.median:-1;
+      return br-ar;
+    }).slice(0,3);
+    var counts={};
+    top.forEach(function(v){
+      v.title.toLowerCase().replace(/[^a-z0-9\- ]/g,' ').split(/\s+/).forEach(function(w){
+        w=w.replace(/^-+|-+$/g,'');
+        if(w.length<3)return;
+        if(/^\d+$/.test(w))return;
+        if(STOPWORDS[w])return;
+        counts[w]=(counts[w]||0)+1;
+      });
+    });
+    var words=Object.keys(counts).map(function(w){return {w:w,c:counts[w]};})
+      .sort(function(a,b){return b.c-a.c||a.w.localeCompare(b.w);});
+    var bands={'Shorts (under 60s)':0,'1–5 min':0,'5–10 min':0,'10–20 min':0,'20+ min':0,'Unknown duration':0};
+    top.forEach(function(v){
+      if(v.duration===null)bands['Unknown duration']++;
+      else if(v.duration<60)bands['Shorts (under 60s)']++;
+      else if(v.duration<300)bands['1–5 min']++;
+      else if(v.duration<600)bands['5–10 min']++;
+      else if(v.duration<1200)bands['10–20 min']++;
+      else bands['20+ min']++;
+    });
+    var html='<p>Top '+top.length+' video'+(top.length===1?'':'s')+' by outlier ratio in the current list: '+top.map(function(v){return esc(v.title);}).join(' · ')+'.</p>';
+    html+='<h3>Common words in those titles</h3>';
+    if(!words.length){html+='<p class="hint">No countable words in these titles after removing common stop-words.</p>';}
+    else{
+      html+='<table><thead><tr><th>Word</th><th>Videos it appears in (of top '+top.length+')</th></tr></thead><tbody>';
+      words.forEach(function(x){html+='<tr><td>'+esc(x.w)+'</td><td>'+x.c+'</td></tr>';});
+      html+='</tbody></table>';
+    }
+    html+='<h3>Duration bands of those videos</h3><table><thead><tr><th>Duration band</th><th>Videos</th></tr></thead><tbody>';
+    Object.keys(bands).forEach(function(k){html+='<tr><td>'+esc(k)+'</td><td>'+bands[k]+'</td></tr>';});
+    html+='</tbody></table>';
+    html+='<p class="hint">Observed patterns only. A word or duration band appearing in top videos is not evidence that it caused the views.</p>';
+    box.innerHTML=html;
+  }
+
+  function buildSummary(list,base){
+    if(!videos.length||!base){lastSummary='';return;}
+    var lines=['Outlier Engine summary — '+videos.length+' videos imported'];
+    lines.push('Baseline: median of last '+base.n+' uploads = '+fmt(base.median)+' views; mean = '+fmt(base.mean)+' views.');
+    var top=list.slice(0,3);
+    top.forEach(function(v,i){
+      var r=base.median>0?v.views/base.median:null;
+      lines.push((i+1)+'. '+v.title+' — '+fmt(v.views)+' views, ratio '+(r===null?'—':r.toFixed(2)+'×')+' ('+band(r)+').');
+    });
+    lines.push('Ratios describe past performance only. They do not predict future views.');
+    lastSummary=lines.join('\n');
+  }
+
+  function renderAll(){
+    renderBaseline();
+    renderResults();
+    $('bucketLabel').textContent='Channel-size bucket: '+bucketLabel($('subsInput').value)+'. Buckets: under 1k · 1k–10k · 10k–100k · 100k–1M · 1M+.';
+  }
+
+  function showImportResult(res,source){
+    var errEl=$('importErrors');
+    if(res.errors.length){
+      errEl.textContent=res.errors.length+' row'+(res.errors.length===1?'':'s')+' skipped: '+res.errors.slice(0,10).map(function(e){return 'Row '+e.row+' — '+e.reason;}).join(' | ')+(res.errors.length>10?' | …and '+(res.errors.length-10)+' more.':'');
+    }else errEl.textContent='';
+    var msg;
+    if(res.added===0&&res.errors.length)msg='No rows imported — fix the rows listed above and try again.';
+    else{
+      msg=res.added+' video'+(res.added===1?'':'s')+' imported ('+videos.length+' total).';
+      if(res.viewsOnly)msg+=' '+res.viewsOnly+' came from view counts only (no title or date).';
+      if(res.errors.length)msg+=' '+res.errors.length+' row'+(res.errors.length===1?' was':'s were')+' skipped — see above.';
+    }
+    setResult('importSummary',esc(msg));
+    var banner=$('exampleBanner');
+    if(source==='example'){
+      exampleLoaded=true;
+      banner.innerHTML='<p class="ok"><strong>EXAMPLE DATA — fictional channel “Example Garden Channel”, 12 videos.</strong> This is example data, not real YouTube data. Replace it with your own import any time.</p>';
+    }else if(exampleLoaded&&source==='paste'){
+      banner.innerHTML='';
+      exampleLoaded=false;
+    }
+    renderAll();
+  }
+
+  $('importBtn').addEventListener('click',function(){
+    var text=$('pasteInput').value;
+    if(!text.trim()){showToast('Paste some rows first, or load the example.');return;}
+    var res=importText(text,'paste');
+    showImportResult(res,'paste');
+  });
+  $('fileInput').addEventListener('change',function(){
+    var f=this.files&&this.files[0];
+    if(!f)return;
+    if(f.size>10*1024*1024){showToast('That file is over 10 MB — split it and try again.');this.value='';return;}
+    var reader=new FileReader();
+    reader.onload=function(){
+      var res=importText(String(reader.result||''),'paste');
+      showImportResult(res,'paste');
+    };
+    reader.onerror=function(){showToast('Could not read that file.');};
+    reader.readAsText(f);
+    this.value='';
+  });
+  $('exampleBtn').addEventListener('click',function(){
+    $('pasteInput').value=EXAMPLE_CSV;
+    videos=[];
+    selected={};
+    var res=importText(EXAMPLE_CSV,'example');
+    showImportResult(res,'example');
+    showToast('Example data loaded — fictional channel, 12 videos.');
+  });
+  $('clearBtn').addEventListener('click',function(){
+    if(!videos.length){showToast('Nothing to clear.');return;}
+    if(!window.confirm('Clear all imported videos? Saved research in this browser is kept unless you also press “Clear saved research”.'))return;
+    videos=[];selected={};exampleLoaded=false;
+    $('pasteInput').value='';$('importErrors').textContent='';$('exampleBanner').innerHTML='';
+    setResult('importSummary','No data imported yet. Paste rows or press “Load example”.');
+    $('compareWrap').innerHTML='';
+    renderAll();
+    showToast('Data cleared.');
+  });
+
+  ['tagFilter','dateFrom','dateTo','formatFilter','sortSelect','subsInput'].forEach(function(id){
+    $(id).addEventListener('input',renderAll);
+    $(id).addEventListener('change',renderAll);
+  });
+
+  $('compareBtn').addEventListener('click',function(){
+    var ids=Object.keys(selected);
+    var wrap=$('compareWrap');
+    if(!ids.length){wrap.innerHTML='<p class="hint">Tick the Compare box on up to 3 videos in the table above, then press “Compare selected”.</p>';return;}
+    var base=baseline();
+    var chosen=ids.map(function(id){return videos.filter(function(v){return v.id===id;})[0];}).filter(Boolean);
+    var html='<h3>Side-by-side comparison ('+chosen.length+' video'+(chosen.length===1?'':'s')+')</h3><table><thead><tr><th></th>';
+    chosen.forEach(function(v){html+='<th>'+esc(v.title)+'</th>';});
+    html+='</tr></thead><tbody>';
+    function row(label,fn){html+='<tr><td><strong>'+label+'</strong></td>';chosen.forEach(function(v){html+='<td>'+fn(v)+'</td>';});html+='</tr>';}
+    row('Views',function(v){return fmt(v.views);});
+    row('Ratio vs median',function(v){return base&&base.median>0?(v.views/base.median).toFixed(2)+'×':'—';});
+    row('Band',function(v){return esc(band(base&&base.median>0?v.views/base.median:null));});
+    row('Publish date',function(v){return esc(v.date||'—');});
+    row('Age',function(v){var a=ageDays(v.date);return a===null?'—':a+(a===1?' day':' days');});
+    row('Views/day (approx.)',function(v){var d=viewsPerDay(v);return d===null?'—':fmt(d)+' / day';});
+    row('Duration',function(v){return fmtDuration(v.duration);});
+    row('Format',function(v){return esc(formatLabel(v));});
+    row('Likes',function(v){return v.likes===null?'—':fmt(v.likes);});
+    row('Comments',function(v){return v.comments===null?'—':fmt(v.comments);});
+    html+='</tbody></table>';
+    html+='<p class="hint">Baseline for every ratio above: median '+fmt(base?base.median:0)+' / mean '+fmt(base?base.mean:0)+' of the last '+(base?base.n:0)+' uploads. Ratios describe past performance only.</p>';
+    wrap.innerHTML=html;
+  });
+
+  $('copySummaryBtn').addEventListener('click',function(){copyText(lastSummary);});
+  $('exportBtn').addEventListener('click',function(){
+    if(!videos.length){showToast('Nothing to export — import data first.');return;}
+    var base=baseline();
+    var list=filteredVideos();
+    var lines=['Title,Views,Publish date,Age (days),Duration (s),Format,Likes,Comments,Median of last 10,Mean of last 10,Ratio vs median,Band,Views per day (approx)'];
+    function q(s){return '"'+String(s==null?'':s).replace(/"/g,'""')+'"';}
+    list.forEach(function(v){
+      var r=base&&base.median>0?v.views/base.median:null;
+      var age=ageDays(v.date);
+      var vpd=viewsPerDay(v);
+      lines.push([q(v.title),v.views,v.date||'',age===null?'':age,v.duration===null?'':v.duration,formatLabel(v),v.likes===null?'':v.likes,v.comments===null?'':v.comments,base?Math.round(base.median):'',base?Math.round(base.mean):'',r===null?'':r.toFixed(2),r===null?'':band(r),vpd===null?'':Math.round(vpd)].join(','));
+    });
+    downloadText('outlier-engine-results.csv',lines.join('\n'),'text/csv;charset=utf-8');
+    showToast('Exported '+list.length+' rows as CSV.');
+  });
+
+  $('saveBtn').addEventListener('click',function(){
+    if(!videos.length){showToast('Nothing to save — import data first.');return;}
+    try{
+      localStorage.setItem(KEY,JSON.stringify({version:1,savedAt:new Date().toISOString(),subscribers:$('subsInput').value,tag:$('tagFilter').value,videos:videos}));
+      $('savedNote').textContent='Saved just now in this browser (localStorage key cul_outlier_engine). Export a CSV if you want a copy that survives clearing browser data.';
+      showToast('Research saved in this browser.');
+    }catch(e){showToast('Could not save in this browser (storage may be full or blocked). Export a CSV instead.');}
+  });
+  $('clearSavedBtn').addEventListener('click',function(){
+    try{localStorage.removeItem(KEY);}catch(e){}
+    $('savedNote').textContent='Saved research cleared. Saved research lives in this browser only (localStorage key cul_outlier_engine).';
+    showToast('Saved research cleared.');
+  });
+
+  // Restore saved research on load, if present.
+  (function restore(){
+    var raw=null;
+    try{raw=localStorage.getItem(KEY);}catch(e){}
+    if(!raw)return;
+    try{
+      var data=JSON.parse(raw);
+      if(data&&Array.isArray(data.videos)&&data.videos.length){
+        videos=data.videos.filter(function(v){return v&&typeof v.title==='string'&&isFinite(Number(v.views));});
+        if(data.subscribers!==undefined)$('subsInput').value=data.subscribers;
+        if(data.tag!==undefined)$('tagFilter').value=data.tag;
+        var when=data.savedAt?new Date(data.savedAt):null;
+        setResult('importSummary',esc('Restored '+videos.length+' saved video'+(videos.length===1?'':'s')+' from this browser'+(when&&isFinite(when.getTime())?' (saved '+when.toISOString().slice(0,10)+')':'')+'. Re-import fresh data if this is older than 30 days.'));
+        renderAll();
+      }
+    }catch(e){}
+  })();
+  renderAll();
+})();
+</script>
+</body></html>

@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transcript Studio — Chapters, Clips, Quotes &amp; Captions — Creator Utility Lab</title>
+<meta name="description" content="Free transcript studio for YouTube creators: turn a pasted transcript into chapters, Shorts clip ideas, quotes, captions and a summary — in your browser.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/transcript/transcript-studio.html">
+<meta property="og:title" content="Transcript Studio — Chapters, Clips, Quotes &amp; Captions — Creator Utility Lab">
+<meta property="og:description" content="Free transcript studio for YouTube creators: turn a pasted transcript into chapters, Shorts clip ideas, quotes, captions and a summary — in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/transcript/transcript-studio.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/" aria-current="page">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Transcript Studio</nav>
+<h1>Transcript Intelligence &amp; Repurposing Studio</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+
+<h2>What it does</h2>
+<p>Paste a transcript — or upload a <strong>.txt, .srt or .vtt</strong> file — and this studio turns that text into chapter timestamps, Shorts clip candidates, quotable lines, social captions, an extractive summary, a repurposing plan and timestamped editing notes. Everything is computed in your browser from the words you supply, using <strong>transparent rules stated on this page</strong>. Nothing here is AI generation, AI clipping or a prediction of views: every suggestion cites its source timestamp so you can check it against your video.</p>
+<p><strong>Where do I get a transcript?</strong> Paste a transcript from YouTube's free transcript feature (open your video on YouTube, click the description, then “Show transcript”), or from any transcriber you already use. This tool does <strong>not</strong> transcribe audio or video, does not record your microphone, and does not download YouTube content.</p>
+
+<h2>Who needs it</h2>
+<p>Creators who already have a transcript — from YouTube, Descript, or any transcriber — and want to squeeze a second, third and fourth piece of content out of one video: chapters for the description, Shorts cut from the strongest moments, quotes for community posts, and captions for social, without re-watching the whole video.</p>
+
+<h2>How to use</h2>
+<ol>
+<li>Paste your transcript below, or upload a .txt / .srt / .vtt file (read locally in your browser, never sent anywhere). SRT/VTT timestamps are parsed into segments; plain pasted text is treated as one untimed block — the page says so plainly.</li>
+<li>Optionally add your video title (used in the caption drafts) and choose how many chapters you want if your transcript has no timestamps.</li>
+<li>Press <strong>Analyse transcript</strong>. Check the stats, then work through the outputs: chapters, key moments, Shorts candidates, quotes, captions, summary, repurposing plan and editing notes.</li>
+<li>Copy anything with the copy buttons, or download the SRT/VTT captions and a full .txt export of all outputs.</li>
+</ol>
+
+<h2>How the scores work (transparent rules — no AI, no predictions)</h2>
+<ul>
+<li><strong>Chapters (timestamped transcript):</strong> a new chapter starts when there is a silence gap of more than 20 seconds between segments, when a segment opens with a topic-shift phrase (“first”, “next”, “moving on”, “finally”, “in conclusion”, “now let's”), or when a chapter has run longer than 3 minutes. The chapter title is the first few words of its first segment — your words, not generated ones.</li>
+<li><strong>Chapters (untimed transcript):</strong> no timestamps exist, so chapters are split by equal word count. They are labelled as a word-count split, with no times — use the <a href="../tools/chapter-formatter.html">Chapter Formatter</a> to add real times.</li>
+<li><strong>Key moments:</strong> each segment scores up to 7 points — hook words (+2: secret, mistake, never, always, free, best, worst, surprising, exactly, how to, why), a question (+2), a payoff or number (+2: a digit, “result”, “finally”, “turns out”, “in the end”), and a good length for a moment (+1: 15–150 words). The breakdown is shown for every moment.</li>
+<li><strong>Shorts clip candidates:</strong> windows of 15–60 seconds are checked for a complete thought (starts at a sentence start, ends at a sentence end), a hook in the first line, and a payoff. Only windows passing all three checks are suggested, with start and end timestamps cited.</li>
+<li><strong>Summary:</strong> extractive only. Sentences are ranked by how often they use the transcript's most frequent words (stop-words excluded) and the top 5 are returned in their original order. It selects your sentences — it does not write new ones.</li>
+<li><strong>Speaking time:</strong> word count ÷ 150 words per minute (a common average speaking rate).</li>
+</ul>
+
+<div class="card">
+<label for="transcriptInput">Your transcript (paste text, or upload a file below)</label>
+<textarea id="transcriptInput" rows="10" placeholder="Paste your transcript here — with timestamps if you have them, e.g.&#10;00:00 Welcome back. Today I will show you…&#10;00:18 Here is the secret most beginners miss…"></textarea>
+<label for="fileInput">Or upload a transcript file (.txt, .srt or .vtt — read locally, never uploaded)</label>
+<input type="file" id="fileInput" accept=".txt,.srt,.vtt,text/plain">
+<div class="two-col">
+<div>
+<label for="videoTitle">Video title (optional — used in the caption drafts)</label>
+<input type="text" id="videoTitle" maxlength="100" placeholder="e.g. How I Plan a Video in 20 Minutes">
+</div>
+<div>
+<label for="chapterCount">Chapters to make (used only when your transcript has no timestamps)</label>
+<input type="number" id="chapterCount" min="3" max="12" value="5">
+</div>
+</div>
+<p><button class="btn small" type="button" id="analyseBtn">Analyse transcript</button>
+<button class="btn small secondary" type="button" id="loadExample">Load example</button>
+<button class="btn small secondary" type="button" id="clearBtn">Clear</button></p>
+<div id="statusOut" aria-live="polite"></div>
+<div id="statsOut" aria-live="polite"></div>
+</div>
+
+<div class="card">
+<h3>Original transcript (read-only — preserved exactly as pasted)</h3>
+<p class="hint">Use the filler-word finder below to highlight fillers in this view. Nothing here is edited unless you use “Remove fillers”, which writes a cleaned copy — the original stays intact.</p>
+<div class="result" id="origView">Your transcript will appear here after you analyse it.</div>
+</div>
+
+<div class="card">
+<h3>Chapters</h3>
+<div id="chaptersOut"><p class="hint">Analyse a transcript to see chapter suggestions here.</p></div>
+<p><button class="btn small secondary" type="button" id="copyChapters">Copy chapters</button>
+<button class="btn small secondary" type="button" id="dlChapters">Download chapters .txt</button></p>
+</div>
+
+<div class="card">
+<h3>Key moments</h3>
+<p class="hint">Scored with the transparent rule above (hook +2, question +2, payoff/number +2, length fit +1 — max 7). Not a virality score and not a prediction.</p>
+<div id="momentsOut"><p class="hint">Analyse a transcript to see key moments here.</p></div>
+</div>
+
+<div class="card">
+<h3>Shorts clip candidates (15–60 seconds)</h3>
+<p class="hint">Only windows passing all three checks — complete thought, hook in the first line, payoff — are listed. Every candidate cites its source timestamps. These are suggestions to check against your video, not automatic cuts: this tool cannot cut video.</p>
+<div id="clipsOut"><p class="hint">Analyse a transcript to see clip candidates here.</p></div>
+</div>
+
+<div class="card">
+<h3>Quotes</h3>
+<div id="quotesOut"><p class="hint">Analyse a transcript to see quotable lines here.</p></div>
+<p><button class="btn small secondary" type="button" id="copyQuotes">Copy quotes</button></p>
+</div>
+
+<div class="card">
+<h3>Social captions (editable drafts)</h3>
+<p class="hint">Template drafts built from your transcript's hook and chapter titles — edit them freely before posting.</p>
+<label for="captionVideo">Caption for the full video</label>
+<textarea id="captionVideo" rows="6" placeholder="Analyse a transcript to generate a caption draft."></textarea>
+<p><button class="btn small secondary" type="button" id="copyCaptionVideo">Copy video caption</button></p>
+<label for="captionShort">Caption for a Short</label>
+<textarea id="captionShort" rows="4" placeholder="Analyse a transcript to generate a Short caption draft."></textarea>
+<p><button class="btn small secondary" type="button" id="copyCaptionShort">Copy Short caption</button></p>
+</div>
+
+<div class="card">
+<h3>Video summary (extractive — your sentences, selected by keyword frequency)</h3>
+<div id="summaryOut"><p class="hint">Analyse a transcript to see the extractive summary here.</p></div>
+<p><button class="btn small secondary" type="button" id="copySummary">Copy summary</button></p>
+</div>
+
+<div class="card">
+<h3>Repurposing plan</h3>
+<p class="hint">Tick items off as you publish them. Your ticks are saved in this browser only (key <code>cul_transcript_plan</code>).</p>
+<div class="checklist" id="planOut">
+<label><input type="checkbox" data-plan="shorts"> Cut 1–3 Shorts from the clip candidates above (15–60 s each, hook first).</label>
+<label><input type="checkbox" data-plan="community"> Post the best quote as a community post with the video link.</label>
+<label><input type="checkbox" data-plan="description"> Paste the chapters into the video description (first chapter at 00:00, at least 3 chapters).</label>
+<label><input type="checkbox" data-plan="blog"> Turn the chapter titles into a blog outline (one section per chapter).</label>
+<label><input type="checkbox" data-plan="captions"> Upload the exported SRT/VTT captions to the video for accessibility.</label>
+</div>
+<label for="blogOutline">Blog outline (editable — one section per chapter)</label>
+<textarea id="blogOutline" rows="6" placeholder="Analyse a transcript to generate a blog outline draft."></textarea>
+<p><button class="btn small secondary" type="button" id="copyPlan">Copy plan + outline</button></p>
+</div>
+
+<div class="card">
+<h3>Timestamped editing notes</h3>
+<p class="hint">Notes are saved in this browser only (key <code>cul_transcript_notes</code>) and stay until you delete them. They are not attached to a video file — copy them into your editor's notes.</p>
+<div class="two-col">
+<div><label for="noteTime">Timestamp (MM:SS or H:MM:SS)</label><input type="text" id="noteTime" placeholder="e.g. 02:20"></div>
+<div><label for="noteText">Note</label><input type="text" id="noteText" maxlength="200" placeholder="e.g. Cut the ramble here"></div>
+</div>
+<p><button class="btn small secondary" type="button" id="addNoteBtn">Add note</button>
+<button class="btn small secondary" type="button" id="clearNotesBtn">Delete all notes</button></p>
+<div id="notesOut"><p class="hint">No notes yet.</p></div>
+</div>
+
+<div class="card">
+<h3>Filler-word finder</h3>
+<p class="hint">Finds fillers in your pasted transcript and counts them. Removing them here only edits this text copy — it cannot edit your video or audio.</p>
+<label for="fillerList">Filler words (comma-separated)</label>
+<input type="text" id="fillerList" value="um, uh, like, you know, basically, actually">
+<p><button class="btn small secondary" type="button" id="findFillersBtn">Find fillers</button>
+<button class="btn small secondary" type="button" id="removeFillersBtn">Remove fillers (cleaned copy)</button></p>
+<div id="fillerOut" aria-live="polite"></div>
+<label for="cleanedOut">Cleaned transcript (fillers removed)</label>
+<textarea id="cleanedOut" rows="6" readonly placeholder="Press “Remove fillers” to see the cleaned copy here."></textarea>
+<p><button class="btn small secondary" type="button" id="copyCleaned">Copy cleaned transcript</button>
+<button class="btn small secondary" type="button" id="dlCleaned">Download cleaned .txt</button></p>
+</div>
+
+<div class="card">
+<h3>Export</h3>
+<p class="hint">Caption timings come from your transcript's timestamps. For an untimed transcript, timings are estimated at 150 words per minute from the start — check them before uploading.</p>
+<p><button class="btn small secondary" type="button" id="dlSrt">Download captions .srt</button>
+<button class="btn small secondary" type="button" id="dlVtt">Download captions .vtt</button>
+<button class="btn small secondary" type="button" id="dlFull">Download full report .txt</button>
+<button class="btn small secondary" type="button" id="copyFull">Copy full report</button></p>
+</div>
+
+<h2>Example</h2>
+<p><strong>EXAMPLE transcript (fictional)</strong> — a made-up creator talking about planning videos. It is labelled as an example and is not a real video's transcript. It has timestamps, a question, numbers, and a few filler words so you can try the filler finder.</p>
+<pre class="result">00:00 Welcome back. Today I will show you exactly how I plan a video in twenty minutes, without a fancy setup.
+00:18 Here is the secret most beginners miss: planning is not writing a script word for word. It is deciding one clear promise.
+00:42 What is the one thing your viewer will walk away knowing? If you cannot answer that in one sentence, stop and fix it first.
+01:05 First, pick your hook. The first fifteen seconds decide everything, and most viewers leave before minute one.
+01:28 I write three hook options every time. One question, one bold claim, and one surprising number. Then I pick the strongest.
+01:55 Next, outline three beats, not ten. Beat one is the problem, beat two is the proof, and beat three is the payoff.
+02:20 Um, here is where people go wrong. They add, uh, like, five extra points because they are afraid of leaving something out.
+02:48 The result is a video that feels rushed and, honestly, a little boring. Three beats is enough for a five minute video.
+03:12 How do you know if a beat works? Ask yourself: would a stranger care about this in the first five seconds?
+03:38 Finally, record in one take, then cut the mistakes. Do not re-record the whole video because of one small slip.
+04:05 That is the whole system. Twenty minutes of planning, one clear promise, three beats, and a strong hook.
+04:28 If this helped, tell me in the comments which step you will try first. I read every single one.</pre>
+<p>Click <strong>Load example</strong>, then <strong>Analyse transcript</strong> — you should get chapters, key moments, at least one Shorts candidate, quotes, captions, a summary, and a filler count of 3 (um, uh, like).</p>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>No auto-transcription.</strong> This tool cannot transcribe audio or video, record your microphone, or process an audio/video file. Paste a transcript from YouTube's free transcript feature or any transcriber. Audio-to-text needs server-side transcription, which a free static site cannot do.</li>
+<li><strong>No downloading YouTube content.</strong> The tool accepts text you supply and nothing else — no video links, no downloads.</li>
+<li><strong>Not AI clipping or AI generation.</strong> Clip candidates, chapters, quotes and the summary come from fixed, stated rules applied to your words. They are suggestions to check, not a claim that a moment will perform well. Nothing here predicts views, CTR or virality.</li>
+<li><strong>Quality depends on your transcript.</strong> A transcript with wrong timestamps, missing punctuation or auto-caption errors will produce wrong chapters and clip times. Check every cited timestamp against your video before cutting.</li>
+<li><strong>Untimed transcripts get estimated times only.</strong> Chapters are split by word count and caption timings are estimated at 150 wpm — useful as a draft, not as exact times.</li>
+<li><strong>Filler removal edits text, not media.</strong> Removing “um” here gives you a cleaned script copy; cutting the filler from your video still needs your editor.</li>
+<li><strong>Editing notes live in this browser only.</strong> They are stored under the key <code>cul_transcript_notes</code> and disappear if you clear site data or switch browsers.</li>
+</ul>
+
+<h2>FAQs</h2>
+<h3>Where do I get a transcript to paste?</h3>
+<p>From YouTube's free transcript feature: open the video, expand the description, click “Show transcript”, then copy the text (timestamps included if you keep them). Or export one from any transcriber you already use as .txt, .srt or .vtt.</p>
+<h3>Can it transcribe my video or audio file?</h3>
+<p>No. This tool only works on text you paste or upload. Transcribing audio or video needs server-side speech recognition, which is not part of this free static tool.</p>
+<h3>Why are my chapters split by word count instead of time?</h3>
+<p>Because your transcript had no timestamps. Paste or upload a version with timestamps (YouTube's transcript and SRT/VTT files have them) and chapters will use real times, with the topic-shift rule above.</p>
+<h3>Are the Shorts candidates guaranteed to work as Shorts?</h3>
+<p>No — they are text windows that pass three stated checks (complete thought, hook first, payoff). Watch the cited timestamps in your video first: a good-sounding line can still have bad visuals or audio at that moment.</p>
+<h3>Is my transcript sent anywhere?</h3>
+<p>No. Everything runs in your browser. Files are read with FileReader locally, and nothing is uploaded, stored on a server, or shared. Your editing-note ticks and notes are saved only in this browser's local storage.</p>
+
+<h2>Related tools</h2>
+<ul>
+<li><a href="../tools/chapter-formatter.html">Chapter Formatter</a> — validate and clean the chapter list before pasting it into your description.</li>
+<li><a href="../tools/description-builder.html">Description Builder</a> — build the full description with chapters, links and timestamps.</li>
+<li><a href="../tools/duration-script-calculator.html">Duration &amp; Script Word Calculator</a> — check script length against speaking time at 150 wpm.</li>
+<li><a href="../tools/title-length-checker.html">Title Length Checker</a> — check the title before you publish.</li>
+</ul>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var input=$('transcriptInput'), statusEl=$('statusOut'), statsEl=$('statsOut');
+var state={raw:'',segments:[],timed:false,format:'plain',chapters:[],moments:[],clips:[],quotes:[],summary:[],words:0,fillerCounts:{},fillerTotal:0};
+var HOOK_WORDS=['secret','mistake','never','always','free','best','worst','surprising','exactly','how to','why'];
+var SHIFT_WORDS=['first,','next,','moving on','finally,','in conclusion','now let','now, let','second,','third,','lastly,','to wrap up'];
+var STOPWORDS={};
+['a','an','the','and','or','but','if','then','else','when','at','by','for','with','about','against','between','into','through','during','before','after','above','below','to','from','up','down','in','out','on','off','over','under','again','further','once','here','there','all','any','both','each','few','more','most','other','some','such','no','nor','not','only','own','same','so','than','too','very','can','will','just','don','should','now','i','me','my','we','our','you','your','he','she','it','its','they','them','their','this','that','these','those','am','is','are','was','were','be','been','being','have','has','had','having','do','does','did','doing','would','could','ought','i\'m','you\'re','it\'s','don\'t','can\'t','won\'t','isn\'t','aren\'t','wasn\'t','weren\'t','hasn\'t','haven\'t','hadn\'t','doesn\'t','didn\'t','of','as','are'].forEach(function(w){STOPWORDS[w]=1;});
+
+function parseTime(s){
+  var parts=s.trim().split(':').map(function(p){return parseInt(p,10);});
+  if(parts.some(isNaN))return null;
+  if(parts.length===2)return parts[0]*60+parts[1];
+  if(parts.length===3)return parts[0]*3600+parts[1]*60+parts[2];
+  return null;
+}
+function fmt(secs){
+  if(secs==null||isNaN(secs))return '--:--';
+  secs=Math.max(0,Math.round(secs));
+  var h=Math.floor(secs/3600),m=Math.floor(secs%3600/60),s=secs%60;
+  function p(n){return (n<10?'0':'')+n;}
+  return h>0?h+':'+p(m)+':'+p(s):p(m)+':'+p(s);
+}
+function fmtSrt(secs){
+  secs=Math.max(0,secs);var h=Math.floor(secs/3600),m=Math.floor(secs%3600/60),s=Math.floor(secs%60),ms=Math.round((secs%1)*1000);
+  function p(n){return (n<10?'0':'')+n;} function p3(n){return n<10?'00'+n:n<100?'0'+n:''+n;}
+  return p(h)+':'+p(m)+':'+p(s)+','+p3(ms);
+}
+function fmtVtt(secs){return fmtSrt(secs).replace(',', '.');}
+function wordsOf(t){var m=t.match(/[A-Za-z0-9']+/g);return m?m.length:0;}
+function sentencesOf(t){
+  var m=t.match(/[^.!?]+[.!?]+["')\]]*/g);
+  if(!m)return t.trim()? [t.trim()] : [];
+  return m.map(function(s){return s.trim();}).filter(Boolean);
+}
+function countWords(t){return wordsOf(t);}
+
+function parseSrtVtt(raw){
+  var lines=raw.replace(/\r\n?/g,'\n').split('\n');
+  var segs=[],i=0,tsRe=/^(\d{1,2}:\d{2}(?::\d{2})?[,.]\d{3})\s*-->\s*(\d{1,2}:\d{2}(?::\d{2})?[,.]\d{3})/;
+  function toSecs(ts){var p=ts.replace(',','.').split(':');if(p.length===2)return parseInt(p[0],10)*60+parseFloat(p[1]);return parseInt(p[0],10)*3600+parseInt(p[1],10)*60+parseFloat(p[2]);}
+  while(i<lines.length){
+    var line=lines[i].trim();
+    if(!line||/^WEBVTT/i.test(line)||/^NOTE/i.test(line)||/^\d+$/.test(line)&&i+1<lines.length&&tsRe.test(lines[i+1])){i++;continue;}
+    var m=line.match(tsRe);
+    if(m){
+      var start=toSecs(m[1]),end=toSecs(m[2]),text=[];
+      i++;
+      while(i<lines.length&&lines[i].trim()){text.push(lines[i].trim());i++;}
+      if(text.length)segs.push({start:start,end:end,text:text.join(' ')});
+      continue;
+    }
+    i++;
+  }
+  return segs;
+}
+function parseTranscript(raw){
+  var text=(raw||'').replace(/\r\n?/g,'\n');
+  var srt=parseSrtVtt(text);
+  if(srt.length>=2)return {segments:srt,timed:true,format:/WEBVTT/i.test(text)?'vtt':'srt'};
+  // Timestamped lines: "00:12 text", "1:02:30 text", "[00:12] text"
+  var lines=text.split('\n'),segs=[],cur=null;
+  var lineRe=/^\s*\[?(\d{1,2}:\d{2}(?::\d{2})?)\]?\s+(.+)$/;
+  lines.forEach(function(line){
+    var m=line.match(lineRe);
+    if(m){
+      var t=parseTime(m[1]);
+      if(t!=null){if(cur)segs.push(cur);cur={start:t,end:null,text:m[2].trim()};return;}
+    }
+    if(cur)cur.text+=' '+line.trim();else if(line.trim())segs.push({start:null,end:null,text:line.trim()});
+  });
+  if(cur)segs.push(cur);
+  var timedSegs=segs.filter(function(s){return s.start!=null;});
+  if(timedSegs.length>=2){
+    for(var i=0;i<segs.length;i++){if(segs[i].start==null)continue;segs[i].end=(i+1<segs.length&&segs[i+1].start!=null)?segs[i+1].start:segs[i].start+Math.max(5,wordsOf(segs[i].text)/2.5);}
+    return {segments:segs.filter(function(s){return s.start!=null;}),timed:true,format:'timestamped-lines'};
+  }
+  // Plain text: one untimed block, split into paragraph segments for scoring
+  var paras=text.split(/\n\s*\n/).map(function(p){return p.replace(/\s+/g,' ').trim();}).filter(Boolean);
+  if(!paras.length)paras=[text.replace(/\s+/g,' ').trim()].filter(Boolean);
+  return {segments:paras.map(function(p){return {start:null,end:null,text:p}}),timed:false,format:'plain'};
+}
+function estDuration(seg){return Math.max(3,wordsOf(seg.text)/2.5);}
+function segEnd(seg,i,segs){
+  if(seg.end!=null)return seg.end;
+  if(seg.start!=null&&i+1<segs.length&&segs[i+1].start!=null)return segs[i+1].start;
+  return (seg.start||0)+estDuration(seg);
+}
+function isQuestion(t){return /\?\s*$/.test(t)||/^(who|what|why|how|when|where|is|are|can|do|does|did|should)\b/i.test(t);}
+function hasHook(t){var l=t.toLowerCase();return HOOK_WORDS.some(function(w){return l.indexOf(w)>-1;});}
+function hasPayoff(t){return /\d/.test(t)||/\b(result|finally|turns out|in the end|that'?s why|so the|bottom line|the point is)\b/i.test(t);}
+function scoreMoment(seg){
+  var t=seg.text,w=wordsOf(t),hook=hasHook(t)?2:0,q=isQuestion(t)?2:0,pay=hasPayoff(t)?2:0,len=(w>=15&&w<=150)?1:0;
+  return {hook:hook,question:q,payoff:pay,len:len,total:hook+q+pay+len};
+}
+function chapterTitle(text){
+  var s=text.replace(/^[^A-Za-z0-9]+/,'').split(/\s+/).slice(0,7).join(' ').replace(/[.,;:!?]+$/,'');
+  return s||'Untitled';
+}
+function buildChapters(segs,timed,count){
+  if(timed){
+    var chapters=[],cur=null;
+    segs.forEach(function(seg,i){
+      var startSeg=seg.start||0;
+      var gap=i>0?startSeg-(segs[i-1].start||0)-estDuration(segs[i-1]):0;
+      var shift=SHIFT_WORDS.some(function(w){return seg.text.toLowerCase().indexOf(w)===0||seg.text.toLowerCase().indexOf(' '+w)>-1;});
+      var tooLong=cur&&(startSeg-cur.start)>180;
+      if(!cur||gap>20||shift||tooLong){
+        cur={start:startSeg,title:chapterTitle(seg.text),words:0,segs:[]};
+        chapters.push(cur);
+      }
+      cur.words+=wordsOf(seg.text);cur.segs.push(seg);
+    });
+    chapters.forEach(function(c){c.end=c.segs.length?segEnd(c.segs[c.segs.length-1],segs.indexOf(c.segs[c.segs.length-1]),segs):c.start;});
+    return chapters;
+  }
+  var allWords=segs.map(function(s){return s.text;}).join(' ');
+  var ws=allWords.split(/\s+/).filter(Boolean),total=ws.length;
+  var n=Math.max(3,Math.min(12,count||5));
+  var per=Math.ceil(total/n),chapters2=[],idx=0;
+  for(var c=0;c<n&&idx<total;c++){
+    var chunk=ws.slice(idx,idx+per);idx+=per;
+    chapters2.push({start:null,end:null,title:chapterTitle(chunk.join(' ')),words:chunk.length,untimed:true});
+  }
+  return chapters2;
+}
+function findClips(segs,timed){
+  var out=[];
+  for(var i=0;i<segs.length;i++){
+    var dur=0,j=i,texts=[];
+    while(j<segs.length&&dur<60){
+      var d=timed?segEnd(segs[j],j,segs)-(segs[j].start||0):estDuration(segs[j]);
+      dur+=d;texts.push(segs[j].text);j++;
+      if(dur>=15&&dur<=60){
+        var joined=texts.join(' ');
+        var firstLine=texts[0]||'';
+        var complete=/^[A-Z0-9"']/.test(joined.trim())&&/[.!?]["')\]]?\s*$/.test(joined.trim());
+        var hook=hasHook(firstLine)||isQuestion(firstLine);
+        var payoff=hasPayoff(joined);
+        if(complete&&hook&&payoff){
+          var s=scoreMoment({text:joined});
+          out.push({start:timed?segs[i].start:null,end:timed?segEnd(segs[j-1],j-1,segs):null,dur:dur,text:joined,score:s.total});
+        }
+      }
+    }
+  }
+  out.sort(function(a,b){return b.score-a.score||a.dur-b.dur;});
+  return out.slice(0,5);
+}
+function findQuotes(segs){
+  var scored=[];
+  segs.forEach(function(seg){
+    sentencesOf(seg.text).forEach(function(s){
+      var w=wordsOf(s);
+      if(w<8||w>30)return;
+      var sc=(hasHook(s)?2:0)+(hasPayoff(s)?2:0)+(isQuestion(s)?1:0)+(/[.!]$/.test(s)?1:0);
+      if(sc>=2)scored.push({text:s,start:seg.start,score:sc});
+    });
+  });
+  scored.sort(function(a,b){return b.score-a.score;});
+  var seen={},out=[];
+  scored.forEach(function(q){var k=q.text.toLowerCase();if(!seen[k]){seen[k]=1;out.push(q);}});
+  return out.slice(0,6);
+}
+function topKeywords(text,n){
+  var freq={};
+  (text.toLowerCase().match(/[a-z][a-z']+/g)||[]).forEach(function(w){if(!STOPWORDS[w]&&w.length>2)freq[w]=(freq[w]||0)+1;});
+  return Object.keys(freq).map(function(w){return {w:w,c:freq[w]};}).sort(function(a,b){return b.c-a.c;}).slice(0,n||20);
+}
+function extractSummary(text,top){
+  var sents=sentencesOf(text);
+  var freq={};top.forEach(function(k){freq[k.w]=k.c;});
+  var scored=sents.map(function(s,i){
+    var ws=s.toLowerCase().match(/[a-z][a-z']+/g)||[],sc=0;
+    ws.forEach(function(w){if(freq[w])sc+=freq[w];});
+    sc=sc/Math.sqrt(Math.max(1,wordsOf(s)));
+    return {s:s,i:i,sc:sc};
+  }).filter(function(x){return wordsOf(x.s)>=8;});
+  scored.sort(function(a,b){return b.sc-a.sc;});
+  return scored.slice(0,5).sort(function(a,b){return a.i-b.i;}).map(function(x){return x.s;});
+}
+function chaptersText(){
+  return state.chapters.map(function(c){
+    return (c.start!=null?fmt(c.start)+' ':'[no timestamp — word-count split] ')+c.title+(c.untimed?' (~'+c.words+' words)':'');
+  }).join('\n');
+}
+function fullReportText(){
+  var lines=[];
+  lines.push('TRANSCRIPT STUDIO — FULL REPORT');
+  lines.push('Words: '+state.words+' · Speaking time at 150 wpm: '+state.speakText+' · '+(state.timed?'Timestamped transcript':'Untimed transcript (word-count split, no timestamps)'));
+  lines.push('');lines.push('CHAPTERS');lines.push(chaptersText());
+  lines.push('');lines.push('KEY MOMENTS');
+  state.moments.forEach(function(m){lines.push((m.start!=null?fmt(m.start)+' ':'')+'['+m.score.total+'/7] '+m.text);});
+  lines.push('');lines.push('SHORTS CLIP CANDIDATES');
+  state.clips.forEach(function(c){lines.push((c.start!=null?fmt(c.start)+' – '+fmt(c.end)+' ('+Math.round(c.dur)+'s) ':'[estimated '+Math.round(c.dur)+'s] ')+c.text);});
+  lines.push('');lines.push('QUOTES');
+  state.quotes.forEach(function(q){lines.push((q.start!=null?fmt(q.start)+' ':'')+'“'+q.text+'”');});
+  lines.push('');lines.push('SUMMARY (extractive)');lines.push(state.summary.join(' '));
+  lines.push('');lines.push('VIDEO CAPTION');lines.push($('captionVideo').value);
+  lines.push('');lines.push('SHORT CAPTION');lines.push($('captionShort').value);
+  lines.push('');lines.push('BLOG OUTLINE');lines.push($('blogOutline').value);
+  lines.push('');lines.push('FILLER WORDS: '+state.fillerTotal+' total');
+  return lines.join('\n');
+}
+function toSrt(){
+  var lines=[];
+  state.segments.forEach(function(seg,i){
+    var start=seg.start!=null?seg.start:estStart(i);
+    var end=seg.end!=null?seg.end:start+estDuration(seg);
+    lines.push((i+1)+'\n'+fmtSrt(start)+' --> '+fmtSrt(end)+'\n'+seg.text+'\n');
+  });
+  return lines.join('\n');
+}
+function estStart(i){var t=0;for(var k=0;k<i;k++)t+=estDuration(state.segments[k]);return t;}
+function toVtt(){
+  var lines=['WEBVTT',''];
+  state.segments.forEach(function(seg,i){
+    var start=seg.start!=null?seg.start:estStart(i);
+    var end=seg.end!=null?seg.end:start+estDuration(seg);
+    lines.push(fmtVtt(start)+' --> '+fmtVtt(end)+'\n'+seg.text+'\n');
+  });
+  return lines.join('\n');
+}
+function analyse(){
+  var raw=input.value;
+  if(!raw.trim()){statusEl.innerHTML='<p class="error">Nothing to analyse yet — paste a transcript or upload a .txt, .srt or .vtt file first.</p>';return;}
+  var t0=Date.now();
+  var parsed=parseTranscript(raw);
+  state.raw=raw;state.segments=parsed.segments;state.timed=parsed.timed;state.format=parsed.format;
+  state.words=countWords(raw);
+  var mins=state.words/150;state.speakText=Math.floor(mins)+' min '+Math.round((mins%1)*60)+' sec';
+  var totalDur=state.timed?segEnd(state.segments[state.segments.length-1],state.segments.length-1,state.segments):state.words/2.5;
+  var count=parseInt($('chapterCount').value,10)||5;
+  state.chapters=buildChapters(state.segments,state.timed,count);
+  state.moments=state.segments.map(function(s){return {text:s.text,start:s.start,score:scoreMoment(s)};})
+    .sort(function(a,b){return b.score.total-a.score.total;}).slice(0,8);
+  state.clips=findClips(state.segments,state.timed);
+  state.quotes=findQuotes(state.segments);
+  var kws=topKeywords(raw,20);
+  state.summary=extractSummary(raw,kws);
+  // Stats
+  var stats='<p class="ok">Analysed in '+(Date.now()-t0)+' ms — '+state.words.toLocaleString()+' words · '+state.segments.length+' segment(s) · estimated speaking time '+state.speakText+' at 150 wpm.</p>';
+  stats+=state.timed
+    ?'<p>Timestamped transcript ('+esc(state.format)+') · total length about '+fmt(totalDur)+' · '+state.chapters.length+' chapter(s) by the topic-shift rule.</p>'
+    :'<p class="warn">No timestamps found — this transcript is treated as one untimed block. Chapters below are a word-count split (no times), and clip/caption timings are estimated at 150 wpm. Paste a version with timestamps for real chapter times.</p>';
+  if(state.timed&&state.chapters.length<3)stats+='<p class="warn">Only '+state.chapters.length+' chapter(s) found — YouTube needs at least 3 chapters starting at 00:00. Add more topic shifts or split long sections.</p>';
+  if(state.timed&&state.segments[0]&&state.segments[0].start>0)stats+='<p class="warn">First segment starts at '+fmt(state.segments[0].start)+', not 00:00 — YouTube ignores chapters unless the first one is 00:00. Add a 00:00 chapter before pasting into your description.</p>';
+  statsEl.innerHTML=stats;
+  statusEl.innerHTML='';
+  // Original transcript view
+  $('origView').textContent=raw;
+  // Chapters
+  var chHtml='<table><tr><th>Start</th><th>Chapter</th><th>Rule</th></tr>';
+  state.chapters.forEach(function(c){
+    chHtml+='<tr><td>'+(c.start!=null?esc(fmt(c.start)):'—')+'</td><td>'+esc(c.title)+'</td><td>'+(c.untimed?'Word-count split (~'+c.words+' words)':'Topic shift / gap / 3-min cap')+'</td></tr>';
+  });
+  chHtml+='</table>';
+  if(!state.timed)chHtml+='<p class="warn">Untimed chapters — no timestamps to show. Use the Chapter Formatter to add real times.</p>';
+  setResult('chaptersOut',chHtml);
+  // Moments
+  var mHtml='<table><tr><th>Time</th><th>Moment</th><th>Hook</th><th>Question</th><th>Payoff</th><th>Length</th><th>Total</th></tr>';
+  state.moments.forEach(function(m){
+    mHtml+='<tr><td>'+(m.start!=null?esc(fmt(m.start)):'—')+'</td><td>'+esc(m.text.slice(0,180))+(m.text.length>180?'…':'')+'</td><td>'+m.score.hook+'</td><td>'+m.score.question+'</td><td>'+m.score.payoff+'</td><td>'+m.score.len+'</td><td><strong>'+m.score.total+'/7</strong></td></tr>';
+  });
+  mHtml+='</table>';
+  setResult('momentsOut',state.moments.length?mHtml:'<p class="hint">No segments scored above zero — try a longer transcript.</p>');
+  // Clips
+  if(state.clips.length){
+    var cHtml='<table><tr><th>Clip (start – end)</th><th>Length</th><th>Checks</th><th>Text</th></tr>';
+    state.clips.forEach(function(c,i){
+      cHtml+='<tr><td>'+(c.start!=null?esc(fmt(c.start))+' – '+esc(fmt(c.end)):'Estimated '+Math.round(c.dur)+'s (untimed)')+'</td><td>'+Math.round(c.dur)+'s</td><td>Complete thought ✓ · Hook first ✓ · Payoff ✓</td><td>'+esc(c.text.slice(0,200))+(c.text.length>200?'…':'')+'</td></tr>';
+    });
+    cHtml+='</table>';
+  }else{
+    cHtml='<p class="warn">No 15–60 second window passed all three checks (complete thought, hook in the first line, payoff). Try a transcript with clearer hooks and endings, or check a longer section.</p>';
+  }
+  setResult('clipsOut',cHtml);
+  // Quotes
+  var qHtml=state.quotes.length?'<ul>'+state.quotes.map(function(q){return '<li>'+(q.start!=null?'<strong>'+esc(fmt(q.start))+'</strong> — ':'')+'“'+esc(q.text)+'”</li>';}).join('')+'</ul>':'<p class="hint">No quotable lines found (8–30 words with a hook, number or question). Try a longer transcript.</p>';
+  setResult('quotesOut',qHtml);
+  // Captions
+  var title=$('videoTitle').value.trim();
+  var hookLine=state.moments.length?sentencesOf(state.moments[0].text)[0]:'';
+  var hash=kws.slice(0,5).map(function(k){return '#'+k.w.replace(/[^a-z0-9]/g,'');}).join(' ');
+  $('captionVideo').value=(title?title+'\n\n':'')+(hookLine?hookLine+'\n\n':'')+'In this video: '+state.chapters.map(function(c){return c.title;}).join(' · ')+'\n\n'+(state.summary[0]||'')+'\n\n'+hash;
+  $('captionShort').value=(hookLine?hookLine+' ':'')+(title?'Full video: '+title+' — ':'')+kws.slice(0,3).map(function(k){return '#'+k.w.replace(/[^a-z0-9]/g,'');}).join(' ');
+  // Summary
+  setResult('summaryOut',state.summary.length?'<p>'+state.summary.map(esc).join(' ')+'</p><p class="hint">Extractive summary: your own sentences, ranked by keyword frequency. Nothing was written by the tool.</p>':'<p class="hint">Not enough sentences to summarise — paste a longer transcript.</p>');
+  // Blog outline
+  $('blogOutline').value=(title?title+'\n\n':'')+state.chapters.map(function(c,i){return (i+1)+'. '+c.title+(c.start!=null?' ('+fmt(c.start)+')':'');}).join('\n');
+  // Filler counts reset (re-run finder on new analysis)
+  state.fillerCounts={};state.fillerTotal=0;
+  $('fillerOut').innerHTML='';$('cleanedOut').value='';
+  showToast('Transcript analysed.');
+}
+function fillerWords(){
+  return $('fillerList').value.split(',').map(function(w){return w.trim().toLowerCase();}).filter(Boolean);
+}
+function escapeReg(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function findFillers(){
+  if(!state.raw){showToast('Analyse a transcript first.');return;}
+  var fillers=fillerWords();if(!fillers.length){$('fillerOut').innerHTML='<p class="error">Enter at least one filler word.</p>';return;}
+  var counts={},total=0;
+  fillers.forEach(function(f){
+    var re=new RegExp('\\b'+escapeReg(f).replace(/\\\s+/g,'\\s+')+'\\b','gi');
+    var m=state.raw.match(re);counts[f]=m?m.length:0;total+=counts[f];
+  });
+  state.fillerCounts=counts;state.fillerTotal=total;
+  var html='<p>'+(total?'<span class="warn">'+total+' filler word(s) found.</span>':'<span class="ok">No filler words found.</span>')+'</p><ul>';
+  fillers.forEach(function(f){html+='<li>'+esc(f)+': <strong>'+counts[f]+'</strong></li>';});
+  html+='</ul>';
+  $('fillerOut').innerHTML=html;
+  // Highlight in original view (esc first, then wrap matches in <mark>)
+  var highlighted=esc(state.raw);
+  fillers.forEach(function(f){
+    var re=new RegExp('(\\b'+escapeReg(f).replace(/\\\s+/g,'\\s+')+'\\b)','gi');
+    highlighted=highlighted.replace(re,'<mark>$1</mark>');
+  });
+  $('origView').innerHTML=highlighted;
+}
+function removeFillers(){
+  if(!state.raw){showToast('Analyse a transcript first.');return;}
+  var fillers=fillerWords();if(!fillers.length){showToast('Enter at least one filler word.');return;}
+  var cleaned=state.raw;
+  fillers.forEach(function(f){
+    var re=new RegExp('\\b'+escapeReg(f).replace(/\\\s+/g,'\\s+')+'\\b[,.]?\\s*','gi');
+    cleaned=cleaned.replace(re,'');
+  });
+  cleaned=cleaned.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+  $('cleanedOut').value=cleaned;
+  showToast('Cleaned copy ready — original unchanged.');
+}
+// Editing notes (localStorage cul_transcript_notes)
+var NOTES_KEY='cul_transcript_notes';
+function loadNotes(){
+  try{return JSON.parse(localStorage.getItem(NOTES_KEY)||'[]');}catch(e){return [];}
+}
+function saveNotes(n){try{localStorage.setItem(NOTES_KEY,JSON.stringify(n));}catch(e){}}
+function renderNotes(){
+  var notes=loadNotes();
+  if(!notes.length){$('notesOut').innerHTML='<p class="hint">No notes yet.</p>';return;}
+  $('notesOut').innerHTML='<ul>'+notes.map(function(n,i){return '<li><strong>'+esc(n.time)+'</strong> — '+esc(n.text)+' <button class="btn small secondary" type="button" data-note="'+i+'">Delete</button></li>';}).join('')+'</ul>';
+  Array.prototype.forEach.call($('notesOut').querySelectorAll('[data-note]'),function(b){
+    b.addEventListener('click',function(){var ns=loadNotes();ns.splice(parseInt(b.getAttribute('data-note'),10),1);saveNotes(ns);renderNotes();});
+  });
+}
+// Repurposing plan ticks (localStorage cul_transcript_plan)
+var PLAN_KEY='cul_transcript_plan';
+function loadPlan(){
+  try{return JSON.parse(localStorage.getItem(PLAN_KEY)||'{}');}catch(e){return {};}
+}
+function initPlan(){
+  var saved=loadPlan();
+  Array.prototype.forEach.call(document.querySelectorAll('[data-plan]'),function(cb){
+    cb.checked=!!saved[cb.getAttribute('data-plan')];
+    cb.addEventListener('change',function(){var s=loadPlan();s[cb.getAttribute('data-plan')]=cb.checked;try{localStorage.setItem(PLAN_KEY,JSON.stringify(s));}catch(e){}});
+  });
+}
+var EXAMPLE='00:00 Welcome back. Today I will show you exactly how I plan a video in twenty minutes, without a fancy setup.\n00:18 Here is the secret most beginners miss: planning is not writing a script word for word. It is deciding one clear promise.\n00:42 What is the one thing your viewer will walk away knowing? If you cannot answer that in one sentence, stop and fix it first.\n01:05 First, pick your hook. The first fifteen seconds decide everything, and most viewers leave before minute one.\n01:28 I write three hook options every time. One question, one bold claim, and one surprising number. Then I pick the strongest.\n01:55 Next, outline three beats, not ten. Beat one is the problem, beat two is the proof, and beat three is the payoff.\n02:20 Um, here is where people go wrong. They add, uh, like, five extra points because they are afraid of leaving something out.\n02:48 The result is a video that feels rushed and, honestly, a little boring. Three beats is enough for a five minute video.\n03:12 How do you know if a beat works? Ask yourself: would a stranger care about this in the first five seconds?\n03:38 Finally, record in one take, then cut the mistakes. Do not re-record the whole video because of one small slip.\n04:05 That is the whole system. Twenty minutes of planning, one clear promise, three beats, and a strong hook.\n04:28 If this helped, tell me in the comments which step you will try first. I read every single one.';
+$('analyseBtn').addEventListener('click',analyse);
+$('loadExample').addEventListener('click',function(){input.value=EXAMPLE;$('videoTitle').value='How I Plan a Video in 20 Minutes';analyse();input.focus();});
+$('clearBtn').addEventListener('click',function(){input.value='';$('videoTitle').value='';$('captionVideo').value='';$('captionShort').value='';$('blogOutline').value='';$('cleanedOut').value='';statusEl.innerHTML='';statsEl.innerHTML='';$('origView').textContent='Your transcript will appear here after you analyse it.';['chaptersOut','momentsOut','clipsOut','quotesOut','summaryOut'].forEach(function(id){$(id).innerHTML='<p class="hint">Analyse a transcript to see results here.</p>';});$('fillerOut').innerHTML='';state.raw='';state.segments=[];input.focus();});
+$('fileInput').addEventListener('change',function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  if(!/\.(txt|srt|vtt)$/i.test(f.name)){showToast('Only .txt, .srt or .vtt files are accepted.');this.value='';return;}
+  if(f.size>2*1024*1024){showToast('File is over 2 MB — paste the text instead.');this.value='';return;}
+  var reader=new FileReader();
+  reader.onload=function(e){input.value=String(e.target.result||'');showToast('File loaded — press “Analyse transcript”.');};
+  reader.onerror=function(){showToast('Could not read that file.');};
+  reader.readAsText(f);
+});
+$('copyChapters').addEventListener('click',function(){if(!state.chapters.length){showToast('Analyse a transcript first.');return;}copyText(chaptersText());});
+$('dlChapters').addEventListener('click',function(){if(!state.chapters.length){showToast('Analyse a transcript first.');return;}downloadText('chapters.txt',chaptersText());});
+$('copyQuotes').addEventListener('click',function(){if(!state.quotes.length){showToast('Analyse a transcript first.');return;}copyText(state.quotes.map(function(q){return (q.start!=null?fmt(q.start)+' ':'')+'“'+q.text+'”';}).join('\n'));});
+$('copyCaptionVideo').addEventListener('click',function(){copyText($('captionVideo').value);});
+$('copyCaptionShort').addEventListener('click',function(){copyText($('captionShort').value);});
+$('copySummary').addEventListener('click',function(){if(!state.summary.length){showToast('Analyse a transcript first.');return;}copyText(state.summary.join(' '));});
+$('copyPlan').addEventListener('click',function(){
+  var items=[];Array.prototype.forEach.call(document.querySelectorAll('[data-plan]'),function(cb){items.push((cb.checked?'[x] ':'[ ] ')+cb.parentNode.textContent.trim());});
+  copyText('REPURPOSING PLAN\n'+items.join('\n')+'\n\nBLOG OUTLINE\n'+$('blogOutline').value);
+});
+$('findFillersBtn').addEventListener('click',findFillers);
+$('removeFillersBtn').addEventListener('click',removeFillers);
+$('copyCleaned').addEventListener('click',function(){copyText($('cleanedOut').value);});
+$('dlCleaned').addEventListener('click',function(){if(!$('cleanedOut').value){showToast('Press “Remove fillers” first.');return;}downloadText('transcript-cleaned.txt',$('cleanedOut').value);});
+$('dlSrt').addEventListener('click',function(){if(!state.segments.length){showToast('Analyse a transcript first.');return;}downloadText('captions.srt',toSrt(),'text/plain;charset=utf-8');});
+$('dlVtt').addEventListener('click',function(){if(!state.segments.length){showToast('Analyse a transcript first.');return;}downloadText('captions.vtt',toVtt(),'text/vtt;charset=utf-8');});
+$('dlFull').addEventListener('click',function(){if(!state.segments.length){showToast('Analyse a transcript first.');return;}downloadText('transcript-studio-report.txt',fullReportText());});
+$('copyFull').addEventListener('click',function(){if(!state.segments.length){showToast('Analyse a transcript first.');return;}copyText(fullReportText());});
+$('addNoteBtn').addEventListener('click',function(){
+  var t=$('noteTime').value.trim(),txt=$('noteText').value.trim();
+  if(!t||!txt){showToast('Add a timestamp and a note.');return;}
+  if(parseTime(t)==null){showToast('Timestamp format: MM:SS or H:MM:SS.');return;}
+  var notes=loadNotes();notes.push({time:fmt(parseTime(t)),text:txt});saveNotes(notes);renderNotes();
+  $('noteTime').value='';$('noteText').value='';showToast('Note saved in this browser.');
+});
+$('clearNotesBtn').addEventListener('click',function(){saveNotes([]);renderNotes();showToast('Notes deleted.');});
+renderNotes();initPlan();
+// Test hooks (pure functions, no DOM) — used by automated checks only.
+if(typeof window!=='undefined'){window.CULTranscript={parseTranscript:parseTranscript,fmt:fmt,fmtSrt:fmtSrt,buildChapters:buildChapters,scoreMoment:scoreMoment,findClips:findClips,findQuotes:findQuotes,topKeywords:topKeywords,extractSummary:extractSummary,parseTime:parseTime,wordsOf:wordsOf};}
+})();
+</script>
+</body></html>
