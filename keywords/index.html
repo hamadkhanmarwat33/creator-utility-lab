@@ -24,7 +24,7 @@
 <main id="main" class="container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Keyword Lab</a> › Keyword Lab</nav>
 <h1>Keyword Lab</h1>
-<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. 16 submodules: 7 live tools, the rest honestly marked planned.</p>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. 16 submodules, all live, plus Export Center, History, Import and SEO Package Export. Project Manager is honestly marked Planned.</p>
 
 <h2>What it does</h2>
 <p>The Keyword Lab is the research front door of Creator Utility Lab: start from one seed keyword and build a labelled, honest keyword list for YouTube long-form, Shorts or Google web search. Every row carries its <strong>source</strong> — Generated, Imported or Pasted — so you can always tell what came from this tool and what came from real data. It never invents search volume: volume shows “—” unless you import it.</p>
@@ -218,7 +218,7 @@ var KW=(function(){
     opts=opts||{};
     var eng=engine();
     if(eng&&typeof eng.expandSeed==='function'){
-      try{var r=eng.expandSeed(seed,opts);if(Array.isArray(r)&&r.length)return r;}catch(e){showToast('Engine error — using built-in generator: '+e.message);}
+      try{var r=eng.expandSeed(seed,opts);if(Array.isArray(r)&&r.length)return r;if(r&&r.ok&&Array.isArray(r.rows)&&r.rows.length)return r.rows;}catch(e){showToast('Engine error — using built-in generator: '+e.message);}
     }
     return localExpand(seed,opts);
   }

@@ -287,7 +287,7 @@ var KW=(function(){
     opts=opts||{};
     var eng=engine();
     if(eng&&typeof eng.expandSeed==='function'){
-      try{var r=eng.expandSeed(seed,opts);if(Array.isArray(r)&&r.length)return r;}catch(e){showToast('Engine error — using built-in generator: '+e.message);}
+      try{var r=eng.expandSeed(seed,opts);if(Array.isArray(r)&&r.length)return r;if(r&&r.ok&&Array.isArray(r.rows)&&r.rows.length)return r.rows;}catch(e){showToast('Engine error — using built-in generator: '+e.message);}
     }
     return localExpand(seed,opts);
   }

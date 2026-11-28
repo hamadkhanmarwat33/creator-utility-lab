@@ -1381,10 +1381,20 @@
     if (m === null) return null;
     return m >= 55 ? 'rising' : m <= 45 ? 'falling' : 'flat';
   }
+  function isAllValue(v) {
+    if (v === undefined || v === null || v === '') return true;
+    var s = String(v).toLowerCase().trim();
+    return s === 'all' || s === 'any';
+  }
   function filterRows(rows, filters) {
     var f = isPlainObject(filters) ? filters : {};
     return (rows || []).filter(function (row) {
       if (!row) return false;
+      if (f.text && String(row.keyword || '').toLowerCase().indexOf(String(f.text).toLowerCase()) < 0) return false;
+      if (!isAllValue(f.type) && row.type !== f.type) return false;
+      if (!isAllValue(f.source) && row.source !== f.source) return false;
+      if (isFiniteNum(f.minWords) && wordCount(row.keyword) < f.minWords) return false;
+      if (isFiniteNum(f.maxWords) && f.maxWords > 0 && wordCount(row.keyword) > f.maxWords) return false;
       if (f.minInterest !== undefined && f.minInterest !== null) {
         if (!isFiniteNum(row.trend_index) || row.trend_index < f.minInterest) return false;
       }
@@ -1401,18 +1411,18 @@
           if (eff === null || eff > f.maxCompetition) return false;
         }
       }
-      if (f.trend) {
+      if (!isAllValue(f.trend)) {
         if (trendDirectionOf(row) !== String(f.trend).toLowerCase()) return false;
       }
-      if (f.country && String(row.country || '').toLowerCase() !== String(f.country).toLowerCase()) return false;
-      if (f.language && String(row.language || '').toLowerCase() !== String(f.language).toLowerCase()) return false;
-      if (f.intent && row.intent !== f.intent) return false;
+      if (!isAllValue(f.country) && String(row.country || '').toLowerCase() !== String(f.country).toLowerCase()) return false;
+      if (!isAllValue(f.language) && String(row.language || '').toLowerCase() !== String(f.language).toLowerCase()) return false;
+      if (!isAllValue(f.intent) && row.intent !== f.intent) return false;
       if (f.minLen !== undefined && f.minLen !== null &&
           String(row.keyword || '').length < f.minLen) return false;
       if (f.maxLen !== undefined && f.maxLen !== null &&
           String(row.keyword || '').length > f.maxLen) return false;
       if (f.questionOnly && row.type !== 'question') return false;
-      if (f.contentType) {
+      if (!isAllValue(f.contentType)) {
         var ct = String(f.contentType).toLowerCase();
         if (PLATFORMS.indexOf(ct) !== -1) {
           if (row.platform !== ct) return false;
@@ -1435,8 +1445,16 @@
   }
   function sortRows(rows, keys) {
     var list = (rows || []).slice();
-    var sortKeys = Array.isArray(keys) && keys.length
-      ? keys : [{ key: 'keyword', dir: 'asc' }];
+    var sortKeys;
+    if (typeof keys === 'string') {
+      if (keys === 'default' || keys === '' || keys === 'alpha') sortKeys = [{ key: 'keyword', dir: 'asc' }];
+      else if (keys === 'opportunity') sortKeys = [{ key: 'opportunity_score', dir: 'desc' }];
+      else if (keys === 'type') sortKeys = [{ key: 'type', dir: 'asc' }];
+      else sortKeys = [{ key: keys, dir: 'asc' }];
+    } else {
+      sortKeys = Array.isArray(keys) && keys.length
+        ? keys : [{ key: 'keyword', dir: 'asc' }];
+    }
     list.sort(function (a, b) {
       for (var i = 0; i < sortKeys.length; i++) {
         var k = sortKeys[i];
@@ -1463,6 +1481,7 @@
       total: list.length,
       totalRows: list.length,
       totalPages: totalPages,
+      pages: totalPages,
       hasNext: p < totalPages,
       hasPrev: p > 1
     };
