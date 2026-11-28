@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings & Security — Creator Utility Lab</title>
+<meta name="description" content="Settings and security for the Creator Utility Lab AI agent — theme, timezone, execution limits, publishing permissions, Workers AI and data controls.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/agent/settings.html">
+<meta property="og:title" content="Settings & Security — Creator Utility Lab">
+<meta property="og:description" content="Settings and security for the Creator Utility Lab AI agent — theme, timezone, execution limits, publishing permissions, Workers AI and data controls.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/agent/settings.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/agent.css">
+<style>
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700}
+.pill.ok{background:#dcfce7;color:#15803d}.pill.warn{background:#fef3c7;color:#b45309}
+.pill.bad{background:#fee2e2;color:#b91c1c}.pill.mut{background:#f1f5f9;color:#475569}
+.notice{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:14px 16px;margin:14px 0}
+.notice strong{color:#92400e}
+.ops-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin:14px 0}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.btnrow .btn,.btnrow button{margin:0}
+.tablewrap{overflow-x:auto}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;white-space:pre-wrap;word-break:break-word}
+.small{font-size:.9rem}
+details.log{border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin:8px 0}
+details.log summary{cursor:pointer;font-weight:600}
+.kv{display:grid;grid-template-columns:180px 1fr;gap:4px 12px;margin:8px 0}
+.kv dt{font-weight:700}.kv dd{margin:0}
+@media(max-width:720px){.kv{grid-template-columns:1fr}}
+input[type=time],input[type=text],input[type=number],input[type=password],select,textarea{min-height:44px}
+button{min-height:44px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a><a href="index.html" aria-current="page">AI Agent</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">AI Agent</a> › Settings &amp; Security</nav>
+<h1>Settings &amp; Security</h1>
+<p>All settings are stored only in this browser (<code>cul_agent_settings</code>). Nothing is sent anywhere.</p>
+
+<div class="card"><h2>General</h2>
+<form id="genForm">
+<div class="two-col">
+<div><label for="setTheme">Theme</label><select id="setTheme"><option value="light">Light</option><option value="dark">Dark</option></select></div>
+<div><label for="setTz">Timezone</label><input type="text" id="setTz" value="Asia/Karachi" placeholder="Asia/Karachi"></div>
+</div>
+<div><label for="setLimit">Daily execution limit (10–200)</label><input type="number" id="setLimit" min="10" max="200" step="1" value="50"></div>
+<p><button class="btn" type="submit">Save general settings</button></p>
+</form></div>
+
+<div class="card"><h2>Per-project automation</h2>
+<p class="hint">Switch off automation for a project and its schedules will not fire (the Scheduler will log the skip). This does not delete anything.</p>
+<form id="autoForm"><div id="autoBoxes"></div><p><button class="btn" type="submit">Save automation switches</button></p></form></div>
+
+<div class="card"><h2>Publishing permissions</h2>
+<p><strong>Publishing is OFF for every project by default.</strong></p>
+<p class="warn">Warning: publishing also needs a connected account — and no account is connected right now. With both absent, publishing stays blocked even if you tick a box below. Enabling a permission alone publishes nothing.</p>
+<form id="pubForm"><div id="pubBoxes"></div><p><button class="btn" type="submit">Save publishing permissions</button></p></form></div>
+
+<div class="card"><h2>Workers AI settings</h2>
+<p>Optional — never required. A key is stored only in this browser and sent only to the endpoint you enter. Leave blank to stay in template mode.</p>
+<form id="aiForm">
+<div><label for="aiEndpoint">Worker endpoint URL</label><input type="text" id="aiEndpoint" placeholder="https://your-worker.your-subdomain.workers.dev" autocomplete="off"></div>
+<div><label for="aiModel">Model</label><input type="text" id="aiModel" placeholder="e.g. (verified model id only)" autocomplete="off"></div>
+<div><label for="aiKey">API key (optional)</label><input type="password" id="aiKey" placeholder="Leave blank — never required" autocomplete="off"></div>
+<p class="hint">No free model is confirmed yet (see <a href="limits.html">Usage &amp; Free Limits</a>). Do not enter a model id until it has been verified from official documentation.</p>
+<p class="btnrow"><button class="btn" type="submit">Save Workers AI settings</button>
+<button class="btn secondary" type="button" id="aiClearBtn">Clear</button>
+<button class="btn secondary" type="button" id="aiTestBtn">Test</button></p>
+<p id="aiTestMsg" aria-live="polite"></p>
+</form></div>
+
+<div class="card"><h2>Data controls</h2>
+<p class="btnrow"><button class="btn secondary" type="button" id="exportAllBtn">Export all agent data (JSON)</button>
+<button class="btn secondary" type="button" id="deleteAllBtn">Delete all agent data</button></p>
+<p class="hint" id="deleteHint">Delete removes tasks, memory, schedules, logs, outputs, connections, usage and settings from this browser. It cannot be undone — you will be asked to confirm.</p></div>
+
+<div class="card"><h2>Security notes</h2>
+<ul>
+<li>No passwords are stored by the agent. Never type a password or a one-time code into any agent page — account setup happens on the platform’s own site.</li>
+<li>No secrets are written into the site’s code or repository. Optional keys live only in this browser.</li>
+<li>The site is served over HTTPS. Agent data never leaves your device except to an endpoint you enter yourself (Workers AI test above).</li>
+<li>Every integration can be disconnected from the <a href="accounts.html">Connected Accounts</a> page, which deletes its stored settings.</li>
+<li>Publishing needs both a connected account and a per-project permission. Destructive actions, spending money and security/ownership changes are never autonomous.</li>
+</ul></div>
+
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>AI Agent</strong><br><a href="index.html">Command Center</a><br><a href="scheduler.html">Scheduler</a><br><a href="memory.html">Memory</a><br><a href="logs.html">Activity Logs</a><br><a href="limits.html">Usage &amp; Limits</a><br><a href="settings.html">Settings</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-agent.js"></script>
+<script>
+
+var escFn = (typeof esc === 'function') ? esc : function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
+var toastFn = (typeof showToast === 'function') ? showToast : function(m){alert(m);};
+var dlFn = (typeof downloadText === 'function') ? downloadText : function(fn,tx){var b=new Blob([tx],{type:'text/plain;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);};
+var memFallback = {};
+function lsGet(key, fallback){ try{ var v = localStorage.getItem(key); return v==null ? fallback : JSON.parse(v); }catch(e){ return (key in memFallback) ? memFallback[key] : fallback; } }
+function lsSet(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){ memFallback[key]=val; } }
+function lsDel(key){ try{ localStorage.removeItem(key); }catch(e){} delete memFallback[key]; }
+function agent(){ return (typeof window.CULAgent !== 'undefined' && window.CULAgent) ? window.CULAgent : null; }
+var PROJECTS = {
+  health: {name:'The Health Files', desc:'WordPress + Facebook Health Files'},
+  inside: {name:'INSIDE YOU DAILY', desc:'YouTube Shorts, human-body facts'},
+  football: {name:'Football World', desc:'YouTube documentary + Facebook'}
+};
+var DEFAULT_SETTINGS = {theme:'light', timezone:'Asia/Karachi', dailyLimit:50,
+  automation:{health:true, inside:true, football:true},
+  publishing:{health:false, inside:false, football:false},
+  workers:{endpoint:'', model:'', key:''}};
+function getSettings(){ var s = lsGet('cul_agent_settings', null) || {}; var out = {};
+  for (var k in DEFAULT_SETTINGS){ out[k] = (k in s) ? s[k] : DEFAULT_SETTINGS[k]; }
+  out.automation = Object.assign({}, DEFAULT_SETTINGS.automation, s.automation||{});
+  out.publishing = Object.assign({}, DEFAULT_SETTINGS.publishing, s.publishing||{});
+  out.workers = Object.assign({}, DEFAULT_SETTINGS.workers, s.workers||{});
+  return out; }
+function saveSettings(s){ lsSet('cul_agent_settings', s); applyTheme(); }
+function applyTheme(){ var s = getSettings(); document.documentElement.setAttribute('data-theme', s.theme || 'light'); }
+function getTasks(){ var a = agent(); if (a && typeof a.getTasks==='function'){ try{ return a.getTasks()||[]; }catch(e){} } return lsGet('cul_agent_tasks', []) || []; }
+function getSchedules(){ return lsGet('cul_agent_schedules', []) || []; }
+function saveSchedules(list){ lsSet('cul_agent_schedules', list); }
+function getLogs(){ var l = lsGet('cul_agent_logs', []) || []; return l; }
+function addLog(entry){ var l = getLogs(); entry.t = entry.t || Date.now(); entry.id = 'log_' + Date.now() + '_' + Math.floor(Math.random()*1e6); l.push(entry); if (l.length > 500) l = l.slice(-500); lsSet('cul_agent_logs', l); return entry; }
+function getConnections(){ var a = agent(); if (a && a.connections) return a.connections;
+  var c = lsGet('cul_agent_connections', null);
+  if (!c){ c = {youtube:{status:'not_configured',detail:'',updatedAt:null}, facebook:{status:'not_configured',detail:'',updatedAt:null}, wordpress:{status:'not_configured',detail:'',updatedAt:null}, workers_ai:{status:'not_configured',detail:'',updatedAt:null}}; }
+  return c; }
+function saveConnections(c){ lsSet('cul_agent_connections', c); var a = agent(); if (a) a.connections = c; }
+function getUsageToday(){ var a = agent(); if (a && typeof a.getUsage==='function'){ try{ var u = a.getUsage(); if (u && typeof u.usedToday==='number') return u.usedToday; if (u && typeof u.used==='number') return u.used; }catch(e){} }
+  var today = new Date().toDateString(); var n = 0;
+  getTasks().forEach(function(t){ try{ if (t.createdAt && new Date(t.createdAt).toDateString()===today) n++; }catch(e){} });
+  return n; }
+function fmtDT(ts){ if(!ts) return '—'; try{ return new Date(ts).toLocaleString(); }catch(e){ return String(ts); } }
+function fmtDate(ts){ if(!ts) return '—'; try{ return new Date(ts).toLocaleDateString(); }catch(e){ return String(ts); } }
+function uid(p){ return (p||'id') + '_' + Date.now().toString(36) + '_' + Math.floor(Math.random()*1e6).toString(36); }
+function statusPill(s){ var map={completed:'ok',failed:'bad',running:'warn',planning:'warn',pending:'mut',waiting_for_integration:'warn',retry_scheduled:'warn'};
+  var cls = map[s]||'mut'; return '<span class="pill '+cls+'">'+escFn(s||'unknown')+'</span>'; }
+function connPill(st){ var label={not_configured:'Not configured',awaiting_authorization:'Awaiting authorisation',connected:'Connected',permission_denied:'Permission denied',temporarily_unavailable:'Temporarily unavailable',quota_exhausted:'Quota exhausted'}[st]||st;
+  var cls = st==='connected' ? 'ok' : (st==='not_configured' ? 'mut' : 'warn');
+  return '<span class="pill '+cls+'">'+escFn(label)+'</span>'; }
+applyTheme();
+
+
+var AGENT_KEYS = ['cul_agent_tasks','cul_agent_memory','cul_agent_settings','cul_agent_schedules','cul_agent_logs','cul_agent_connections','cul_agent_outputs','cul_agent_stopped','cul_agent_usage'];
+function fillSettings(){
+  var s = getSettings();
+  document.getElementById('setTheme').value = s.theme || 'light';
+  document.getElementById('setTz').value = s.timezone || 'Asia/Karachi';
+  document.getElementById('setLimit').value = s.dailyLimit || 50;
+  var ab = document.getElementById('autoBoxes'); var pb = document.getElementById('pubBoxes');
+  ab.innerHTML = ''; pb.innerHTML = '';
+  Object.keys(PROJECTS).forEach(function(key){
+    var p = PROJECTS[key];
+    var a = document.createElement('label'); a.innerHTML = '<input type="checkbox" data-auto="' + key + '"' + (s.automation[key]!==false ? ' checked' : '') + '> Automate ' + escFn(p.name);
+    ab.appendChild(a);
+    var b = document.createElement('label'); b.innerHTML = '<input type="checkbox" data-pub="' + key + '"' + (s.publishing[key] ? ' checked' : '') + '> Allow publishing for ' + escFn(p.name);
+    pb.appendChild(b);
+  });
+  document.getElementById('aiEndpoint').value = s.workers.endpoint || '';
+  document.getElementById('aiModel').value = s.workers.model || '';
+  document.getElementById('aiKey').value = s.workers.key || '';
+}
+document.getElementById('genForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var s = getSettings();
+  var tz = document.getElementById('setTz').value.trim() || 'Asia/Karachi';
+  try{ Intl.DateTimeFormat('en-US',{timeZone:tz}); }catch(e){ toastFn('Unknown timezone "' + tz + '". Use an IANA name such as Asia/Karachi.'); return; }
+  var lim = parseInt(document.getElementById('setLimit').value, 10);
+  if (isNaN(lim) || lim < 10 || lim > 200){ toastFn('Daily execution limit must be between 10 and 200.'); return; }
+  s.theme = document.getElementById('setTheme').value;
+  s.timezone = tz; s.dailyLimit = lim;
+  saveSettings(s); fillSettings(); toastFn('General settings saved.');
+});
+document.getElementById('autoForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var s = getSettings();
+  document.querySelectorAll('[data-auto]').forEach(function(cb){ s.automation[cb.getAttribute('data-auto')] = cb.checked; });
+  saveSettings(s); toastFn('Automation switches saved.');
+});
+document.getElementById('pubForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var s = getSettings();
+  document.querySelectorAll('[data-pub]').forEach(function(cb){ s.publishing[cb.getAttribute('data-pub')] = cb.checked; });
+  saveSettings(s);
+  var any = Object.keys(s.publishing).some(function(k){ return s.publishing[k]; });
+  toastFn(any ? 'Publishing permission saved — but publishing stays blocked until an account is connected.' : 'Publishing permissions saved (all off).');
+});
+document.getElementById('aiForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var s = getSettings();
+  s.workers = {endpoint: document.getElementById('aiEndpoint').value.trim(), model: document.getElementById('aiModel').value.trim(), key: document.getElementById('aiKey').value};
+  saveSettings(s);
+  var conns = getConnections();
+  conns.workers_ai = {status: s.workers.endpoint ? 'awaiting_authorization' : 'not_configured', detail: s.workers.endpoint ? 'Endpoint saved. Not tested yet — use the Test button.' : 'No endpoint set.', updatedAt: Date.now(), settings:{endpoint: s.workers.endpoint}};
+  saveConnections(conns);
+  toastFn('Workers AI settings saved (this browser only).');
+});
+document.getElementById('aiClearBtn').addEventListener('click', function(){
+  var s = getSettings(); s.workers = {endpoint:'', model:'', key:''}; saveSettings(s);
+  var conns = getConnections(); conns.workers_ai = {status:'not_configured', detail:'Cleared by the owner.', updatedAt:Date.now()}; saveConnections(conns);
+  fillSettings(); document.getElementById('aiTestMsg').textContent = 'Workers AI settings cleared. Template mode.';
+  toastFn('Workers AI settings cleared.');
+});
+document.getElementById('aiTestBtn').addEventListener('click', function(){
+  var msg = document.getElementById('aiTestMsg');
+  var s = getSettings();
+  if (!s.workers.endpoint){ msg.textContent = 'Not configured — no endpoint is set. Enter a Worker endpoint URL above first.'; return; }
+  var url = s.workers.endpoint;
+  if (!/^https?:\/\//i.test(url)){ msg.textContent = 'Not configured — the endpoint must be a full https:// URL.'; return; }
+  msg.textContent = 'Testing — sending one small request to the endpoint you entered…';
+  var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 15000);
+  var headers = {'Content-Type':'application/json'};
+  if (s.workers.key) headers['Authorization'] = 'Bearer ' + s.workers.key;
+  var body = JSON.stringify({prompt:'Connection test from Creator Utility Lab. Reply with the single word OK.', model: s.workers.model || undefined});
+  fetch(url, {method:'POST', headers:headers, body:body, signal: ctrl ? ctrl.signal : undefined})
+    .then(function(res){ clearTimeout(timer);
+      return res.text().then(function(tx){ return {status:res.status, ok:res.ok, text:tx}; });
+    })
+    .then(function(r){
+      if (r.ok){ msg.textContent = 'Endpoint answered (HTTP ' + r.status + '). Response: ' + r.text.slice(0,300) + ' — treat as connected only if the reply is a genuine model answer, not an error page.'; }
+      else { msg.textContent = 'Endpoint answered with HTTP ' + r.status + ' — not a working AI endpoint. Response: ' + r.text.slice(0,300); }
+    })
+    .catch(function(e){ clearTimeout(timer);
+      msg.textContent = 'Test failed: ' + (e && e.name==='AbortError' ? 'request timed out after 15 seconds.' : (e && e.message ? e.message : 'network error.')) + ' The endpoint did not answer. Status stays Not configured.';
+    });
+});
+document.getElementById('exportAllBtn').addEventListener('click', function(){
+  var all = {};
+  AGENT_KEYS.forEach(function(k){ all[k] = lsGet(k, null); });
+  dlFn('cul-agent-data-export.json', JSON.stringify(all, null, 2));
+  toastFn('All agent data exported.');
+});
+var deleteArmed = false;
+document.getElementById('deleteAllBtn').addEventListener('click', function(){
+  var btn = this;
+  if (!deleteArmed){
+    deleteArmed = true; btn.textContent = 'Click again to confirm delete';
+    document.getElementById('deleteHint').textContent = 'Confirm: this deletes ALL agent data in this browser (tasks, memory, schedules, logs, outputs, connections, usage, settings). Click the button again to confirm, or do nothing to cancel.';
+    setTimeout(function(){ deleteArmed = false; btn.textContent = 'Delete all agent data'; document.getElementById('deleteHint').textContent = 'Delete removes tasks, memory, schedules, logs, outputs, connections, usage and settings from this browser. It cannot be undone — you will be asked to confirm.'; }, 10000);
+    return;
+  }
+  AGENT_KEYS.forEach(function(k){ lsDel(k); });
+  deleteArmed = false; btn.textContent = 'Delete all agent data';
+  fillSettings();
+  document.getElementById('aiTestMsg').textContent = 'All agent data deleted. Settings are back to defaults.';
+  toastFn('All agent data deleted.');
+});
+fillSettings();
+
+</script>
+</body></html>

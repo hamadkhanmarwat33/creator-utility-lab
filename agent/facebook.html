@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facebook Agent — Creator Utility Lab</title>
+<meta name="description" content="Facebook Agent: draft posts, captions, hashtags, Reel scripts and content calendars for the Health Files and Football World Pages. Template-based until AI is connected — free, no sign-up, runs in your browser.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/agent/facebook.html">
+<meta property="og:title" content="Facebook Agent — Creator Utility Lab">
+<meta property="og:description" content="Draft Facebook posts, captions, hashtags, Reel scripts and calendars for the Health Files and Football World Pages. Template-based until AI is connected.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/agent/facebook.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/agent.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="index.html">AI Agent</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">AI Agent</a> › Facebook Agent</nav>
+<h1>Facebook Agent</h1>
+<p class="hint">Draft posts, captions, hashtags, Reel scripts and content calendars for your Facebook Pages. Free · No sign-up · Runs in your browser · Nothing you type leaves your device.</p>
+
+<div class="card" role="note">
+<p><strong>Template mode — no AI connected.</strong> Everything this page generates is template- and rule-based until Workers AI is connected by the site owner. No output here is AI-written, and no fact, statistic or quote in a template has been verified — check every claim against a reputable source before posting. No network calls are made by this page.</p>
+<p><strong>Not connected:</strong> neither Facebook Page below is connected to this site. The Page IDs are defaults you can edit — they are identifiers, not a connection. Nothing on this page can publish to Facebook until the Graph API setup in §6 is completed by the site owner.</p>
+</div>
+
+<h2>1. Choose a Page</h2>
+<div class="card">
+<div class="checklist" role="radiogroup" aria-label="Facebook Page">
+<label><input type="radio" name="project" value="health" checked> <strong>Health Files Page</strong> — The Health Files on Facebook.</label>
+<label><input type="radio" name="project" value="football"> <strong>Football World Page</strong> — the football documentary series on Facebook.</label>
+</div>
+<div id="projectRules" class="result" aria-live="polite"></div>
+<label for="pageIdHealth">Health Files Page ID</label>
+<input type="text" id="pageIdHealth" maxlength="40" inputmode="numeric" value="61596165282055">
+<label for="pageIdFootball">Football World Page ID</label>
+<input type="text" id="pageIdFootball" maxlength="40" inputmode="numeric" value="61579485733080">
+<p><button class="btn small" type="button" id="savePageIdsBtn">Save Page IDs</button>
+<span class="hint" id="pageIdsSaved" aria-live="polite"></span></p>
+<p class="hint">Page IDs are stored in your browser only. Status: <strong>not connected</strong> for both Pages — an ID alone does not connect a Page. Publishing needs a Page access token and the permissions listed in §6.</p>
+</div>
+
+<h2>2. Draft a post</h2>
+<div class="card">
+<form id="postForm">
+<label for="postTopic">Topic</label>
+<input type="text" id="postTopic" maxlength="200" required placeholder="e.g. 5 foods that help you sleep better">
+<label for="postKind">Post type</label>
+<select id="postKind"><option>Informative post</option><option>Question to followers</option><option>Announcement</option><option>Story / behind the scenes</option></select>
+<p><button class="btn" type="submit">Draft post</button></p>
+</form>
+<div id="postOut" aria-live="polite"><p class="hint">Post drafts will appear here as a real agent task.</p></div>
+</div>
+
+<h2>3. Caption + hashtags</h2>
+<div class="card">
+<form id="captionForm">
+<label for="captionTopic">Topic (for a photo, video or Reel)</label>
+<input type="text" id="captionTopic" maxlength="200" required placeholder="e.g. The 1950 Maracanazo — Brazil's darkest day">
+<p><button class="btn" type="submit">Draft caption + hashtags</button></p>
+</form>
+<div id="captionOut" aria-live="polite"><p class="hint">Caption and hashtags will appear here.</p></div>
+</div>
+
+<h2>4. Reel script</h2>
+<div class="card">
+<form id="reelForm">
+<label for="reelTopic">Reel topic</label>
+<input type="text" id="reelTopic" maxlength="200" required placeholder="e.g. Why do we get hiccups?">
+<label for="reelLength">Length</label>
+<select id="reelLength"><option value="30">About 30 seconds</option><option value="60" selected>About 60 seconds</option><option value="90">About 90 seconds</option></select>
+<p><button class="btn" type="submit">Draft Reel script</button></p>
+</form>
+<div id="reelOut" aria-live="polite"><p class="hint">A Reel script with hook, scenes and on-screen text will appear here.</p></div>
+</div>
+
+<h2>5. Content calendar</h2>
+<div class="card">
+<form id="calendarForm">
+<label for="calTopic">Calendar theme</label>
+<input type="text" id="calTopic" maxlength="200" required placeholder="e.g. Health tips for winter">
+<label for="calStart">Start date</label>
+<input type="date" id="calStart">
+<label for="calDays">Number of days</label>
+<input type="number" id="calDays" min="3" max="30" value="7">
+<p><button class="btn" type="submit">Build calendar</button></p>
+</form>
+<div id="calOut" aria-live="polite"><p class="hint">A dated posting plan will appear here.</p></div>
+</div>
+
+<h2>6. Publishing — Not configured</h2>
+<div class="card">
+<p><strong>Status: Not configured.</strong> This site cannot publish to Facebook. No post, Reel or calendar item created here is published automatically — drafts are yours to copy and post yourself (see the working alternative below).</p>
+<p>To enable publishing, the site owner must:</p>
+<ol>
+<li>Create a Meta app at <strong>developers.facebook.com</strong> and add the Facebook Login / Pages products.</li>
+<li>Get a <strong>Page access token</strong> for the Page (long-lived token, stored only in the owner’s browser or Worker — never in this site’s code).</li>
+<li>Request the <strong>pages_manage_posts</strong> permission (and <strong>pages_read_engagement</strong> to read results).</li>
+<li>Pass <strong>Meta app review</strong> for those permissions before the app can be used by the public.</li>
+<li>Connect the token in AI Agent › Connected Accounts and switch on the per-project publishing permission (off by default).</li>
+</ol>
+<p>Until then, publishing stays <strong>Not configured</strong> — there is no automatic posting, and this page will never claim a post went live.</p>
+<h3>Working alternative — copy &amp; export</h3>
+<p>Every draft above has Copy and Export buttons. You can also export all drafts created on this device at once:</p>
+<p><button class="btn small" type="button" id="exportAllBtn">Export all drafts (JSON)</button>
+<button class="btn small secondary" type="button" id="copyAllBtn">Copy all drafts</button></p>
+<p class="hint">Then paste each draft into Facebook yourself. That is the supported workflow until the Graph API is connected.</p>
+</div>
+
+<h2>7. Your drafts</h2>
+<p>Built only from recorded agent tasks — nothing here is invented.</p>
+<div class="card">
+<div id="draftList" aria-live="polite"><p class="hint">No drafts yet on this device.</p></div>
+<p><button class="btn small secondary" type="button" id="refreshDraftsBtn">Refresh drafts</button></p>
+</div>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>Template mode:</strong> until Workers AI is connected, all drafts are template-based. Verify every fact, date, name and statistic before posting.</li>
+<li><strong>Publishing is Not configured</strong> — see §6. Drafts must be copied and posted manually.</li>
+<li><strong>The Health Files</strong> outputs always carry a medical disclaimer and never invent citations or statistics.</li>
+<li><strong>Football World</strong> outputs always carry a verify-before-publishing checklist and never invent stats or quotes.</li>
+<li>Drafts and Page IDs live in this browser only. Export anything you need to keep — browser storage can be cleared by the browser.</li>
+</ul>
+
+<h2>Related pages</h2>
+<ul>
+<li><a href="index.html">AI Command Center</a> — task manager, stop button and all agent pages</li>
+<li><a href="youtube.html">YouTube Agent</a> — research, SEO packages, scripts, thumbnail briefs</li>
+<li><a href="production.html">Content Production Agent</a> — scripts, outlines and Facebook content in one workspace</li>
+<li><a href="../tools/description-builder.html">Description Builder</a> — build a description with hashtags</li>
+</ul>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="facebook.html">Facebook Agent</a><br><a href="youtube.html">YouTube Agent</a><br><a href="production.html">Production Agent</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube, Google or Meta.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-agent.js"></script>
+<script>
+/* ---- Template generators (used only when the real engine is absent) ---- */
+window.CULTemplate=function(task){
+  var m=task.meta||{}; var topic=m.topic||task.command; var p=task.project||'';
+  var suf=window.CULPage?window.CULPage.projectSuffix(p):'';
+  var page=p==='football'?'Football World Page':'Health Files Page';
+  var s='';
+  if(m.kind==='calendar'){
+    var days=Math.max(3,Math.min(30,m.days||7));
+    var start=m.start||new Date().toISOString().slice(0,10);
+    var formats=['Informative post','Question to followers','Short tip','Behind the scenes','Reel','Poll / discussion','Story highlight'];
+    s='Content calendar — '+topic+'\nPage: '+page+'\nStart: '+start+' · '+days+' days\n\n';
+    for(var i=0;i<days;i++){
+      var d=new Date(start+'T12:00:00'); d.setDate(d.getDate()+i);
+      s+=d.toISOString().slice(0,10)+' — '+formats[i%formats.length]+': '+topic+' (angle '+(i+1)+' of '+days+')\n';
+    }
+    s+='\nOne post per day. Write each post from verified facts only — the angles above are placeholders, not content. Posting times: the Page’s usual slots are 7:00 AM and 7:50 PM PKT.';
+  }else if(task.intent==='facebook_posts'&&m.kind==='caption'){
+    var tags=topic.toLowerCase().replace(/[^a-z0-9\s]/g,'').split(/\s+/).filter(function(w){return w.length>2;}).slice(0,5);
+    s='Caption + hashtags — '+topic+'\nPage: '+page+'\n\nCaption:\n'+topic+' — here is what you need to know. [Add 1–2 verified facts, then the takeaway.]\n\nWhat do you think? Tell us in the comments.\n\nHashtags:\n'+tags.map(function(w){return '#'+w;}).join(' ')+' #'+(p==='football'?'footballworld':'healthfiles')+'\n\n[Template caption only — replace the bracketed text with verified facts before posting.]';
+  }else if(task.intent==='facebook_posts'&&m.kind==='reel'){
+    s='Reel script — '+topic+'\nPage: '+page+' · About '+(m.seconds||60)+' seconds\n\nHOOK (0–3 s)\nOn screen: “'+topic.toUpperCase().slice(0,40)+'”\nVoiceover: the single most surprising true fact about '+topic+'.\n\nSCENE 1 (3–20 s)\nSet up the question. One clear visual per idea — the actual person, place or object of the story.\n\nSCENE 2 (20–45 s)\nThe key fact or story, in short sentences. Every date, name and number must be verified before recording.\n\nSCENE 3 (45 s–end)\nThe takeaway in one sentence, then: “Follow for more.”\n\nCaption: '+topic+' — explained in '+(m.seconds||60)+' seconds. [Add verified facts.]\n\n[Template script only — no statistic, date or quote here has been checked.]';
+  }else if(task.intent==='facebook_posts'){
+    s='Facebook post — '+topic+'\nPage: '+page+' · Type: '+(m.postKind||'Informative post')+'\n\n'+topic+'\n\n[Write 2–4 short paragraphs here from verified facts: the hook first, then what the reader learns, then the takeaway.]\n\nWhat do you think? Comment below.\n\n[Template draft only — replace the bracketed guidance with real, verified content before posting. No fact in this draft has been checked.]';
+  }else{
+    s='Template output for: '+task.command+'\n\nNo template exists for this task type yet. The task was still recorded — see the Task Manager in the Command Center.';
+  }
+  return {text:s+suf};
+};
+</script>
+<script>
+(function(){
+'use strict';
+/* ---- CULAgent adapter: real engine when present, local template-mode fallback otherwise ---- */
+var KEYS={tasks:'cul_agent_tasks',memory:'cul_agent_memory',outputs:'cul_agent_outputs',settings:'cul_agent_settings'};
+var memCache={};
+function lsGet(k,fb){try{var v=window.localStorage.getItem(k);return v===null?fb:JSON.parse(v);}catch(e){return Object.prototype.hasOwnProperty.call(memCache,k)?memCache[k]:fb;}}
+function lsSet(k,v){try{window.localStorage.setItem(k,JSON.stringify(v));}catch(e){memCache[k]=v;}}
+function engine(){return (window.CULAgent&&typeof window.CULAgent.createTask==='function'&&typeof window.CULAgent.runTask==='function')?window.CULAgent:null;}
+if(window.CULAgent&&typeof window.CULAgent.init==='function'){try{window.CULAgent.init();}catch(e){}}
+var PROJECTS={
+  health:{name:'Health Files Page',rules:'Rules for the Health Files Page: reputable sources only. No invented citations or statistics. A medical disclaimer is added to every health output.'},
+  football:{name:'Football World Page',rules:'Rules for the Football World Page: verified facts only. No fabricated stats or quotes. Every output carries a “verify before publishing” checklist.'}
+};
+function projectSuffix(p){
+  if(p==='health')return '\n\n---\nDisclaimer: This content is for general information only and is not medical advice. Consult a qualified health professional before acting on it.';
+  if(p==='football')return '\n\n---\nVerify before publishing:\n[ ] Dates, scores and names checked against a reputable source\n[ ] Every statistic traced to its source — no figure taken on trust\n[ ] Quotes verified word-for-word; no quote invented or paraphrased as direct speech\n[ ] No claim published that you cannot source';
+  return '';
+}
+function uid(p){return (p||'task')+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function norm(s){return String(s||'').trim().toLowerCase().replace(/\s+/g,' ');}
+function nowISO(){return new Date().toISOString();}
+function getTasks(){var eng=engine();if(eng&&typeof eng.getTasks==='function'){try{return eng.getTasks()||[];}catch(e){}}return lsGet(KEYS.tasks,[]);}
+function getTask(id){var eng=engine();if(eng&&typeof eng.getTask==='function'){try{var t=eng.getTask(id);if(t)return t;}catch(e){}}var ts=lsGet(KEYS.tasks,[]);for(var i=0;i<ts.length;i++){if(ts[i].id===id)return ts[i];}return null;}
+function fallbackCreate(command,opts){
+  opts=opts||{};var tasks=lsGet(KEYS.tasks,[]);var n=norm(command);var cutoff=Date.now()-24*3600*1000;
+  for(var i=0;i<tasks.length;i++){var t=tasks[i];if(t.project===opts.project&&norm(t.command)===n&&new Date(t.createdAt).getTime()>cutoff){t.duplicate=true;return t;}}
+  var task={id:uid('task'),title:command.length>80?command.slice(0,80)+'…':command,command:command,project:opts.project||'',intent:opts.intent||'general',status:'pending',createdAt:nowISO(),updatedAt:nowISO(),history:[{t:nowISO(),status:'pending',note:'Task created.'}],subtasks:[],result:null,error:null,retries:0,runCount:0,meta:opts.meta||{},waitingText:opts.waitingText||null};
+  tasks.push(task);lsSet(KEYS.tasks,tasks);return task;
+}
+function fallbackRun(id){
+  var tasks=lsGet(KEYS.tasks,[]);var task=null;for(var i=0;i<tasks.length;i++){if(tasks[i].id===id)task=tasks[i];}
+  if(!task)return null;
+  task.status='running';task.runCount=(task.runCount||0)+1;task.updatedAt=nowISO();lsSet(KEYS.tasks,tasks);
+  try{
+    if(task.waitingText){
+      task.status='waiting_for_integration';
+      task.result={type:'text',text:task.waitingText,format:'text'};
+      task.history.push({t:nowISO(),status:'waiting_for_integration',note:'Waiting for integration — not published or scheduled.'});
+    }else{
+      var out=window.CULTemplate?window.CULTemplate(task):{text:'Template output for: '+task.command};
+      task.status='completed';
+      task.result={type:'text',text:'Template mode — no AI connected.\n\n'+out.text,format:'text'};
+      task.history.push({t:nowISO(),status:'completed',note:'Template output produced.'});
+    }
+  }catch(e){task.status='failed';task.error=String(e&&e.message||e);task.history.push({t:nowISO(),status:'failed',note:task.error});}
+  task.updatedAt=nowISO();lsSet(KEYS.tasks,tasks);return task;
+}
+function dl(filename,text,mime){
+  if(typeof downloadText==='function'){downloadText(filename,text,mime);return;}
+  var blob=new Blob([text],{type:mime||'text/plain;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function exportTask(task,fmt){
+  if(!task)return;var eng=engine();
+  /* The engine's exportTask RETURNS the file text (it does not download),
+   * so download its return value here; the local fallback downloads directly. */
+  if(eng&&typeof eng.exportTask==='function'){try{var out=eng.exportTask(task.id,fmt);if(typeof out==='string'){var slug=(task.title||'task').replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').toLowerCase()||'task';dl(slug+'.'+fmt,out,fmt==='json'?'application/json':'text/plain;charset=utf-8');}return;}catch(e){}}
+  var text=task.result&&task.result.text?task.result.text:'';
+  var slug=(task.title||'task').replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').toLowerCase()||'task';
+  if(fmt==='json')dl(slug+'.json',JSON.stringify(task,null,2),'application/json');
+  else if(fmt==='md')dl(slug+'.md','# '+task.title+'\n\n'+text+'\n');
+  else dl(slug+'.txt',task.title+'\n\n'+text+'\n');
+}
+function createAndRun(command,opts,cb){
+  opts=opts||{};
+  var eng=engine();var task;
+  /* Tasks the engine cannot represent honestly use the local fallback
+   * (same cul_agent_* store, same task shape, so the Command Center
+   * still lists them): upload tasks — the engine has no YouTube upload
+   * intent, so they must end waiting_for_integration — and tasks
+   * carrying user-supplied data the engine never receives (research
+   * reports built from the user's links/notes, dated calendars). */
+  var localOnly=!!(opts.waitingText||opts.localOnly);
+  if(eng&&!localOnly){
+    /* Pass topic/count/startDate at the top level: the engine reads
+     * opts.topic / opts.count / opts.startDate, not opts.meta. */
+    var engOpts={project:opts.project,intent:opts.intent};
+    if(opts.meta){if(opts.meta.topic)engOpts.topic=opts.meta.topic;if(opts.meta.count)engOpts.count=opts.meta.count;if(opts.meta.start)engOpts.startDate=opts.meta.start;}
+    try{task=eng.createTask(command,engOpts);}catch(e){cb(null,{error:String(e&&e.message||e)});return;}
+  }
+  else task=fallbackCreate(command,opts);
+  if(!task){cb(null,{error:'Could not create task.'});return;}
+  var dup=!!task.duplicate;var done=false;
+  function finish(){if(done)return;done=true;cb(getTask(task.id)||task,{duplicate:dup});if(typeof window.renderHistory==='function'){try{window.renderHistory();}catch(e){}}}
+  /* A locally-created task must be run locally too: handing it to the
+   * engine's runTask would re-parse the command and overwrite the
+   * honest waiting/report result with a generic plan. */
+  if(eng&&!localOnly){
+    try{var r=eng.runTask(task.id);if(r&&typeof r.then==='function'){r.then(function(){setTimeout(finish,50);},function(){setTimeout(finish,50);});}else{setTimeout(finish,400);}}catch(e){setTimeout(finish,100);}
+    if(typeof eng.onChange==='function'){try{eng.onChange(function(){var t=getTask(task.id);if(t&&(t.status==='completed'||t.status==='failed'||t.status==='waiting_for_integration'))finish();});}catch(e){}}
+  }else{setTimeout(function(){fallbackRun(task.id);finish();},60);}
+}
+window.CULPage={
+  projects:PROJECTS,
+  projectName:function(p){return PROJECTS[p]?PROJECTS[p].name:p;},
+  projectRules:function(p){return PROJECTS[p]?PROJECTS[p].rules:'';},
+  projectSuffix:projectSuffix,
+  getTasks:getTasks,getTask:getTask,exportTask:exportTask,createAndRun:createAndRun,
+  getSettings:function(){return lsGet(KEYS.settings,{});},
+  setSetting:function(k,v){var s=lsGet(KEYS.settings,{});s[k]=v;lsSet(KEYS.settings,s);},
+  listOutputs:function(){return lsGet(KEYS.outputs,[]);}
+};
+
+/* ---- Page wiring ---- */
+function currentProject(){var r=document.querySelector('input[name="project"]:checked');return r?r.value:'health';}
+function statusBadge(st){
+  var map={pending:'Pending',planning:'Planning',running:'Running',waiting_for_integration:'Waiting for integration',completed:'Completed',failed:'Failed',retry_scheduled:'Retry scheduled'};
+  var cls=st==='completed'?'ok':(st==='failed'?'error':(st==='waiting_for_integration'?'warn':''));
+  return '<span class="'+cls+'">'+(map[st]||st)+'</span>';
+}
+var lastTaskByOut={};
+function showResult(outId,task,info){
+  var el=document.getElementById(outId);if(!el)return;
+  if(info&&info.error){el.innerHTML='<p class="error">'+esc(info.error)+'</p>';return;}
+  if(!task){el.innerHTML='<p class="error">Task could not be created.</p>';return;}
+  lastTaskByOut[outId]=task;
+  var txt=task.result&&task.result.text?task.result.text:'';
+  var html='<p>Status: '+statusBadge(task.status);
+  if(info&&info.duplicate)html+=' · <span class="warn">Duplicate — showing the existing task from the last 24 hours, not a new one.</span>';
+  html+='</p>';
+  if(!txt)html+='<p class="hint">Task is '+esc(task.status)+' — the result will appear here when it finishes.</p>';
+  else{
+    if(txt.indexOf('Template mode')===-1)html+='<p><span class="tag">Template mode — no AI connected</span></p>';
+    html+='<div class="result">'+esc(txt)+'</div>';
+    html+='<p><button class="btn small" type="button" data-copy="'+outId+'">Copy draft</button> '
+      +'<button class="btn small secondary" type="button" data-exp="txt" data-out="'+outId+'">Export TXT</button> '
+      +'<button class="btn small secondary" type="button" data-exp="md" data-out="'+outId+'">Export Markdown</button> '
+      +'<button class="btn small secondary" type="button" data-exp="json" data-out="'+outId+'">Export JSON</button></p>';
+  }
+  el.innerHTML=html;
+}
+document.addEventListener('click',function(e){
+  var c=e.target.closest?e.target.closest('[data-copy]'):null;
+  if(c){var t=lastTaskByOut[c.getAttribute('data-copy')];if(t&&t.result)copyText(t.result.text);return;}
+  var x=e.target.closest?e.target.closest('[data-exp]'):null;
+  if(x){var t2=lastTaskByOut[x.getAttribute('data-out')];if(t2)window.CULPage.exportTask(t2,x.getAttribute('data-exp'));}
+});
+function loadPageIds(){
+  var s=window.CULPage.getSettings();
+  document.getElementById('pageIdHealth').value=s.fb_page_health||'61596165282055';
+  document.getElementById('pageIdFootball').value=s.fb_page_football||'61579485733080';
+  document.getElementById('projectRules').textContent=window.CULPage.projectRules(currentProject())+' Status: not connected.';
+  document.getElementById('pageIdsSaved').textContent='';
+}
+document.querySelectorAll('input[name="project"]').forEach(function(r){r.addEventListener('change',loadPageIds);});
+document.getElementById('savePageIdsBtn').addEventListener('click',function(){
+  window.CULPage.setSetting('fb_page_health',document.getElementById('pageIdHealth').value.trim());
+  window.CULPage.setSetting('fb_page_football',document.getElementById('pageIdFootball').value.trim());
+  document.getElementById('pageIdsSaved').textContent='Saved in your browser. Status is still “not connected” — an ID alone does not connect a Page.';
+  showToast('Page IDs saved.');
+});
+document.getElementById('postForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var topic=document.getElementById('postTopic').value.trim();if(!topic)return;
+  var kind=document.getElementById('postKind').value;
+  window.CULPage.createAndRun('Draft Facebook post: '+topic,{project:currentProject(),intent:'facebook_posts',meta:{topic:topic,kind:'post',postKind:kind}},function(t,info){showResult('postOut',t,info);});
+});
+document.getElementById('captionForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var topic=document.getElementById('captionTopic').value.trim();if(!topic)return;
+  window.CULPage.createAndRun('Draft caption and hashtags: '+topic,{project:currentProject(),intent:'facebook_posts',meta:{topic:topic,kind:'caption'}},function(t,info){showResult('captionOut',t,info);});
+});
+document.getElementById('reelForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var topic=document.getElementById('reelTopic').value.trim();if(!topic)return;
+  var secs=document.getElementById('reelLength').value;
+  window.CULPage.createAndRun('Draft Reel script: '+topic,{project:currentProject(),intent:'facebook_posts',meta:{topic:topic,kind:'reel',seconds:secs}},function(t,info){showResult('reelOut',t,info);});
+});
+document.getElementById('calendarForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var topic=document.getElementById('calTopic').value.trim();if(!topic)return;
+  var start=document.getElementById('calStart').value||new Date().toISOString().slice(0,10);
+  var days=parseInt(document.getElementById('calDays').value,10)||7;
+  window.CULPage.createAndRun('Build content calendar: '+topic+' from '+start+' for '+days+' days',{project:currentProject(),intent:'content_calendar',localOnly:true,meta:{topic:topic,kind:'calendar',start:start,days:days}},function(t,info){showResult('calOut',t,info);});
+});
+window.renderHistory=function(){
+  var tasks=window.CULPage.getTasks().filter(function(t){return t.intent==='facebook_posts'||t.intent==='content_calendar';});
+  var dl2=document.getElementById('draftList');
+  if(!tasks.length){dl2.innerHTML='<p class="hint">No drafts yet on this device.</p>';return;}
+  dl2.innerHTML='<ul>'+tasks.slice().reverse().map(function(t){
+    var txt=t.result&&t.result.text?t.result.text:'';
+    return '<li><strong>'+esc(t.title||t.command)+'</strong> — '+statusBadge(t.status)
+      +' <span class="hint">('+esc(t.project||'')+' · '+esc(new Date(t.createdAt).toLocaleString())+')</span>'
+      +(txt?'<br><button class="btn small secondary" type="button" data-view="'+esc(t.id)+'">View draft</button>':'')
+      +'</li>';
+  }).join('')+'</ul><div id="draftView"></div>';
+};
+document.getElementById('draftList').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-view]'):null;if(!b)return;
+  var t=window.CULPage.getTask(b.getAttribute('data-view'));var v=document.getElementById('draftView');if(!v)return;
+  if(t&&t.result){v.innerHTML='<div class="result">'+esc(t.result.text)+'</div><p><button class="btn small" type="button" id="viewCopyBtn">Copy draft</button></p>';
+    document.getElementById('viewCopyBtn').addEventListener('click',function(){copyText(t.result.text);});}
+});
+document.getElementById('refreshDraftsBtn').addEventListener('click',function(){window.renderHistory();showToast('Drafts refreshed.');});
+document.getElementById('exportAllBtn').addEventListener('click',function(){
+  var tasks=window.CULPage.getTasks().filter(function(t){return t.intent==='facebook_posts'||t.intent==='content_calendar';});
+  if(!tasks.length){showToast('No drafts to export yet.');return;}
+  if(typeof downloadText==='function')downloadText('facebook-drafts.json',JSON.stringify(tasks,null,2),'application/json');
+  showToast('Drafts exported.');
+});
+document.getElementById('copyAllBtn').addEventListener('click',function(){
+  var tasks=window.CULPage.getTasks().filter(function(t){return t.intent==='facebook_posts'||t.intent==='content_calendar';});
+  if(!tasks.length){showToast('No drafts to copy yet.');return;}
+  copyText(tasks.map(function(t){return (t.title||t.command)+'\n\n'+(t.result&&t.result.text?t.result.text:'');}).join('\n\n---\n\n'));
+});
+loadPageIds();
+window.renderHistory();
+})();
+</script>
+</body></html>

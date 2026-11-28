@@ -1,0 +1,175 @@
+/* Creator Utility Lab — agent.css. AI Command Center styling.
+   Extends main.css variables; loaded after main.css on agent pages.
+   Theme is toggled by html[data-theme="dark"] and persisted in
+   cul_agent_settings (key: theme). No network calls. */
+
+/* ---------- Dark theme overrides ---------- */
+html[data-theme="dark"]{
+  --bg:#0f172a;
+  --surface:#1e293b;
+  --text:#f1f5f9;
+  --muted:#94a3b8;
+  --border:#334155;
+  --accent:#ef4444;
+  --accent2:#60a5fa;
+  --accent-soft:#450a0a;
+  --ok:#4ade80;
+  --warn:#fbbf24;
+  --bad:#f87171;
+}
+html[data-theme="dark"] body{background:var(--bg);color:var(--text)}
+html[data-theme="dark"] header.site{background:#1e293b}
+html[data-theme="dark"] .brand{color:var(--text)}
+html[data-theme="dark"] .menu-btn{background:var(--surface);color:var(--text)}
+html[data-theme="dark"] .btn.secondary{background:var(--surface);color:var(--text);border-color:var(--border)}
+html[data-theme="dark"] .tool-card{background:var(--surface);color:var(--text)}
+html[data-theme="dark"] .tool-card:hover{border-color:var(--accent2)}
+html[data-theme="dark"] table th{background:#0f172a;color:var(--text)}
+html[data-theme="dark"] input[type=text],
+html[data-theme="dark"] input[type=number],
+html[data-theme="dark"] input[type=date],
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select{background:#0f172a;color:var(--text);border-color:var(--border)}
+html[data-theme="dark"] .result{background:#0f172a}
+html[data-theme="dark"] .mock{background:var(--surface)}
+html[data-theme="dark"] footer.site{background:#020617}
+html[data-theme="dark"] .skip:focus{background:var(--surface);color:var(--text)}
+
+/* ---------- Command Center layout ---------- */
+.agent-stopbar{
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  background:var(--accent-soft);border:1px solid var(--border);border-radius:var(--radius);
+  padding:12px 16px;margin:16px 0;
+}
+.agent-stopbar p{margin:0;font-weight:600}
+.btn.stop{
+  background:var(--bad);color:#fff;border:2px solid var(--bad);
+  min-height:44px;padding:10px 22px;font-size:1.05rem;
+}
+.btn.stop:hover{background:#991b1b;border-color:#991b1b}
+.btn.resume{
+  background:var(--ok);color:#fff;border:2px solid var(--ok);
+  min-height:44px;padding:10px 22px;
+}
+html[data-theme="dark"] .btn.resume{color:#052e16}
+.agent-status{font-weight:700}
+.agent-status.stopped{color:var(--bad)}
+.agent-status.active{color:var(--ok)}
+
+/* Tab bar: buttons switch panels, no page reload. Wraps on small screens. */
+.agent-tabs{
+  display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px;
+  border-bottom:2px solid var(--border);padding-bottom:12px;
+}
+.agent-tabs button{
+  background:var(--surface);color:var(--text);border:1px solid var(--border);
+  border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;
+  min-height:44px;
+}
+.agent-tabs button:hover{border-color:var(--accent2)}
+.agent-tabs button[aria-selected="true"]{
+  background:var(--accent);color:#fff;border-color:var(--accent);
+}
+.agent-panel{padding:8px 0}
+.agent-panel[hidden]{display:none}
+
+/* ---------- Status pills ---------- */
+.pill{
+  display:inline-block;border-radius:999px;padding:3px 12px;
+  font-size:.82rem;font-weight:700;white-space:nowrap;
+  background:#e2e8f0;color:#0f172a;
+}
+.pill.pending{background:#e0e7ff;color:#3730a3}
+.pill.planning{background:#fef3c7;color:#92400e}
+.pill.running{background:#dbeafe;color:#1e40af}
+.pill.waiting{background:#fef9c3;color:#854d0e}
+.pill.completed{background:#dcfce7;color:#166534}
+.pill.failed{background:#fee2e2;color:#991b1b}
+.pill.retry{background:#ffedd5;color:#9a3412}
+html[data-theme="dark"] .pill.pending{background:#312e81;color:#c7d2fe}
+html[data-theme="dark"] .pill.planning{background:#78350f;color:#fde68a}
+html[data-theme="dark"] .pill.running{background:#1e3a8a;color:#bfdbfe}
+html[data-theme="dark"] .pill.waiting{background:#713f12;color:#fef08a}
+html[data-theme="dark"] .pill.completed{background:#14532d;color:#bbf7d0}
+html[data-theme="dark"] .pill.failed{background:#7f1d1d;color:#fecaca}
+html[data-theme="dark"] .pill.retry{background:#7c2d12;color:#fed7aa}
+
+/* ---------- Overview stats ---------- */
+.agent-stats{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:16px 0;
+}
+.agent-stat{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px;text-align:center;
+}
+.agent-stat .num{display:block;font-size:1.9rem;font-weight:800;line-height:1.1}
+.agent-stat .lbl{font-size:.9rem;color:var(--muted);font-weight:600}
+.agent-stat.failed .num{color:var(--bad)}
+.agent-stat.completed .num{color:var(--ok)}
+
+/* ---------- Chat / command interface ---------- */
+.chat-log{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px;margin:12px 0;max-height:420px;overflow-y:auto;
+  display:flex;flex-direction:column;gap:10px;
+}
+.chat-msg{padding:10px 12px;border-radius:8px;max-width:100%}
+.chat-msg.user{background:#dbeafe;color:#1e3a8a;align-self:flex-end}
+.chat-msg.agent{background:#f1f5f9;color:var(--text);align-self:flex-start}
+.chat-msg.error{background:#fee2e2;color:#991b1b;align-self:flex-start}
+html[data-theme="dark"] .chat-msg.user{background:#1e3a8a;color:#bfdbfe}
+html[data-theme="dark"] .chat-msg.agent{background:#0f172a}
+html[data-theme="dark"] .chat-msg.error{background:#7f1d1d;color:#fecaca}
+.chat-msg .meta{font-size:.8rem;color:var(--muted);margin-top:4px}
+.chat-row{display:flex;gap:8px;align-items:stretch}
+.chat-row input[type=text]{flex:1}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{
+  background:var(--surface);color:var(--text);border:1px solid var(--border);
+  border-radius:999px;padding:8px 14px;font:inherit;font-size:.9rem;cursor:pointer;
+  min-height:44px;
+}
+.chip:hover{border-color:var(--accent2)}
+
+/* ---------- Task list ---------- */
+.task-item{border-top:1px solid var(--border);padding:14px 0}
+.task-item:first-child{border-top:0}
+.task-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.task-head h3{margin:0}
+.task-meta{font-size:.9rem;color:var(--muted)}
+.task-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.task-actions .btn{min-height:44px}
+.task-history{margin-top:10px;font-size:.9rem}
+.task-history summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.dup-flag{color:var(--warn);font-weight:700}
+
+/* ---------- Progress bar (reuses .progress from main.css) ---------- */
+.progress.agent{margin:8px 0}
+.progress.agent>div{background:var(--accent2)}
+.progress.agent.done>div{background:var(--ok)}
+.progress.agent.failed>div{background:var(--bad)}
+
+/* ---------- Engine / error states ---------- */
+.engine-error{
+  background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;
+  border-radius:var(--radius);padding:14px;margin:12px 0;font-weight:600;
+}
+html[data-theme="dark"] .engine-error{background:#7f1d1d;color:#fecaca;border-color:#991b1b}
+.engine-note{background:var(--accent-soft);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin:12px 0}
+.empty-state{color:var(--muted);padding:18px 0}
+
+/* ---------- Theme toggle ---------- */
+.theme-toggle{min-height:44px}
+
+/* ---------- Mobile: min 44px touch targets ---------- */
+@media(max-width:720px){
+  .btn,.btn.small,.chip,.agent-tabs button{min-height:44px}
+  input[type=text],input[type=number],input[type=date],textarea,select{min-height:44px}
+  .agent-tabs{gap:6px}
+  .agent-tabs button{flex:1 1 auto}
+  .chat-row{flex-wrap:wrap}
+  .chat-row .btn{flex:1 1 auto}
+  .agent-stopbar{flex-direction:column;align-items:stretch}
+  .agent-stopbar .btn{width:100%}
+  .task-actions .btn{flex:1 1 auto}
+}

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Agent — Creator Utility Lab</title>
+<meta name="description" content="YouTube Agent: topic research, SEO packages, scripts and thumbnail briefs for your projects, plus honest upload scheduling status. Template-based until AI is connected — free, no sign-up, runs in your browser.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/agent/youtube.html">
+<meta property="og:title" content="YouTube Agent — Creator Utility Lab">
+<meta property="og:description" content="Topic research, SEO packages, scripts and thumbnail briefs for The Health Files, INSIDE YOU DAILY and Football World. Template-based until AI is connected.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/agent/youtube.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/agent.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="index.html">AI Agent</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">AI Agent</a> › YouTube Agent</nav>
+<h1>YouTube Agent</h1>
+<p class="hint">Topic research, SEO packages, scripts and thumbnail briefs for your YouTube projects. Free · No sign-up · Runs in your browser · Nothing you type leaves your device.</p>
+
+<div class="card" role="note">
+<p><strong>Template mode — no AI connected.</strong> Everything this page generates is template- and rule-based until Workers AI is connected by the site owner. No output here is AI-written, and no fact, statistic or quote in a template has been verified — check every claim against a reputable source before publishing. No network calls are made by this page.</p>
+</div>
+
+<h2>1. Choose a project</h2>
+<p>Each project has its own instructions, audience, language and rules. Settings are saved per project and are <strong>never</strong> applied to another project.</p>
+<div class="card">
+<div class="checklist" role="radiogroup" aria-label="Project">
+<label><input type="radio" name="project" value="health" checked> <strong>The Health Files</strong> — health education (WordPress + Facebook Health Files). English.</label>
+<label><input type="radio" name="project" value="inside"> <strong>INSIDE YOU DAILY</strong> — YouTube Shorts, human-body facts.</label>
+<label><input type="radio" name="project" value="football"> <strong>Football World</strong> — YouTube documentary series “Football stories” + Facebook.</label>
+</div>
+<div id="projectRules" class="result" aria-live="polite"></div>
+</div>
+
+<h2>2. Project settings</h2>
+<p>Edit the instructions for the selected project. These are stored in the agent’s memory in your browser and used only for that project.</p>
+<div class="card">
+<label for="setInstructions">Instructions for this project</label>
+<textarea id="setInstructions" rows="3" maxlength="2000" placeholder="e.g. Keep explanations simple, for a general audience."></textarea>
+<label for="setAudience">Audience</label>
+<input type="text" id="setAudience" maxlength="200" placeholder="e.g. General audience interested in health">
+<label for="setLanguage">Language</label>
+<select id="setLanguage"><option>English</option><option>Roman Urdu</option><option>Urdu</option></select>
+<label for="setRules">Extra rules for this project</label>
+<textarea id="setRules" rows="3" maxlength="2000" placeholder="e.g. Always cite the source of a statistic."></textarea>
+<p><button class="btn small" type="button" id="saveSettingsBtn">Save settings for this project</button>
+<span class="hint" id="settingsSaved" aria-live="polite"></span></p>
+<p class="hint">Saved in your browser only (agent memory). Switching project loads that project’s own settings — nothing is copied across.</p>
+</div>
+
+<h2>3. Topic research</h2>
+<div class="card">
+<form id="researchForm">
+<label for="researchTopic">Topic</label>
+<input type="text" id="researchTopic" maxlength="200" required placeholder="e.g. Why do we get hiccups?">
+<label for="researchCount">How many research angles?</label>
+<input type="number" id="researchCount" min="3" max="10" value="5">
+<p><button class="btn" type="submit">Research topic</button></p>
+</form>
+<div id="researchOut" aria-live="polite"><p class="hint">Research angles will appear here as a real agent task.</p></div>
+</div>
+
+<h2>4. SEO package</h2>
+<div class="card">
+<form id="seoForm">
+<label for="seoTopic">Video topic or working title</label>
+<input type="text" id="seoTopic" maxlength="200" required placeholder="e.g. The 1950 World Cup final — the Maracanazo">
+<label for="seoKeyword">Focus keyword (optional)</label>
+<input type="text" id="seoKeyword" maxlength="100" placeholder="e.g. Maracanazo 1950">
+<p><button class="btn" type="submit">Create SEO package</button></p>
+</form>
+<div id="seoOut" aria-live="polite"><p class="hint">Title options, description outline and tags will appear here.</p></div>
+</div>
+
+<h2>5. Script</h2>
+<div class="card">
+<form id="scriptForm">
+<label for="scriptTopic">Video topic</label>
+<input type="text" id="scriptTopic" maxlength="200" required placeholder="e.g. How the offside rule changed football">
+<label for="scriptLength">Length</label>
+<select id="scriptLength"><option value="short">Short — about 400 words</option><option value="standard" selected>Standard — about 800 words</option><option value="long">Long — about 1,500 words</option></select>
+<label for="scriptTone">Tone</label>
+<select id="scriptTone"><option>Explainer</option><option>Storytelling</option><option>Energetic</option></select>
+<p><button class="btn" type="submit">Write script outline</button></p>
+</form>
+<div id="scriptOut" aria-live="polite"><p class="hint">A structured script outline will appear here.</p></div>
+</div>
+
+<h2>6. Thumbnail brief</h2>
+<p>Thumbnails themselves are made in the existing ChatGPT “Thumbnail Design” chat — this brief gives you the text, subject and layout to hand over.</p>
+<div class="card">
+<form id="thumbForm">
+<label for="thumbTopic">Video title or topic</label>
+<input type="text" id="thumbTopic" maxlength="200" required placeholder="e.g. Africa Was Given 1 Seat. Then It Took 9.">
+<label for="thumbStyle">Style</label>
+<select id="thumbStyle"><option>Bold</option><option>Minimal</option><option>Documentary</option></select>
+<p><button class="btn" type="submit">Create thumbnail brief</button></p>
+</form>
+<div id="thumbOut" aria-live="polite"><p class="hint">Thumbnail text options and layout will appear here.</p></div>
+</div>
+
+<h2>7. Upload / Schedule</h2>
+<div class="card">
+<p><strong>Uploads are not connected.</strong> Submitting here creates a real agent task, and that task ends as <strong>“Waiting for integration”</strong> — nothing is uploaded or scheduled, and no success is claimed. The task lists the exact owner steps needed to enable uploads.</p>
+<form id="uploadForm">
+<label for="uploadTitle">Video title</label>
+<input type="text" id="uploadTitle" maxlength="200" required placeholder="e.g. Why do we get hiccups?">
+<label for="uploadDate">Publish date</label>
+<input type="date" id="uploadDate">
+<label for="uploadTime">Publish time (Asia/Karachi)</label>
+<input type="text" id="uploadTime" maxlength="5" placeholder="07:00" value="07:00">
+<label for="uploadPrivacy">Privacy</label>
+<select id="uploadPrivacy"><option>Private</option><option>Unlisted</option><option>Public</option></select>
+<p><button class="btn" type="submit">Create upload task</button></p>
+</form>
+<div id="uploadOut" aria-live="polite"><p class="hint">The upload task result will appear here.</p></div>
+</div>
+
+<h2>8. Publishing history</h2>
+<p>Built only from recorded agent tasks — nothing here is invented. A video appears here only if an upload task was created for it.</p>
+<div class="card">
+<div id="historyList" aria-live="polite"><p class="hint">No publishing attempts recorded yet.</p></div>
+<p><button class="btn small secondary" type="button" id="refreshHistoryBtn">Refresh history</button></p>
+</div>
+
+<h2>Recent agent tasks</h2>
+<div class="card">
+<div id="taskList" aria-live="polite"><p class="hint">No tasks yet on this device.</p></div>
+</div>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>Template mode:</strong> until Workers AI is connected, all generation is template-based. Templates contain no verified facts — verify dates, scores, names, statistics and quotes before publishing.</li>
+<li><strong>Uploads/scheduling are blocked</strong> until the YouTube Data API + OAuth owner setup is complete (see the upload task result for the exact steps). Publishing also needs the per-project publishing permission switched on in Settings — it is off by default.</li>
+<li><strong>INSIDE YOU DAILY</strong> refuses sexual-health topics and never makes diagnosis or treatment claims.</li>
+<li><strong>The Health Files</strong> outputs always carry a medical disclaimer and never invent citations or statistics.</li>
+<li><strong>Football World</strong> outputs always carry a verify-before-publishing checklist and never invent stats or quotes.</li>
+<li>Tasks, memory and history live in this browser only. Export anything you need to keep — browser storage can be cleared by the browser.</li>
+</ul>
+
+<h2>Related pages</h2>
+<ul>
+<li><a href="index.html">AI Command Center</a> — task manager, stop button and all agent pages</li>
+<li><a href="production.html">Content Production Agent</a> — long-form and Shorts scripts, outlines, SEO packages</li>
+<li><a href="research.html">Research Agent</a> — research reports from your own sources and notes</li>
+<li><a href="../tools/description-builder.html">Description Builder</a> — build a YouTube description</li>
+<li><a href="../tools/tag-character-counter.html">Tag Character Counter</a> — check tags against the 500-character limit</li>
+</ul>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="youtube.html">YouTube Agent</a><br><a href="production.html">Production Agent</a><br><a href="research.html">Research Agent</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-agent.js"></script>
+<script>
+/* ---- Template generators (used only when the real engine is absent) ---- */
+window.CULTemplate=function(task){
+  var m=task.meta||{}; var topic=m.topic||task.command; var p=task.project||'';
+  var suf=window.CULPage?window.CULPage.projectSuffix(p):'';
+  var s='';
+  if(task.intent==='research_topics'){
+    var angles=['What is '+topic+' — the simple explanation','The history behind '+topic,'Why '+topic+' matters now','Common misconceptions about '+topic,'What most sources get wrong about '+topic,'The numbers and facts behind '+topic+' — verify each one first','The human story behind '+topic,'What happens next with '+topic,'How '+topic+' works, step by step','Who '+topic+' affects most, and why'];
+    var n=Math.max(3,Math.min(10,m.count||5));
+    s='Topic research — '+topic+'\nProject: '+window.CULPage.projectName(p)+'\n\nResearch angles (template — each angle is a starting point, not a verified fact):\n';
+    for(var i=0;i<n;i++){s+=(i+1)+'. '+angles[i]+'\n';}
+    s+='\nSources to check before writing anything: official documentation or primary sources, reputable news organisations, and the sources you already trust for this project. Do not use a statistic, date or quote unless you can trace it to its source.';
+  }else if(task.intent==='seo_package'){
+    var kw=m.keyword||topic;
+    s='SEO package — '+topic+'\nProject: '+window.CULPage.projectName(p)+'\n\nTitle options (pick one, then check it against the Title Checker):\n1. '+topic+' — Explained Simply\n2. The Truth About '+topic+'\n3. '+topic+': What Nobody Tells You\n\nDescription outline:\n- First line: the hook — what the viewer learns and why it matters.\n- Then 2–3 sentences summarising the video in plain language.\n- Chapters/timestamps if the video has clear sections.\n- Links and credits at the end.\n\nTags (5 — check each one is genuinely relevant before publishing):\n'+kw+', '+kw+' explained, what is '+kw+', '+kw+' facts, '+window.CULPage.projectName(p)+'\n\nFocus keyword: '+kw+'. Tags play a minimal role in discovery — the title, description and thumbnail do the heavy lifting.';
+  }else if(task.intent==='script'){
+    var words=m.length==='short'?'about 400 words':(m.length==='long'?'about 1,500 words':'about 800 words');
+    s='Script outline — '+topic+'\nProject: '+window.CULPage.projectName(p)+'\nTone: '+(m.tone||'Explainer')+' · Target length: '+words+'\n\nHOOK (first 15 seconds)\nOpen with the most surprising true fact about '+topic+'. Say what the viewer will know by the end.\n\nINTRO\nSet up the question in one or two sentences. State what this video will — and will not — cover.\n\nSECTION 1 — The basics\nExplain '+topic+' in plain language. One idea per paragraph; no unverified claim.\n\nSECTION 2 — The story or evidence\nThe key event, example or evidence behind '+topic+'. Every date, name and number here must be verified against a reputable source before recording.\n\nSECTION 3 — Why it matters\nWhat changes because of '+topic+', and what the viewer should take away.\n\nOUTRO\nOne-sentence summary, then a call to action (subscribe / watch the next video).\n\n[Template outline only — write the full narration from verified facts. No statistic, date or quote in this outline has been checked.]';
+  }else if(task.intent==='thumbnail_brief'){
+    var short=topic.replace(/[?.!]+$/,'').split(/\s+/).slice(0,4).join(' ').toUpperCase();
+    s='Thumbnail brief — '+topic+'\nProject: '+window.CULPage.projectName(p)+'\nStyle: '+(m.style||'Bold')+'\n\nText options (2–5 words, large and bold, readable on a phone):\n1. '+short+'\n2. THE TRUTH ABOUT '+topic.split(/\s+/).slice(0,2).join(' ').toUpperCase()+'\n3. EXPLAINED\n\nSubject: one dominant, story-relevant subject — the actual person, place or object of the story, not a generic stock image.\nLayout: subject on one side, text on the other, high contrast, dark backing behind text where the background is bright.\n\nWorkflow: hand this brief to the existing ChatGPT “Thumbnail Design” chat — thumbnails for this channel are made there, never in a new chat.';
+  }else{
+    s='Template output for: '+task.command+'\n\nNo template exists for this task type yet. The task was still recorded — see the Task Manager in the Command Center.';
+  }
+  return {text:s+suf};
+};
+</script>
+<script>
+(function(){
+'use strict';
+/* ---- CULAgent adapter: real engine when present, local template-mode fallback otherwise ---- */
+var KEYS={tasks:'cul_agent_tasks',memory:'cul_agent_memory',outputs:'cul_agent_outputs',settings:'cul_agent_settings'};
+var memCache={};
+function lsGet(k,fb){try{var v=window.localStorage.getItem(k);return v===null?fb:JSON.parse(v);}catch(e){return Object.prototype.hasOwnProperty.call(memCache,k)?memCache[k]:fb;}}
+function lsSet(k,v){try{window.localStorage.setItem(k,JSON.stringify(v));}catch(e){memCache[k]=v;}}
+function engine(){return (window.CULAgent&&typeof window.CULAgent.createTask==='function'&&typeof window.CULAgent.runTask==='function')?window.CULAgent:null;}
+if(window.CULAgent&&typeof window.CULAgent.init==='function'){try{window.CULAgent.init();}catch(e){}}
+var PROJECTS={
+  health:{name:'The Health Files',rules:'Rules for The Health Files: reputable sources only. No invented citations or statistics. A medical disclaimer is added to every health output.'},
+  inside:{name:'INSIDE YOU DAILY',rules:'Rules for INSIDE YOU DAILY: human-body facts for Shorts. No diagnosis or treatment claims. Sexual-health topics are refused with an explanation.'},
+  football:{name:'Football World',rules:'Rules for Football World: verified facts only. No fabricated stats or quotes. Every output carries a “verify before publishing” checklist.'}
+};
+var BLOCKED=['sex','sexual','porn','erectile','libido','viagra','masturbat','orgasm','penis','vagina','genitals','std','sti']; /* mirrors the engine's INSIDE_BLOCKLIST, so the page refuses exactly what the engine would refuse */
+function blockedTerm(text){var t=String(text||'').toLowerCase();for(var i=0;i<BLOCKED.length;i++){if(t.indexOf(BLOCKED[i])!==-1)return BLOCKED[i];}return null;}
+function projectSuffix(p){
+  if(p==='health')return '\n\n---\nDisclaimer: This content is for general information only and is not medical advice. Consult a qualified health professional before acting on it.';
+  if(p==='football')return '\n\n---\nVerify before publishing:\n[ ] Dates, scores and names checked against a reputable source\n[ ] Every statistic traced to its source — no figure taken on trust\n[ ] Quotes verified word-for-word; no quote invented or paraphrased as direct speech\n[ ] No claim published that you cannot source';
+  return '';
+}
+function uid(p){return (p||'task')+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function norm(s){return String(s||'').trim().toLowerCase().replace(/\s+/g,' ');}
+function nowISO(){return new Date().toISOString();}
+function getTasks(){var eng=engine();if(eng&&typeof eng.getTasks==='function'){try{return eng.getTasks()||[];}catch(e){}}return lsGet(KEYS.tasks,[]);}
+function getTask(id){var eng=engine();if(eng&&typeof eng.getTask==='function'){try{var t=eng.getTask(id);if(t)return t;}catch(e){}}var ts=lsGet(KEYS.tasks,[]);for(var i=0;i<ts.length;i++){if(ts[i].id===id)return ts[i];}return null;}
+function fallbackCreate(command,opts){
+  opts=opts||{};var tasks=lsGet(KEYS.tasks,[]);var n=norm(command);var cutoff=Date.now()-24*3600*1000;
+  for(var i=0;i<tasks.length;i++){var t=tasks[i];if(t.project===opts.project&&norm(t.command)===n&&new Date(t.createdAt).getTime()>cutoff){t.duplicate=true;return t;}}
+  var task={id:uid('task'),title:command.length>80?command.slice(0,80)+'…':command,command:command,project:opts.project||'',intent:opts.intent||'general',status:'pending',createdAt:nowISO(),updatedAt:nowISO(),history:[{t:nowISO(),status:'pending',note:'Task created.'}],subtasks:[],result:null,error:null,retries:0,runCount:0,meta:opts.meta||{},waitingText:opts.waitingText||null};
+  tasks.push(task);lsSet(KEYS.tasks,tasks);return task;
+}
+function fallbackRun(id){
+  var tasks=lsGet(KEYS.tasks,[]);var task=null;for(var i=0;i<tasks.length;i++){if(tasks[i].id===id)task=tasks[i];}
+  if(!task)return null;
+  task.status='running';task.runCount=(task.runCount||0)+1;task.updatedAt=nowISO();lsSet(KEYS.tasks,tasks);
+  try{
+    if(task.waitingText){
+      task.status='waiting_for_integration';
+      task.result={type:'text',text:task.waitingText,format:'text'};
+      task.history.push({t:nowISO(),status:'waiting_for_integration',note:'Waiting for integration — not published or scheduled.'});
+    }else{
+      var out=window.CULTemplate?window.CULTemplate(task):{text:'Template output for: '+task.command};
+      task.status='completed';
+      task.result={type:'text',text:'Template mode — no AI connected.\n\n'+out.text,format:'text'};
+      task.history.push({t:nowISO(),status:'completed',note:'Template output produced.'});
+    }
+  }catch(e){task.status='failed';task.error=String(e&&e.message||e);task.history.push({t:nowISO(),status:'failed',note:task.error});}
+  task.updatedAt=nowISO();lsSet(KEYS.tasks,tasks);return task;
+}
+function dl(filename,text,mime){
+  if(typeof downloadText==='function'){downloadText(filename,text,mime);return;}
+  var blob=new Blob([text],{type:mime||'text/plain;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function exportTask(task,fmt){
+  if(!task)return;var eng=engine();
+  /* The engine's exportTask RETURNS the file text (it does not download),
+   * so download its return value here; the local fallback downloads directly. */
+  if(eng&&typeof eng.exportTask==='function'){try{var out=eng.exportTask(task.id,fmt);if(typeof out==='string'){var slug=(task.title||'task').replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').toLowerCase()||'task';dl(slug+'.'+fmt,out,fmt==='json'?'application/json':'text/plain;charset=utf-8');}return;}catch(e){}}
+  var text=task.result&&task.result.text?task.result.text:'';
+  var slug=(task.title||'task').replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').toLowerCase()||'task';
+  if(fmt==='json')dl(slug+'.json',JSON.stringify(task,null,2),'application/json');
+  else if(fmt==='md')dl(slug+'.md','# '+task.title+'\n\n'+text+'\n');
+  else dl(slug+'.txt',task.title+'\n\n'+text+'\n');
+}
+function createAndRun(command,opts,cb){
+  opts=opts||{};
+  if(opts.project==='inside'){var b=blockedTerm(command);if(b){cb(null,{refused:true,reason:b});return;}}
+  var eng=engine();var task;
+  /* Tasks the engine cannot represent honestly use the local fallback
+   * (same cul_agent_* store, same task shape, so the Command Center
+   * still lists them): upload tasks — the engine has no YouTube upload
+   * intent, so they must end waiting_for_integration — and tasks
+   * carrying user-supplied data the engine never receives (research
+   * reports built from the user's links/notes, dated calendars). */
+  var localOnly=!!(opts.waitingText||opts.localOnly);
+  if(eng&&!localOnly){
+    /* Pass topic/count/startDate at the top level: the engine reads
+     * opts.topic / opts.count / opts.startDate, not opts.meta. */
+    var engOpts={project:opts.project,intent:opts.intent};
+    if(opts.meta){if(opts.meta.topic)engOpts.topic=opts.meta.topic;if(opts.meta.count)engOpts.count=opts.meta.count;if(opts.meta.start)engOpts.startDate=opts.meta.start;}
+    try{task=eng.createTask(command,engOpts);}catch(e){cb(null,{error:String(e&&e.message||e)});return;}
+  }
+  else task=fallbackCreate(command,opts);
+  if(!task){cb(null,{error:'Could not create task.'});return;}
+  var dup=!!task.duplicate;var done=false;
+  function finish(){if(done)return;done=true;cb(getTask(task.id)||task,{duplicate:dup});if(typeof window.renderHistory==='function'){try{window.renderHistory();}catch(e){}}}
+  /* A locally-created task must be run locally too: handing it to the
+   * engine's runTask would re-parse the command and overwrite the
+   * honest waiting/report result with a generic plan. */
+  if(eng&&!localOnly){
+    try{var r=eng.runTask(task.id);if(r&&typeof r.then==='function'){r.then(function(){setTimeout(finish,50);},function(){setTimeout(finish,50);});}else{setTimeout(finish,400);}}catch(e){setTimeout(finish,100);}
+    if(typeof eng.onChange==='function'){try{eng.onChange(function(){var t=getTask(task.id);if(t&&(t.status==='completed'||t.status==='failed'||t.status==='waiting_for_integration'))finish();});}catch(e){}}
+  }else{setTimeout(function(){fallbackRun(task.id);finish();},60);}
+}
+window.CULPage={
+  projects:PROJECTS,
+  projectName:function(p){return PROJECTS[p]?PROJECTS[p].name:p;},
+  projectRules:function(p){return PROJECTS[p]?PROJECTS[p].rules:'';},
+  projectSuffix:projectSuffix,
+  blockedTerm:blockedTerm,
+  getTasks:getTasks,getTask:getTask,exportTask:exportTask,createAndRun:createAndRun,
+  getProjectSettings:function(p){var m=lsGet(KEYS.memory,{});return (m.projects&&m.projects[p])||{instructions:'',audience:'',language:'English',rules:''};},
+  saveProjectSettings:function(p,obj){var m=lsGet(KEYS.memory,{});m.projects=m.projects||{};m.projects[p]=obj;lsSet(KEYS.memory,m);},
+  getSettings:function(){return lsGet(KEYS.settings,{});},
+  setSetting:function(k,v){var s=lsGet(KEYS.settings,{});s[k]=v;lsSet(KEYS.settings,s);},
+  listOutputs:function(){return lsGet(KEYS.outputs,[]);},
+  saveOutput:function(taskId,output){var eng=engine();if(eng&&typeof eng.saveOutput==='function'){try{eng.saveOutput(taskId,output);}catch(e){}}var outs=lsGet(KEYS.outputs,[]);outs.push({id:uid('out'),taskId:taskId,title:output.title||'',text:output.text||'',kind:output.kind||'',createdAt:nowISO()});lsSet(KEYS.outputs,outs);},
+  deleteTask:function(id){var eng=engine();if(eng&&typeof eng.deleteTask==='function'){try{eng.deleteTask(id);}catch(e){}}var ts=lsGet(KEYS.tasks,[]).filter(function(t){return t.id!==id;});lsSet(KEYS.tasks,ts);}
+};
+
+/* ---- Page wiring ---- */
+function currentProject(){var r=document.querySelector('input[name="project"]:checked');return r?r.value:'health';}
+function statusBadge(st){
+  var map={pending:'Pending',planning:'Planning',running:'Running',waiting_for_integration:'Waiting for integration',completed:'Completed',failed:'Failed',retry_scheduled:'Retry scheduled'};
+  var cls=st==='completed'?'ok':(st==='failed'?'error':(st==='waiting_for_integration'?'warn':''));
+  return '<span class="'+cls+'">'+(map[st]||st)+'</span>';
+}
+var lastTaskByOut={};
+function showResult(outId,task,info){
+  var el=document.getElementById(outId);if(!el)return;
+  if(info&&info.refused){
+    el.innerHTML='<p class="error">Refused: INSIDE YOU DAILY does not cover sexual-health topics (matched: “'+esc(info.reason)+'”). This is a standing rule for this project — no diagnosis, treatment or sexual-health content. Pick a different human-body topic, or switch project.</p>';
+    return;
+  }
+  if(info&&info.error){el.innerHTML='<p class="error">'+esc(info.error)+'</p>';return;}
+  if(!task){el.innerHTML='<p class="error">Task could not be created.</p>';return;}
+  lastTaskByOut[outId]=task;
+  var txt=task.result&&task.result.text?task.result.text:'';
+  var html='<p>Status: '+statusBadge(task.status);
+  if(info&&info.duplicate)html+=' · <span class="warn">Duplicate — showing the existing task from the last 24 hours, not a new one.</span>';
+  html+='</p>';
+  if(!txt)html+='<p class="hint">Task is '+esc(task.status)+' — the result will appear here when it finishes.</p>';
+  else{
+    if(txt.indexOf('Template mode')===-1)html+='<p><span class="tag">Template mode — no AI connected</span></p>';
+    html+='<div class="result">'+esc(txt)+'</div>';
+    html+='<p><button class="btn small" type="button" data-copy="'+outId+'">Copy result</button> '
+      +'<button class="btn small secondary" type="button" data-exp="txt" data-out="'+outId+'">Export TXT</button> '
+      +'<button class="btn small secondary" type="button" data-exp="md" data-out="'+outId+'">Export Markdown</button> '
+      +'<button class="btn small secondary" type="button" data-exp="json" data-out="'+outId+'">Export JSON</button></p>';
+  }
+  el.innerHTML=html;
+}
+document.addEventListener('click',function(e){
+  var c=e.target.closest?e.target.closest('[data-copy]'):null;
+  if(c){var t=lastTaskByOut[c.getAttribute('data-copy')];if(t&&t.result)copyText(t.result.text);return;}
+  var x=e.target.closest?e.target.closest('[data-exp]'):null;
+  if(x){var t2=lastTaskByOut[x.getAttribute('data-out')];if(t2)window.CULPage.exportTask(t2,x.getAttribute('data-exp'));}
+});
+function loadSettings(){
+  var p=currentProject();var s=window.CULPage.getProjectSettings(p);
+  document.getElementById('setInstructions').value=s.instructions||'';
+  document.getElementById('setAudience').value=s.audience||'';
+  document.getElementById('setLanguage').value=s.language||'English';
+  document.getElementById('setRules').value=s.rules||'';
+  document.getElementById('projectRules').textContent=window.CULPage.projectRules(p);
+  document.getElementById('settingsSaved').textContent='';
+}
+document.querySelectorAll('input[name="project"]').forEach(function(r){r.addEventListener('change',loadSettings);});
+document.getElementById('saveSettingsBtn').addEventListener('click',function(){
+  var p=currentProject();
+  window.CULPage.saveProjectSettings(p,{
+    instructions:document.getElementById('setInstructions').value,
+    audience:document.getElementById('setAudience').value,
+    language:document.getElementById('setLanguage').value,
+    rules:document.getElementById('setRules').value
+  });
+  document.getElementById('settingsSaved').textContent='Saved for '+window.CULPage.projectName(p)+' only.';
+  showToast('Project settings saved.');
+});
+var UPLOAD_STEPS='Status: Waiting for integration\n\nThis upload was NOT published or scheduled. Nothing was sent to YouTube.\n\nTo enable YouTube uploads, the site owner must complete these steps:\n1. Create a Google Cloud project and enable the YouTube Data API v3.\n2. Create OAuth 2.0 credentials in Google Cloud Console and authorise the channel owner account with the youtube.upload scope.\n3. Add the authorised credentials to the Creator Utility Lab Cloudflare Worker (owner setup — no keys are stored in this site).\n4. Connect the account in AI Agent > Connected Accounts and switch on the per-project publishing permission for this project.\n\nUntil then, every upload request ends here as “Waiting for integration”. Quota note: the YouTube Data API allows 10,000 units per day per project (reset midnight Pacific Time); an upload costs about 1,600 units.';
+document.getElementById('researchForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var topic=document.getElementById('researchTopic').value.trim();if(!topic)return;
+  var count=parseInt(document.getElementById('researchCount').value,10)||5;
+  window.CULPage.createAndRun('Research topics: '+topic,{project:currentProject(),intent:'research_topics',meta:{topic:topic,count:count}},function(t,info){showResult('researchOut',t,info);});
+});
+document.getElementById('seoForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var topic=document.getElementById('seoTopic').value.trim();if(!topic)return;
+  var kw=document.getElementById('seoKeyword').value.trim();
+  window.CULPage.createAndRun('Create SEO package: '+topic,{project:currentProject(),intent:'seo_package',meta:{topic:topic,keyword:kw}},function(t,info){showResult('seoOut',t,info);});
+});
+document.getElementById('scriptForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var topic=document.getElementById('scriptTopic').value.trim();if(!topic)return;
+  var len=document.getElementById('scriptLength').value;var tone=document.getElementById('scriptTone').value;
+  window.CULPage.createAndRun('Write script: '+topic,{project:currentProject(),intent:'script',meta:{topic:topic,length:len,tone:tone}},function(t,info){showResult('scriptOut',t,info);});
+});
+document.getElementById('thumbForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var topic=document.getElementById('thumbTopic').value.trim();if(!topic)return;
+  var style=document.getElementById('thumbStyle').value;
+  window.CULPage.createAndRun('Create thumbnail brief: '+topic,{project:currentProject(),intent:'thumbnail_brief',meta:{topic:topic,style:style}},function(t,info){showResult('thumbOut',t,info);});
+});
+document.getElementById('uploadForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var title=document.getElementById('uploadTitle').value.trim();if(!title)return;
+  var date=document.getElementById('uploadDate').value;var time=document.getElementById('uploadTime').value||'07:00';
+  var priv=document.getElementById('uploadPrivacy').value;
+  var cmd='Upload/schedule video: '+title+(date?' on '+date+' at '+time+' PKT':'')+' ('+priv+')';
+  window.CULPage.createAndRun(cmd,{project:currentProject(),intent:'general',meta:{topic:title},waitingText:UPLOAD_STEPS},function(t,info){showResult('uploadOut',t,info);});
+});
+window.renderHistory=function(){
+  var tasks=window.CULPage.getTasks();
+  var ups=tasks.filter(function(t){return t.command&&t.command.indexOf('Upload/schedule video:')===0;});
+  var hl=document.getElementById('historyList');
+  if(!ups.length){hl.innerHTML='<p class="hint">No publishing attempts recorded yet.</p>';}
+  else{
+    var rows=ups.slice().reverse().map(function(t){
+      return '<tr><td>'+esc(t.title||t.command)+'</td><td>'+esc(t.project||'')+'</td><td>'+statusBadge(t.status)+'</td><td>'+esc(new Date(t.createdAt).toLocaleString())+'</td></tr>';
+    }).join('');
+    hl.innerHTML='<table><thead><tr><th>Video</th><th>Project</th><th>Status</th><th>Created</th></tr></thead><tbody>'+rows+'</tbody></table><p class="hint">Every entry above comes from a recorded task. “Waiting for integration” means nothing was uploaded.</p>';
+  }
+  var tl=document.getElementById('taskList');
+  if(!tasks.length){tl.innerHTML='<p class="hint">No tasks yet on this device.</p>';}
+  else{
+    tl.innerHTML='<ul>'+tasks.slice().reverse().slice(0,10).map(function(t){
+      return '<li><strong>'+esc(t.title||t.command)+'</strong> — '+statusBadge(t.status)+' <span class="hint">('+esc(t.project||'')+' · '+esc(new Date(t.createdAt).toLocaleString())+')</span></li>';
+    }).join('')+'</ul>';
+  }
+};
+document.getElementById('refreshHistoryBtn').addEventListener('click',function(){window.renderHistory();showToast('History refreshed.');});
+loadSettings();
+window.renderHistory();
+})();
+</script>
+</body></html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research Agent — Creator Utility Lab</title>
+<meta name="description" content="Research Agent: build a research report from your own sources, notes and competitor titles — topic summary, content gaps and labelled facts. No invented volumes or scores — free, no sign-up, runs in your browser.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/agent/research.html">
+<meta property="og:title" content="Research Agent — Creator Utility Lab">
+<meta property="og:description" content="Research reports from your own sources and notes — topic summary, content gaps, labelled facts. No invented volumes or scores.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/agent/research.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/agent.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="index.html">AI Agent</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">AI Agent</a> › Research Agent</nav>
+<h1>Research Agent</h1>
+<p class="hint">Research reports built from material you supply — your links, your notes, competitor titles you paste in. Free · No sign-up · Runs in your browser · Nothing you type leaves your device.</p>
+
+<div class="card" role="note">
+<p><strong>Template mode — no AI connected.</strong> This page does not search the web and does not use AI. It organises what you give it into a structured report. Anything it cannot know from your material is labelled as unknown — never filled in with invented data.</p>
+<p><strong>Qualitative analysis — no search-volume or competition data.</strong> This report contains no search volumes, no competition scores, no trend data and no view counts, because this site has no access to them. Any page that shows you such numbers without a named source is inventing them.</p>
+</div>
+
+<h2>1. Your research input</h2>
+<div class="card">
+<form id="researchForm">
+<label for="researchTopic">Topic</label>
+<input type="text" id="researchTopic" maxlength="200" required placeholder="e.g. Why sleep matters for memory">
+<label for="researchProject">Project (rules from this project apply to the report)</label>
+<select id="researchProject">
+<option value="health">The Health Files</option>
+<option value="inside">INSIDE YOU DAILY</option>
+<option value="football">Football World</option>
+</select>
+<div id="projectRules" class="result" aria-live="polite"></div>
+<label for="researchLinks">Source links (optional — one per line)</label>
+<textarea id="researchLinks" rows="4" maxlength="5000" placeholder="https://example.com/article-about-sleep&#10;https://example.com/memory-study"></textarea>
+<p class="hint">Only links you paste here appear in the report. The agent does not fetch them and does not invent sources.</p>
+<label for="researchNotes">Your notes (optional — paste what you already know)</label>
+<textarea id="researchNotes" rows="6" maxlength="10000" placeholder="Paste facts, quotes, observations or questions — one per line. Lines ending in ? are treated as open questions."></textarea>
+<label for="researchCompetitors">Competitor video / article titles (optional — one per line)</label>
+<textarea id="researchCompetitors" rows="4" maxlength="5000" placeholder="I Slept 4 Hours a Night for a Week — Here Is What Happened&#10;The Science of Sleep, Explained"></textarea>
+<p class="hint">Titles only. No view counts, rankings or performance data are available to this site, so none are shown.</p>
+<p><button class="btn" type="submit">Build research report</button></p>
+</form>
+<div id="researchOut" aria-live="polite"><p class="hint">Your research report will appear here as a real agent task.</p></div>
+</div>
+
+<h2>2. Saved research reports</h2>
+<p>Built only from recorded agent tasks — nothing here is invented.</p>
+<div class="card">
+<div id="reportList" aria-live="polite"><p class="hint">No research reports yet on this device.</p></div>
+<p><button class="btn small secondary" type="button" id="refreshReportsBtn">Refresh reports</button></p>
+</div>
+
+<h2>How the report is built</h2>
+<ul>
+<li><strong>Topic summary</strong> — a plain-language summary written only from your topic and your notes. Nothing is added from outside your material.</li>
+<li><strong>Content gaps</strong> — questions your notes leave open (lines ending in “?”) plus angles your material does not cover. Gaps are framed as questions to answer, not as facts.</li>
+<li><strong>Competitor notes</strong> — what the titles you supplied suggest about the angle each competitor took. Titles only — no views, no rankings, no scores.</li>
+<li><strong>Source links</strong> — exactly the links you pasted, nothing added, nothing fetched.</li>
+<li><strong>Facts vs estimates vs opinions</strong> — every line of your notes is labelled by how you worded it: a plain statement is a <em>user-supplied fact (unverified)</em>, wording like “probably”, “about” or “estimated” is an <em>estimate</em>, and wording like “I think” or “best” is an <em>opinion</em>. Nothing is independently verified by this page.</li>
+</ul>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>No web search:</strong> this page cannot look anything up. If you give it no sources or notes, the report says so — it does not invent material to fill the gap.</li>
+<li><strong>No volumes, scores or trends:</strong> no search-volume, competition, trend or view-count data anywhere in any report. Qualitative analysis only.</li>
+<li><strong>Nothing is verified:</strong> user-supplied facts are labelled as such and must be checked against a reputable source before you publish anything based on them.</li>
+<li><strong>The Health Files</strong> reports always carry a medical disclaimer and never invent citations or statistics. <strong>Football World</strong> reports always carry a verify-before-publishing checklist. <strong>INSIDE YOU DAILY</strong> refuses sexual-health topics.</li>
+<li>Reports live in this browser only. Export anything you need to keep — browser storage can be cleared by the browser.</li>
+</ul>
+
+<h2>Related pages</h2>
+<ul>
+<li><a href="index.html">AI Command Center</a> — task manager, stop button and all agent pages</li>
+<li><a href="youtube.html">YouTube Agent</a> — turn research into SEO packages, scripts and thumbnail briefs</li>
+<li><a href="production.html">Content Production Agent</a> — scripts, outlines and SEO packages in one workspace</li>
+<li><a href="../intelligence/">Creator Intelligence</a> — outlier, audit and niche tools (CSV-first, no invented data)</li>
+</ul>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="research.html">Research Agent</a><br><a href="youtube.html">YouTube Agent</a><br><a href="production.html">Production Agent</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-agent.js"></script>
+<script>
+/* ---- Template generators (used only when the real engine is absent) ---- */
+window.CULTemplate=function(task){
+  var m=task.meta||{}; var topic=m.topic||task.command; var p=task.project||'';
+  var suf=window.CULPage?window.CULPage.projectSuffix(p):'';
+  function lines(v){return String(v||'').split(/\r?\n/).map(function(x){return x.trim();}).filter(function(x){return x.length>0;});}
+  var links=lines(m.links), notes=lines(m.notes), comps=lines(m.competitors);
+  function labelNote(line){
+    var l=line.toLowerCase();
+    if(/probably|about |around |estimated|estimate|roughly|~/.test(l))return 'Estimate';
+    if(/i think|i believe|best |worst |should |amazing|terrible|greatest/.test(l))return 'Opinion';
+    return 'User-supplied fact (unverified)';
+  }
+  var s='RESEARCH REPORT — '+topic+'\nProject: '+window.CULPage.projectName(p)+'\n\n'
+    +'Qualitative analysis — no search-volume or competition data.\n\n'
+    +'TOPIC SUMMARY\n';
+  if(notes.length){s+='Based only on the notes you supplied:\n'+notes.map(function(n){return '- '+n;}).join('\n')+'\n';}
+  else{s+='No notes were supplied, so no summary can be written from your material. Add notes or source links and run the report again — the agent will not invent a summary.\n';}
+  s+='\nCONTENT GAPS (from your data only)\n';
+  var questions=notes.filter(function(n){return /\?$/.test(n);});
+  if(questions.length){s+='Open questions in your notes — these are the gaps to close first:\n'+questions.map(function(q){return '- '+q;}).join('\n')+'\n';}
+  else{s+='No open questions were found in your notes. '; }
+  if(!notes.length&&!links.length){s+='No user data was supplied at all, so no gaps can be identified. Gaps can only be found in material you provide.\n';}
+  else{s+='Angles not covered by your material cannot be listed honestly — anything not in your notes or links is unknown, not a confirmed gap. Add more notes to find more gaps.\n';}
+  s+='\nCOMPETITOR NOTES (titles you supplied — titles only)\n';
+  if(comps.length){s+=comps.map(function(c){return '- “'+c+'” — angle suggested by the title alone. No view count, ranking or performance data is available, so none is shown.';}).join('\n')+'\n';}
+  else{s+='No competitor titles were supplied, so there are no competitor notes. Paste titles above to compare angles.\n';}
+  s+='\nSOURCE LINKS (exactly as you supplied them — not fetched, not verified)\n';
+  if(links.length){s+=links.map(function(l){return '- '+l;}).join('\n')+'\n';}
+  else{s+='No source links were supplied.\n';}
+  s+='\nFACTS VS ESTIMATES VS OPINIONS (labelled by your wording — nothing independently verified)\n';
+  if(notes.length){
+    var facts=notes.filter(function(n){return labelNote(n)==='User-supplied fact (unverified)';});
+    var ests=notes.filter(function(n){return labelNote(n)==='Estimate';});
+    var ops=notes.filter(function(n){return labelNote(n)==='Opinion';});
+    s+='Facts (user-supplied, unverified):\n'+(facts.length?facts.map(function(n){return '- '+n;}).join('\n'):'- None')+'\n'
+      +'Estimates:\n'+(ests.length?ests.map(function(n){return '- '+n;}).join('\n'):'- None')+'\n'
+      +'Opinions:\n'+(ops.length?ops.map(function(n){return '- '+n;}).join('\n'):'- None')+'\n';
+  }else{s+='No notes were supplied, so there is nothing to label.\n';}
+  s+='\nWHAT THIS REPORT DOES NOT CONTAIN\nNo search volumes, keyword difficulty, competition scores, trend data or view counts — this site has no access to them, and no such number has been invented for this report.';
+  return {text:s+suf};
+};
+</script>
+<script>
+(function(){
+'use strict';
+/* ---- CULAgent adapter: real engine when present, local template-mode fallback otherwise ---- */
+var KEYS={tasks:'cul_agent_tasks',memory:'cul_agent_memory',outputs:'cul_agent_outputs',settings:'cul_agent_settings'};
+var memCache={};
+function lsGet(k,fb){try{var v=window.localStorage.getItem(k);return v===null?fb:JSON.parse(v);}catch(e){return Object.prototype.hasOwnProperty.call(memCache,k)?memCache[k]:fb;}}
+function lsSet(k,v){try{window.localStorage.setItem(k,JSON.stringify(v));}catch(e){memCache[k]=v;}}
+function engine(){return (window.CULAgent&&typeof window.CULAgent.createTask==='function'&&typeof window.CULAgent.runTask==='function')?window.CULAgent:null;}
+if(window.CULAgent&&typeof window.CULAgent.init==='function'){try{window.CULAgent.init();}catch(e){}}
+var PROJECTS={
+  health:{name:'The Health Files',rules:'Rules for The Health Files: reputable sources only. No invented citations or statistics. A medical disclaimer is added to every health output.'},
+  inside:{name:'INSIDE YOU DAILY',rules:'Rules for INSIDE YOU DAILY: human-body facts for Shorts. No diagnosis or treatment claims. Sexual-health topics are refused with an explanation.'},
+  football:{name:'Football World',rules:'Rules for Football World: verified facts only. No fabricated stats or quotes. Every output carries a “verify before publishing” checklist.'}
+};
+var BLOCKED=['sex','sexual','porn','erectile','libido','viagra','masturbat','orgasm','penis','vagina','genitals','std','sti']; /* mirrors the engine's INSIDE_BLOCKLIST, so the page refuses exactly what the engine would refuse */
+function blockedTerm(text){var t=String(text||'').toLowerCase();for(var i=0;i<BLOCKED.length;i++){if(t.indexOf(BLOCKED[i])!==-1)return BLOCKED[i];}return null;}
+function projectSuffix(p){
+  if(p==='health')return '\n\n---\nDisclaimer: This content is for general information only and is not medical advice. Consult a qualified health professional before acting on it.';
+  if(p==='football')return '\n\n---\nVerify before publishing:\n[ ] Dates, scores and names checked against a reputable source\n[ ] Every statistic traced to its source — no figure taken on trust\n[ ] Quotes verified word-for-word; no quote invented or paraphrased as direct speech\n[ ] No claim published that you cannot source';
+  return '';
+}
+function uid(p){return (p||'task')+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function norm(s){return String(s||'').trim().toLowerCase().replace(/\s+/g,' ');}
+function nowISO(){return new Date().toISOString();}
+function getTasks(){var eng=engine();if(eng&&typeof eng.getTasks==='function'){try{return eng.getTasks()||[];}catch(e){}}return lsGet(KEYS.tasks,[]);}
+function getTask(id){var eng=engine();if(eng&&typeof eng.getTask==='function'){try{var t=eng.getTask(id);if(t)return t;}catch(e){}}var ts=lsGet(KEYS.tasks,[]);for(var i=0;i<ts.length;i++){if(ts[i].id===id)return ts[i];}return null;}
+function fallbackCreate(command,opts){
+  opts=opts||{};var tasks=lsGet(KEYS.tasks,[]);var n=norm(command);var cutoff=Date.now()-24*3600*1000;
+  for(var i=0;i<tasks.length;i++){var t=tasks[i];if(t.project===opts.project&&norm(t.command)===n&&new Date(t.createdAt).getTime()>cutoff){t.duplicate=true;return t;}}
+  var task={id:uid('task'),title:command.length>80?command.slice(0,80)+'…':command,command:command,project:opts.project||'',intent:opts.intent||'general',status:'pending',createdAt:nowISO(),updatedAt:nowISO(),history:[{t:nowISO(),status:'pending',note:'Task created.'}],subtasks:[],result:null,error:null,retries:0,runCount:0,meta:opts.meta||{},waitingText:opts.waitingText||null};
+  tasks.push(task);lsSet(KEYS.tasks,tasks);return task;
+}
+function fallbackRun(id){
+  var tasks=lsGet(KEYS.tasks,[]);var task=null;for(var i=0;i<tasks.length;i++){if(tasks[i].id===id)task=tasks[i];}
+  if(!task)return null;
+  task.status='running';task.runCount=(task.runCount||0)+1;task.updatedAt=nowISO();lsSet(KEYS.tasks,tasks);
+  try{
+    var out=window.CULTemplate?window.CULTemplate(task):{text:'Template output for: '+task.command};
+    task.status='completed';
+    task.result={type:'text',text:'Template mode — no AI connected.\n\n'+out.text,format:'text'};
+    task.history.push({t:nowISO(),status:'completed',note:'Template output produced.'});
+  }catch(e){task.status='failed';task.error=String(e&&e.message||e);task.history.push({t:nowISO(),status:'failed',note:task.error});}
+  task.updatedAt=nowISO();lsSet(KEYS.tasks,tasks);return task;
+}
+function dl(filename,text,mime){
+  if(typeof downloadText==='function'){downloadText(filename,text,mime);return;}
+  var blob=new Blob([text],{type:mime||'text/plain;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function exportTask(task,fmt){
+  if(!task)return;var eng=engine();
+  /* The engine's exportTask RETURNS the file text (it does not download),
+   * so download its return value here; the local fallback downloads directly. */
+  if(eng&&typeof eng.exportTask==='function'){try{var out=eng.exportTask(task.id,fmt);if(typeof out==='string'){var slug=(task.title||'task').replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').toLowerCase()||'task';dl(slug+'.'+fmt,out,fmt==='json'?'application/json':'text/plain;charset=utf-8');}return;}catch(e){}}
+  var text=task.result&&task.result.text?task.result.text:'';
+  var slug=(task.title||'task').replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').toLowerCase()||'task';
+  if(fmt==='json')dl(slug+'.json',JSON.stringify(task,null,2),'application/json');
+  else if(fmt==='md')dl(slug+'.md','# '+task.title+'\n\n'+text+'\n');
+  else dl(slug+'.txt',task.title+'\n\n'+text+'\n');
+}
+function createAndRun(command,opts,cb){
+  opts=opts||{};
+  if(opts.project==='inside'){var b=blockedTerm(command);if(b){cb(null,{refused:true,reason:b});return;}}
+  var eng=engine();var task;
+  /* Tasks the engine cannot represent honestly use the local fallback
+   * (same cul_agent_* store, same task shape, so the Command Center
+   * still lists them): upload tasks — the engine has no YouTube upload
+   * intent, so they must end waiting_for_integration — and tasks
+   * carrying user-supplied data the engine never receives (research
+   * reports built from the user's links/notes, dated calendars). */
+  var localOnly=!!(opts.waitingText||opts.localOnly);
+  if(eng&&!localOnly){
+    /* Pass topic/count/startDate at the top level: the engine reads
+     * opts.topic / opts.count / opts.startDate, not opts.meta. */
+    var engOpts={project:opts.project,intent:opts.intent};
+    if(opts.meta){if(opts.meta.topic)engOpts.topic=opts.meta.topic;if(opts.meta.count)engOpts.count=opts.meta.count;if(opts.meta.start)engOpts.startDate=opts.meta.start;}
+    try{task=eng.createTask(command,engOpts);}catch(e){cb(null,{error:String(e&&e.message||e)});return;}
+  }
+  else task=fallbackCreate(command,opts);
+  if(!task){cb(null,{error:'Could not create task.'});return;}
+  var dup=!!task.duplicate;var done=false;
+  function finish(){if(done)return;done=true;cb(getTask(task.id)||task,{duplicate:dup});if(typeof window.renderHistory==='function'){try{window.renderHistory();}catch(e){}}}
+  /* A locally-created task must be run locally too: handing it to the
+   * engine's runTask would re-parse the command and overwrite the
+   * honest waiting/report result with a generic plan. */
+  if(eng&&!localOnly){
+    try{var r=eng.runTask(task.id);if(r&&typeof r.then==='function'){r.then(function(){setTimeout(finish,50);},function(){setTimeout(finish,50);});}else{setTimeout(finish,400);}}catch(e){setTimeout(finish,100);}
+    if(typeof eng.onChange==='function'){try{eng.onChange(function(){var t=getTask(task.id);if(t&&(t.status==='completed'||t.status==='failed'||t.status==='waiting_for_integration'))finish();});}catch(e){}}
+  }else{setTimeout(function(){fallbackRun(task.id);finish();},60);}
+}
+window.CULPage={
+  projects:PROJECTS,
+  projectName:function(p){return PROJECTS[p]?PROJECTS[p].name:p;},
+  projectRules:function(p){return PROJECTS[p]?PROJECTS[p].rules:'';},
+  projectSuffix:projectSuffix,
+  blockedTerm:blockedTerm,
+  getTasks:getTasks,getTask:getTask,exportTask:exportTask,createAndRun:createAndRun,
+  getSettings:function(){return lsGet(KEYS.settings,{});},
+  setSetting:function(k,v){var s=lsGet(KEYS.settings,{});s[k]=v;lsSet(KEYS.settings,s);}
+};
+
+/* ---- Page wiring ---- */
+function statusBadge(st){
+  var map={pending:'Pending',planning:'Planning',running:'Running',waiting_for_integration:'Waiting for integration',completed:'Completed',failed:'Failed',retry_scheduled:'Retry scheduled'};
+  var cls=st==='completed'?'ok':(st==='failed'?'error':(st==='waiting_for_integration'?'warn':''));
+  return '<span class="'+cls+'">'+(map[st]||st)+'</span>';
+}
+function currentProject(){return document.getElementById('researchProject').value;}
+document.getElementById('researchProject').addEventListener('change',function(){
+  document.getElementById('projectRules').textContent=window.CULPage.projectRules(currentProject());
+});
+document.getElementById('projectRules').textContent=window.CULPage.projectRules(currentProject());
+var lastTask=null;
+document.getElementById('researchForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var topic=document.getElementById('researchTopic').value.trim();if(!topic)return;
+  var project=currentProject();
+  var links=document.getElementById('researchLinks').value;
+  var notes=document.getElementById('researchNotes').value;
+  var comps=document.getElementById('researchCompetitors').value;
+  var cmd='Research report: '+topic;
+  var out=document.getElementById('researchOut');
+  window.CULPage.createAndRun(cmd,{project:project,intent:'research_topics',localOnly:true,meta:{topic:topic,links:links,notes:notes,competitors:comps}},function(t,info){
+    lastTask=t;
+    if(info&&info.refused){
+      out.innerHTML='<p class="error">Refused: INSIDE YOU DAILY does not cover sexual-health topics (matched: “'+esc(info.reason)+'”). This is a standing rule for this project — no diagnosis, treatment or sexual-health content. Pick a different human-body topic, or switch project.</p>';
+      return;
+    }
+    if(info&&info.error){out.innerHTML='<p class="error">'+esc(info.error)+'</p>';return;}
+    if(!t){out.innerHTML='<p class="error">Task could not be created.</p>';return;}
+    var txt=t.result&&t.result.text?t.result.text:'';
+    var html='<p>Status: '+statusBadge(t.status);
+    if(info&&info.duplicate)html+=' · <span class="warn">Duplicate — showing the existing task from the last 24 hours, not a new one.</span>';
+    html+='</p><p><span class="tag">Qualitative analysis — no search-volume or competition data</span></p>';
+    if(!txt)html+='<p class="hint">Task is '+esc(t.status)+' — the result will appear here when it finishes.</p>';
+    else{
+      if(txt.indexOf('Template mode')===-1)html+='<p><span class="tag">Template mode — no AI connected</span></p>';
+      html+='<div class="result">'+esc(txt)+'</div>';
+      html+='<p><button class="btn small" type="button" id="copyReportBtn">Copy report</button> '
+        +'<button class="btn small secondary" type="button" data-exp="txt">Export TXT</button> '
+        +'<button class="btn small secondary" type="button" data-exp="md">Export Markdown</button> '
+        +'<button class="btn small secondary" type="button" data-exp="json">Export JSON</button></p>';
+    }
+    out.innerHTML=html;
+    var cb=document.getElementById('copyReportBtn');
+    if(cb)cb.addEventListener('click',function(){copyText(txt);});
+    out.querySelectorAll('[data-exp]').forEach(function(b){b.addEventListener('click',function(){window.CULPage.exportTask(t,b.getAttribute('data-exp'));});});
+    window.renderHistory();
+  });
+});
+window.renderHistory=function(){
+  var tasks=window.CULPage.getTasks().filter(function(t){return t.intent==='research_topics';});
+  var el=document.getElementById('reportList');
+  if(!tasks.length){el.innerHTML='<p class="hint">No research reports yet on this device.</p>';return;}
+  el.innerHTML='<ul>'+tasks.slice().reverse().map(function(t){
+    var txt=t.result&&t.result.text?t.result.text:'';
+    return '<li><strong>'+esc(t.title||t.command)+'</strong> — '+statusBadge(t.status)
+      +' <span class="hint">('+esc(t.project||'')+' · '+esc(new Date(t.createdAt).toLocaleString())+')</span>'
+      +(txt?'<br><button class="btn small secondary" type="button" data-view="'+esc(t.id)+'">View report</button>':'')
+      +'</li>';
+  }).join('')+'</ul><div id="reportView"></div>';
+};
+document.getElementById('reportList').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-view]'):null;if(!b)return;
+  var t=window.CULPage.getTask(b.getAttribute('data-view'));var v=document.getElementById('reportView');if(!v)return;
+  if(t&&t.result){v.innerHTML='<div class="result">'+esc(t.result.text)+'</div><p><button class="btn small" type="button" id="viewCopyBtn">Copy report</button></p>';
+    document.getElementById('viewCopyBtn').addEventListener('click',function(){copyText(t.result.text);});}
+});
+document.getElementById('refreshReportsBtn').addEventListener('click',function(){window.renderHistory();showToast('Reports refreshed.');});
+window.renderHistory();
+})();
+</script>
+</body></html>

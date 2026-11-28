@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity Logs — Creator Utility Lab</title>
+<meta name="description" content="Activity logs and daily reports for the Creator Utility Lab AI agent, built only from recorded tasks, schedules and quota data.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/agent/logs.html">
+<meta property="og:title" content="Activity Logs — Creator Utility Lab">
+<meta property="og:description" content="Activity logs and daily reports for the Creator Utility Lab AI agent, built only from recorded tasks, schedules and quota data.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/agent/logs.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/agent.css">
+<style>
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700}
+.pill.ok{background:#dcfce7;color:#15803d}.pill.warn{background:#fef3c7;color:#b45309}
+.pill.bad{background:#fee2e2;color:#b91c1c}.pill.mut{background:#f1f5f9;color:#475569}
+.notice{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:14px 16px;margin:14px 0}
+.notice strong{color:#92400e}
+.ops-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin:14px 0}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.btnrow .btn,.btnrow button{margin:0}
+.tablewrap{overflow-x:auto}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;white-space:pre-wrap;word-break:break-word}
+.small{font-size:.9rem}
+details.log{border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin:8px 0}
+details.log summary{cursor:pointer;font-weight:600}
+.kv{display:grid;grid-template-columns:180px 1fr;gap:4px 12px;margin:8px 0}
+.kv dt{font-weight:700}.kv dd{margin:0}
+@media(max-width:720px){.kv{grid-template-columns:1fr}}
+input[type=time],input[type=text],input[type=number],input[type=password],select,textarea{min-height:44px}
+button{min-height:44px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a><a href="index.html" aria-current="page">AI Agent</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">AI Agent</a> › Activity Logs</nav>
+<h1>Activity Logs</h1>
+<p>Every task the agent has created or run in this browser, newest first. Nothing here is estimated or invented — if a number is 0, it means no such event has been recorded.</p>
+
+<div class="card">
+<h2>Daily report — today</h2>
+<p class="hint">Generated only from recorded tasks, schedules and quota data. “Today” is the current day in this browser’s local time.</p>
+<div id="dailyReport" aria-live="polite"><p>Loading…</p></div>
+</div>
+
+<div class="card">
+<h2>Task history</h2>
+<div class="two-col">
+<div><label for="fltStatus">Filter by status</label><select id="fltStatus"><option value="">All statuses</option><option value="pending">Pending</option><option value="planning">Planning</option><option value="running">Running</option><option value="waiting_for_integration">Waiting for integration</option><option value="completed">Completed</option><option value="failed">Failed</option><option value="retry_scheduled">Retry scheduled</option></select></div>
+<div><label for="fltProject">Filter by project</label><select id="fltProject"><option value="">All projects</option><option value="health">The Health Files</option><option value="inside">INSIDE YOU DAILY</option><option value="football">Football World</option></select></div>
+</div>
+<p class="btnrow"><button class="btn secondary" type="button" id="clearHistBtn">Clear task history</button></p>
+<div id="taskLog" aria-live="polite"><p>Loading…</p></div>
+</div>
+
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>AI Agent</strong><br><a href="index.html">Command Center</a><br><a href="scheduler.html">Scheduler</a><br><a href="memory.html">Memory</a><br><a href="logs.html">Activity Logs</a><br><a href="limits.html">Usage &amp; Limits</a><br><a href="settings.html">Settings</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-agent.js"></script>
+<script>
+
+var escFn = (typeof esc === 'function') ? esc : function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
+var toastFn = (typeof showToast === 'function') ? showToast : function(m){alert(m);};
+var dlFn = (typeof downloadText === 'function') ? downloadText : function(fn,tx){var b=new Blob([tx],{type:'text/plain;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);};
+var memFallback = {};
+function lsGet(key, fallback){ try{ var v = localStorage.getItem(key); return v==null ? fallback : JSON.parse(v); }catch(e){ return (key in memFallback) ? memFallback[key] : fallback; } }
+function lsSet(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){ memFallback[key]=val; } }
+function lsDel(key){ try{ localStorage.removeItem(key); }catch(e){} delete memFallback[key]; }
+function agent(){ return (typeof window.CULAgent !== 'undefined' && window.CULAgent) ? window.CULAgent : null; }
+var PROJECTS = {
+  health: {name:'The Health Files', desc:'WordPress + Facebook Health Files'},
+  inside: {name:'INSIDE YOU DAILY', desc:'YouTube Shorts, human-body facts'},
+  football: {name:'Football World', desc:'YouTube documentary + Facebook'}
+};
+var DEFAULT_SETTINGS = {theme:'light', timezone:'Asia/Karachi', dailyLimit:50,
+  automation:{health:true, inside:true, football:true},
+  publishing:{health:false, inside:false, football:false},
+  workers:{endpoint:'', model:'', key:''}};
+function getSettings(){ var s = lsGet('cul_agent_settings', null) || {}; var out = {};
+  for (var k in DEFAULT_SETTINGS){ out[k] = (k in s) ? s[k] : DEFAULT_SETTINGS[k]; }
+  out.automation = Object.assign({}, DEFAULT_SETTINGS.automation, s.automation||{});
+  out.publishing = Object.assign({}, DEFAULT_SETTINGS.publishing, s.publishing||{});
+  out.workers = Object.assign({}, DEFAULT_SETTINGS.workers, s.workers||{});
+  return out; }
+function saveSettings(s){ lsSet('cul_agent_settings', s); applyTheme(); }
+function applyTheme(){ var s = getSettings(); document.documentElement.setAttribute('data-theme', s.theme || 'light'); }
+function getTasks(){ var a = agent(); if (a && typeof a.getTasks==='function'){ try{ return a.getTasks()||[]; }catch(e){} } return lsGet('cul_agent_tasks', []) || []; }
+function getSchedules(){ return lsGet('cul_agent_schedules', []) || []; }
+function saveSchedules(list){ lsSet('cul_agent_schedules', list); }
+function getLogs(){ var l = lsGet('cul_agent_logs', []) || []; return l; }
+function addLog(entry){ var l = getLogs(); entry.t = entry.t || Date.now(); entry.id = 'log_' + Date.now() + '_' + Math.floor(Math.random()*1e6); l.push(entry); if (l.length > 500) l = l.slice(-500); lsSet('cul_agent_logs', l); return entry; }
+function getConnections(){ var a = agent(); if (a && a.connections) return a.connections;
+  var c = lsGet('cul_agent_connections', null);
+  if (!c){ c = {youtube:{status:'not_configured',detail:'',updatedAt:null}, facebook:{status:'not_configured',detail:'',updatedAt:null}, wordpress:{status:'not_configured',detail:'',updatedAt:null}, workers_ai:{status:'not_configured',detail:'',updatedAt:null}}; }
+  return c; }
+function saveConnections(c){ lsSet('cul_agent_connections', c); var a = agent(); if (a) a.connections = c; }
+function getUsageToday(){ var a = agent(); if (a && typeof a.getUsage==='function'){ try{ var u = a.getUsage(); if (u && typeof u.usedToday==='number') return u.usedToday; if (u && typeof u.used==='number') return u.used; }catch(e){} }
+  var today = new Date().toDateString(); var n = 0;
+  getTasks().forEach(function(t){ try{ if (t.createdAt && new Date(t.createdAt).toDateString()===today) n++; }catch(e){} });
+  return n; }
+function fmtDT(ts){ if(!ts) return '—'; try{ return new Date(ts).toLocaleString(); }catch(e){ return String(ts); } }
+function fmtDate(ts){ if(!ts) return '—'; try{ return new Date(ts).toLocaleDateString(); }catch(e){ return String(ts); } }
+function uid(p){ return (p||'id') + '_' + Date.now().toString(36) + '_' + Math.floor(Math.random()*1e6).toString(36); }
+function statusPill(s){ var map={completed:'ok',failed:'bad',running:'warn',planning:'warn',pending:'mut',waiting_for_integration:'warn',retry_scheduled:'warn'};
+  var cls = map[s]||'mut'; return '<span class="pill '+cls+'">'+escFn(s||'unknown')+'</span>'; }
+function connPill(st){ var label={not_configured:'Not configured',awaiting_authorization:'Awaiting authorisation',connected:'Connected',permission_denied:'Permission denied',temporarily_unavailable:'Temporarily unavailable',quota_exhausted:'Quota exhausted'}[st]||st;
+  var cls = st==='connected' ? 'ok' : (st==='not_configured' ? 'mut' : 'warn');
+  return '<span class="pill '+cls+'">'+escFn(label)+'</span>'; }
+applyTheme();
+
+
+function isToday(ts){ try{ return ts && new Date(ts).toDateString() === new Date().toDateString(); }catch(e){ return false; } }
+function renderDaily(){
+  var el = document.getElementById('dailyReport'); if(!el) return;
+  var tasks = getTasks();
+  var today = tasks.filter(function(t){ return isToday(t.createdAt) || isToday(t.updatedAt); });
+  var completed = today.filter(function(t){ return t.status==='completed'; });
+  var failed = today.filter(function(t){ return t.status==='failed'; });
+  var pending = today.filter(function(t){ return t.status==='pending'; });
+  var waiting = today.filter(function(t){ return t.status==='waiting_for_integration'; });
+  var generated = completed.filter(function(t){ return t.result && (t.result.text || t.result.type); }).length;
+  var published = tasks.filter(function(t){ return t.result && t.result.published === true; }).length;
+  var settings = getSettings();
+  var limit = settings.dailyLimit || 50;
+  var used = getUsageToday();
+  var remaining = Math.max(0, limit - used);
+  var scheds = getSchedules().filter(function(s){ return s.enabled && s.nextRun; }).sort(function(a,b){ return (a.nextRun||0)-(b.nextRun||0); });
+  var html = '<dl class="kv">'
+    + '<dt>Tasks completed today</dt><dd>' + completed.length + '</dd>'
+    + '<dt>Tasks failed today</dt><dd>' + failed.length + '</dd>'
+    + '<dt>Tasks pending</dt><dd>' + pending.length + '</dd>'
+    + '<dt>Tasks waiting for integration</dt><dd>' + waiting.length + '</dd>'
+    + '<dt>Content generated today</dt><dd>' + generated + ' completed output' + (generated===1?'':'s') + ' recorded</dd>'
+    + '<dt>Content published</dt><dd>' + published + ' — no content has ever been published by the agent. Publishing needs a connected account and a per-project publishing permission; both are absent, so this stays 0 until a real publish happens.</dd>'
+    + '<dt>Daily execution quota</dt><dd>' + used + ' used of ' + limit + ' — ' + remaining + ' remaining today</dd>'
+    + '</dl>';
+  if (failed.length){
+    html += '<h3>Failed tasks today (genuine errors)</h3><ul>';
+    failed.forEach(function(t){ html += '<li><strong>' + escFn(t.title||t.command||t.id) + '</strong> — ' + escFn(t.error || (t.result && t.result.error) || 'No error message recorded.') + '</li>'; });
+    html += '</ul>';
+  } else {
+    html += '<p>No failed tasks today.</p>';
+  }
+  if (scheds.length){
+    html += '<h3>Next scheduled activities</h3><ul>';
+    scheds.slice(0,10).forEach(function(s){ html += '<li>' + escFn(s.name) + ' — ' + escFn(PROJECTS[s.project]?PROJECTS[s.project].name:s.project) + ' — next run ' + fmtDT(s.nextRun) + '</li>'; });
+    html += '</ul>';
+  } else {
+    html += '<p>No schedules are set. Create one on the <a href="scheduler.html">Scheduler</a> page.</p>';
+  }
+  el.innerHTML = html;
+}
+function renderTaskLog(){
+  var el = document.getElementById('taskLog'); if(!el) return;
+  var fs = document.getElementById('fltStatus').value;
+  var fp = document.getElementById('fltProject').value;
+  var tasks = getTasks().slice().sort(function(a,b){ return (b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0); });
+  if (fs) tasks = tasks.filter(function(t){ return t.status===fs; });
+  if (fp) tasks = tasks.filter(function(t){ return t.project===fp; });
+  if (!tasks.length){ el.innerHTML = '<p>No tasks match. ' + (getTasks().length ? 'Try clearing the filters.' : 'No tasks have been created yet in this browser — use the Command Center to create one.') + '</p>'; return; }
+  var html = '';
+  tasks.forEach(function(t){
+    var hist = (t.history||[]).slice().sort(function(a,b){ return (b.t||0)-(a.t||0); });
+    html += '<details class="log"><summary>' + fmtDT(t.updatedAt||t.createdAt) + ' — ' + escFn(t.title||t.command||t.id) + ' ' + statusPill(t.status) + ' <span class="hint">' + escFn(PROJECTS[t.project]?PROJECTS[t.project].name:(t.project||'')) + '</span></summary>'
+      + '<p class="small"><strong>Command:</strong> ' + escFn(t.command||'') + '</p>'
+      + '<p class="small"><strong>Intent:</strong> ' + escFn(t.intent||'general') + ' &nbsp; <strong>Retries:</strong> ' + (t.retries||0) + ' &nbsp; <strong>Runs:</strong> ' + (t.runCount||0) + '</p>'
+      + (t.error ? '<p class="error">Error: ' + escFn(t.error) + '</p>' : '')
+      + (t.result && t.result.text ? '<p class="small"><strong>Result:</strong></p><pre class="mono">' + escFn(String(t.result.text).slice(0,2000)) + '</pre>' : '')
+      + '<h3>History</h3>'
+      + (hist.length ? '<ul>' + hist.map(function(h){ return '<li>' + fmtDT(h.t) + ' — <strong>' + escFn(h.status||'') + '</strong>' + (h.note ? ' — ' + escFn(h.note) : '') + '</li>'; }).join('') + '</ul>' : '<p>No history entries recorded for this task.</p>')
+      + '</details>';
+  });
+  el.innerHTML = html;
+}
+document.getElementById('fltStatus').addEventListener('change', renderTaskLog);
+document.getElementById('fltProject').addEventListener('change', renderTaskLog);
+document.getElementById('clearHistBtn').addEventListener('click', function(){
+  if (!confirm('Clear all task history and logs stored in this browser? This cannot be undone.')) return;
+  var a = agent();
+  if (a && typeof a.clearHistory==='function'){ try{ a.clearHistory(); }catch(e){} }
+  lsSet('cul_agent_tasks', []); lsSet('cul_agent_logs', []); lsSet('cul_agent_outputs', []);
+  renderDaily(); renderTaskLog(); toastFn('Task history cleared.');
+});
+renderDaily(); renderTaskLog();
+
+</script>
+</body></html>

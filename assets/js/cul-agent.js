@@ -1,0 +1,1198 @@
+/* Creator Utility Lab — cul-agent.js: shared task-execution engine for the
+ * AI Command Center (site/agent/). Plain JS, no dependencies, no modules.
+ * 'use strict', ES5-style var/function, matching cul-store.js. Contract:
+ * files/AI_AGENT_PLAN.md §3. Exposes window.CULAgent.
+ * Storage: localStorage keys cul_agent_* (tasks, memory, settings,
+ * schedules, logs, connections, outputs, stopped, usage); in-memory
+ * fallback when localStorage throws. No IndexedDB here (jsdom must run it).
+ * No network call anywhere except a fetch to a user-configured Worker URL
+ * inside ai.call(), only when endpoint + model are set in settings.
+ * Generation is template + rule-based only, always labelled
+ * "Template mode — no AI connected". Nothing is faked as AI output, a live
+ * trend, a published post, or a connected account. */
+(function (global) {
+  'use strict';
+
+  var VERSION = 1;
+
+  /* ---- Storage keys ---------------------------------------------------- */
+  var KEYS = {
+    tasks: 'cul_agent_tasks',
+    memory: 'cul_agent_memory',
+    settings: 'cul_agent_settings',
+    schedules: 'cul_agent_schedules',
+    logs: 'cul_agent_logs',
+    connections: 'cul_agent_connections',
+    outputs: 'cul_agent_outputs',
+    stopped: 'cul_agent_stopped',
+    usage: 'cul_agent_usage'
+  };
+
+  /* ---- Projects (defaults, user-editable in Memory; never hard-code one
+   * project's rules into another) ---------------------------------------- */
+  var PROJECTS = {
+    health: { id: 'health', name: 'The Health Files', site: 'thehealthfilesofficial.wordpress.com', facebookPage: 'Health Files', facebookPageId: '61596165282055', language: 'English', channels: ['WordPress', 'Facebook'],
+      cadence: ['Facebook post', 'WordPress article', 'Facebook post', 'Engage / reply to comments', 'Facebook post', 'WordPress article', 'Weekly review'],
+      rules: ['Reputable sources only.', 'No invented citations or statistics.', 'A medical disclaimer goes on every health output.'] },
+    inside: { id: 'inside', name: 'INSIDE YOU DAILY', site: '', facebookPage: '', facebookPageId: '', language: 'English', channels: ['YouTube Shorts'],
+      cadence: ['Shorts script', 'Shorts script', 'Shorts script', 'Shorts script', 'Shorts script', 'Shorts script', 'Weekly review'],
+      rules: ['Human-body facts, educational Shorts.', 'Blocked topics (sexual health) are refused with an explanation.', 'No diagnosis or treatment claims.'] },
+    football: { id: 'football', name: 'Football World', site: '', facebookPage: 'Football World', facebookPageId: '61579485733080', language: 'English', channels: ['YouTube', 'Facebook'],
+      cadence: ['Documentary outline', 'Facebook post', 'Documentary outline', 'Facebook post', 'Documentary outline', 'Facebook post', 'Weekly review'],
+      rules: ['Verified facts only.', 'No fabricated stats, scores, dates or quotes.', 'Every output carries a "verify before publishing" checklist.'] }
+  };
+  var PROJECT_IDS = ['health', 'inside', 'football'];
+
+  /* INSIDE YOU DAILY blocklist (plan §3). A topic matching any entry is
+   * refused: the task fails with a clear "blocked topic" error, no output. */
+  var INSIDE_BLOCKLIST = ['sex', 'sexual', 'porn', 'erectile', 'libido',
+    'viagra', 'masturbat', 'orgasm', 'penis', 'vagina', 'genitals',
+    'std', 'sti'];
+
+  var STATUSES = ['pending', 'planning', 'running',
+    'waiting_for_integration', 'completed', 'failed', 'retry_scheduled'];
+  var CONNECTION_STATUSES = ['not_configured', 'awaiting_authorization',
+    'connected', 'permission_denied', 'temporarily_unavailable',
+    'quota_exhausted'];
+  var INTENTS = ['research_topics', 'seo_package', 'facebook_posts',
+    'wordpress_article', 'content_calendar', 'check_tasks', 'script',
+    'thumbnail_brief', 'general'];
+
+  var SUBTASK_TIMEOUT_MS = 30000;
+  var MAX_RETRIES = 2;
+  var DEFAULT_DAILY_LIMIT = 50;
+  var TEMPLATE_LABEL = 'Template mode — no AI connected';
+  var HEALTH_DISCLAIMER = 'Medical disclaimer: This content is for general ' +
+    'information only and is not medical advice. It does not replace ' +
+    'professional advice, diagnosis or treatment. Speak to a qualified ' +
+    'health professional about any health question or before changing ' +
+    'any health habit.';
+  var FOOTBALL_CHECKLIST = 'Verify before publishing:\n' +
+    '- [ ] Every date, score and name checked against a reliable source\n' +
+    '- [ ] No quote used unless you have the original source for it\n' +
+    '- [ ] Every fact comes from a source you can name — nothing invented\n' +
+    '- [ ] Footage and images are cleared for use\n' +
+    '- [ ] Thumbnail text matches what the video actually shows';
+
+  var WORD_NUMBERS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6,
+    seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
+  var STOPWORDS = ['the', 'a', 'an', 'and', 'or', 'of', 'to', 'in', 'on',
+    'for', 'with', 'about', 'how', 'why', 'what', 'is', 'are', 'by', 'at'];
+
+  /* ---- In-memory fallback (used when localStorage throws) -------------- */
+  var memoryStore = {};
+  var lsUsable = null;
+
+  function lsAvailable() {
+    if (lsUsable !== null) return lsUsable;
+    try {
+      var k = '__cul_agent_probe__';
+      global.localStorage.setItem(k, '1');
+      global.localStorage.removeItem(k);
+      lsUsable = true;
+    } catch (e) { lsUsable = false; }
+    return lsUsable;
+  }
+  function storeGet(key, fallback) {
+    try {
+      if (lsAvailable()) {
+        var raw = global.localStorage.getItem(key);
+        if (raw === null) return fallback;
+        return JSON.parse(raw);
+      }
+    } catch (e) { /* fall through to memory */ }
+    if (Object.prototype.hasOwnProperty.call(memoryStore, key)) {
+      return memoryStore[key];
+    }
+    return fallback;
+  }
+  function storeSet(key, value) {
+    try {
+      if (lsAvailable()) {
+        global.localStorage.setItem(key, JSON.stringify(value));
+        return;
+      }
+    } catch (e) { /* fall through to memory */ }
+    memoryStore[key] = value;
+  }
+
+  /* ---- Small helpers ---------------------------------------------------- */
+  function newId(prefix) {
+    return (prefix || 'task') + '_' + Date.now().toString(36) +
+      Math.random().toString(36).slice(2, 8);
+  }
+  function nowISO() { return new Date().toISOString(); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function isValidDate(iso) {
+    if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+    var d = new Date(iso + 'T12:00:00');
+    return !isNaN(d) && d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' +
+      pad(d.getDate()) === iso;
+  }
+  function addDays(iso, n) {
+    if (!isValidDate(iso)) return todayISO();
+    var d = new Date(iso + 'T12:00:00');
+    d.setDate(d.getDate() + Number(n));
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug',
+    'Sep', 'Oct', 'Nov', 'Dec'];
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday',
+    'Friday', 'Saturday'];
+  function formatDate(iso) {
+    if (!isValidDate(iso)) return iso || '';
+    var d = new Date(iso + 'T12:00:00');
+    return DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()] +
+      ' ' + d.getFullYear();
+  }
+  function clone(v) {
+    if (v === undefined) return undefined;
+    return JSON.parse(JSON.stringify(v));
+  }
+  function titleCase(s) {
+    return String(s || '').replace(/\w\S*/g, function (w) {
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    });
+  }
+  function cleanSpaces(s) {
+    return String(s || '').replace(/\s+/g, ' ').replace(/^[\s,.;:!?-]+/, '')
+      .replace(/[\s,.;:!?-]+$/, '').trim();
+  }
+  function normaliseCommand(command) {
+    return String(command || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function topicWords(topic) {
+    var words = String(topic || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/);
+    var out = [];
+    words.forEach(function (w) {
+      if (w && STOPWORDS.indexOf(w) === -1 && out.indexOf(w) === -1) out.push(w);
+    });
+    return out;
+  }
+  function truncate100(s) {
+    s = String(s || '');
+    if (s.length <= 100) return s;
+    return s.slice(0, 97).trim() + '...';
+  }
+
+  /* ---- State ------------------------------------------------------------ */
+  var listeners = [];
+  var queueRunning = false;
+  var runningTaskId = null;
+  var initialised = false;
+
+  function notify(task) {
+    var copy = task ? clone(task) : null;
+    listeners.forEach(function (cb) {
+      try { cb(copy); } catch (e) { /* a listener must never break the engine */ }
+    });
+  }
+  function onChange(cb) {
+    if (typeof cb !== 'function') throw new Error('onChange needs a function');
+    listeners.push(cb);
+    return function () {
+      var i = listeners.indexOf(cb);
+      if (i !== -1) listeners.splice(i, 1);
+    };
+  }
+
+  /* ---- Logs ------------------------------------------------------------- */
+  function getLogs() { return storeGet(KEYS.logs, []); }
+  function addLog(action, detail) {
+    var logs = getLogs();
+    logs.push({ t: nowISO(), action: action, detail: String(detail || '') });
+    if (logs.length > 200) logs = logs.slice(logs.length - 200);
+    storeSet(KEYS.logs, logs);
+  }
+
+  /* ---- Settings ---------------------------------------------------------- */
+  function defaultSettings() {
+    return {
+      dailyLimit: DEFAULT_DAILY_LIMIT,
+      theme: 'light',
+      timezone: 'Asia/Karachi',
+      aiEndpoint: '',
+      aiModel: '',
+      publishing: { health: false, inside: false, football: false },
+      automation: { health: true, inside: true, football: true }
+    };
+  }
+  function getSettings() {
+    var saved = storeGet(KEYS.settings, null);
+    var base = defaultSettings();
+    if (!saved || typeof saved !== 'object') return base;
+    Object.keys(base).forEach(function (k) {
+      if (saved[k] !== undefined) base[k] = saved[k];
+    });
+    if (typeof base.dailyLimit !== 'number' || isNaN(base.dailyLimit)) {
+      base.dailyLimit = DEFAULT_DAILY_LIMIT;
+    }
+    base.dailyLimit = Math.max(10, Math.min(200, Math.round(base.dailyLimit)));
+    return base;
+  }
+  function saveSettings(patch) {
+    var next = getSettings();
+    Object.keys(patch || {}).forEach(function (k) { next[k] = patch[k]; });
+    if (typeof next.dailyLimit === 'number') {
+      next.dailyLimit = Math.max(10, Math.min(200, Math.round(next.dailyLimit)));
+    }
+    storeSet(KEYS.settings, next);
+    syncAiStatus();
+    return clone(next);
+  }
+
+  /* ---- Usage / daily limit ---------------------------------------------- */
+  function getUsageRaw() {
+    return storeGet(KEYS.usage, { date: todayISO(), count: 0 });
+  }
+  function resetDailyUsageIfNeeded() {
+    var usage = getUsageRaw();
+    if (!usage || usage.date !== todayISO()) {
+      usage = { date: todayISO(), count: 0 };
+      storeSet(KEYS.usage, usage);
+    }
+    return usage;
+  }
+  function getUsage() {
+    var usage = resetDailyUsageIfNeeded();
+    var settings = getSettings();
+    return {
+      date: usage.date,
+      count: usage.count,
+      limit: settings.dailyLimit,
+      remaining: Math.max(0, settings.dailyLimit - usage.count)
+    };
+  }
+  function incrementUsage() {
+    var usage = resetDailyUsageIfNeeded();
+    usage.count = (usage.count || 0) + 1;
+    storeSet(KEYS.usage, usage);
+    return usage;
+  }
+
+  /* ---- Connections ------------------------------------------------------- */
+  function defaultConnections() {
+    var now = nowISO();
+    var D = function (status, detail) { return { status: status, detail: detail, updatedAt: now }; };
+    return {
+      youtube: D('not_configured', 'Not configured. Owner setup: create a Google Cloud project, enable the YouTube Data API v3, create OAuth 2.0 credentials, authorise the channel, then connect it here. Upload and scheduling are not possible until then.'),
+      facebook: D('not_configured', 'Not configured. Owner setup: create a Meta developer app, add Facebook Login and the Graph API, request the pages_manage_posts permission (App Review if required), connect the Page, then connect it here. Publishing is not possible until then.'),
+      wordpress: D('not_configured', 'Not configured. Owner setup: on thehealthfilesofficial.wordpress.com create an Application Password (or set up OAuth), then enter it in Settings. Publishing is not possible until then.'),
+      workers_ai: D('not_configured', 'Not configured. Owner setup: create a Cloudflare Worker that proxies Workers AI, then set its URL and a verified model in Settings. No AI generation happens until then.')
+    };
+  }
+  function getConnections() {
+    var saved = storeGet(KEYS.connections, null);
+    var base = defaultConnections();
+    if (!saved || typeof saved !== 'object') return base;
+    Object.keys(base).forEach(function (k) {
+      if (saved[k] && typeof saved[k] === 'object') {
+        if (CONNECTION_STATUSES.indexOf(saved[k].status) !== -1) {
+          base[k].status = saved[k].status;
+        }
+        if (saved[k].detail) base[k].detail = saved[k].detail;
+        if (saved[k].updatedAt) base[k].updatedAt = saved[k].updatedAt;
+      }
+    });
+    return base;
+  }
+  function saveConnections(connections) {
+    storeSet(KEYS.connections, connections);
+  }
+  function setConnection(name, status, detail) {
+    if (!defaultConnections()[name]) throw new Error('Unknown connection: ' + name);
+    if (CONNECTION_STATUSES.indexOf(status) === -1) {
+      throw new Error('Unknown connection status: ' + status);
+    }
+    var connections = getConnections();
+    connections[name] = {
+      status: status,
+      detail: detail || connections[name].detail,
+      updatedAt: nowISO()
+    };
+    saveConnections(connections);
+    return clone(connections[name]);
+  }
+
+  /* ---- AI engine ----------------------------------------------------------
+   * status is 'not_configured' until the owner sets BOTH an endpoint and a
+   * model in settings; then 'awaiting_authorization' (no test has ever
+   * succeeded). A successful call() moves it to 'connected'; a failed
+   * request moves it to 'temporarily_unavailable'. call() throws a plain
+   * Error 'AI engine not configured' unless endpoint + model are set, and
+   * NEVER falls back silently to fake generation. */
+  function syncAiStatus() {
+    var settings = getSettings();
+    if (settings.aiEndpoint && settings.aiModel) {
+      if (ai.status === 'not_configured') ai.status = 'awaiting_authorization';
+    } else {
+      ai.status = 'not_configured';
+    }
+    ai.endpoint = settings.aiEndpoint || '';
+    ai.model = settings.aiModel || '';
+  }
+  function aiCall(prompt) {
+    var settings = getSettings();
+    var endpoint = settings.aiEndpoint || '';
+    var model = settings.aiModel || '';
+    if (!endpoint || !model) {
+      return Promise.reject(new Error('AI engine not configured'));
+    }
+    if (typeof global.fetch !== 'function') {
+      return Promise.reject(new Error('AI engine not configured'));
+    }
+    return global.fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: model, prompt: String(prompt || '') })
+    }).then(function (res) {
+      if (!res.ok) {
+        ai.status = 'temporarily_unavailable';
+        throw new Error('AI engine request failed: HTTP ' + res.status);
+      }
+      return res.json().catch(function () { return {}; });
+    }).then(function (data) {
+      ai.status = 'connected';
+      if (data && typeof data === 'object') {
+        if (typeof data.response === 'string') return data.response;
+        if (typeof data.result === 'string') return data.result;
+        if (typeof data.text === 'string') return data.text;
+        if (data.choices && data.choices[0] &&
+          data.choices[0].message &&
+          typeof data.choices[0].message.content === 'string') {
+          return data.choices[0].message.content;
+        }
+        if (typeof data.output === 'string') return data.output;
+      }
+      return JSON.stringify(data);
+    }).catch(function (err) {
+      if (ai.status === 'connected') ai.status = 'temporarily_unavailable';
+      throw err;
+    });
+  }
+  var ai = {
+    status: 'not_configured',
+    endpoint: '',
+    model: '',
+    call: aiCall
+  };
+
+  /* ---- Memory (per-project; never cross-apply rules) --------------------- */
+  function getMemory() {
+    var saved = storeGet(KEYS.memory, null);
+    if (saved && typeof saved === 'object') return saved;
+    var mem = {};
+    PROJECT_IDS.forEach(function (id) {
+      mem[id] = { notes: [], facts: [], rules: PROJECTS[id].rules.slice() };
+    });
+    storeSet(KEYS.memory, mem);
+    return mem;
+  }
+  function getSchedules() { return storeGet(KEYS.schedules, []); }
+  function getOutputs() { return storeGet(KEYS.outputs, []); }
+  function isStopped() { return storeGet(KEYS.stopped, false) === true; }
+
+  /* ---- parseCommand ------------------------------------------------------
+   * Returns {intent, project, topic, count, raw}. project is null when no
+   * project keyword is present — the task then notes that the user must
+   * pick a project; the engine never silently assumes one. */
+  function detectProject(lower) {
+    /* Multi-word project names win over bare keywords: "sexual health
+     * for INSIDE YOU DAILY" must detect inside, not health. */
+    if (lower.indexOf('the health files') !== -1 ||
+      lower.indexOf('health files') !== -1) return 'health';
+    if (lower.indexOf('inside you daily') !== -1 ||
+      lower.indexOf('inside you') !== -1) return 'inside';
+    if (lower.indexOf('football world') !== -1) return 'football';
+    if (/\bhealth\b/.test(lower)) return 'health';
+    if (/\binside\b/.test(lower)) return 'inside';
+    if (/\bfootball\b/.test(lower)) return 'football';
+    return null;
+  }
+  function detectIntent(lower) {
+    if (/\b(check|show|list|review)\b[^.]*\btasks?\b/.test(lower) || lower.indexOf('task status') !== -1 || lower.indexOf('my tasks') !== -1 || lower.indexOf('what tasks') !== -1 || lower.indexOf('check tasks') !== -1) return 'check_tasks';
+    if (lower.indexOf('calendar') !== -1 || lower.indexOf('7-day') !== -1 || lower.indexOf('7 day') !== -1 || (/\bplan\b/.test(lower) && (/\bweek\b/.test(lower) || /\bmonth\b/.test(lower))) || lower.indexOf('content plan') !== -1) return 'content_calendar';
+    if (lower.indexOf('wordpress') !== -1 || (/\barticle\b/.test(lower) && (/\bwrite\b/.test(lower) || /\bdraft\b/.test(lower) || /\bcreate\b/.test(lower))) || lower.indexOf('blog post') !== -1 || lower.indexOf('blog article') !== -1) return 'wordpress_article';
+    if (/\bscript\b/.test(lower)) return 'script';
+    if (lower.indexOf('thumbnail') !== -1) return 'thumbnail_brief';
+    if (lower.indexOf('seo') !== -1 || lower.indexOf('title and description') !== -1 || lower.indexOf('titles and description') !== -1 || ((lower.indexOf('optimise') !== -1 || lower.indexOf('optimize') !== -1) && lower.indexOf('title') !== -1)) return 'seo_package';
+    if (lower.indexOf('facebook') !== -1 || lower.indexOf('caption') !== -1 || (/\bposts?\b/.test(lower) && (/\bwrite\b/.test(lower) || /\bdraft\b/.test(lower) || /\bcreate\b/.test(lower) || /\bmake\b/.test(lower)))) return 'facebook_posts';
+    if (lower.indexOf('research') !== -1 || /\btopics?\b/.test(lower) || /\bideas?\b/.test(lower) || lower.indexOf('find me') !== -1) return 'research_topics';
+    return 'general';
+  }
+  function extractCount(lower, intent) {
+    var m = lower.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+)\b\s*(topics?|ideas?|posts?|articles?|scripts?|concepts?|days?|videos?|captions?)\b/);
+    var n = null;
+    if (m) {
+      n = WORD_NUMBERS[m[1]] || parseInt(m[1], 10);
+    } else {
+      var d = lower.match(/\b(\d+)\s*-\s*day\b/);
+      if (d) n = parseInt(d[1], 10);
+    }
+    if (n === null || isNaN(n) || n < 1) {
+      if (intent === 'research_topics') return 5;
+      if (intent === 'facebook_posts') return 2;
+      if (intent === 'thumbnail_brief') return 3;
+      if (intent === 'content_calendar') return 7;
+      return 1;
+    }
+    if (intent === 'research_topics') return Math.max(1, Math.min(10, n));
+    if (intent === 'facebook_posts') return Math.max(1, Math.min(5, n));
+    if (intent === 'thumbnail_brief') return Math.max(1, Math.min(5, n));
+    if (intent === 'content_calendar') return Math.max(1, Math.min(14, n));
+    return Math.max(1, Math.min(10, n));
+  }
+  function extractTopic(raw, intent) {
+    var quoted = raw.match(/"([^"]+)"/) || raw.match(/'([^']+)'/);
+    if (quoted) return cleanSpaces(quoted[1]);
+    var s = ' ' + String(raw || '') + ' ';
+    /* Word-numbers ("two", "five") in a command almost always state a
+     * count ("two facebook posts"), not part of the topic; strip them
+     * before topic extraction. Digits are kept ("1995 Ajax team"). */
+    s = s.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/gi, ' ');
+    var stripPhrases = ['the health files', 'health files', 'inside you daily', 'inside you', 'football world', 'content calendar', '7-day', '7 day', 'seo package', 'seo', 'wordpress article', 'wordpress', 'facebook posts', 'facebook post', 'facebook', 'thumbnail brief', 'thumbnail', 'blog post', 'blog article', 'check tasks', 'task status', 'my tasks', 'research topics', 'topic ideas', 'research', 'topics', 'topic', 'ideas', 'idea', 'posts', 'post', 'article', 'script', 'captions', 'caption', 'calendar'];
+    stripPhrases.forEach(function (p) {
+      s = s.replace(new RegExp('\\b' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi'), ' ');
+    });
+    s = s.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+)\b\s*(topics?|ideas?|posts?|articles?|scripts?|concepts?|days?|videos?|captions?)\b/gi, ' ');
+    s = s.replace(/\b(please|give me|show me|create|make|write|draft|generate|plan|find|find me|build|prepare|come up with|help me with|i want|i need|can you|could you|do a|do an|a|an)\b/gi, ' ');
+    s = s.replace(/\b(about|on|for|of|to|in|into|with)\b/gi, ' ');
+    s = cleanSpaces(s);
+    if (!s) return intent === 'check_tasks' ? '' : 'General topic';
+    return s;
+  }
+  function parseCommand(text) {
+    var raw = String(text || '');
+    var lower = raw.toLowerCase();
+    var intent = detectIntent(lower);
+    var project = detectProject(lower);
+    var topic = extractTopic(raw, intent);
+    var count = extractCount(lower, intent);
+    return { intent: intent, project: project, topic: topic, count: count, raw: raw };
+  }
+
+  /* ---- Safety ------------------------------------------------------------ */
+  function isBlockedTopic(project, topic) {
+    if (project !== 'inside') return false;
+    var lower = String(topic || '').toLowerCase();
+    for (var i = 0; i < INSIDE_BLOCKLIST.length; i++) {
+      if (lower.indexOf(INSIDE_BLOCKLIST[i]) !== -1) return INSIDE_BLOCKLIST[i];
+    }
+    return false;
+  }
+  function projectLabel(project) {
+    return project && PROJECTS[project] ? PROJECTS[project].name : 'No project selected';
+  }
+  function applyProjectSuffix(text, project) {
+    if (project === 'health' || project === 'inside') {
+      return text + '\n\n---\n' + HEALTH_DISCLAIMER;
+    }
+    if (project === 'football') {
+      return text + '\n\n---\n' + FOOTBALL_CHECKLIST;
+    }
+    return text;
+  }
+  function templateHeader(parsed) {
+    var header = TEMPLATE_LABEL + '\n' +
+      'This output was generated from templates and rules only. ' +
+      'No AI engine is connected yet. Review and edit before publishing.';
+    if (!parsed.project) {
+      header += '\nNote: no project was detected from your command. ' +
+        'Please pick a project (The Health Files / INSIDE YOU DAILY / ' +
+        'Football World) before using this output.';
+    }
+    return header;
+  }
+
+  /* ---- Generators (template + rule-based; qualitative only, no invented
+   * volumes, scores, statistics, citations, dates or quotes) ------------- */
+  var HEALTH_ANGLES = [
+    { angle: 'The basics, explained simply', why: 'it answers a question people already ask, in plain language.' },
+    { angle: 'Common questions people ask', why: 'it starts from what readers are already wondering about.' },
+    { angle: 'Everyday habits that support it', why: 'it gives the reader something practical to take away.' },
+    { angle: 'Myths and misunderstandings', why: 'clearing up a common misunderstanding is easy to share.' },
+    { angle: 'When to speak to a professional', why: 'it is honest about limits, which builds trust.' },
+    { angle: 'A simple routine to try this week', why: 'a small, doable next step keeps readers coming back.' },
+  ];
+  var INSIDE_ANGLES = [
+    { angle: 'How it works inside the body', why: 'a clear "how it works" hook fits a short video well.' },
+    { angle: 'A surprising fact, explained simply', why: 'surprise in the first seconds keeps viewers watching.' },
+    { angle: 'An everyday example you can picture', why: 'a familiar example makes an unfamiliar fact stick.' },
+    { angle: 'What most people get wrong', why: 'correcting a common mistake invites comments and shares.' },
+    { angle: 'A quick fact to remember', why: 'one memorable takeaway suits the Shorts format.' },
+    { angle: 'Your body doing its job, step by step', why: 'a step-by-step walkthrough is easy to follow on screen.' },
+  ];
+  var FOOTBALL_ANGLES = [
+    { angle: 'The story behind it', why: 'fans come for the story, not just the result.' },
+    { angle: 'Why fans still talk about it', why: 'a lasting talking point is a proven hook.' },
+    { angle: 'The key moments, in order', why: 'a clear timeline is easy to follow in a documentary.' },
+    { angle: 'What made it different', why: 'a clear "what was special here" angle gives the video a spine.' },
+    { angle: 'What to check in the footage', why: 'it turns the video into something viewers watch closely.' },
+    { angle: 'The people at the centre of it', why: 'a human focus carries a football story further than tactics alone.' },
+  ];
+  var GENERAL_ANGLES = [
+    { angle: 'The basics, explained simply', why: 'it answers a question people already ask, in plain language.' },
+    { angle: 'What most people get wrong', why: 'correcting a common mistake invites comments and shares.' },
+    { angle: 'A practical next step', why: 'a small, doable next step keeps readers coming back.' },
+    { angle: 'The story behind it', why: 'a story hook is easier to remember than a list of facts.' },
+    { angle: 'Questions worth asking next', why: 'it leaves the audience with something to think about.' },
+    { angle: 'A quick summary to remember', why: 'one memorable takeaway suits a short format.' },
+  ];
+  function anglesFor(project) {
+    if (project === 'health') return HEALTH_ANGLES;
+    if (project === 'inside') return INSIDE_ANGLES;
+    if (project === 'football') return FOOTBALL_ANGLES;
+    return GENERAL_ANGLES;
+  }
+  function genResearchTopics(parsed) {
+    var angles = anglesFor(parsed.project);
+    var lines = ['Topic ideas for "' + parsed.topic + '" (' + projectLabel(parsed.project) + ')', ''];
+    for (var i = 0; i < parsed.count; i++) {
+      var a = angles[i % angles.length];
+      lines.push((i + 1) + '. ' + titleCase(parsed.topic) + ' — ' + a.angle, '   Why it may work: ' + a.why, '');
+    }
+    lines.push('Note: these are qualitative suggestions only. No view counts, search volumes or scores are shown, because none were measured — do not treat this list as performance data.');
+    return lines.join('\n');
+  }
+  function tagsFromTopic(parsed) {
+    var words = topicWords(parsed.topic);
+    var fallbacks = {
+      health: ['health', 'wellness', 'health-tips'],
+      inside: ['human-body', 'body-facts', 'learn'],
+      football: ['football', 'football-history', 'soccer']
+    };
+    var pool = words.concat(fallbacks[parsed.project] || ['creator', 'video']);
+    var tags = [];
+    pool.forEach(function (w) {
+      var tag = String(w).toLowerCase().replace(/[^a-z0-9-]/g, '');
+      if (tag && tags.indexOf(tag) === -1) tags.push(tag);
+    });
+    while (tags.length < 5) tags.push('creator-utility-lab');
+    return tags.slice(0, 5);
+  }
+  function genSeoTitles(parsed) {
+    var t = titleCase(parsed.topic);
+    var variants = [t + ': A Simple Guide', 'What to Know About ' + t, t + ' Explained in Plain Words', 'The Story of ' + t + ' — And Why It Matters', t + ': Questions, Answers and What Comes Next'];
+    var lines = ['Title variants (each kept within the 100-character YouTube limit):', ''];
+    variants.forEach(function (v, i) { var fixed = truncate100(v); lines.push((i + 1) + '. ' + fixed + ' (' + fixed.length + ' characters)'); });
+    return lines.join('\n');
+  }
+  function genSeoDescription(parsed) {
+    var tags = tagsFromTopic(parsed);
+    return ['Description outline:',
+      '1. Opening line: a one-sentence hook naming "' + parsed.topic + '".',
+      '2. What this video covers: the main points, in the order they appear.',
+      '3. Who it is for: who will find this useful, in plain words.',
+      '4. Call to action: subscribe, and tell us in the comments what to cover next.', '',
+      'Tags (5, derived from the topic words you gave): ' + tags.join(', '), '',
+      'Note: write the description from the finished video, not from this outline — do not add facts, figures or claims that are not in the video.'].join('\n');
+  }
+  function genSeoChapters(parsed) {
+    return ['Chapters outline (adjust the times to the finished edit):',
+      '00:00 Introduction — what this video is about', '00:45 The main idea, in plain words', '02:00 The detail that matters most',
+      '03:15 What to take away', '03:45 Closing and next video', '',
+      'Thumbnail brief: one clear subject, large readable text of no more than five words, and a colour contrast that stays readable on a small phone screen. Thumbnail artwork itself is made only in the existing ChatGPT "Thumbnail Design" chat — never in a new chat.'].join('\n');
+  }
+  function genFacebookCaptions(parsed) {
+    var tone = parsed.project === 'football' ? 'Storytelling tone: set the scene, then invite fans to remember it with you.'
+      : parsed.project === 'inside' ? 'Curious, short-form tone: one surprising line, then the payoff.'
+      : 'Warm, plain-language tone: useful first, friendly throughout.';
+    var lines = ['Facebook captions for "' + parsed.topic + '" (' + projectLabel(parsed.project) + ')', 'Tone: ' + tone, ''];
+    for (var i = 0; i < parsed.count; i++) {
+      if (i % 2 === 0) {
+        lines.push('Caption ' + (i + 1) + ' (question hook):', 'Have you ever wondered about ' + parsed.topic + '?',
+          'Here is a simple look at it — what it is, why it matters, and what to take from it. Tell us in the comments: what would you like us to cover next?', '');
+      } else {
+        lines.push('Caption ' + (i + 1) + ' (straightforward):', 'Today we are looking at ' + parsed.topic + '.',
+          'A clear, plain-language look at the subject — no jargon, no hype. Save this post for later, and share it with someone who would find it useful.', '');
+      }
+    }
+    return lines.join('\n');
+  }
+  function genFacebookHashtags(parsed) {
+    var words = topicWords(parsed.topic);
+    var pageTag = parsed.project === 'health' ? 'TheHealthFiles' : parsed.project === 'inside' ? 'InsideYouDaily' : parsed.project === 'football' ? 'FootballWorld' : 'CreatorUtilityLab';
+    var tags = words.slice(0, 4).map(function (w) { return '#' + w; });
+    tags.push('#' + pageTag);
+    return 'Hashtags: ' + tags.join(' ') + '\nTip: keep hashtags to a handful, and put them at the end of the caption.';
+  }
+  function genWpHeadings(parsed) {
+    return ['Article headings outline for "' + parsed.topic + '":', '', 'H1: ' + titleCase(parsed.topic),
+      'H2: What it is', 'H2: Why it matters', 'H2: What to know, in plain words', 'H2: Common questions', 'H2: What to do next', 'H2: Key takeaways'].join('\n');
+  }
+  function genWpBody(parsed) {
+    return ['DRAFT ONLY — NOT PUBLISHED. This is a draft outline, not a published article.', '',
+      'Introduction:', 'A short introduction to ' + parsed.topic + ', written for a general reader: what the subject is, and why it is worth a few minutes of their time. Keep it to two or three sentences.', '',
+      'Sections (write each from a source you trust — do not invent citations or statistics):',
+      '- What it is: the subject, explained simply.', '- Why it matters: the practical reason a reader should care.',
+      '- What to know, in plain words: the main points, one at a time.', '- Common questions: the questions readers actually ask, answered briefly.',
+      '- What to do next: one clear, doable next step for the reader.', '',
+      'Key takeaways:', '- A one-line summary of the subject.', '- A one-line summary of why it matters.', '- The single next step for the reader.'].join('\n');
+  }
+  function genWpMeta(parsed) {
+    var meta = truncate100('A plain-language look at ' + parsed.topic + ' — what it is, why it matters, and what to take from it.');
+    if (meta.length > 160) meta = meta.slice(0, 157) + '...';
+    return 'Meta description (' + meta.length + ' characters):\n' + meta + '\n\nCategories: use only categories from your existing WordPress list — none are invented here.';
+  }
+  function genCalendarPlan(parsed) {
+    return 'Calendar plan: ' + parsed.count + ' days for "' + parsed.topic + '" (' + projectLabel(parsed.project) + '), starting ' + formatDate(parsed.startDate || todayISO()) + '.\nCadence follows the project\'s usual rhythm; each day pairs a format with one angle from the topic list.';
+  }
+  function genCalendarTable(parsed) {
+    var project = PROJECTS[parsed.project] || PROJECTS.health;
+    var angles = anglesFor(parsed.project);
+    var start = parsed.startDate || todayISO();
+    var lines = ['7-day content calendar — ' + projectLabel(parsed.project), '', 'Date | Day | Format | Focus'];
+    for (var i = 0; i < parsed.count; i++) {
+      var date = addDays(start, i);
+      var d = new Date(date + 'T12:00:00');
+      lines.push(date + ' | ' + DAYS[d.getDay()] + ' | ' + project.cadence[i % project.cadence.length] + ' | ' + titleCase(parsed.topic) + ' — ' + angles[i % angles.length].angle);
+    }
+    return lines.join('\n');
+  }
+  function genScriptHook(parsed) {
+    return ['Script plan for "' + parsed.topic + '" (' + projectLabel(parsed.project) + ')', '',
+      'Format: short-form video, about 60 seconds.',
+      'Hook (first 3 seconds): say the most interesting thing about ' + parsed.topic + ' first — a question the viewer already has.',
+      'Beats: 1) Hook, 2) The simple explanation, 3) The detail that surprises, 4) What it means in everyday terms, 5) Closing line.',
+      'CTA: ask viewers to follow for the next one, and to comment with what they want explained next.'].join('\n');
+  }
+  function genScriptBody(parsed) {
+    var angles = anglesFor(parsed.project);
+    return ['Script outline:', '',
+      '[0:00–0:03] HOOK: "' + titleCase(parsed.topic) + '" — open with the question your viewer is already asking.',
+      '[0:03–0:20] BEAT 1 — The simple explanation: what it is, in plain words.',
+      '[0:20–0:40] BEAT 2 — The interesting part: ' + angles[0].angle.toLowerCase() + '.',
+      '[0:40–0:52] BEAT 3 — What it means: one everyday takeaway.',
+      '[0:52–1:00] CTA: follow for the next one; comment with the next topic you want explained.', '',
+      'Notes: keep sentences short, one idea per shot, and write the final wording from sources you trust. Nothing in this outline is a verified fact — it is a structure for your own script.'].join('\n');
+  }
+  function genThumbnailConcepts(parsed) {
+    var t = titleCase(parsed.topic);
+    var concepts = [
+      { text: t, layout: 'One large subject on the right, short text on the left.', colour: 'Bold contrasting background, dark text band behind the words.' },
+      { text: 'What Is ' + t + '?', layout: 'Centred subject, text across the top.', colour: 'Bright background with one strong accent colour.' },
+      { text: t + ' Explained', layout: 'Subject left, two-line text right, face or object in focus.', colour: 'High-contrast colours that stay readable at phone size.' }];
+    var lines = ['Thumbnail concepts for "' + parsed.topic + '" (' + projectLabel(parsed.project) + '):', ''];
+    for (var i = 0; i < parsed.count; i++) {
+      var c = concepts[i % concepts.length];
+      lines.push('Concept ' + (i + 1) + ':', '  Text (keep to 2–5 words): ' + c.text, '  Layout: ' + c.layout, '  Colour: ' + c.colour, '');
+    }
+    lines.push('Artwork is made only in the existing ChatGPT "Thumbnail Design" chat — never in a new chat. If that limit is reached, publish with the platform\'s automatic thumbnail and add the custom one later.');
+    return lines.join('\n');
+  }
+  function genCheckReport() {
+    var tasks = getTasks();
+    var byStatus = {};
+    STATUSES.forEach(function (s) { byStatus[s] = 0; });
+    tasks.forEach(function (t) { byStatus[t.status] = (byStatus[t.status] || 0) + 1; });
+    var lines = ['Task status report (built from your recorded tasks only — no invented metrics):', '', 'Total tasks: ' + tasks.length];
+    STATUSES.forEach(function (s) { lines.push('- ' + s + ': ' + byStatus[s]); });
+    lines.push('');
+    var failed = tasks.filter(function (t) { return t.status === 'failed'; });
+    lines.push('Failed tasks (' + failed.length + '):');
+    if (!failed.length) lines.push('- None.');
+    failed.forEach(function (t) { lines.push('- "' + t.title + '" — ' + (t.error || 'no error recorded')); });
+    lines.push('');
+    var waiting = tasks.filter(function (t) { return t.status === 'waiting_for_integration'; });
+    lines.push('Waiting for integration (' + waiting.length + '):');
+    if (!waiting.length) lines.push('- None.');
+    waiting.forEach(function (t) {
+      var reasons = [];
+      (t.subtasks || []).forEach(function (st) { if (st.status === 'waiting_for_integration' && st.result) reasons.push(st.result); });
+      lines.push('- "' + t.title + '" — ' + (reasons.join(' ') || 'integration needed'));
+    });
+    lines.push('');
+    var usage = getUsage();
+    lines.push('Daily usage: ' + usage.count + ' of ' + usage.limit + ' executions used (' + usage.date + ').');
+    return lines.join('\n');
+  }
+  function genGeneralPlan(parsed) {
+    var lines = ['Plan for your command:', '', 'Command: "' + parsed.raw + '"', 'Detected intent: ' + parsed.intent,
+      'Detected project: ' + projectLabel(parsed.project), 'Topic: ' + (parsed.topic || '(none given)')];
+    if (!parsed.project) lines.push('', 'Next step: pick a project first (The Health Files / INSIDE YOU DAILY / Football World), then re-run the command — each project has its own rules, and the engine does not guess.');
+    lines.push('', 'Suggested next step: run one of the specific commands — for example "research 5 topics about ' + (parsed.topic || 'your subject') + '", "write an SEO package for ' + (parsed.topic || 'your subject') + '", or "write 2 Facebook posts about ' + (parsed.topic || 'your subject') + '".');
+    return lines.join('\n');
+  }
+  function genSafetyCheck(parsed) {
+    if (parsed.project === 'health' || parsed.project === 'inside') {
+      return 'Safety check: no citations or statistics were added to this output. Nothing here claims a study, a percentage or a medical fact — write the final wording from a source you trust.' + (parsed.project === 'inside' ? ' No diagnosis or treatment claim is made.' : '');
+    }
+    if (parsed.project === 'football') return 'Accuracy check: no scores, dates or quotes were invented. Only the topic text you gave was used — check every fact against a reliable source before publishing.';
+    return 'Safety check: no project was selected, so no project-specific rules were applied. Pick a project before using this output.';
+  }
+  /* ---- Tasks ------------------------------------------------------------- */
+  function getTasks() {
+    var tasks = storeGet(KEYS.tasks, []);
+    return Array.isArray(tasks) ? clone(tasks) : [];
+  }
+  function saveTasks(tasks) { storeSet(KEYS.tasks, tasks); }
+  function getTask(id) {
+    var found = null;
+    getTasks().forEach(function (t) { if (t.id === id) found = t; });
+    return found ? clone(found) : null;
+  }
+  function updateTask(task) {
+    var tasks = getTasks();
+    var done = false;
+    for (var i = 0; i < tasks.length; i++) {
+      if (tasks[i].id === task.id) { tasks[i] = clone(task); done = true; break; }
+    }
+    if (!done) tasks.push(clone(task));
+    saveTasks(tasks);
+    notify(task);
+    return clone(task);
+  }
+  function setTaskStatus(task, status, note) {
+    task.status = status;
+    task.updatedAt = nowISO();
+    task.history.push({ t: nowISO(), status: status, note: note || '' });
+  }
+  function intentLabel(intent) {
+    var labels = {
+      research_topics: 'Research topics', seo_package: 'SEO package',
+      facebook_posts: 'Facebook posts', wordpress_article: 'WordPress article',
+      content_calendar: 'Content calendar', check_tasks: 'Check tasks',
+      script: 'Script', thumbnail_brief: 'Thumbnail brief', general: 'General task'
+    };
+    return labels[intent] || 'Task';
+  }
+  function createTask(command, opts) {
+    var options = opts || {};
+    var parsed = parseCommand(command);
+    if (options.project && PROJECTS[options.project]) parsed.project = options.project;
+    if (options.intent && INTENTS.indexOf(options.intent) !== -1) parsed.intent = options.intent;
+    if (options.topic) parsed.topic = String(options.topic);
+    if (options.count) parsed.count = Number(options.count) || parsed.count;
+    if (options.startDate && isValidDate(options.startDate)) parsed.startDate = options.startDate;
+    /* Duplicate prevention: same normalised command + project within 24h
+     * returns the existing task flagged duplicate:true and does not re-run. */
+    var normalised = normaliseCommand(command);
+    var now = Date.now();
+    var existing = null;
+    getTasks().forEach(function (t) {
+      if (existing) return;
+      if (normaliseCommand(t.command) !== normalised) return;
+      if ((t.project || null) !== (parsed.project || null)) return;
+      var created = new Date(t.createdAt).getTime();
+      if (!isNaN(created) && now - created < 24 * 60 * 60 * 1000) existing = t;
+    });
+    if (existing) {
+      var dup = clone(existing);
+      dup.duplicate = true;
+      return dup;
+    }
+    var title = intentLabel(parsed.intent) + ': ' +
+      (parsed.topic ? titleCase(parsed.topic) : cleanSpaces(command));
+    if (title.length > 120) title = title.slice(0, 117) + '...';
+    var task = {
+      id: newId('task'),
+      title: title,
+      command: String(command || ''),
+      project: parsed.project,
+      intent: parsed.intent,
+      topic: parsed.topic,
+      count: parsed.count,
+      status: 'pending',
+      createdAt: nowISO(),
+      updatedAt: nowISO(),
+      history: [{ t: nowISO(), status: 'pending', note: 'Task created.' }],
+      subtasks: subtasksFor(parsed).map(function (s) { return { id: newId('sub'), title: s.title, kind: s.kind, status: 'pending', result: '', error: '' }; }),
+      result: { type: parsed.intent, text: '', format: 'text' },
+      error: '',
+      retries: 0,
+      runCount: 0
+    };
+    var tasks = getTasks();
+    tasks.push(clone(task));
+    saveTasks(tasks);
+    addLog('task_created', task.title);
+    notify(task);
+    return clone(task);
+  }
+  function subtasksFor(parsed) {
+    var T = function (title, kind) { return { title: title, kind: kind }; };
+    switch (parsed.intent) {
+      case 'research_topics': return [T('Plan the research', 'research_plan'), T('Generate topic ideas', 'research_topics'), T('Safety and accuracy check', 'safety_check')];
+      case 'seo_package': return [T('Draft title variants', 'seo_titles'), T('Build description outline and tags', 'seo_description'), T('Outline chapters and thumbnail brief', 'seo_chapters')];
+      case 'facebook_posts': return [T('Draft captions', 'facebook_captions'), T('Add hashtags', 'facebook_hashtags'), T('Publish to Facebook', 'publish_facebook')];
+      case 'wordpress_article': return [T('Plan headings', 'wp_headings'), T('Draft article', 'wp_body'), T('Write meta description', 'wp_meta'), T('Publish to WordPress', 'publish_wordpress')];
+      case 'content_calendar': return [T('Plan the calendar', 'calendar_plan'), T('Build the day-by-day table', 'calendar_table')];
+      case 'script': return [T('Plan hook and beats', 'script_hook'), T('Draft the script outline', 'script_body'), T('Safety and accuracy check', 'safety_check')];
+      case 'thumbnail_brief': return [T('Draft thumbnail concepts', 'thumbnail_concepts')];
+      case 'check_tasks': return [T('Gather recorded tasks', 'check_gather'), T('Build the status report', 'check_report')];
+      default: return [T('Plan next steps', 'general_plan')];
+    }
+  }
+
+  /* ---- Subtask execution -------------------------------------------------- */
+  function publishWaiting(task, parsed, channel) {
+    var settings = getSettings();
+    var publishingOn = parsed.project && settings.publishing && settings.publishing[parsed.project];
+    var off = publishingOn ? '' : ' and publishing permission is OFF for this project';
+    var reason, setup;
+    if (channel === 'facebook') {
+      var page = parsed.project && PROJECTS[parsed.project] && PROJECTS[parsed.project].facebookPage ? PROJECTS[parsed.project].facebookPage + ' Page' : 'the project\'s Facebook Page';
+      reason = 'Facebook publishing needs a connected Facebook account and publishing permission for the ' + page + '. Facebook is currently not_configured' + off + '.';
+      setup = 'Owner setup: connect Facebook in Connected Accounts (Meta developer app, pages_manage_posts permission), then enable publishing for this project in Settings. Until then this stays a draft.';
+    } else {
+      reason = 'WordPress publishing needs a connected WordPress site and publishing permission. WordPress is currently not_configured' + off + '.';
+      setup = 'Owner setup: connect WordPress in Connected Accounts (Application Password or OAuth for thehealthfilesofficial.wordpress.com), then enable publishing for this project in Settings. Until then this stays a draft — not published.';
+    }
+    return { waiting: true, reason: reason, setup: setup };
+  }
+  function executeSubtask(task, parsed, subtask) {
+    switch (subtask.kind) {
+      case 'research_plan': return 'Plan: research ' + parsed.count + ' topic ideas about "' + parsed.topic + '" for ' + projectLabel(parsed.project) + '. Angles come from the project\'s own templates; no live trend data is used, because no trend source is connected.';
+      case 'research_topics': return genResearchTopics(parsed);
+      case 'safety_check': return genSafetyCheck(parsed);
+      case 'seo_titles': return genSeoTitles(parsed);
+      case 'seo_description': return genSeoDescription(parsed);
+      case 'seo_chapters': return genSeoChapters(parsed);
+      case 'facebook_captions': return genFacebookCaptions(parsed);
+      case 'facebook_hashtags': return genFacebookHashtags(parsed);
+      case 'publish_facebook': return publishWaiting(task, parsed, 'facebook');
+      case 'wp_headings': return genWpHeadings(parsed);
+      case 'wp_body': return genWpBody(parsed);
+      case 'wp_meta': return genWpMeta(parsed);
+      case 'publish_wordpress': return publishWaiting(task, parsed, 'wordpress');
+      case 'calendar_plan': return genCalendarPlan(parsed);
+      case 'calendar_table': return genCalendarTable(parsed);
+      case 'script_hook': return genScriptHook(parsed);
+      case 'script_body': return genScriptBody(parsed);
+      case 'thumbnail_concepts': return genThumbnailConcepts(parsed);
+      case 'check_gather': return 'Gathered ' + getTasks().length + ' recorded task(s) from local storage.';
+      case 'check_report': return genCheckReport();
+      case 'general_plan': return genGeneralPlan(parsed);
+      default: return 'No generator for this step.';
+    }
+  }
+  /* Genuine 30s per-subtask timeout: the executor races a setTimeout, so a
+   * subtask that never settles fails with a real timeout error. */
+  function withTimeout(promise, ms, label) {
+    return new Promise(function (resolve, reject) {
+      var settled = false;
+      var timer = setTimeout(function () {
+        if (!settled) {
+          settled = true;
+          reject(new Error('Timed out after ' + (ms / 1000) +
+            's: ' + label));
+        }
+      }, ms);
+      promise.then(function (value) {
+        if (!settled) { settled = true; clearTimeout(timer); resolve(value); }
+      }, function (err) {
+        if (!settled) { settled = true; clearTimeout(timer); reject(err); }
+      });
+    });
+  }
+  function failTask(task, message) {
+    task.error = message;
+    setTaskStatus(task, 'failed', message);
+    addLog('task_failed', task.title + ' — ' + message);
+    updateTask(task);
+    return clone(task);
+  }
+
+  function runTask(id) {
+    var stored = getTask(id);
+    if (!stored) return Promise.reject(new Error('Task not found: ' + id));
+    /* An explicit run clears a previous STOP: the user asked for this task. */
+    storeSet(KEYS.stopped, false);
+    var task = stored;
+    resetDailyUsageIfNeeded();
+    var usage = getUsage();
+    if (usage.count >= usage.limit) {
+      return Promise.resolve(failTask(task, 'Daily execution limit reached'));
+    }
+    incrementUsage();
+    task.runCount = (task.runCount || 0) + 1;
+    task.error = '';
+    runningTaskId = task.id;
+    setTaskStatus(task, 'planning', 'Task started.');
+    updateTask(task);
+    var parsed = parseCommand(task.command);
+    parsed.project = task.project;
+    if (task.topic) parsed.topic = task.topic;
+    if (task.count) parsed.count = task.count;
+    /* Blocked INSIDE YOU DAILY topic: fail with a clear error, no output. */
+    var blocked = isBlockedTopic(parsed.project, parsed.topic);
+    if (blocked) {
+      runningTaskId = null;
+      return Promise.resolve(failTask(task,
+        'Blocked topic: "' + blocked + '" is on the INSIDE YOU DAILY ' +
+        'blocklist (sexual-health topics are not covered). No output was ' +
+        'generated. Pick a different topic.'));
+    }
+    setTaskStatus(task, 'running', 'Running subtasks.');
+    updateTask(task);
+    var chain = Promise.resolve();
+    var sections = [];
+    var waitingNotes = [];
+    task.subtasks.forEach(function (subtask) {
+      chain = chain.then(function () {
+        /* STOP halts the queue and fails the running task. */
+        var current = getTask(task.id);
+        if (!current || current.status === 'failed') {
+          throw new Error('Stopped by user');
+        }
+        if (isStopped()) throw new Error('Stopped by user');
+        subtask.status = 'running';
+        subtask.result = '';
+        subtask.error = '';
+        updateTask(task);
+        var work;
+        try {
+          work = Promise.resolve().then(function () {
+            return executeSubtask(task, parsed, subtask);
+          });
+        } catch (err) {
+          work = Promise.reject(err);
+        }
+        return withTimeout(work, SUBTASK_TIMEOUT_MS, subtask.title)
+          .then(function (out) {
+            if (out && typeof out === 'object' && out.waiting) {
+              subtask.status = 'waiting_for_integration';
+              subtask.result = out.reason + ' ' + out.setup;
+              waitingNotes.push(subtask.title + ': ' + out.reason + ' ' + out.setup);
+              sections.push('Waiting for integration — ' + subtask.title +
+                ':\n' + out.reason + '\n' + out.setup);
+            } else {
+              subtask.status = 'completed';
+              subtask.result = String(out || '');
+              sections.push(subtask.result);
+            }
+            updateTask(task);
+          })
+          .catch(function (err) {
+            subtask.status = 'failed';
+            subtask.error = err && err.message ? err.message : String(err);
+            updateTask(task);
+            throw err;
+          });
+      });
+    });
+    return chain.then(function () {
+      runningTaskId = null;
+      var text = templateHeader(parsed) + '\n\n' + sections.join('\n\n');
+      text = applyProjectSuffix(text, parsed.project);
+      task.result = { type: parsed.intent, text: text, format: 'text' };
+      if (waitingNotes.length) {
+        setTaskStatus(task, 'waiting_for_integration',
+          'Draft ready; publishing/integration step is waiting: ' +
+          waitingNotes.join(' '));
+        addLog('task_waiting', task.title + ' — waiting for integration');
+      } else {
+        setTaskStatus(task, 'completed', 'Task completed.');
+        addLog('task_completed', task.title);
+      }
+      saveOutput(task.id, task.result);
+      updateTask(task);
+      return clone(task);
+    }).catch(function (err) {
+      runningTaskId = null;
+      var message = err && err.message ? err.message : String(err);
+      /* A STOP that already failed the task must not be overwritten. */
+      var current = getTask(task.id);
+      if (current && current.status === 'failed' &&
+        current.error === 'Stopped by user') {
+        return clone(current);
+      }
+      return failTask(task, message);
+    });
+  }
+
+  function runQueue() {
+    if (queueRunning) return Promise.resolve();
+    queueRunning = true;
+    var pending = getTasks().filter(function (t) {
+      return t.status === 'pending' || t.status === 'retry_scheduled';
+    }).sort(function (a, b) {
+      return new Date(a.createdAt) - new Date(b.createdAt);
+    });
+    var chain = Promise.resolve();
+    pending.forEach(function (t) {
+      chain = chain.then(function () {
+        if (isStopped()) return;
+        return runTask(t.id).catch(function () { /* next task still runs */ });
+      });
+    });
+    return chain.then(function () {
+      queueRunning = false;
+    }).catch(function () {
+      queueRunning = false;
+    });
+  }
+
+  function stopAll() {
+    storeSet(KEYS.stopped, true);
+    addLog('stopped', 'Queue stopped by user.');
+    var tasks = getTasks();
+    var changed = false;
+    tasks.forEach(function (t) {
+      if (t.status === 'running' || t.status === 'planning' ||
+        t.id === runningTaskId) {
+        t.error = 'Stopped by user';
+        setTaskStatus(t, 'failed', 'Stopped by user');
+        (t.subtasks || []).forEach(function (st) {
+          if (st.status === 'running') {
+            st.status = 'failed';
+            st.error = 'Stopped by user';
+          }
+        });
+        changed = true;
+        notify(t);
+      }
+    });
+    if (changed) saveTasks(tasks);
+    runningTaskId = null;
+    return true;
+  }
+
+  function retryTask(id) {
+    var task = getTask(id);
+    if (!task) return Promise.reject(new Error('Task not found: ' + id));
+    if ((task.retries || 0) >= MAX_RETRIES) {
+      return Promise.reject(new Error('Maximum retries reached (2)'));
+    }
+    task.retries = (task.retries || 0) + 1;
+    task.error = '';
+    task.subtasks.forEach(function (st) {
+      if (st.status === 'failed') {
+        st.status = 'pending';
+        st.error = '';
+        st.result = '';
+      }
+    });
+    setTaskStatus(task, 'retry_scheduled',
+      'Retry ' + task.retries + ' of ' + MAX_RETRIES + ' scheduled.');
+    updateTask(task);
+    addLog('task_retry', task.title + ' — retry ' + task.retries);
+    return runTask(task.id);
+  }
+
+  function deleteTask(id) {
+    var tasks = getTasks();
+    var kept = tasks.filter(function (t) { return t.id !== id; });
+    if (kept.length === tasks.length) return false;
+    saveTasks(kept);
+    var outputs = getOutputs().filter(function (o) { return o.taskId !== id; });
+    storeSet(KEYS.outputs, outputs);
+    addLog('task_deleted', id);
+    return true;
+  }
+  function clearHistory() {
+    saveTasks([]);
+    storeSet(KEYS.outputs, []);
+    storeSet(KEYS.logs, []);
+    addLog('history_cleared', 'Task history cleared.');
+  }
+
+  /* ---- Outputs & export --------------------------------------------------- */
+  function saveOutput(taskId, output) {
+    var record;
+    if (typeof output === 'string') {
+      record = { type: 'general', text: output, format: 'text' };
+    } else {
+      record = {
+        type: output.type || 'general',
+        text: output.text || '',
+        format: output.format || 'text'
+      };
+    }
+    record.id = newId('out');
+    record.taskId = taskId;
+    record.createdAt = nowISO();
+    var outputs = getOutputs();
+    outputs.push(record);
+    storeSet(KEYS.outputs, outputs);
+    return clone(record);
+  }
+  function exportTask(id, format) {
+    var task = getTask(id);
+    if (!task) throw new Error('Task not found: ' + id);
+    var fmt = format || 'txt';
+    if (fmt === 'json') {
+      return JSON.stringify(task, null, 2);
+    }
+    if (fmt === 'md') {
+      return ['# ' + task.title, '', '- Command: ' + task.command, '- Project: ' + projectLabel(task.project), '- Intent: ' + task.intent, '- Status: ' + task.status, '- Created: ' + task.createdAt, '- Error: ' + (task.error || 'none'), '', '## Output', '', (task.result && task.result.text) || '(no output yet)'].join('\n');
+    }
+    /* txt */
+    var out = task.title + '\n' +
+      'Command: ' + task.command + '\n' +
+      'Project: ' + projectLabel(task.project) + '\n' +
+      'Intent: ' + task.intent + '\n' +
+      'Status: ' + task.status + '\n' +
+      'Created: ' + task.createdAt + '\n' +
+      (task.error ? 'Error: ' + task.error + '\n' : '') + '\n' +
+      ((task.result && task.result.text) || '(no output yet)');
+    return out;
+  }
+
+  /* ---- init --------------------------------------------------------------- */
+  function init() {
+    if (initialised) return true;
+    initialised = true;
+    /* Ensure every storage key exists so other pages can rely on them. */
+    if (storeGet(KEYS.tasks, null) === null) storeSet(KEYS.tasks, []);
+    if (storeGet(KEYS.memory, null) === null) getMemory();
+    if (storeGet(KEYS.settings, null) === null) storeSet(KEYS.settings, defaultSettings());
+    if (storeGet(KEYS.schedules, null) === null) storeSet(KEYS.schedules, []);
+    if (storeGet(KEYS.logs, null) === null) storeSet(KEYS.logs, []);
+    if (storeGet(KEYS.connections, null) === null) {
+      storeSet(KEYS.connections, defaultConnections());
+    }
+    if (storeGet(KEYS.outputs, null) === null) storeSet(KEYS.outputs, []);
+    resetDailyUsageIfNeeded();
+    syncAiStatus();
+    return true;
+  }
+
+  /* ---- Public API ---------------------------------------------------------- */
+  global.CULAgent = {
+    VERSION: VERSION,
+    PROJECTS: PROJECTS,
+    PROJECT_IDS: PROJECT_IDS,
+    STATUSES: STATUSES,
+    INTENTS: INTENTS,
+    MAX_RETRIES: MAX_RETRIES,
+    SUBTASK_TIMEOUT_MS: SUBTASK_TIMEOUT_MS,
+    TEMPLATE_LABEL: TEMPLATE_LABEL,
+    init: init,
+    parseCommand: parseCommand,
+    createTask: createTask,
+    runTask: runTask,
+    runQueue: runQueue,
+    stopAll: stopAll,
+    retryTask: retryTask,
+    getTasks: getTasks,
+    getTask: getTask,
+    deleteTask: deleteTask,
+    clearHistory: clearHistory,
+    saveOutput: saveOutput,
+    exportTask: exportTask,
+    onChange: onChange,
+    getUsage: getUsage,
+    resetDailyUsageIfNeeded: resetDailyUsageIfNeeded,
+    getSettings: getSettings,
+    saveSettings: saveSettings,
+    getLogs: getLogs,
+    getOutputs: getOutputs,
+    getMemory: getMemory,
+    getSchedules: getSchedules,
+    getConnections: getConnections,
+    setConnection: setConnection,
+    isStopped: isStopped,
+    ai: ai,
+    connections: getConnections()
+  };
+  /* Keep the exposed connections object in sync with stored state. */
+  global.CULAgent.connections = getConnections();
+  init();
+})(typeof window !== 'undefined' ? window : globalThis);

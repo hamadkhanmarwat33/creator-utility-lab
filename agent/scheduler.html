@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automation Scheduler — Creator Utility Lab</title>
+<meta name="description" content="Create and manage automation schedules for the Creator Utility Lab AI agent. Schedules run only while a Command Center page is open.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/agent/scheduler.html">
+<meta property="og:title" content="Automation Scheduler — Creator Utility Lab">
+<meta property="og:description" content="Create and manage automation schedules for the Creator Utility Lab AI agent. Schedules run only while a Command Center page is open.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/agent/scheduler.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/agent.css">
+<style>
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700}
+.pill.ok{background:#dcfce7;color:#15803d}.pill.warn{background:#fef3c7;color:#b45309}
+.pill.bad{background:#fee2e2;color:#b91c1c}.pill.mut{background:#f1f5f9;color:#475569}
+.notice{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:14px 16px;margin:14px 0}
+.notice strong{color:#92400e}
+.ops-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin:14px 0}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.btnrow .btn,.btnrow button{margin:0}
+.tablewrap{overflow-x:auto}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;white-space:pre-wrap;word-break:break-word}
+.small{font-size:.9rem}
+details.log{border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin:8px 0}
+details.log summary{cursor:pointer;font-weight:600}
+.kv{display:grid;grid-template-columns:180px 1fr;gap:4px 12px;margin:8px 0}
+.kv dt{font-weight:700}.kv dd{margin:0}
+@media(max-width:720px){.kv{grid-template-columns:1fr}}
+input[type=time],input[type=text],input[type=number],input[type=password],select,textarea{min-height:44px}
+button{min-height:44px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a><a href="index.html" aria-current="page">AI Agent</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">AI Agent</a> › Automation Scheduler</nav>
+<h1>Automation Scheduler</h1>
+<div class="notice"><strong>Important:</strong> Schedules run only while a Command Center page is open in your browser. This site has no background server, so nothing runs while the site is closed. Keep this page (or any Command Center page) open and the timer below will fire due schedules every 30 seconds.</div>
+<p class="hint">Create a schedule and the agent will run your command automatically at the set time. A schedule never creates a second task while its previous run is still running, and the same command + project + time cannot be scheduled twice.</p>
+<p class="small">Timer status: <span id="timerStatus" aria-live="polite">Starting…</span> <button class="btn small secondary" type="button" id="checkNowBtn">Check now</button></p>
+
+<div class="card">
+<h2>New schedule</h2>
+<form id="schedForm">
+<div><label for="fName">Schedule name</label><input type="text" id="fName" required maxlength="120" placeholder="e.g. Morning health topics"></div>
+<div><label for="fCommand">Command (natural language)</label><textarea id="fCommand" required placeholder="e.g. Research 5 health topics for The Health Files"></textarea></div>
+<div class="two-col">
+<div><label for="fProject">Project</label><select id="fProject"><option value="health">The Health Files</option><option value="inside">INSIDE YOU DAILY</option><option value="football">Football World</option></select></div>
+<div><label for="fFreq">Frequency</label><select id="fFreq"><option value="daily">Daily</option><option value="weekly">Weekly</option></select></div>
+</div>
+<div class="two-col">
+<div id="dayWrap" hidden><label for="fDay">Day of week</label><select id="fDay"><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select></div>
+<div><label for="fTime">Time (HH:MM)</label><input type="time" id="fTime" required value="07:00"></div>
+</div>
+<div><label for="fTz">Timezone</label><input type="text" id="fTz" value="Asia/Karachi" placeholder="Asia/Karachi"></div>
+<p id="formMsg" aria-live="polite"></p>
+<p><button class="btn" type="submit" id="saveBtn">Save schedule</button> <button class="btn secondary" type="button" id="cancelEditBtn" hidden>Cancel edit</button></p>
+</form>
+</div>
+
+<div class="card">
+<h2>Your schedules</h2>
+<div id="schedList" aria-live="polite"><p>Loading…</p></div>
+</div>
+
+<div class="card">
+<h2>Execution log</h2>
+<p class="hint">One entry per firing attempt, newest first. “Skipped” means the schedule was due but did not create a task — the reason is shown.</p>
+<div id="schedLog" aria-live="polite"><p>Loading…</p></div>
+</div>
+
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>AI Agent</strong><br><a href="index.html">Command Center</a><br><a href="scheduler.html">Scheduler</a><br><a href="memory.html">Memory</a><br><a href="logs.html">Activity Logs</a><br><a href="limits.html">Usage &amp; Limits</a><br><a href="settings.html">Settings</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-agent.js"></script>
+<script>
+
+var escFn = (typeof esc === 'function') ? esc : function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
+var toastFn = (typeof showToast === 'function') ? showToast : function(m){alert(m);};
+var dlFn = (typeof downloadText === 'function') ? downloadText : function(fn,tx){var b=new Blob([tx],{type:'text/plain;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);};
+var memFallback = {};
+function lsGet(key, fallback){ try{ var v = localStorage.getItem(key); return v==null ? fallback : JSON.parse(v); }catch(e){ return (key in memFallback) ? memFallback[key] : fallback; } }
+function lsSet(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){ memFallback[key]=val; } }
+function lsDel(key){ try{ localStorage.removeItem(key); }catch(e){} delete memFallback[key]; }
+function agent(){ return (typeof window.CULAgent !== 'undefined' && window.CULAgent) ? window.CULAgent : null; }
+var PROJECTS = {
+  health: {name:'The Health Files', desc:'WordPress + Facebook Health Files'},
+  inside: {name:'INSIDE YOU DAILY', desc:'YouTube Shorts, human-body facts'},
+  football: {name:'Football World', desc:'YouTube documentary + Facebook'}
+};
+var DEFAULT_SETTINGS = {theme:'light', timezone:'Asia/Karachi', dailyLimit:50,
+  automation:{health:true, inside:true, football:true},
+  publishing:{health:false, inside:false, football:false},
+  workers:{endpoint:'', model:'', key:''}};
+function getSettings(){ var s = lsGet('cul_agent_settings', null) || {}; var out = {};
+  for (var k in DEFAULT_SETTINGS){ out[k] = (k in s) ? s[k] : DEFAULT_SETTINGS[k]; }
+  out.automation = Object.assign({}, DEFAULT_SETTINGS.automation, s.automation||{});
+  out.publishing = Object.assign({}, DEFAULT_SETTINGS.publishing, s.publishing||{});
+  out.workers = Object.assign({}, DEFAULT_SETTINGS.workers, s.workers||{});
+  return out; }
+function saveSettings(s){ lsSet('cul_agent_settings', s); applyTheme(); }
+function applyTheme(){ var s = getSettings(); document.documentElement.setAttribute('data-theme', s.theme || 'light'); }
+function getTasks(){ var a = agent(); if (a && typeof a.getTasks==='function'){ try{ return a.getTasks()||[]; }catch(e){} } return lsGet('cul_agent_tasks', []) || []; }
+function getSchedules(){ return lsGet('cul_agent_schedules', []) || []; }
+function saveSchedules(list){ lsSet('cul_agent_schedules', list); }
+function getLogs(){ var l = lsGet('cul_agent_logs', []) || []; return l; }
+function addLog(entry){ var l = getLogs(); entry.t = entry.t || Date.now(); entry.id = 'log_' + Date.now() + '_' + Math.floor(Math.random()*1e6); l.push(entry); if (l.length > 500) l = l.slice(-500); lsSet('cul_agent_logs', l); return entry; }
+function getConnections(){ var a = agent(); if (a && a.connections) return a.connections;
+  var c = lsGet('cul_agent_connections', null);
+  if (!c){ c = {youtube:{status:'not_configured',detail:'',updatedAt:null}, facebook:{status:'not_configured',detail:'',updatedAt:null}, wordpress:{status:'not_configured',detail:'',updatedAt:null}, workers_ai:{status:'not_configured',detail:'',updatedAt:null}}; }
+  return c; }
+function saveConnections(c){ lsSet('cul_agent_connections', c); var a = agent(); if (a) a.connections = c; }
+function getUsageToday(){ var a = agent(); if (a && typeof a.getUsage==='function'){ try{ var u = a.getUsage(); if (u && typeof u.usedToday==='number') return u.usedToday; if (u && typeof u.used==='number') return u.used; }catch(e){} }
+  var today = new Date().toDateString(); var n = 0;
+  getTasks().forEach(function(t){ try{ if (t.createdAt && new Date(t.createdAt).toDateString()===today) n++; }catch(e){} });
+  return n; }
+function fmtDT(ts){ if(!ts) return '—'; try{ return new Date(ts).toLocaleString(); }catch(e){ return String(ts); } }
+function fmtDate(ts){ if(!ts) return '—'; try{ return new Date(ts).toLocaleDateString(); }catch(e){ return String(ts); } }
+function uid(p){ return (p||'id') + '_' + Date.now().toString(36) + '_' + Math.floor(Math.random()*1e6).toString(36); }
+function statusPill(s){ var map={completed:'ok',failed:'bad',running:'warn',planning:'warn',pending:'mut',waiting_for_integration:'warn',retry_scheduled:'warn'};
+  var cls = map[s]||'mut'; return '<span class="pill '+cls+'">'+escFn(s||'unknown')+'</span>'; }
+function connPill(st){ var label={not_configured:'Not configured',awaiting_authorization:'Awaiting authorisation',connected:'Connected',permission_denied:'Permission denied',temporarily_unavailable:'Temporarily unavailable',quota_exhausted:'Quota exhausted'}[st]||st;
+  var cls = st==='connected' ? 'ok' : (st==='not_configured' ? 'mut' : 'warn');
+  return '<span class="pill '+cls+'">'+escFn(label)+'</span>'; }
+applyTheme();
+
+
+var editingId = null;
+function normCmd(s){ return String(s||'').trim().toLowerCase().replace(/\s+/g,' '); }
+function tzOffsetMs(tz, date){
+  try{
+    var dtf = new Intl.DateTimeFormat('en-US',{timeZone:tz, hour12:false, year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    var parts = dtf.formatToParts(date); var m = {};
+    parts.forEach(function(p){ m[p.type]=p.value; });
+    var asUTC = Date.UTC(+m.year, +m.month-1, +m.day, +m.hour%24, +m.minute, +m.second);
+    return asUTC - date.getTime();
+  }catch(e){ return -date.getTimezoneOffset()*60000; }
+}
+function instantForWallTime(y, mo, d, hh, mm, tz){
+  var guess = Date.UTC(y, mo-1, d, hh, mm);
+  var off = tzOffsetMs(tz, new Date(guess));
+  var inst = guess - off;
+  var off2 = tzOffsetMs(tz, new Date(inst));
+  return guess - off2;
+}
+function nextRunAfter(fromTs, s){
+  var parts = String(s.time||'07:00').split(':'); var hh=+parts[0]||0, mm=+parts[1]||0;
+  var tz = s.timezone || 'Asia/Karachi';
+  for (var i=0;i<9;i++){
+    var probe = new Date(fromTs + i*86400000);
+    var wall = {};
+    try{ var dtf=new Intl.DateTimeFormat('en-US',{timeZone:tz, weekday:'short', year:'numeric',month:'numeric',day:'numeric'});
+      var pp=dtf.formatToParts(probe); pp.forEach(function(p){ wall[p.type]=p.value; });
+    }catch(e){ wall={year:probe.getFullYear(), month:probe.getMonth()+1, day:probe.getDate()}; }
+    var dow = new Date(Date.UTC(+wall.year, +wall.month-1, +wall.day)).getUTCDay();
+    if (s.frequency==='weekly' && dow !== (+s.dayOfWeek)) continue;
+    var inst = instantForWallTime(+wall.year, +wall.month, +wall.day, hh, mm, tz);
+    if (inst > fromTs) return inst;
+  }
+  return null;
+}
+function fireSchedule(s, reason){
+  var settings = getSettings();
+  if (settings.automation && settings.automation[s.project] === false){
+    addLog({type:'schedule', scheduleId:s.id, scheduleName:s.name, result:'skipped', note:'Automation is switched off for ' + (PROJECTS[s.project]?PROJECTS[s.project].name:s.project) + ' in Settings.'});
+    return 'skipped-automation-off';
+  }
+  var tasks = getTasks();
+  var running = tasks.filter(function(t){ return t.scheduleId===s.id && (t.status==='running'||t.status==='planning'); });
+  if (running.length){
+    addLog({type:'schedule', scheduleId:s.id, scheduleName:s.name, result:'skipped', note:'Previous run is still running (task ' + running[0].id + '). No second task created.'});
+    return 'skipped-still-running';
+  }
+  var task = null, note = '';
+  var a = agent();
+  if (a && typeof a.createTask==='function'){
+    try{ task = a.createTask(s.command, {project:s.project, scheduleId:s.id}); }
+    catch(e){ note = 'Engine error: ' + (e && e.message ? e.message : e); }
+  }
+  if (!task){
+    if (!note) note = 'Agent engine (cul-agent.js) is not loaded yet — task saved as pending. Open the Command Center hub to run it.';
+    var all = getTasks();
+    task = {id:uid('task'), title:s.command.slice(0,80), command:s.command, project:s.project, intent:'general', status:'pending', scheduleId:s.id, createdAt:Date.now(), updatedAt:Date.now(), history:[{t:Date.now(), status:'pending', note:note}], subtasks:[], result:null, error:null, retries:0, runCount:0};
+    all.push(task); lsSet('cul_agent_tasks', all);
+  }
+  if (task && task.duplicate){
+    addLog({type:'schedule', scheduleId:s.id, scheduleName:s.name, result:'skipped', note:'Duplicate of an existing task created in the last 24 hours (task ' + task.id + '). No new task created.'});
+    return 'skipped-duplicate';
+  }
+  var list = getSchedules();
+  list.forEach(function(x){ if (x.id===s.id){ x.lastRun = Date.now(); x.lastResult = 'Task ' + (task?task.id:'?') + ' created'; x.lastFiredAt = Date.now(); x.nextRun = nextRunAfter(Date.now(), x); } });
+  saveSchedules(list);
+  addLog({type:'schedule', scheduleId:s.id, scheduleName:s.name, result:'ran', note:'Created task ' + (task?task.id:'?') + ' for project ' + (PROJECTS[s.project]?PROJECTS[s.project].name:s.project) + '.'});
+  renderSchedules(); renderLog();
+  return 'ran';
+}
+function tick(manual){
+  var now = Date.now(); var fired = 0, skipped = 0;
+  var list = getSchedules();
+  list.forEach(function(s){
+    if (!s.enabled) return;
+    var due = s.nextRun ? (now >= s.nextRun) : false;
+    if (!due && s.lastFiredAt == null && s.nextRun == null){ s.nextRun = nextRunAfter(now, s); }
+    if (!due) return;
+    if (s.lastFiredAt && s.nextRun && (now - s.lastFiredAt) < 60000 && s.nextRun <= s.lastFiredAt) return;
+    var r = fireSchedule(s, manual?'manual':'timer');
+    if (r==='ran') fired++; else skipped++;
+  });
+  saveSchedules(list);
+  var el = document.getElementById('timerStatus');
+  if (el) el.textContent = 'Timer active — checking every 30 seconds while this page is open. Last check ' + new Date().toLocaleTimeString() + (manual ? ' (manual check: ' + fired + ' ran, ' + skipped + ' skipped).' : '.');
+  if (manual && fired===0 && skipped===0) toastFn('Checked — no schedules are due right now.');
+  renderSchedules(); renderLog();
+}
+function renderSchedules(){
+  var list = getSchedules(); var el = document.getElementById('schedList'); if(!el) return;
+  if (!list.length){ el.innerHTML = '<p>No schedules yet. Create one above — it will only run while a Command Center page is open.</p>'; return; }
+  var html = '<div class="tablewrap"><table><thead><tr><th>Name</th><th>Command</th><th>Project</th><th>When</th><th>Last run</th><th>Next run</th><th>Last result</th><th>Actions</th></tr></thead><tbody>';
+  list.forEach(function(s){
+    var when = (s.frequency==='weekly' ? 'Weekly, ' + ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][+s.dayOfWeek||0] + ' ' : 'Daily ') + escFn(s.time||'') + ' (' + escFn(s.timezone||'Asia/Karachi') + ')';
+    html += '<tr><td><strong>' + escFn(s.name) + '</strong><br><span class="pill ' + (s.enabled?'ok':'mut') + '">' + (s.enabled?'Active':'Paused') + '</span></td>'
+      + '<td>' + escFn(s.command) + '</td>'
+      + '<td>' + escFn(PROJECTS[s.project]?PROJECTS[s.project].name:s.project) + '</td>'
+      + '<td>' + when + '</td>'
+      + '<td>' + fmtDT(s.lastRun) + '</td>'
+      + '<td>' + fmtDT(s.nextRun) + '</td>'
+      + '<td>' + escFn(s.lastResult||'—') + '</td>'
+      + '<td><div class="btnrow">'
+      + '<button class="btn small secondary" type="button" data-act="toggle" data-id="' + escFn(s.id) + '">' + (s.enabled?'Pause':'Resume') + '</button>'
+      + '<button class="btn small secondary" type="button" data-act="edit" data-id="' + escFn(s.id) + '">Edit</button>'
+      + '<button class="btn small secondary" type="button" data-act="run" data-id="' + escFn(s.id) + '">Run now</button>'
+      + '<button class="btn small secondary" type="button" data-act="del" data-id="' + escFn(s.id) + '">Delete</button>'
+      + '</div></td></tr>';
+  });
+  html += '</tbody></table></div>';
+  el.innerHTML = html;
+  el.querySelectorAll('button[data-act]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var id = b.getAttribute('data-id'); var act = b.getAttribute('data-act');
+      var list2 = getSchedules(); var s = null;
+      list2.forEach(function(x){ if (x.id===id) s=x; });
+      if (!s) return;
+      if (act==='toggle'){ s.enabled = !s.enabled; saveSchedules(list2); renderSchedules(); toastFn(s.enabled ? 'Schedule resumed.' : 'Schedule paused.'); }
+      if (act==='del'){ if (confirm('Delete schedule "' + s.name + '"?')){ saveSchedules(list2.filter(function(x){return x.id!==id;})); renderSchedules(); renderLog(); toastFn('Schedule deleted.'); } }
+      if (act==='edit'){ editingId = id;
+        document.getElementById('fName').value = s.name;
+        document.getElementById('fCommand').value = s.command;
+        document.getElementById('fProject').value = s.project;
+        document.getElementById('fFreq').value = s.frequency||'daily';
+        document.getElementById('fDay').value = String(s.dayOfWeek||1);
+        document.getElementById('fTime').value = s.time||'07:00';
+        document.getElementById('fTz').value = s.timezone||'Asia/Karachi';
+        document.getElementById('dayWrap').hidden = (s.frequency!=='weekly');
+        document.getElementById('saveBtn').textContent = 'Save changes';
+        document.getElementById('cancelEditBtn').hidden = false;
+        document.getElementById('schedForm').scrollIntoView();
+      }
+      if (act==='run'){ fireSchedule(s, 'manual'); toastFn('Schedule fired — see the execution log.'); }
+    });
+  });
+}
+function renderLog(){
+  var el = document.getElementById('schedLog'); if(!el) return;
+  var logs = getLogs().filter(function(l){ return l.type==='schedule'; }).sort(function(a,b){ return (b.t||0)-(a.t||0); });
+  if (!logs.length){ el.innerHTML = '<p>No runs yet. When a schedule fires (or is skipped), the attempt is recorded here.</p>'; return; }
+  var html = '<div class="tablewrap"><table><thead><tr><th>Time</th><th>Schedule</th><th>Result</th><th>Note</th></tr></thead><tbody>';
+  logs.slice(0,50).forEach(function(l){
+    html += '<tr><td>' + fmtDT(l.t) + '</td><td>' + escFn(l.scheduleName||l.scheduleId||'—') + '</td><td>' + escFn(l.result||'—') + '</td><td>' + escFn(l.note||'') + '</td></tr>';
+  });
+  html += '</tbody></table></div>';
+  el.innerHTML = html;
+}
+document.getElementById('fFreq').addEventListener('change', function(){
+  document.getElementById('dayWrap').hidden = (this.value!=='weekly');
+});
+document.getElementById('cancelEditBtn').addEventListener('click', function(){
+  editingId = null; document.getElementById('schedForm').reset();
+  document.getElementById('fTz').value = getSettings().timezone || 'Asia/Karachi';
+  document.getElementById('fTime').value = '07:00';
+  document.getElementById('dayWrap').hidden = true;
+  document.getElementById('saveBtn').textContent = 'Save schedule';
+  this.hidden = true; document.getElementById('formMsg').textContent = '';
+});
+document.getElementById('schedForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var msg = document.getElementById('formMsg');
+  var name = document.getElementById('fName').value.trim();
+  var command = document.getElementById('fCommand').value.trim();
+  var project = document.getElementById('fProject').value;
+  var freq = document.getElementById('fFreq').value;
+  var day = document.getElementById('fDay').value;
+  var time = document.getElementById('fTime').value;
+  var tz = document.getElementById('fTz').value.trim() || 'Asia/Karachi';
+  if (!name || !command || !time){ msg.textContent = 'Name, command and time are required.'; return; }
+  try{ Intl.DateTimeFormat('en-US',{timeZone:tz}); }catch(e){ msg.textContent = 'Unknown timezone "' + tz + '". Use an IANA name such as Asia/Karachi.'; return; }
+  var list = getSchedules();
+  var dup = list.filter(function(s){
+    return s.id!==editingId && normCmd(s.command)===normCmd(command) && s.project===project && s.time===time && s.frequency===freq && (freq!=='weekly' || String(s.dayOfWeek)===String(day));
+  });
+  if (dup.length){ msg.textContent = 'This command is already scheduled for this project at this time ("' + dup[0].name + '"). Edit that schedule instead of creating a duplicate.'; return; }
+  var s;
+  if (editingId){
+    list.forEach(function(x){ if (x.id===editingId) s=x; });
+    if (!s){ msg.textContent = 'That schedule no longer exists.'; return; }
+    s.name=name; s.command=command; s.project=project; s.frequency=freq; s.dayOfWeek=day; s.time=time; s.timezone=tz;
+    s.nextRun = nextRunAfter(Date.now(), s);
+    msg.textContent = 'Schedule updated. Next run: ' + fmtDT(s.nextRun) + '.';
+  } else {
+    s = {id:uid('sched'), name:name, command:command, project:project, frequency:freq, dayOfWeek:day, time:time, timezone:tz, enabled:true, createdAt:Date.now(), lastRun:null, lastResult:'Not run yet', lastFiredAt:null, nextRun:null};
+    s.nextRun = nextRunAfter(Date.now(), s);
+    list.push(s);
+    msg.textContent = 'Schedule saved. Next run: ' + fmtDT(s.nextRun) + '.';
+  }
+  saveSchedules(list);
+  editingId = null;
+  document.getElementById('schedForm').reset();
+  document.getElementById('fTz').value = getSettings().timezone || 'Asia/Karachi';
+  document.getElementById('fTime').value = '07:00';
+  document.getElementById('dayWrap').hidden = true;
+  document.getElementById('saveBtn').textContent = 'Save schedule';
+  document.getElementById('cancelEditBtn').hidden = true;
+  renderSchedules();
+});
+document.getElementById('checkNowBtn').addEventListener('click', function(){ tick(true); });
+document.getElementById('fTz').value = getSettings().timezone || 'Asia/Karachi';
+(function initSched(){
+  var list = getSchedules(); var changed = false;
+  list.forEach(function(s){ if (!s.nextRun){ s.nextRun = nextRunAfter(Date.now(), s); changed = true; } });
+  if (changed) saveSchedules(list);
+  renderSchedules(); renderLog();
+  tick(false);
+  setInterval(function(){ tick(false); }, 30000);
+})();
+
+</script>
+</body></html>

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WordPress Agent — Creator Utility Lab</title>
+<meta name="description" content="WordPress Agent: draft articles for The Health Files with your own categories, duplicate-title protection, and honest publish status. Template-based until AI is connected — free, no sign-up, runs in your browser.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/agent/wordpress.html">
+<meta property="og:title" content="WordPress Agent — Creator Utility Lab">
+<meta property="og:description" content="Draft WordPress articles for The Health Files with your own categories and duplicate-title protection. Template-based until AI is connected.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/agent/wordpress.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/agent.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="index.html">AI Agent</a><a href="../about.html">About</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">AI Agent</a> › WordPress Agent</nav>
+<h1>WordPress Agent</h1>
+<p class="hint">Draft articles for The Health Files on WordPress. Free · No sign-up · Runs in your browser · Nothing you type leaves your device.</p>
+
+<div class="card" role="note">
+<p><strong>Template mode — no AI connected.</strong> Everything this page generates is template- and rule-based until Workers AI is connected by the site owner. No output here is AI-written, and no fact, statistic or quote in a template has been verified — check every claim against a reputable source before publishing. No network calls are made by this page.</p>
+<p><strong>Draft only — not published.</strong> Nothing on this page publishes to WordPress. Drafts are saved in your browser and must be copied into WordPress yourself until the REST API setup in §5 is completed by the site owner.</p>
+</div>
+
+<h2>1. Your site</h2>
+<div class="card">
+<label for="siteUrl">WordPress site URL</label>
+<input type="text" id="siteUrl" maxlength="200" value="thehealthfilesofficial.wordpress.com">
+<p><button class="btn small" type="button" id="saveSiteBtn">Save site URL</button>
+<span class="hint" id="siteSaved" aria-live="polite"></span></p>
+<p class="hint">Status: <strong>not connected</strong>. The URL is stored in your browser only so drafts know where they belong — it does not connect this site to WordPress.</p>
+</div>
+
+<h2>2. Categories</h2>
+<div class="card">
+<p><strong>Confirm these against your WordPress categories — the agent cannot read them until connected.</strong></p>
+<p>The list below is a <strong>starter set</strong> — suggestions to help you set up, <strong>not</strong> your site’s real categories. The agent has never read your WordPress categories and does not claim these are them. Edit the list until it matches your real categories, then save it.</p>
+<ul id="categoryList"></ul>
+<label for="newCategory">Add a category</label>
+<input type="text" id="newCategory" maxlength="80" placeholder="e.g. Sleep">
+<p><button class="btn small" type="button" id="addCategoryBtn">Add category</button>
+<button class="btn small secondary" type="button" id="saveCategoriesBtn">Save categories</button>
+<span class="hint" id="categoriesSaved" aria-live="polite"></span></p>
+<p class="hint">Categories are stored in your browser only. When WordPress is connected, the agent will read the real list from your site instead.</p>
+</div>
+
+<h2>3. Draft an article</h2>
+<div class="card">
+<form id="articleForm">
+<label for="articleTitle">Article title</label>
+<input type="text" id="articleTitle" maxlength="200" required placeholder="e.g. Why sleep matters more than you think">
+<label for="articleTopic">Topic (if different from the title)</label>
+<input type="text" id="articleTopic" maxlength="200" placeholder="e.g. sleep and memory">
+<label for="articleLength">Length</label>
+<select id="articleLength"><option value="short">Short — about 600 words</option><option value="medium" selected>Medium — about 1,200 words</option><option value="long">Long — about 2,000 words</option></select>
+<label for="articleTone">Tone</label>
+<select id="articleTone"><option>Informative</option><option>Friendly explainer</option><option>Evidence-based</option></select>
+<label for="articleCategory">Category</label>
+<select id="articleCategory"></select>
+<p><button class="btn" type="submit">Draft article</button></p>
+</form>
+<div id="articleOut" aria-live="polite"><p class="hint">Article drafts will appear here as a real agent task, then be saved to your drafts list below.</p></div>
+</div>
+
+<h2>4. Your drafts</h2>
+<p>Built only from recorded agent outputs — nothing here is invented. Every draft is labelled <strong>Draft only — not published</strong>.</p>
+<div class="card">
+<div id="draftList" aria-live="polite"><p class="hint">No drafts yet on this device.</p></div>
+<p><button class="btn small secondary" type="button" id="refreshDraftsBtn">Refresh drafts</button></p>
+</div>
+
+<h2>5. Publish / Schedule — Not configured</h2>
+<div class="card">
+<p><strong>Status: Not configured.</strong> This site cannot publish to or schedule posts on WordPress. Drafts must be copied into WordPress yourself.</p>
+<p>To enable publishing, the site owner must:</p>
+<ol>
+<li>Create an application at <strong>developer.wordpress.com</strong> and get an OAuth 2.0 client ID and secret for the WordPress.com REST API.</li>
+<li>Authorise the site owner account (<strong>hamadkhanmarwat33</strong>) and obtain a token with permission to create posts on <strong>thehealthfilesofficial.wordpress.com</strong>.</li>
+<li>Add the authorised credentials to the Creator Utility Lab Cloudflare Worker (owner setup — no keys are stored in this site’s code).</li>
+<li>Connect the account in AI Agent › Connected Accounts and switch on the per-project publishing permission for The Health Files (off by default).</li>
+</ol>
+<p>Until then, publishing stays <strong>Not configured</strong> — there is no automatic publishing, and this page will never claim an article went live.</p>
+<h3>Working alternative — copy &amp; export</h3>
+<p>Every draft below has Copy and Export buttons. Paste the draft into a new WordPress post, set the category, and publish or schedule it there yourself.</p>
+</div>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>Template mode:</strong> until Workers AI is connected, all drafts are template-based. Verify every fact, date, name and statistic before publishing.</li>
+<li><strong>Categories are yours to confirm:</strong> the starter set is not your site’s real categories. Confirm these against your WordPress categories — the agent cannot read them until connected.</li>
+<li><strong>Duplicate titles are refused:</strong> a second draft with the same title will not be created — edit or delete the existing draft first.</li>
+<li><strong>Publishing is Not configured</strong> — see §5. Drafts must be copied into WordPress manually.</li>
+<li><strong>The Health Files</strong> outputs always carry a medical disclaimer and never invent citations or statistics.</li>
+<li>Drafts, categories and the site URL live in this browser only. Export anything you need to keep — browser storage can be cleared by the browser.</li>
+</ul>
+
+<h2>Related pages</h2>
+<ul>
+<li><a href="index.html">AI Command Center</a> — task manager, stop button and all agent pages</li>
+<li><a href="facebook.html">Facebook Agent</a> — posts, captions and Reel scripts for the Health Files Page</li>
+<li><a href="production.html">Content Production Agent</a> — WordPress articles alongside scripts and SEO packages</li>
+<li><a href="../tools/description-builder.html">Description Builder</a> — build a description with hashtags</li>
+</ul>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="wordpress.html">WordPress Agent</a><br><a href="facebook.html">Facebook Agent</a><br><a href="production.html">Production Agent</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube, Google or WordPress.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-agent.js"></script>
+<script>
+/* ---- Template generators (used only when the real engine is absent) ---- */
+window.CULTemplate=function(task){
+  var m=task.meta||{}; var title=m.title||task.command; var topic=m.topic||title;
+  var len=m.length==='short'?'about 600 words':(m.length==='long'?'about 2,000 words':'about 1,200 words');
+  var s='DRAFT ONLY — NOT PUBLISHED\nTitle: '+title+'\nCategory: '+(m.category||'Uncategorised')+' · Target length: '+len+' · Tone: '+(m.tone||'Informative')+'\n\n'
+    +'Meta description (under 160 characters, edit before publishing):\n'+title+' — what the evidence says, explained simply.\n\n'
+    +'INTRODUCTION\n'+topic+' matters more than most people realise. This article explains what it is, what the evidence actually says, and what to do with that information — in plain language.\n\n'
+    +'HEADING 1 — What is '+topic+'?\n[Define the topic in plain language. Use only facts you can trace to a reputable source. No statistic here has been checked.]\n\n'
+    +'HEADING 2 — What the evidence says\n[Summarise 2–3 established findings from reputable sources — textbooks, public-health bodies, peer-reviewed work. Label anything emerging or uncertain as such. Do not invent citations, authors or numbers.]\n\n'
+    +'HEADING 3 — Common misconceptions\n[One or two widely repeated claims about '+topic+', each corrected with what the evidence actually says.]\n\n'
+    +'HEADING 4 — What you can do\n[Practical, low-risk steps a reader can take. No diagnosis, no treatment recommendation, no personal medical advice.]\n\n'
+    +'CONCLUSION\n'+topic+' is worth understanding — and worth getting right. Check the sources, and talk to a qualified health professional about anything that affects your own health.\n\n'
+    +'[Template draft only — every factual claim above must be verified and sourced before publishing.]\n\n'
+    +'---\nDisclaimer: This content is for general information only and is not medical advice. Consult a qualified health professional before acting on it.';
+  return {text:s};
+};
+</script>
+<script>
+(function(){
+'use strict';
+/* ---- CULAgent adapter: real engine when present, local template-mode fallback otherwise ---- */
+var KEYS={tasks:'cul_agent_tasks',memory:'cul_agent_memory',outputs:'cul_agent_outputs',settings:'cul_agent_settings'};
+var memCache={};
+function lsGet(k,fb){try{var v=window.localStorage.getItem(k);return v===null?fb:JSON.parse(v);}catch(e){return Object.prototype.hasOwnProperty.call(memCache,k)?memCache[k]:fb;}}
+function lsSet(k,v){try{window.localStorage.setItem(k,JSON.stringify(v));}catch(e){memCache[k]=v;}}
+function engine(){return (window.CULAgent&&typeof window.CULAgent.createTask==='function'&&typeof window.CULAgent.runTask==='function')?window.CULAgent:null;}
+if(window.CULAgent&&typeof window.CULAgent.init==='function'){try{window.CULAgent.init();}catch(e){}}
+var STARTER_CATEGORIES=['Health','Nutrition','Wellness','Fitness','Medical Awareness'];
+function uid(p){return (p||'task')+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function norm(s){return String(s||'').trim().toLowerCase().replace(/\s+/g,' ');}
+function nowISO(){return new Date().toISOString();}
+function getTasks(){var eng=engine();if(eng&&typeof eng.getTasks==='function'){try{return eng.getTasks()||[];}catch(e){}}return lsGet(KEYS.tasks,[]);}
+function getTask(id){var eng=engine();if(eng&&typeof eng.getTask==='function'){try{var t=eng.getTask(id);if(t)return t;}catch(e){}}var ts=lsGet(KEYS.tasks,[]);for(var i=0;i<ts.length;i++){if(ts[i].id===id)return ts[i];}return null;}
+function fallbackCreate(command,opts){
+  opts=opts||{};var tasks=lsGet(KEYS.tasks,[]);var n=norm(command);var cutoff=Date.now()-24*3600*1000;
+  for(var i=0;i<tasks.length;i++){var t=tasks[i];if(t.project===opts.project&&norm(t.command)===n&&new Date(t.createdAt).getTime()>cutoff){t.duplicate=true;return t;}}
+  var task={id:uid('task'),title:command.length>80?command.slice(0,80)+'…':command,command:command,project:opts.project||'',intent:opts.intent||'general',status:'pending',createdAt:nowISO(),updatedAt:nowISO(),history:[{t:nowISO(),status:'pending',note:'Task created.'}],subtasks:[],result:null,error:null,retries:0,runCount:0,meta:opts.meta||{},waitingText:opts.waitingText||null};
+  tasks.push(task);lsSet(KEYS.tasks,tasks);return task;
+}
+function fallbackRun(id){
+  var tasks=lsGet(KEYS.tasks,[]);var task=null;for(var i=0;i<tasks.length;i++){if(tasks[i].id===id)task=tasks[i];}
+  if(!task)return null;
+  task.status='running';task.runCount=(task.runCount||0)+1;task.updatedAt=nowISO();lsSet(KEYS.tasks,tasks);
+  try{
+    var out=window.CULTemplate?window.CULTemplate(task):{text:'Template output for: '+task.command};
+    task.status='completed';
+    task.result={type:'text',text:'Template mode — no AI connected.\n\n'+out.text,format:'text'};
+    task.history.push({t:nowISO(),status:'completed',note:'Template output produced.'});
+  }catch(e){task.status='failed';task.error=String(e&&e.message||e);task.history.push({t:nowISO(),status:'failed',note:task.error});}
+  task.updatedAt=nowISO();lsSet(KEYS.tasks,tasks);return task;
+}
+function dl(filename,text,mime){
+  if(typeof downloadText==='function'){downloadText(filename,text,mime);return;}
+  var blob=new Blob([text],{type:mime||'text/plain;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function exportTask(task,fmt){
+  if(!task)return;var eng=engine();
+  /* The engine's exportTask RETURNS the file text (it does not download),
+   * so download its return value here; the local fallback downloads directly. */
+  if(eng&&typeof eng.exportTask==='function'){try{var out=eng.exportTask(task.id,fmt);if(typeof out==='string'){var slug=(task.title||'task').replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').toLowerCase()||'task';dl(slug+'.'+fmt,out,fmt==='json'?'application/json':'text/plain;charset=utf-8');}return;}catch(e){}}
+  var text=task.result&&task.result.text?task.result.text:'';
+  var slug=(task.title||'task').replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').toLowerCase()||'task';
+  if(fmt==='json')dl(slug+'.json',JSON.stringify(task,null,2),'application/json');
+  else if(fmt==='md')dl(slug+'.md','# '+task.title+'\n\n'+text+'\n');
+  else dl(slug+'.txt',task.title+'\n\n'+text+'\n');
+}
+function createAndRun(command,opts,cb){
+  opts=opts||{};
+  var eng=engine();var task;
+  /* Tasks the engine cannot represent honestly use the local fallback
+   * (same cul_agent_* store, same task shape, so the Command Center
+   * still lists them): upload tasks — the engine has no YouTube upload
+   * intent, so they must end waiting_for_integration — and tasks
+   * carrying user-supplied data the engine never receives (research
+   * reports built from the user's links/notes, dated calendars). */
+  var localOnly=!!(opts.waitingText||opts.localOnly);
+  if(eng&&!localOnly){
+    /* Pass topic/count/startDate at the top level: the engine reads
+     * opts.topic / opts.count / opts.startDate, not opts.meta. */
+    var engOpts={project:opts.project,intent:opts.intent};
+    if(opts.meta){if(opts.meta.topic)engOpts.topic=opts.meta.topic;if(opts.meta.count)engOpts.count=opts.meta.count;if(opts.meta.start)engOpts.startDate=opts.meta.start;}
+    try{task=eng.createTask(command,engOpts);}catch(e){cb(null,{error:String(e&&e.message||e)});return;}
+  }
+  else task=fallbackCreate(command,opts);
+  if(!task){cb(null,{error:'Could not create task.'});return;}
+  var dup=!!task.duplicate;var done=false;
+  function finish(){if(done)return;done=true;cb(getTask(task.id)||task,{duplicate:dup});if(typeof window.renderHistory==='function'){try{window.renderHistory();}catch(e){}}}
+  /* A locally-created task must be run locally too: handing it to the
+   * engine's runTask would re-parse the command and overwrite the
+   * honest waiting/report result with a generic plan. */
+  if(eng&&!localOnly){
+    try{var r=eng.runTask(task.id);if(r&&typeof r.then==='function'){r.then(function(){setTimeout(finish,50);},function(){setTimeout(finish,50);});}else{setTimeout(finish,400);}}catch(e){setTimeout(finish,100);}
+    if(typeof eng.onChange==='function'){try{eng.onChange(function(){var t=getTask(task.id);if(t&&(t.status==='completed'||t.status==='failed'||t.status==='waiting_for_integration'))finish();});}catch(e){}}
+  }else{setTimeout(function(){fallbackRun(task.id);finish();},60);}
+}
+function saveOutput(taskId,output){
+  var eng=engine();if(eng&&typeof eng.saveOutput==='function'){try{eng.saveOutput(taskId,output);}catch(e){}}
+  var outs=lsGet(KEYS.outputs,[]);
+  outs.push({id:uid('out'),taskId:taskId,title:output.title||'',text:output.text||'',kind:output.kind||'',createdAt:nowISO()});
+  lsSet(KEYS.outputs,outs);
+}
+function listOutputs(){return lsGet(KEYS.outputs,[]);}
+window.CULPage={
+  projectName:function(){return 'The Health Files';},
+  getTasks:getTasks,getTask:getTask,exportTask:exportTask,createAndRun:createAndRun,
+  getSettings:function(){return lsGet(KEYS.settings,{});},
+  setSetting:function(k,v){var s=lsGet(KEYS.settings,{});s[k]=v;lsSet(KEYS.settings,s);},
+  listOutputs:listOutputs,saveOutput:saveOutput,
+  getCategories:function(){var s=lsGet(KEYS.settings,{});return Array.isArray(s.wp_categories)?s.wp_categories:STARTER_CATEGORIES.slice();},
+  saveCategories:function(list){var s=lsGet(KEYS.settings,{});s.wp_categories=list;lsSet(KEYS.settings,s);}
+};
+
+/* ---- Page wiring ---- */
+function statusBadge(st){
+  var map={pending:'Pending',planning:'Planning',running:'Running',waiting_for_integration:'Waiting for integration',completed:'Completed',failed:'Failed',retry_scheduled:'Retry scheduled'};
+  var cls=st==='completed'?'ok':(st==='failed'?'error':(st==='waiting_for_integration'?'warn':''));
+  return '<span class="'+cls+'">'+(map[st]||st)+'</span>';
+}
+function renderCategories(){
+  var cats=window.CULPage.getCategories();
+  document.getElementById('categoryList').innerHTML=cats.map(function(c,i){
+    return '<li>'+esc(c)+' <button class="btn small secondary" type="button" data-del-cat="'+i+'">Remove</button></li>';
+  }).join('')||'<li class="hint">No categories yet — add one below.</li>';
+  var sel=document.getElementById('articleCategory');
+  sel.innerHTML=cats.map(function(c){return '<option>'+esc(c)+'</option>';}).join('')||'<option>Uncategorised</option>';
+}
+document.getElementById('categoryList').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-del-cat]'):null;if(!b)return;
+  var cats=window.CULPage.getCategories();cats.splice(parseInt(b.getAttribute('data-del-cat'),10),1);
+  window.CULPage.saveCategories(cats);renderCategories();showToast('Category removed — remember to save if you want it kept.');
+});
+document.getElementById('addCategoryBtn').addEventListener('click',function(){
+  var v=document.getElementById('newCategory').value.trim();if(!v)return;
+  var cats=window.CULPage.getCategories();
+  if(cats.some(function(c){return norm(c)===norm(v);})){showToast('That category is already in the list.');return;}
+  cats.push(v);window.CULPage.saveCategories(cats);document.getElementById('newCategory').value='';renderCategories();showToast('Category added.');
+});
+document.getElementById('saveCategoriesBtn').addEventListener('click',function(){
+  document.getElementById('categoriesSaved').textContent='Saved in your browser. Confirm these against your WordPress categories — the agent cannot read them until connected.';
+  showToast('Categories saved.');
+});
+function loadSite(){
+  var s=window.CULPage.getSettings();
+  document.getElementById('siteUrl').value=s.wp_site||'thehealthfilesofficial.wordpress.com';
+}
+document.getElementById('saveSiteBtn').addEventListener('click',function(){
+  var v=document.getElementById('siteUrl').value.trim();
+  if(!v){showToast('Enter a site URL first.');return;}
+  window.CULPage.setSetting('wp_site',v.replace(/^https?:\/\//,'').replace(/\/$/,''));
+  document.getElementById('siteSaved').textContent='Saved in your browser. Status is still “not connected”.';
+  showToast('Site URL saved.');
+});
+function duplicateTitle(title){
+  var n=norm(title);
+  var outs=window.CULPage.listOutputs().filter(function(o){return o.kind==='wordpress_draft';});
+  for(var i=0;i<outs.length;i++){if(norm(outs[i].title)===n)return 'a saved draft';}
+  var tasks=window.CULPage.getTasks().filter(function(t){return t.intent==='wordpress_article';});
+  for(var j=0;j<tasks.length;j++){if(tasks[j].meta&&norm(tasks[j].meta.title)===n)return 'an earlier article task';}
+  return null;
+}
+var lastTask=null;
+document.getElementById('articleForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var title=document.getElementById('articleTitle').value.trim();if(!title)return;
+  var out=document.getElementById('articleOut');
+  var dup=duplicateTitle(title);
+  if(dup){
+    out.innerHTML='<p class="error">Duplicate title — a draft with the title “'+esc(title)+'” already exists ('+esc(dup)+'). A second draft with the same title will not be created. Edit or delete the existing draft first, or choose a different title.</p>';
+    return;
+  }
+  var topic=document.getElementById('articleTopic').value.trim()||title;
+  var len=document.getElementById('articleLength').value;
+  var tone=document.getElementById('articleTone').value;
+  var cat=document.getElementById('articleCategory').value;
+  window.CULPage.createAndRun('Draft WordPress article: '+title,{project:'health',intent:'wordpress_article',meta:{title:title,topic:topic,length:len,tone:tone,category:cat}},function(t,info){
+    lastTask=t;
+    if(info&&info.error){out.innerHTML='<p class="error">'+esc(info.error)+'</p>';return;}
+    if(!t){out.innerHTML='<p class="error">Task could not be created.</p>';return;}
+    var txt=t.result&&t.result.text?t.result.text:'';
+    if((t.status==='completed'||t.status==='waiting_for_integration')&&txt){
+      window.CULPage.saveOutput(t.id,{title:title,text:txt,kind:'wordpress_draft'});
+    }
+    var html='<p>Status: '+statusBadge(t.status);
+    if(info&&info.duplicate)html+=' · <span class="warn">Duplicate — showing the existing task from the last 24 hours, not a new one.</span>';
+    html+='</p><p><span class="tag">Draft only — not published</span></p>';
+    if(!txt)html+='<p class="hint">Task is '+esc(t.status)+' — the result will appear here when it finishes.</p>';
+    else{
+      if(txt.indexOf('Template mode')===-1)html+='<p><span class="tag">Template mode — no AI connected</span></p>';
+      html+='<div class="result">'+esc(txt)+'</div>';
+      html+='<p><button class="btn small" type="button" id="copyDraftBtn">Copy draft</button> '
+        +'<button class="btn small secondary" type="button" data-exp="txt">Export TXT</button> '
+        +'<button class="btn small secondary" type="button" data-exp="md">Export Markdown</button> '
+        +'<button class="btn small secondary" type="button" data-exp="json">Export JSON</button></p>';
+    }
+    out.innerHTML=html;
+    var cb=document.getElementById('copyDraftBtn');
+    if(cb)cb.addEventListener('click',function(){copyText(txt);});
+    out.querySelectorAll('[data-exp]').forEach(function(b){b.addEventListener('click',function(){window.CULPage.exportTask(t,b.getAttribute('data-exp'));});});
+    window.renderHistory();
+  });
+});
+function exportDraftText(o,fmt){
+  var slug=(o.title||'draft').replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').toLowerCase()||'draft';
+  if(fmt==='json')dl(slug+'.json',JSON.stringify(o,null,2),'application/json');
+  else if(fmt==='md')dl(slug+'.md','# '+o.title+'\n\n'+o.text+'\n');
+  else dl(slug+'.txt',o.title+'\n\n'+o.text+'\n');
+}
+window.renderHistory=function(){
+  var outs=window.CULPage.listOutputs().filter(function(o){return o.kind==='wordpress_draft';});
+  var el=document.getElementById('draftList');
+  if(!outs.length){el.innerHTML='<p class="hint">No drafts yet on this device.</p>';return;}
+  el.innerHTML='<ul>'+outs.slice().reverse().map(function(o){
+    return '<li><strong>'+esc(o.title)+'</strong> <span class="tag">Draft only — not published</span> '
+      +'<span class="hint">('+esc(new Date(o.createdAt).toLocaleString())+')</span><br>'
+      +'<button class="btn small secondary" type="button" data-view-draft="'+esc(o.id)+'">View draft</button> '
+      +'<button class="btn small secondary" type="button" data-copy-draft="'+esc(o.id)+'">Copy</button> '
+      +'<button class="btn small secondary" type="button" data-exp-draft="txt" data-id="'+esc(o.id)+'">TXT</button> '
+      +'<button class="btn small secondary" type="button" data-exp-draft="md" data-id="'+esc(o.id)+'">Markdown</button> '
+      +'<button class="btn small secondary" type="button" data-exp-draft="json" data-id="'+esc(o.id)+'">JSON</button></li>';
+  }).join('')+'</ul><div id="draftView"></div>';
+};
+document.getElementById('draftList').addEventListener('click',function(e){
+  var v=e.target.closest?e.target.closest('[data-view-draft]'):null;
+  var c=e.target.closest?e.target.closest('[data-copy-draft]'):null;
+  var x=e.target.closest?e.target.closest('[data-exp-draft]'):null;
+  var outs=window.CULPage.listOutputs().filter(function(o){return o.kind==='wordpress_draft';});
+  function find(id){for(var i=0;i<outs.length;i++){if(outs[i].id===id)return outs[i];}return null;}
+  if(v){var o=find(v.getAttribute('data-view-draft'));var dv=document.getElementById('draftView');if(o&&dv)dv.innerHTML='<div class="result">'+esc(o.text)+'</div>';return;}
+  if(c){var o2=find(c.getAttribute('data-copy-draft'));if(o2)copyText(o2.text);return;}
+  if(x){var o3=find(x.getAttribute('data-id'));if(o3)exportDraftText(o3,x.getAttribute('data-exp-draft'));}
+});
+document.getElementById('refreshDraftsBtn').addEventListener('click',function(){window.renderHistory();showToast('Drafts refreshed.');});
+loadSite();
+renderCategories();
+window.renderHistory();
+})();
+</script>
+</body></html>

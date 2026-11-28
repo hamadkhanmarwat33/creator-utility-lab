@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Agent — Creator Command Center — Creator Utility Lab</title>
+<meta name="description" content="The Creator Utility Lab AI Command Center: give the agent a command in plain language, watch autonomous tasks run, and stop everything with one button. Template mode until a Workers AI connection is configured — no fake AI, no uploads, everything runs in your browser.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/agent/">
+<meta property="og:title" content="AI Agent — Creator Command Center — Creator Utility Lab">
+<meta property="og:description" content="Command the Creator Utility Lab agent in plain language, track autonomous tasks, and stop everything with one button. Runs in your browser; template mode until AI is connected.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/agent/">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/agent.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a><a href="./" aria-current="page">AI Agent</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › AI Agent — Command Center</nav>
+<h1>AI Agent — Creator Command Center</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type leaves your device.</p>
+
+<div class="agent-stopbar" role="region" aria-label="Emergency stop">
+  <p>Agent status: <span id="agentStatus" class="agent-status active">Running</span><br>
+  <span class="hint">The STOP button halts the task queue immediately. Nothing runs while the agent is stopped.</span></p>
+  <div>
+    <button type="button" class="btn stop" id="stopAllBtn">■ STOP ALL</button>
+    <button type="button" class="btn resume" id="resumeBtn" hidden>▶ Resume agent</button>
+  </div>
+</div>
+<p id="stopConfirm" class="warn" hidden>All agent activity stopped. No tasks will run until you press Resume.</p>
+
+<div id="engineError" class="engine-error" hidden>
+  The agent engine (<code>cul-agent.js</code>) did not load, so commands and tasks are unavailable on this page.
+  The page itself is fine — the engine file is still being added. Try reloading; if the problem continues, the engine file is missing from <code>site/assets/js/</code>.
+</div>
+<div class="engine-note" id="engineNote">
+  <strong>Template mode — no AI connected.</strong> Until a Workers AI connection is configured in
+  <a href="settings.html">Settings</a>, the agent works from templates and rules only, and every output is labelled as such.
+  The scheduler runs only while a Command Center page is open — closing this tab pauses scheduled work.
+  No account is connected: YouTube, Facebook and WordPress all show <strong>Not configured</strong> until you set them up.
+</div>
+
+<p>
+  <button type="button" class="btn secondary theme-toggle" id="themeToggle" aria-pressed="false">🌙 Dark mode</button>
+</p>
+
+<div class="agent-tabs" role="tablist" aria-label="Command Center sections">
+  <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-panel="panel-overview">Overview</button>
+  <button type="button" role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="false" data-panel="panel-chat">AI Chat / Commands</button>
+  <button type="button" role="tab" id="tab-tasks" aria-controls="panel-tasks" aria-selected="false" data-panel="panel-tasks">Task Manager</button>
+</div>
+
+<section class="agent-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+  <h2>Overview</h2>
+  <p class="hint">Every number below comes from the agent's own recorded tasks and usage — nothing here is estimated or invented.</p>
+  <div id="overviewEmpty" class="empty-state" hidden>
+    <p><strong>No tasks yet.</strong> Give the agent its first command in the
+    <a href="#panel-chat" data-goto-tab="panel-chat">AI Chat / Commands</a> tab — for example,
+    “Research 10 video topics for The Health Files”. Counts will appear here as tasks are created and run.</p>
+  </div>
+  <div class="agent-stats" id="overviewStats" aria-live="polite">
+    <div class="agent-stat"><span class="num" id="statTotal">0</span><span class="lbl">Total tasks</span></div>
+    <div class="agent-stat completed"><span class="num" id="statCompleted">0</span><span class="lbl">Completed</span></div>
+    <div class="agent-stat failed"><span class="num" id="statFailed">0</span><span class="lbl">Failed</span></div>
+    <div class="agent-stat"><span class="num" id="statPending">0</span><span class="lbl">Pending / planning / running</span></div>
+    <div class="agent-stat"><span class="num" id="statWaiting">0</span><span class="lbl">Waiting for integration</span></div>
+    <div class="agent-stat"><span class="num" id="statRetry">0</span><span class="lbl">Retry scheduled</span></div>
+  </div>
+  <dl>
+    <dt><strong>Last run</strong></dt>
+    <dd id="statLastRun">No runs yet.</dd>
+    <dt><strong>Today's usage</strong></dt>
+    <dd id="statUsage">No usage recorded yet.</dd>
+  </dl>
+  <p><a class="btn secondary" href="logs.html">View activity logs</a>
+  <a class="btn secondary" href="limits.html">View usage &amp; free limits</a></p>
+</section>
+
+<section class="agent-panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" tabindex="0" hidden>
+  <h2>AI Chat / Command Interface</h2>
+  <p class="hint">Type a command in plain language. The agent parses it into a task, runs it from templates and rules, and reports back here. Nothing is sent to any server.</p>
+  <div class="chat-log" id="chatLog" aria-live="polite" aria-label="Command history"></div>
+  <div class="chat-row">
+    <label class="sr-only" for="cmdInput">Command for the agent</label>
+    <input type="text" id="cmdInput" placeholder="e.g. Research 10 video topics for The Health Files" autocomplete="off">
+    <button type="button" class="btn" id="sendCmdBtn">Send</button>
+    <button type="button" class="btn secondary" id="voiceBtn" aria-label="Voice input">🎙 Voice</button>
+  </div>
+  <p id="voiceStatus" class="hint" role="status"></p>
+  <h3>Try an example command</h3>
+  <div class="chip-row" id="exampleChips">
+    <button type="button" class="chip" data-cmd="Research 10 video topics for The Health Files">Research 10 video topics for The Health Files</button>
+    <button type="button" class="chip" data-cmd="Create an SEO package for my next video about sleep">Create an SEO package for a video about sleep</button>
+    <button type="button" class="chip" data-cmd="Draft 3 Facebook posts for Football World">Draft 3 Facebook posts for Football World</button>
+    <button type="button" class="chip" data-cmd="Write a WordPress article about vitamin D for The Health Files">Write a WordPress article about vitamin D</button>
+    <button type="button" class="chip" data-cmd="Plan a 7-day content calendar for INSIDE YOU DAILY">Plan a 7-day content calendar for INSIDE YOU DAILY</button>
+    <button type="button" class="chip" data-cmd="Check my tasks">Check my tasks</button>
+    <button type="button" class="chip" data-cmd="Write a script about the heart for INSIDE YOU DAILY">Write a script about the heart</button>
+  </div>
+  <p class="hint">Publishing is blocked by default: it needs both a connected account and an explicit per-project publishing permission. The agent drafts only — it never publishes, spends money, or changes account security on its own.</p>
+</section>
+
+<section class="agent-panel" id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" tabindex="0" hidden>
+  <h2>Autonomous Task Manager</h2>
+  <p class="hint">Tasks run one at a time, in order. A task that fails is retried at most twice, then stays failed for you to review.</p>
+  <div id="taskList" aria-live="polite"></div>
+  <p id="taskEmpty" class="empty-state">No tasks yet. Create one from the <a href="#panel-chat" data-goto-tab="panel-chat">AI Chat / Commands</a> tab.</p>
+  <p><button type="button" class="btn secondary" id="runQueueBtn">Run queue now</button>
+  <button type="button" class="btn secondary" id="clearHistoryBtn">Clear completed history</button></p>
+</section>
+
+<h2>Agent pages</h2>
+<p>Eleven specialist agents, all running in your browser with the same honest limits.</p>
+<div class="tool-grid">
+<a class="tool-card" href="youtube.html"><span class="tag">YouTube</span><h3>YouTube Agent</h3><p>Topic research, SEO packages, scripts and thumbnail briefs. Upload and scheduling wait for integration.</p></a>
+<a class="tool-card" href="facebook.html"><span class="tag">Facebook</span><h3>Facebook Agent</h3><p>Post, caption, hashtag and Reel script drafts you can copy or export. Publishing is not connected.</p></a>
+<a class="tool-card" href="wordpress.html"><span class="tag">WordPress</span><h3>WordPress Agent</h3><p>Article drafts, headings and meta descriptions for The Health Files. REST API not connected.</p></a>
+<a class="tool-card" href="research.html"><span class="tag">Research</span><h3>Research Agent</h3><p>Reports from data and links you supply — qualitative only, no invented volumes or scores.</p></a>
+<a class="tool-card" href="production.html"><span class="tag">Production</span><h3>Content Production Agent</h3><p>Long-form and Shorts scripts, documentary outlines, SEO packages and thumbnail briefs with export.</p></a>
+<a class="tool-card" href="scheduler.html"><span class="tag">Automation</span><h3>Automation Scheduler</h3><p>Create and manage schedules. Runs only while an agent page is open.</p></a>
+<a class="tool-card" href="memory.html"><span class="tag">Memory</span><h3>Memory &amp; Knowledge</h3><p>Per-project memory and rules — view, edit and export. Rules never cross between projects.</p></a>
+<a class="tool-card" href="accounts.html"><span class="tag">Accounts</span><h3>Connected Accounts</h3><p>Real connection states for YouTube, Facebook, WordPress and Workers AI, with exact setup steps.</p></a>
+<a class="tool-card" href="logs.html"><span class="tag">Logs</span><h3>Activity Logs</h3><p>Daily reports built only from recorded tasks and usage — never manufactured metrics.</p></a>
+<a class="tool-card" href="limits.html"><span class="tag">Limits</span><h3>Usage &amp; Free Limits</h3><p>YouTube Data API quotas, Workers AI limits and storage limits, as verified — or marked not verified.</p></a>
+<a class="tool-card" href="settings.html"><span class="tag">Settings</span><h3>Settings &amp; Security</h3><p>Theme, timezone, daily limit, publishing permissions (off by default) and data export / delete-all.</p></a>
+</div>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-agent.js"></script>
+<script>
+(function(){
+  'use strict';
+  function $(id){ return document.getElementById(id); }
+  function readSettings(){
+    try { return JSON.parse(localStorage.getItem('cul_agent_settings') || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  function saveSettings(s){
+    try { localStorage.setItem('cul_agent_settings', JSON.stringify(s)); } catch (e) { /* storage unavailable: theme lasts for this visit only */ }
+  }
+
+  /* ---------- Theme toggle (persisted in cul_agent_settings) ---------- */
+  var themeBtn = $('themeToggle');
+  function applyTheme(theme){
+    if (theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      themeBtn.textContent = '☀ Light mode';
+      themeBtn.setAttribute('aria-pressed', 'true');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      themeBtn.textContent = '🌙 Dark mode';
+      themeBtn.setAttribute('aria-pressed', 'false');
+    }
+  }
+  var settings = readSettings();
+  applyTheme(settings.theme === 'dark' ? 'dark' : 'light');
+  themeBtn.addEventListener('click', function(){
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    var s = readSettings(); s.theme = next; saveSettings(s);
+    applyTheme(next);
+  });
+
+  /* ---------- Tabs (switch panels, no page reload) ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.agent-tabs [role="tab"]'));
+  function showPanel(panelId){
+    tabs.forEach(function(t){
+      var active = t.getAttribute('data-panel') === panelId;
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+      $(t.getAttribute('data-panel')).hidden = !active;
+    });
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){ showPanel(t.getAttribute('data-panel')); });
+  });
+  document.querySelectorAll('[data-goto-tab]').forEach(function(a){
+    a.addEventListener('click', function(ev){
+      ev.preventDefault();
+      showPanel(a.getAttribute('data-goto-tab'));
+      $(a.getAttribute('data-goto-tab')).focus();
+    });
+  });
+  var hash = (location.hash || '').replace('#', '');
+  if (hash === 'panel-chat' || hash === 'panel-tasks' || hash === 'panel-overview') { showPanel(hash); }
+
+  /* ---------- Voice input (Web Speech API, with an honest unsupported state) ---------- */
+  var voiceBtn = $('voiceBtn');
+  var voiceStatus = $('voiceStatus');
+  var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    voiceBtn.disabled = true;
+    voiceBtn.setAttribute('aria-disabled', 'true');
+    voiceStatus.textContent = 'Voice input is not supported in this browser. Type your command instead — voice input needs Chrome or Edge with the Web Speech API.';
+  } else {
+    voiceStatus.textContent = 'Voice input available: press Voice and speak your command.';
+    voiceBtn.addEventListener('click', function(){
+      var rec;
+      try { rec = new SpeechRec(); } catch (e) {
+        voiceStatus.textContent = 'Voice input could not start in this browser. Type your command instead.';
+        return;
+      }
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      voiceStatus.textContent = 'Listening… speak your command now.';
+      voiceBtn.disabled = true;
+      rec.onresult = function(ev){
+        var transcript = '';
+        try { transcript = ev.results[0][0].transcript || ''; } catch (e) { transcript = ''; }
+        if (transcript) { $('cmdInput').value = transcript; $('cmdInput').focus(); }
+        voiceStatus.textContent = transcript ? 'Heard: “' + transcript + '” — press Send, or edit it first.' : 'Nothing heard. Try again or type your command.';
+        voiceBtn.disabled = false;
+      };
+      rec.onerror = function(ev){
+        voiceStatus.textContent = 'Voice input failed (' + (ev && ev.error ? ev.error : 'unknown error') + '). Type your command instead.';
+        voiceBtn.disabled = false;
+      };
+      rec.onend = function(){ voiceBtn.disabled = false; if (voiceStatus.textContent.indexOf('Listening') === 0) { voiceStatus.textContent = 'Voice input stopped. Type your command instead.'; } };
+      try { rec.start(); } catch (e) {
+        voiceStatus.textContent = 'Voice input could not start in this browser. Type your command instead.';
+        voiceBtn.disabled = false;
+      }
+    });
+  }
+
+  $('exampleChips').querySelectorAll('.chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      $('cmdInput').value = chip.getAttribute('data-cmd');
+      $('cmdInput').focus();
+    });
+  });
+
+  /* ---------- Engine availability (defensive: cul-agent.js is built in parallel) ---------- */
+  var engine = window.CULAgent || null;
+  var engineOK = !!(engine && typeof engine.getTasks === 'function' && typeof engine.createTask === 'function');
+  if (!engineOK) {
+    $('engineError').hidden = false;
+    $('sendCmdBtn').disabled = true;
+    $('cmdInput').disabled = true;
+    $('voiceBtn').disabled = true;
+    $('runQueueBtn').disabled = true;
+    $('clearHistoryBtn').disabled = true;
+    $('stopAllBtn').disabled = true;
+    addChatMsg('agent', 'The agent engine did not load, so I cannot take commands yet. The engine file (cul-agent.js) is still being added — please reload the page later.');
+    renderOverview([]);
+    renderTasks([]);
+    return;
+  }
+  try { if (typeof engine.init === 'function') { engine.init(); } } catch (e) { /* init failure surfaces below via empty/error states */ }
+
+  /* Duplicate flags: the engine returns a clone flagged duplicate:true but
+     does not persist the flag on the stored task, so the hub remembers which
+     task ids were reported as duplicates during this session. */
+  var knownDuplicates = {};
+
+  var STATUS_LABELS = {
+    pending: 'Pending', planning: 'Planning', running: 'Running',
+    waiting_for_integration: 'Waiting for integration', completed: 'Completed',
+    failed: 'Failed', retry_scheduled: 'Retry scheduled'
+  };
+  var STATUS_CLASS = {
+    pending: 'pending', planning: 'planning', running: 'running',
+    waiting_for_integration: 'waiting', completed: 'completed',
+    failed: 'failed', retry_scheduled: 'retry'
+  };
+  function statusPill(status){
+    var cls = STATUS_CLASS[status] || 'pending';
+    var label = STATUS_LABELS[status] || status;
+    return '<span class="pill ' + cls + '">' + esc(label) + '</span>';
+  }
+  function fmtTime(t){
+    if (!t) { return ''; }
+    try { return new Date(t).toLocaleString(); } catch (e) { return String(t); }
+  }
+  function isStopped(){
+    try {
+      var v = localStorage.getItem('cul_agent_stopped');
+      return v === '1' || v === 'true'; /* engine may store JSON true; hub stores '1' */
+    } catch (e) { return false; }
+  }
+  function setStoppedUI(stopped){
+    $('agentStatus').textContent = stopped ? 'Stopped' : 'Running';
+    $('agentStatus').className = 'agent-status ' + (stopped ? 'stopped' : 'active');
+    $('stopConfirm').hidden = !stopped;
+    $('resumeBtn').hidden = !stopped;
+    $('stopAllBtn').hidden = stopped;
+  }
+
+  /* ---------- Overview: real counts only, from getTasks()/getUsage() ---------- */
+  function renderOverview(tasks){
+    tasks = tasks || [];
+    var counts = { total: tasks.length, completed: 0, failed: 0, pending: 0, waiting: 0, retry: 0 };
+    var lastRun = null;
+    tasks.forEach(function(t){
+      if (t.status === 'completed') { counts.completed++; }
+      else if (t.status === 'failed') { counts.failed++; }
+      else if (t.status === 'waiting_for_integration') { counts.waiting++; }
+      else if (t.status === 'retry_scheduled') { counts.retry++; }
+      else { counts.pending++; }
+      var ts = t.updatedAt || t.createdAt;
+      if (ts && (t.runCount > 0 || t.status === 'completed' || t.status === 'failed')) {
+        if (!lastRun || new Date(ts) > new Date(lastRun)) { lastRun = ts; }
+      }
+    });
+    $('statTotal').textContent = String(counts.total);
+    $('statCompleted').textContent = String(counts.completed);
+    $('statFailed').textContent = String(counts.failed);
+    $('statPending').textContent = String(counts.pending);
+    $('statWaiting').textContent = String(counts.waiting);
+    $('statRetry').textContent = String(counts.retry);
+    $('overviewEmpty').hidden = tasks.length !== 0;
+    $('overviewStats').hidden = tasks.length === 0;
+    $('statLastRun').textContent = lastRun ? fmtTime(lastRun) : 'No runs yet.';
+    var usageText = 'No usage recorded yet.';
+    try {
+      var u = (typeof engine.getUsage === 'function') ? engine.getUsage() : null;
+      if (u) {
+        var parts = [];
+        if (u.count != null) { parts.push(String(u.count) + ' executions today'); }
+        if (u.limit != null) { parts.push('daily limit ' + String(u.limit)); }
+        if (u.remaining != null) { parts.push(String(u.remaining) + ' remaining'); }
+        if (u.date) { parts.push('for ' + String(u.date)); }
+        if (parts.length) { usageText = parts.join(' · ') + '.'; }
+      }
+    } catch (e) { usageText = 'Usage could not be read.'; }
+    $('statUsage').textContent = usageText;
+  }
+
+  /* ---------- Task Manager ---------- */
+  function taskProgress(t){
+    var subs = Array.isArray(t.subtasks) ? t.subtasks : [];
+    if (!subs.length) {
+      if (t.status === 'completed') { return '<div class="progress agent done" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="Task progress"><div style="width:100%"></div></div>'; }
+      return '<p class="hint">No subtasks yet.</p>';
+    }
+    var done = subs.filter(function(s){ return s.status === 'completed'; }).length;
+    var pct = Math.round(done / subs.length * 100);
+    var cls = t.status === 'completed' ? ' done' : (t.status === 'failed' ? ' failed' : '');
+    return '<div class="progress agent' + cls + '" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Task progress: ' + done + ' of ' + subs.length + ' subtasks done"><div style="width:' + pct + '%"></div></div>' +
+      '<p class="hint">' + done + ' of ' + subs.length + ' subtasks done.</p>';
+  }
+  function renderTasks(tasks){
+    tasks = tasks || [];
+    var list = $('taskList');
+    $('taskEmpty').hidden = tasks.length !== 0;
+    if (!tasks.length) { list.innerHTML = ''; return; }
+    list.innerHTML = tasks.map(function(t){
+      var isDup = t.duplicate || knownDuplicates[t.id];
+      var dup = isDup ? ' <span class="dup-flag">Duplicate — an identical command for this project was already created within the last 24 hours.</span>' : '';
+      var hist = (Array.isArray(t.history) ? t.history : []).map(function(h){
+        return '<li>' + esc(fmtTime(h.t)) + ' — ' + esc(STATUS_LABELS[h.status] || h.status || '') + (h.note ? ': ' + esc(h.note) : '') + '</li>';
+      }).join('');
+      var result = '';
+      if (t.result && (t.result.text || t.result.type)) {
+        result = '<p><strong>Result (' + esc(t.result.type || 'output') + '):</strong><br>' + esc(t.result.text || '') + '</p>';
+      }
+      if (t.error) { result += '<p class="error">Error: ' + esc(t.error) + '</p>'; }
+      return '<article class="task-item" id="task-' + esc(t.id) + '">' +
+        '<div class="task-head"><h3>' + esc(t.title || t.command || 'Untitled task') + '</h3>' + statusPill(t.status) + '</div>' +
+        '<p class="task-meta">Command: ' + esc(t.command || '') + (t.project ? ' · Project: ' + esc(t.project) : '') +
+        ' · Created: ' + esc(fmtTime(t.createdAt)) + (t.retries ? ' · Retries: ' + esc(String(t.retries)) : '') + dup + '</p>' +
+        taskProgress(t) + result +
+        (hist ? '<details class="task-history"><summary>History (' + t.history.length + ' entries)</summary><ul>' + hist + '</ul></details>' : '') +
+        '<div class="task-actions">' +
+        '<button type="button" class="btn small secondary" data-retry="' + esc(t.id) + '">Retry</button>' +
+        '<button type="button" class="btn small secondary" data-delete="' + esc(t.id) + '">Delete</button>' +
+        '<button type="button" class="btn small secondary" data-export="' + esc(t.id) + '">Export</button>' +
+        '</div></article>';
+    }).join('');
+    list.querySelectorAll('[data-retry]').forEach(function(b){
+      b.addEventListener('click', function(){
+        try {
+          var r = engine.retryTask(b.getAttribute('data-retry'));
+          if (r && r.error) { showToast('Retry refused: ' + r.error); }
+          else { showToast('Retry scheduled.'); }
+        } catch (e) { showToast('Retry failed: ' + (e && e.message ? e.message : 'unknown error')); }
+        refresh();
+      });
+    });
+    list.querySelectorAll('[data-delete]').forEach(function(b){
+      b.addEventListener('click', function(){
+        if (!window.confirm('Delete this task? This cannot be undone.')) { return; }
+        try { engine.deleteTask(b.getAttribute('data-delete')); } catch (e) { showToast('Delete failed.'); }
+        refresh();
+      });
+    });
+    list.querySelectorAll('[data-export]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var id = b.getAttribute('data-export');
+        try {
+          var out = engine.exportTask(id, 'md');
+          if (typeof out === 'string' && out) { downloadText('cul-task-' + id + '.md', out, 'text/markdown;charset=utf-8'); }
+          else { showToast('Export ready — check your downloads.'); }
+        } catch (e) { showToast('Export failed: ' + (e && e.message ? e.message : 'unknown error')); }
+      });
+    });
+  }
+  function refresh(){
+    var tasks = [];
+    try { tasks = engine.getTasks() || []; } catch (e) { tasks = []; }
+    renderOverview(tasks);
+    renderTasks(tasks);
+    setStoppedUI(isStopped());
+  }
+  if (typeof engine.onChange === 'function') {
+    try { engine.onChange(function(){ refresh(); }); } catch (e) { /* live updates unavailable; manual refresh still works */ }
+  }
+
+  /* ---------- Chat ---------- */
+  function addChatMsg(kind, text, taskId, taskTitle){
+    var log = $('chatLog');
+    var div = document.createElement('div');
+    div.className = 'chat-msg ' + kind;
+    var html = esc(text);
+    if (taskId) {
+      html += '<div class="meta"><a href="#task-' + esc(taskId) + '" data-task-link="' + esc(taskId) + '">View task: ' + esc(taskTitle || taskId) + '</a></div>';
+    }
+    div.innerHTML = html;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+    log.querySelectorAll('[data-task-link]').forEach(function(a){
+      if (a.dataset.bound) { return; }
+      a.dataset.bound = '1';
+      a.addEventListener('click', function(ev){
+        ev.preventDefault();
+        showPanel('panel-tasks');
+        var el = $('task-' + a.getAttribute('data-task-link'));
+        if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      });
+    });
+  }
+  addChatMsg('agent', 'Hello — I am the Creator Utility Lab agent, running in template mode (no AI connected yet). Give me a command, for example “Research 10 video topics for The Health Files”, and I will turn it into a task and run it from templates and rules. I draft only — I never publish anything.');
+  function reportTaskOutcome(taskId, title){
+    /* Reads the task's final state and posts the result into the chat log.
+       Best-effort: the Task Manager always shows the true state. */
+    try {
+      var done = (typeof engine.getTask === 'function') ? engine.getTask(taskId) : null;
+      if (!done) { return; }
+      if (done.status === 'completed' && done.result && done.result.text) {
+        addChatMsg('agent', 'Done. Result: ' + done.result.text, done.id, title);
+      } else if (done.status === 'failed') {
+        addChatMsg('error', 'The task failed' + (done.error ? ': ' + done.error : '.') + ' You can retry it from the Task Manager (max 2 retries).', done.id, title);
+      } else if (done.status === 'waiting_for_integration') {
+        addChatMsg('agent', 'This task is waiting for integration — it needs a connected account that is not set up yet. See Connected Accounts for the exact setup steps.', done.id, title);
+      }
+    } catch (e) { /* result reporting is best-effort */ }
+  }
+  function sendCommand(){
+    var input = $('cmdInput');
+    var text = input.value.trim();
+    if (!text) { showToast('Type a command first.'); return; }
+    addChatMsg('user', text);
+    input.value = '';
+    if (isStopped()) {
+      addChatMsg('agent', 'The agent is stopped, so this command was not run. Press “Resume agent” above, then send the command again.');
+      return;
+    }
+    var parsed = null;
+    try { parsed = (typeof engine.parseCommand === 'function') ? engine.parseCommand(text) : null; } catch (e) { parsed = null; }
+    var task = null;
+    try {
+      task = engine.createTask(text, parsed || {});
+    } catch (e) {
+      addChatMsg('error', 'Could not create a task for that command: ' + (e && e.message ? e.message : 'unknown error'));
+      return;
+    }
+    if (!task) {
+      addChatMsg('error', 'The engine did not return a task for that command. Nothing was run.');
+      return;
+    }
+    var title = task.title || task.command || text;
+    if (task.duplicate) {
+      knownDuplicates[task.id] = true;
+      addChatMsg('agent', 'That command is a duplicate — an identical command for the same project was already created within the last 24 hours. I linked the existing task instead of creating a new one.', task.id, title);
+      reportTaskOutcome(task.id, title);
+      refresh();
+      return;
+    }
+    addChatMsg('agent', 'Task created: ' + title + '. Running it now (template mode).', task.id, title);
+    refresh();
+    try {
+      /* runTask() is async (returns a Promise): report the outcome when it
+         settles, so the chat log shows the result, not just "running". */
+      var runResult = null;
+      if (typeof engine.runTask === 'function') { runResult = engine.runTask(task.id); }
+      else if (typeof engine.runQueue === 'function') { runResult = engine.runQueue(); }
+      if (runResult && typeof runResult.then === 'function') {
+        runResult.then(function(){
+          reportTaskOutcome(task.id, title);
+          refresh();
+        }, function(e){
+          addChatMsg('error', 'The task could not finish: ' + (e && e.message ? e.message : 'unknown error'));
+          refresh();
+        });
+      } else {
+        reportTaskOutcome(task.id, title);
+      }
+    } catch (e) {
+      addChatMsg('error', 'The task was created but could not start: ' + (e && e.message ? e.message : 'unknown error'));
+    }
+    refresh();
+  }
+  $('sendCmdBtn').addEventListener('click', sendCommand);
+  $('cmdInput').addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter') { ev.preventDefault(); sendCommand(); }
+  });
+
+  /* ---------- Emergency STOP / Resume ---------- */
+  $('stopAllBtn').addEventListener('click', function(){
+    var ok = false;
+    try {
+      if (typeof engine.stopAll === 'function') { engine.stopAll(); ok = true; }
+    } catch (e) { ok = false; }
+    try { localStorage.setItem('cul_agent_stopped', '1'); } catch (e) { /* flag not persisted; in-memory stop still applies below */ }
+    setStoppedUI(true);
+    showToast(ok ? 'All agent activity stopped.' : 'Stop requested — the engine did not confirm, so check the Task Manager.');
+    addChatMsg('agent', 'Emergency stop: all agent activity is halted. No tasks will run until you press “Resume agent”.');
+  });
+  $('resumeBtn').addEventListener('click', function(){
+    try { localStorage.removeItem('cul_agent_stopped'); } catch (e) { /* nothing to clear */ }
+    setStoppedUI(false);
+    showToast('Agent resumed.');
+    try { if (typeof engine.runQueue === 'function') { engine.runQueue(); } } catch (e) { /* queue restart is best-effort */ }
+    refresh();
+  });
+
+  /* ---------- Task Manager buttons ---------- */
+  $('runQueueBtn').addEventListener('click', function(){
+    if (isStopped()) { showToast('Agent is stopped — press Resume first.'); return; }
+    try {
+      if (typeof engine.runQueue === 'function') { engine.runQueue(); showToast('Queue running.'); }
+      else { showToast('The engine has no queue runner.'); }
+    } catch (e) { showToast('Queue failed to start.'); }
+    refresh();
+  });
+  $('clearHistoryBtn').addEventListener('click', function(){
+    if (!window.confirm('Clear completed and failed task history? Running and pending tasks are kept.')) { return; }
+    try {
+      if (typeof engine.clearHistory === 'function') { engine.clearHistory(); showToast('History cleared.'); }
+      else { showToast('The engine has no clear-history function.'); }
+    } catch (e) { showToast('Clear history failed.'); }
+    refresh();
+  });
+
+  refresh();
+})();
+</script>
+</body></html>
