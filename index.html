@@ -3,93 +3,602 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Free YouTube Creator Tools — Creator Utility Lab</title>
-<meta name="description" content="22 free YouTube creator tools and workspaces in your browser: outlier intelligence, channel audit, transcript studio and thumbnail lab. No sign-up.">
+<title>Creator Utility Lab – AI Tools for Research, Content &amp; Automation</title>
+<meta name="description" content="Discover powerful creator tools for keyword research, YouTube SEO, content creation, social media management, and workflow automation.">
 <link rel="canonical" href="https://creator-utility-lab.pages.dev/">
-<meta property="og:title" content="Free YouTube Creator Tools — Creator Utility Lab">
-<meta property="og:description" content="22 free YouTube creator tools and workspaces that run in your browser: outlier intelligence, channel audit, transcript studio, thumbnail lab and more. No sign-up, honest limits.">
+<meta property="og:title" content="Creator Utility Lab – AI Tools for Research, Content &amp; Automation">
+<meta property="og:description" content="Discover powerful creator tools for keyword research, YouTube SEO, content creation, social media management, and workflow automation.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://creator-utility-lab.pages.dev/">
 <link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/home.css">
 </head>
-<body>
+<body class="home">
 <a class="skip" href="#main">Skip to main content</a>
-<header class="site"><nav class="nav container" aria-label="Main">
-<a class="brand" href="index.html">Creator <span>Utility Lab</span></a>
-<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
-<div class="nav-links" id="navlinks">
-<a href="index.html" aria-current="page">Home</a><a href="sections/">Sections</a><a href="tools/">Tools</a><a href="resources/">Resources</a><a href="about.html">About</a>
-<a href="agent/">AI Agent</a>
-<a href="keywords/">Keyword Lab</a>
-</div></nav></header>
-<section class="hero"><div class="container">
-<h1>Practical free tools for smarter YouTube creation</h1>
-<p>Check your title length, preview your thumbnail at real sizes, count your tag characters, format your chapters and build your description — all in your browser, with the real YouTube limits, honestly stated. Ten advanced workspaces now sit alongside the original 12 tools: outlier intelligence, competitor radar, channel audit, retention analysis, strategy simulation, thumbnail experiments, transcript repurposing and a multi-channel workspace.</p>
-<p><a class="btn" href="sections/">Browse by section</a> <a class="btn secondary" href="tools/">Browse all 12 tools</a></p>
-</div></section>
-<main id="main" class="container">
-<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
 
-<h2>What it does</h2>
-<p>Creator Utility Lab is a set of small, single-purpose tools for the fiddly parts of publishing a YouTube video. Each tool does one job with the numbers YouTube actually publishes: a title is 100 characters, a description is 5,000 characters, tags share a 500-character budget, chapters must start at 00:00 with at least three chapters of at least 10 seconds each, and a thumbnail should be 1280×720 at minimum (3840×2160 recommended) under 50&nbsp;MB on desktop or 2&nbsp;MB on mobile.</p>
-<p>Where YouTube publishes no number — for example, exactly where a title gets cut off on a phone — we say so, and show an approximate preview instead of inventing a cut-off.</p>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand-home" href="index.html" aria-label="Creator Utility Lab — home">
+      <svg class="brand-mark" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="#6d28d9"/><path d="M14 11.5v13l11-6.5z" fill="#fff"/></svg>
+      <span>Creator<br>Utility Lab<small>Create · Automate · Grow</small></span>
+    </a>
+    <button class="icon-btn hamburger" id="hamburger" type="button" aria-expanded="false" aria-controls="mainnav" aria-label="Open menu">☰</button>
+    <nav class="mainnav" id="mainnav" aria-label="Main" hidden>
+      <ul>
+        <li><a href="index.html" aria-current="page">Home</a></li>
+        <li><a href="agent/">Dashboard</a></li>
+        <li class="nav-item">
+          <button type="button" class="nav-drop-btn" id="toolsBtn" aria-expanded="false" aria-haspopup="true" aria-controls="toolsMenu">Tools <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-drop" id="toolsMenu" role="menu" aria-labelledby="toolsBtn" hidden>
+            <p class="drop-group">YouTube tools</p>
+            <a href="tools/" role="menuitem">YouTube Studio <span>All 12 free tools</span></a>
+            <p class="drop-group">Research</p>
+            <a href="keywords/" role="menuitem">Keyword Lab <span>16 keyword submodules</span></a>
+            <a href="lab/" role="menuitem">Thumbnail Lab <span>Thumbnail experiments</span></a>
+            <p class="drop-group">Planning &amp; workspace</p>
+            <a href="tools/content-planner.html" role="menuitem">Planning <span>30-day content planner</span></a>
+            <a href="workspace/" role="menuitem">Workspace <span>Multi-channel workspace</span></a>
+            <p class="drop-group">Automation</p>
+            <a href="agent/" role="menuitem">AI Agent <span>Command Center</span></a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-drop-btn" id="resBtn" aria-expanded="false" aria-haspopup="true" aria-controls="resMenu">Resources <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-drop" id="resMenu" role="menu" aria-labelledby="resBtn" hidden>
+            <a href="resources/" role="menuitem">Guides <span>Five creator guides</span></a>
+            <a href="resources/" role="menuitem">Learning Resources <span>Guides &amp; templates</span></a>
+            <a href="about.html" role="menuitem">About <span>What this site is</span></a>
+            <a href="contact.html" role="menuitem">Contact <span>Get in touch</span></a>
+          </div>
+        </li>
+        <li><a href="pricing.html">Pricing</a></li>
+        <li><a href="support.html">Support</a></li>
+      </ul>
+    </nav>
+    <div class="top-actions">
+      <div class="search-wrap">
+        <div class="search-box">
+          <label class="sr-only" for="globalSearch">Search tools and pages</label>
+          <span aria-hidden="true">🔍</span>
+          <input type="text" id="globalSearch" placeholder="Search tools…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="searchPanel" aria-autocomplete="list">
+          <kbd>Ctrl K</kbd>
+        </div>
+        <div class="search-panel" id="searchPanel" role="listbox" aria-label="Search results" hidden></div>
+      </div>
+      <div class="anchor-wrap">
+        <button type="button" class="icon-btn" id="bellBtn" aria-expanded="false" aria-haspopup="true" aria-controls="bellPanel" aria-label="Notifications">🔔<span class="badge" id="bellBadge" hidden>0</span></button>
+        <div class="pop-panel" id="bellPanel" role="region" aria-labelledby="bellBtn" hidden>
+          <h3>Notifications</h3>
+          <p id="bellEmpty">No notifications yet</p>
+          <ul id="bellList"></ul>
+          <p><a href="agent/logs.html">View activity logs →</a></p>
+        </div>
+      </div>
+      <div class="anchor-wrap">
+        <button type="button" class="icon-btn" id="profileBtn" aria-expanded="false" aria-haspopup="true" aria-controls="profilePanel" aria-label="Profile menu">👤</button>
+        <div class="pop-panel" id="profilePanel" role="menu" aria-labelledby="profileBtn" hidden>
+          <h3>Your profile</h3>
+          <p>No account needed — everything runs in your browser. Nothing you type or upload leaves your device.</p>
+          <ul>
+            <li><a href="agent/settings.html" role="menuitem">Settings</a></li>
+            <li><a href="privacy-policy.html" role="menuitem">Privacy Policy</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
 
-<h2>Who it helps</h2>
-<ul>
-<li><strong>New creators</strong> publishing their first videos, who want to avoid the silent mistakes (a title over 100 characters, chapters that never appear, tags that get cut off).</li>
-<li><strong>Busy uploaders</strong> who publish every week and want a fast pre-upload check that takes seconds, not a dashboard to learn.</li>
-<li><strong>Small channels</strong> with no budget for paid tools — everything here is free, with no account and no paywall.</li>
-</ul>
+<section class="hero-new" aria-labelledby="page-title">
+  <div class="container">
+    <div>
+      <h1 id="page-title">Your Complete<br><span class="grad-text">AI-Powered</span> Creator Suite</h1>
+      <p class="hero-sub">Research. Create. Automate. Grow.</p>
+      <p class="hero-desc">One powerful platform to research keywords, create professional content, manage your channels, analyze performance, and automate your daily creator workflow.</p>
+      <form class="cmd-form" action="agent/" method="get" role="search" aria-label="Ask the AI agent">
+        <label class="sr-only" for="heroCommand">What would you like to accomplish today?</label>
+        <input type="text" id="heroCommand" name="command" placeholder="What would you like to accomplish today?" autocomplete="off">
+        <button type="submit" class="btn-grad">Get Started →</button>
+      </form>
+      <ul class="quick-actions" aria-label="Quick actions">
+        <li><a href="keywords/trends.html">↗ Find Trending YouTube Topics</a></li>
+        <li><a href="keywords/">✓ Research Keywords</a></li>
+        <li><a href="agent/production.html">✎ Create a Blog Post</a></li>
+      </ul>
+    </div>
+    <div class="hero-art">
+      <img src="assets/images/hero-robot.png" alt="AI robot assistant with YouTube, Facebook and WordPress icons and a Create Automate Grow hologram" loading="lazy" onerror="this.style.display='none';document.getElementById('heroArtFallback').hidden=false;">
+      <div class="hero-art-fallback" id="heroArtFallback" hidden>
+        <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="52" r="34" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.7)" stroke-width="2"/><circle cx="48" cy="48" r="6" fill="#7dd3fc"/><circle cx="72" cy="48" r="6" fill="#7dd3fc"/><rect x="46" y="66" width="28" height="5" rx="2.5" fill="rgba(255,255,255,.7)"/><rect x="30" y="96" width="60" height="10" rx="5" fill="rgba(255,255,255,.25)"/></svg>
+        <div class="holo">Create<br>Automate<br>Grow</div>
+        <p>AI robot assistant — YouTube · Facebook · WordPress</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-<h2>Browse by section</h2>
-<p>Eleven sections, 51 tools, workspaces, agent pages and keyword pages. The advanced workspaces run on data you supply — your Studio CSVs, pasted stats and transcripts — because your channel's private numbers belong to you, and YouTube publishes no keyword volume or ranking score for anyone to predict. The AI Agent — Command Center runs in your browser too, in template mode until AI is connected.</p>
-<div class="tool-grid">
-<a class="tool-card" href="intelligence/"><span class="tag">Creator Intelligence</span><h3>Creator Intelligence</h3><p>Outlier ratios with auditable maths, and niche &amp; content-gap discovery from your own data.</p></a>
-<a class="tool-card" href="research/"><span class="tag">Competitor Research</span><h3>Competitor Research</h3><p>Track rival channels with forward-only snapshots — no backfill, no alerts, no fake monitoring.</p></a>
-<a class="tool-card" href="analytics/"><span class="tag">Channel Analytics</span><h3>Channel Analytics</h3><p>CSV-first channel audit, retention curves and performance diagnosis from your Studio exports.</p></a>
-<a class="tool-card" href="strategy/"><span class="tag">Content Strategy</span><h3>Content Strategy</h3><p>Compare content strategies on your own past numbers, with every assumption stated.</p></a>
-<a class="tool-card" href="lab/"><span class="tag">Thumbnail Lab</span><h3>Thumbnail &amp; Packaging Lab</h3><p>Test thumbnail concepts side by side and keep an experiment journal for Studio Test &amp; Compare.</p></a>
-<a class="tool-card" href="transcript/"><span class="tag">Transcript</span><h3>Transcript &amp; Repurposing</h3><p>Turn a pasted transcript into chapters, Shorts clip candidates, quotes and captions.</p></a>
-<a class="tool-card" href="workspace/"><span class="tag">Workspace</span><h3>Creator Workspace</h3><p>Multiple channels, calendars, projects, research library and publishing records — local-first.</p></a>
-<a class="tool-card" href="agent/"><span class="tag">AI Agent</span><h3>AI Agent — Command Center</h3><p>Give the agent plain-language commands, watch autonomous tasks run, and stop everything with one button. Template mode until AI is connected.</p></a>
-<a class="tool-card" href="keywords/"><span class="tag">Keyword Lab</span><h3>Keyword Intelligence &amp; Research Lab</h3><p>Research keywords from your own data: discovery, suggestions, long-tail, questions, competitors, trends, difficulty, opportunity, clusters and exports. No invented search volume — ever.</p></a>
-<a class="tool-card" href="tools/"><span class="tag">Free Tools</span><h3>Existing Free Tools</h3><p>The original 12 single-purpose checkers and calculators: titles, thumbnails, tags, chapters and more.</p></a>
-<a class="tool-card" href="resources/"><span class="tag">Learning</span><h3>Learning Resources</h3><p>Five guides: upload checklist, video SEO, thumbnail planning, beginner guide and planning templates.</p></a>
+<main id="main">
+<div class="container">
+  <section class="stats-strip" aria-label="Site facts">
+    <div class="stat-cell"><span class="num">12</span><span class="lbl">free tools</span></div>
+    <div class="stat-cell"><span class="num">16</span><span class="lbl">keyword submodules</span></div>
+    <div class="stat-cell"><span class="num">82</span><span class="lbl">pages</span></div>
+    <div class="stat-cell"><span class="num">$0</span><span class="lbl">always free</span></div>
+  </section>
 </div>
 
-<h2>All 12 tools</h2>
-<div class="tool-grid">
-<a class="tool-card" href="tools/title-length-checker.html"><span class="tag">Titles</span><h3>Title Length Checker</h3><p>Live 100-character count, truncation previews, keyword position, caps and emoji warnings, and a 3-variant comparison.</p></a>
-<a class="tool-card" href="tools/thumbnail-preview.html"><span class="tag">Thumbnails</span><h3>Thumbnail Preview</h3><p>See your thumbnail at home, search, sidebar and mobile-feed sizes, in dark and light mode, with a duration badge.</p></a>
-<a class="tool-card" href="tools/thumbnail-readability-checker.html"><span class="tag">Thumbnails</span><h3>Thumbnail Readability Checker</h3><p>Measure text height at 168px and 360px renders, check contrast and badge collisions, and compare up to 3 versions.</p></a>
-<a class="tool-card" href="tools/tag-character-counter.html"><span class="tag">Metadata</span><h3>Tag Character Counter</h3><p>Count your tags against the 500-character rule, spot duplicates, and trim to fit with one click.</p></a>
-<a class="tool-card" href="tools/chapter-formatter.html"><span class="tag">Metadata</span><h3>Chapter Formatter</h3><p>Validate chapter timestamps (00:00 start, 3+ chapters, 10+ seconds each) and get a clean paste-ready list.</p></a>
-<a class="tool-card" href="tools/description-builder.html"><span class="tag">Metadata</span><h3>Description Builder</h3><p>Build a structured description — hook, summary, chapters, links, footer, hashtags — with a live 5,000-character count.</p></a>
-<a class="tool-card" href="tools/duration-script-calculator.html"><span class="tag">Planning</span><h3>Duration &amp; Script Word Calculator</h3><p>Convert between script words and video length at 130, 150, 170 or 175 words per minute.</p></a>
-<a class="tool-card" href="tools/upload-checklist.html"><span class="tag">Planning</span><h3>Upload Checklist</h3><p>A step-by-step pre-upload checklist that saves your progress on your device.</p></a>
-<a class="tool-card" href="tools/content-planner.html"><span class="tag">Planning</span><h3>30-Day Content Planner</h3><p>Plan a month of videos with deadlines counted backwards from each publish date.</p></a>
-<a class="tool-card" href="tools/aspect-ratio-calculator.html"><span class="tag">Planning</span><h3>Aspect Ratio Calculator</h3><p>YouTube presets: thumbnail 3840×2160, banner 2560×1440, Shorts 2160×3840 and profile 98×98.</p></a>
-<a class="tool-card" href="tools/outlier-ratio-calculator.html"><span class="tag">Planning</span><h3>Outlier Ratio Calculator</h3><p>Compare a video's views with your channel median to spot genuine outliers.</p></a>
-<a class="tool-card" href="tools/thumbnail-size-checker.html"><span class="tag">Thumbnails</span><h3>Thumbnail Size Checker</h3><p>Check a thumbnail's dimensions and file size against the 3840×2160 spec and the 50&nbsp;MB / 2&nbsp;MB limits.</p></a>
-</div>
+<section class="home-section" aria-labelledby="explore-title">
+  <div class="container">
+    <div class="tools-intro">
+      <div class="intro-card">
+        <h2 id="explore-title">Explore Our Powerful Tools</h2>
+        <p>Discover professional tools designed for creators, marketers and bloggers.</p>
+        <p><a class="btn-grad" href="tools/">Browse All Tools →</a></p>
+        <ul>
+          <li>AI-Powered Automation</li>
+          <li>SEO &amp; Keyword Research</li>
+          <li>YouTube Growth Tools</li>
+          <li>Social Media Manager</li>
+          <li>WordPress Integration</li>
+        </ul>
+      </div>
+      <div class="cat-grid">
+        <a class="cat-card" href="tools/"><span class="cat-icon red" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M23 12s0-3.8-.5-5.6c-.3-1-1-1.7-2-2C18.7 4 12 4 12 4s-6.7 0-8.5.4c-1 .3-1.7 1-2 2C1 8.2 1 12 1 12s0 3.8.5 5.6c.3 1 1 1.7 2 2 1.8.4 8.5.4 8.5.4s6.7 0 8.5-.4c1-.3 1.7-1 2-2 .5-1.8.5-5.6.5-5.6zM9.8 15.5v-7l6 3.5z"/></svg></span><h3>YouTube Studio</h3><p>Optimize, grow, and manage YouTube channels.</p><span class="explore">Explore →</span></a>
+        <a class="cat-card" href="keywords/"><span class="cat-icon blue" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><h3>SEO &amp; Keyword Research</h3><p>Find the best keywords from your own data — no invented volume.</p><span class="explore">Explore →</span></a>
+        <a class="cat-card" href="agent/production.html"><span class="cat-icon violet" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><h3>Content Studio</h3><p>Create scripts, articles and SEO packages in your browser.</p><span class="explore">Explore →</span></a>
+        <a class="cat-card" href="agent/facebook.html"><span class="cat-icon teal" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.9 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.9 2.9 0 1015.5 4a2.9 2.9 0 00-2.9 2.9c0 .23.04.47.09.7L5.64 11.7A2.9 2.9 0 104 14.6c0 .23.04.47.09.7l7.05 4.11a2.9 2.9 0 10.96 1.77c-.76 0-1.44-.3-1.96-.77z" transform="scale(.92)"/></svg></span><h3>Social Media Manager</h3><p>Draft Facebook posts, captions and Reel scripts.</p><span class="explore">Explore →</span></a>
+        <a class="cat-card" href="agent/wordpress.html"><span class="cat-icon green" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1.5 4.6l-3 8.1a8 8 0 01-1-3.8c0-1.7.5-3.2 1.4-4.5l2.6.2zm3.3-.4c1.2.5 2.2 1.4 2.9 2.6l-3.2 8.6c.4-2.6.5-5.4.3-8.2v-3zm-1.9.3c.1 2.7-.2 5.4-.9 7.9l-1.9-5.5.5-2.4h2.3zm-4.4 11.3l3.4-9.9.6 1.7c.3 1 .9 2.7 1.6 4.7l1.7 4.4a8 8 0 01-7.3-.9zm9.3-2.6l-2-5.5c.9-1.9 2-3.3 3.1-4.2a8 8 0 011.3 5.5c0 1.6-.5 3.1-1.4 4.2z" transform="scale(.95)"/></svg></span><h3>Website &amp; WordPress</h3><p>Build and manage your site with article drafts and meta.</p><span class="explore">Explore →</span></a>
+        <a class="cat-card" href="agent/"><span class="cat-icon orange" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1 1.55V21a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1-1.55 1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 004.6 15a1.7 1.7 0 00-1.55-1H3a2 2 0 110-4h.09A1.7 1.7 0 004.6 9a1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06A1.7 1.7 0 009 4.6a1.7 1.7 0 001-1.55V3a2 2 0 114 0v.09a1.7 1.7 0 001 1.55 1.7 1.7 0 001.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06A1.7 1.7 0 0019.4 9c.23.6.83 1 1.55 1H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.51 1z"/></svg></span><h3>AI Automation Center</h3><p>Give the agent commands and watch tasks run.</p><span class="explore">Explore →</span></a>
+        <a class="cat-card" href="research/"><span class="cat-icon purple" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6M11 8v6"/></svg></span><h3>Research Center</h3><p>Get insights and trends from data you supply.</p><span class="explore">Explore →</span></a>
+        <a class="cat-card" href="agent/settings.html"><span class="cat-icon slate" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span><h3>Settings &amp; Integrations</h3><p>Connect accounts and customize your workspace.</p><span class="explore">Explore →</span></a>
+      </div>
+    </div>
+  </div>
+</section>
 
-<h2>Why trust it</h2>
-<ul>
-<li><strong>No login, no account, no email.</strong> Every tool works the moment the page loads.</li>
-<li><strong>Browser-only.</strong> What you type or upload stays on your device — images are read locally and never sent anywhere. There is no server to send them to.</li>
-<li><strong>Honest limits.</strong> We only state numbers YouTube publishes. Where YouTube publishes nothing — title cut-off points, what makes a video rank — we say so plainly instead of inventing a score. This site has no SEO score, no ranking prediction and no predicted views, because no tool can honestly promise those.</li>
-<li><strong>Checked, dated specs.</strong> Every limit on this site was checked against YouTube Help on 27 November 2026, and each tool page repeats the date so you can judge how fresh it is.</li>
-<li><strong>No fake AI.</strong> Nothing here pretends to generate titles, descriptions or thumbnails for you. YouTube Studio already ships those generators for free; our job is the checking.</li>
-</ul>
+<section class="home-section" aria-labelledby="dash-title">
+  <div class="container">
+    <div class="dash-preview">
+      <div class="dash-head">
+        <div>
+          <h2 id="dash-title">Your Creator Dashboard</h2>
+          <p>Manage projects, track progress and achieve more — from your real agent tasks, stored only in your browser.</p>
+        </div>
+        <a class="btn-light" href="agent/">View Dashboard →</a>
+      </div>
+      <div class="dash-shell">
+        <div class="dash-counts" id="dashCounts" aria-live="polite">
+          <div class="dash-count"><span class="num" id="dashTotal">0</span><span class="lbl">Tasks</span></div>
+          <div class="dash-count"><span class="num" id="dashCompleted">0</span><span class="lbl">Completed</span></div>
+          <div class="dash-count"><span class="num" id="dashPending">0</span><span class="lbl">Pending</span></div>
+        </div>
+        <div class="dash-bars" id="dashBars" hidden>
+          <div class="dash-bar-row"><span>Completed</span><span class="bar-track"><span class="bar-fill completed" id="barCompleted" style="display:block;width:0%"></span></span><span id="barCompletedN">0</span></div>
+          <div class="dash-bar-row"><span>Pending</span><span class="bar-track"><span class="bar-fill pending" id="barPending" style="display:block;width:0%"></span></span><span id="barPendingN">0</span></div>
+          <div class="dash-bar-row"><span>Failed</span><span class="bar-track"><span class="bar-fill failed" id="barFailed" style="display:block;width:0%"></span></span><span id="barFailedN">0</span></div>
+        </div>
+        <div id="dashEmpty" class="dash-empty">
+          <p><strong>No tasks yet — give the agent its first command</strong></p>
+          <p>Tasks you create in the AI Command Center will appear here.</p>
+          <p><a class="btn-grad" href="agent/">Open Dashboard →</a></p>
+        </div>
+        <ul class="dash-tasks" id="dashTasks" hidden></ul>
+        <p id="dashMore" hidden><a class="btn secondary" href="agent/">View Dashboard →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
 
-<h2>Start with the most-used tools</h2>
-<p>Most creators start with the <a href="tools/title-length-checker.html">Title Length Checker</a> and the <a href="tools/thumbnail-preview.html">Thumbnail Preview</a> before every upload, then run the <a href="tools/tag-character-counter.html">Tag Character Counter</a> and the <a href="tools/chapter-formatter.html">Chapter Formatter</a> while they fill in the video details. The full list is on the <a href="tools/">Tools Directory</a>.</p>
+<section class="home-section" aria-labelledby="why-title">
+  <div class="container">
+    <div class="why-wrap">
+      <div>
+        <div class="section-head">
+          <h2 id="why-title">Why Choose Creator Utility Lab?</h2>
+          <p>Everything here is honest about what it can and cannot do.</p>
+        </div>
+        <div class="benefits-grid">
+          <div class="benefit"><h3>All-in-One Creator Platform</h3><p>Keyword research, YouTube tools, content production, social drafts and automation in one place — 11 sections, 82 pages, no hopping between services.</p></div>
+          <div class="benefit"><h3>Advanced AI-Powered Tools</h3><p>The AI Command Center runs in your browser in template mode until AI is connected — it drafts from templates and rules, and never pretends to be connected when it is not.</p></div>
+          <div class="benefit"><h3>Keyword Intelligence</h3><p>16 keyword submodules work from your own data and real sources. Search volume is shown only when imported from a named real source — never invented.</p></div>
+          <div class="benefit"><h3>Workflow Automation</h3><p>Give the agent plain-language commands, watch autonomous tasks run, and stop everything with one button.</p></div>
+          <div class="benefit"><h3>Project Management</h3><p>Three projects — The Health Files, INSIDE YOU DAILY and Football World — with per-project memory, calendars and publishing records, stored locally.</p></div>
+          <div class="benefit"><h3>Multi-Platform Content Management</h3><p>YouTube, Facebook and WordPress agents draft for each platform, with publishing blocked until an account is connected and you approve it.</p></div>
+          <div class="benefit"><h3>Privacy-Conscious Design</h3><p>Browser-only: no account, no sign-up, no email. What you type or upload stays on your device — there is no server to send it to.</p></div>
+          <div class="benefit"><h3>Free Tools and Transparent Usage Limits</h3><p>$0 — always free. Limits are stated plainly, with the source and date, for example the YouTube Data API quota and the Workers AI free allowance.</p></div>
+        </div>
+      </div>
+      <aside class="why-cta" aria-label="Start free">
+        <div class="trophy" aria-hidden="true">🏆</div>
+        <h3>Start Free Today</h3>
+        <p>Free — no account, no card, no payment on this site.</p>
+        <a class="btn-grad" href="agent/">Get Started Free →</a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="home-section" aria-labelledby="updates-title">
+  <div class="container">
+    <div class="updates-head">
+      <h2 id="updates-title">Latest Updates</h2>
+      <a href="updates.html">View All →</a>
+    </div>
+    <ul class="updates-list">
+      <li><span class="badge new">NEW</span><div><a href="keywords/">Keyword Intelligence &amp; Research Lab</a><p>16 submodules live — discovery, trends, difficulty, opportunity, clusters and exports, with no invented search volume.</p><time datetime="2026-11-28">28 November 2026</time></div></li>
+      <li><span class="badge new">NEW</span><div><a href="agent/">AI Command Center / Master Agent live</a><p>12 agent pages: give plain-language commands, watch tasks run, and stop everything with one button.</p><time datetime="2026-11-28">28 November 2026</time></div></li>
+      <li><span class="badge update">UPDATE</span><div><a href="sections/">10 advanced creator-intelligence workspaces live</a><p>Outlier engine, competitor radar, channel audit, retention analysis, strategy simulator, thumbnail lab, transcript studio and more.</p><time datetime="2026-11-27">27 November 2026</time></div></li>
+      <li><span class="badge fix">FIX</span><div><a href="tools/title-length-checker.html">Title Checker fix: CSP bug fixed, all tools working</a><p>A security-header rule was blocking every inline script; fixed, and all 12 tools re-tested working.</p><time datetime="2026-11-27">27 November 2026</time></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="home-section" aria-label="About the tools">
+  <div class="container">
+    <div class="legacy">
+      <p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+      <h2>What it does</h2>
+      <p>Creator Utility Lab is a set of small, single-purpose tools for the fiddly parts of publishing a YouTube video. Each tool does one job with the numbers YouTube actually publishes: a title is 100 characters, a description is 5,000 characters, tags share a 500-character budget, chapters must start at 00:00 with at least three chapters of at least 10 seconds each, and a thumbnail should be 1280×720 at minimum (3840×2160 recommended) under 50&nbsp;MB on desktop or 2&nbsp;MB on mobile.</p>
+      <p>Where YouTube publishes no number — for example, exactly where a title gets cut off on a phone — we say so, and show an approximate preview instead of inventing a cut-off.</p>
+      <h2>Who it helps</h2>
+      <ul>
+        <li><strong>New creators</strong> publishing their first videos, who want to avoid the silent mistakes (a title over 100 characters, chapters that never appear, tags that get cut off).</li>
+        <li><strong>Busy uploaders</strong> who publish every week and want a fast pre-upload check that takes seconds, not a dashboard to learn.</li>
+        <li><strong>Small channels</strong> with no budget for paid tools — everything here is free, with no account and no paywall.</li>
+      </ul>
+      <h2>Browse by section</h2>
+      <p>Eleven sections, 82 pages of tools, workspaces, agent pages and keyword pages. The advanced workspaces run on data you supply — your Studio CSVs, pasted stats and transcripts — because your channel's private numbers belong to you, and YouTube publishes no keyword volume or ranking score for anyone to predict. The AI Agent — Command Center runs in your browser too, in template mode until AI is connected.</p>
+      <div class="tool-grid">
+        <a class="tool-card" href="intelligence/"><span class="tag">Creator Intelligence</span><h3>Creator Intelligence</h3><p>Outlier ratios with auditable maths, and niche &amp; content-gap discovery from your own data.</p></a>
+        <a class="tool-card" href="research/"><span class="tag">Competitor Research</span><h3>Competitor Research</h3><p>Track rival channels with forward-only snapshots — no backfill, no alerts, no fake monitoring.</p></a>
+        <a class="tool-card" href="analytics/"><span class="tag">Channel Analytics</span><h3>Channel Analytics</h3><p>CSV-first channel audit, retention curves and performance diagnosis from your Studio exports.</p></a>
+        <a class="tool-card" href="strategy/"><span class="tag">Content Strategy</span><h3>Content Strategy</h3><p>Compare content strategies on your own past numbers, with every assumption stated.</p></a>
+        <a class="tool-card" href="lab/"><span class="tag">Thumbnail Lab</span><h3>Thumbnail &amp; Packaging Lab</h3><p>Test thumbnail concepts side by side and keep an experiment journal for Studio Test &amp; Compare.</p></a>
+        <a class="tool-card" href="transcript/"><span class="tag">Transcript</span><h3>Transcript &amp; Repurposing</h3><p>Turn a pasted transcript into chapters, Shorts clip candidates, quotes and captions.</p></a>
+        <a class="tool-card" href="workspace/"><span class="tag">Workspace</span><h3>Creator Workspace</h3><p>Multiple channels, calendars, projects, research library and publishing records — local-first.</p></a>
+        <a class="tool-card" href="agent/"><span class="tag">AI Agent</span><h3>AI Agent — Command Center</h3><p>Give the agent plain-language commands, watch autonomous tasks run, and stop everything with one button. Template mode until AI is connected.</p></a>
+        <a class="tool-card" href="keywords/"><span class="tag">Keyword Lab</span><h3>Keyword Intelligence &amp; Research Lab</h3><p>Research keywords from your own data: discovery, suggestions, long-tail, questions, competitors, trends, difficulty, opportunity, clusters and exports. No invented search volume — ever.</p></a>
+        <a class="tool-card" href="tools/"><span class="tag">Free Tools</span><h3>Existing Free Tools</h3><p>The original 12 single-purpose checkers and calculators: titles, thumbnails, tags, chapters and more.</p></a>
+        <a class="tool-card" href="resources/"><span class="tag">Learning</span><h3>Learning Resources</h3><p>Five guides: upload checklist, video SEO, thumbnail planning, beginner guide and planning templates.</p></a>
+      </div>
+      <h2>All 12 tools</h2>
+      <div class="tool-grid">
+        <a class="tool-card" href="tools/title-length-checker.html"><span class="tag">Titles</span><h3>Title Length Checker</h3><p>Live 100-character count, truncation previews, keyword position, caps and emoji warnings, and a 3-variant comparison.</p></a>
+        <a class="tool-card" href="tools/thumbnail-preview.html"><span class="tag">Thumbnails</span><h3>Thumbnail Preview</h3><p>See your thumbnail at home, search, sidebar and mobile-feed sizes, in dark and light mode, with a duration badge.</p></a>
+        <a class="tool-card" href="tools/thumbnail-readability-checker.html"><span class="tag">Thumbnails</span><h3>Thumbnail Readability Checker</h3><p>Measure text height at 168px and 360px renders, check contrast and badge collisions, and compare up to 3 versions.</p></a>
+        <a class="tool-card" href="tools/tag-character-counter.html"><span class="tag">Metadata</span><h3>Tag Character Counter</h3><p>Count your tags against the 500-character rule, spot duplicates, and trim to fit with one click.</p></a>
+        <a class="tool-card" href="tools/chapter-formatter.html"><span class="tag">Metadata</span><h3>Chapter Formatter</h3><p>Validate chapter timestamps (00:00 start, 3+ chapters, 10+ seconds each) and get a clean paste-ready list.</p></a>
+        <a class="tool-card" href="tools/description-builder.html"><span class="tag">Metadata</span><h3>Description Builder</h3><p>Build a structured description — hook, summary, chapters, links, footer, hashtags — with a live 5,000-character count.</p></a>
+        <a class="tool-card" href="tools/duration-script-calculator.html"><span class="tag">Planning</span><h3>Duration &amp; Script Word Calculator</h3><p>Convert between script words and video length at 130, 150, 170 or 175 words per minute.</p></a>
+        <a class="tool-card" href="tools/upload-checklist.html"><span class="tag">Planning</span><h3>Upload Checklist</h3><p>A step-by-step pre-upload checklist that saves your progress on your device.</p></a>
+        <a class="tool-card" href="tools/content-planner.html"><span class="tag">Planning</span><h3>30-Day Content Planner</h3><p>Plan a month of videos with deadlines counted backwards from each publish date.</p></a>
+        <a class="tool-card" href="tools/aspect-ratio-calculator.html"><span class="tag">Planning</span><h3>Aspect Ratio Calculator</h3><p>YouTube presets: thumbnail 3840×2160, banner 2560×1440, Shorts 2160×3840 and profile 98×98.</p></a>
+        <a class="tool-card" href="tools/outlier-ratio-calculator.html"><span class="tag">Planning</span><h3>Outlier Ratio Calculator</h3><p>Compare a video's views with your channel median to spot genuine outliers.</p></a>
+        <a class="tool-card" href="tools/thumbnail-size-checker.html"><span class="tag">Thumbnails</span><h3>Thumbnail Size Checker</h3><p>Check a thumbnail's dimensions and file size against the 3840×2160 spec and the 50&nbsp;MB / 2&nbsp;MB limits.</p></a>
+      </div>
+      <h2>Why trust it</h2>
+      <ul>
+        <li><strong>No login, no account, no email.</strong> Every tool works the moment the page loads.</li>
+        <li><strong>Browser-only.</strong> What you type or upload stays on your device — images are read locally and never sent anywhere. There is no server to send them to.</li>
+        <li><strong>Honest limits.</strong> We only state numbers YouTube publishes. Where YouTube publishes nothing — title cut-off points, what makes a video rank — we say so plainly instead of inventing a score. This site has no SEO score, no ranking prediction and no predicted views, because no tool can honestly promise those.</li>
+        <li><strong>Checked, dated specs.</strong> Every limit on this site was checked against YouTube Help on 27 November 2026, and each tool page repeats the date so you can judge how fresh it is.</li>
+        <li><strong>No fake AI.</strong> Nothing here pretends to generate titles, descriptions or thumbnails for you. YouTube Studio already ships those generators for free; our job is the checking.</li>
+      </ul>
+      <h2>Start with the most-used tools</h2>
+      <p>Most creators start with the <a href="tools/title-length-checker.html">Title Length Checker</a> and the <a href="tools/thumbnail-preview.html">Thumbnail Preview</a> before every upload, then run the <a href="tools/tag-character-counter.html">Tag Character Counter</a> and the <a href="tools/chapter-formatter.html">Chapter Formatter</a> while they fill in the video details. The full list is on the <a href="tools/">Tools Directory</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="home-section" aria-labelledby="cta-title">
+  <div class="container">
+    <div class="cta-final">
+      <div>
+        <h2 id="cta-title">Ready to Supercharge Your Creator Journey?</h2>
+        <p>Bring your research, content creation, and workflow management together in one powerful workspace.</p>
+        <p class="fine">Free — no account, no card, no payment on this site.</p>
+      </div>
+      <a class="btn-light" href="agent/">Get Started Free →</a>
+    </div>
+  </div>
+</section>
 </main>
-<footer class="site"><div class="container cols">
-<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
-<div><strong>Tools</strong><br><a href="tools/">All tools</a><br><a href="tools/title-length-checker.html">Title Checker</a><br><a href="tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="tools/tag-character-counter.html">Tag Counter</a></div>
-<div><strong>Resources</strong><br><a href="resources/">Guides</a><br><a href="about.html">About</a><br><a href="contact.html">Contact</a></div>
-<div><strong>Legal</strong><br><a href="privacy-policy.html">Privacy Policy</a><br><a href="terms-of-service.html">Terms</a><br><a href="disclaimer.html">Disclaimer</a><br><a href="affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="accessibility-statement.html">Accessibility</a></div>
-</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+
+<footer class="site">
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand-home" href="index.html" style="color:#fff">
+          <svg class="brand-mark" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="#6d28d9"/><path d="M14 11.5v13l11-6.5z" fill="#fff"/></svg>
+          <span>Creator<br>Utility Lab</span>
+        </a>
+        <p>Practical free tools for smarter YouTube creation.</p>
+        <p><a href="contact.html">Contact</a></p>
+      </div>
+      <div>
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="agent/">Dashboard</a></li>
+          <li><a href="tools/">All Tools</a></li>
+          <li><a href="resources/">Resources</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Tools</h3>
+        <ul>
+          <li><a href="keywords/">Keyword Research</a></li>
+          <li><a href="tools/">YouTube Studio</a></li>
+          <li><a href="agent/production.html">Content Studio</a></li>
+          <li><a href="agent/">Automation Center</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Support</h3>
+        <ul>
+          <li><a href="support.html">Help Center</a></li>
+          <li><a href="contact.html">Contact Us</a></li>
+          <li><a href="privacy-policy.html">Privacy Policy</a></li>
+          <li><a href="terms-of-service.html">Terms of Service</a></li>
+          <li><a href="disclaimer.html">Disclaimer</a></li>
+          <li><a href="accessibility-statement.html">Accessibility</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p>
+    </div>
+  </div>
+</footer>
 <script src="assets/js/common.js"></script>
-</body></html>
+<script>
+(function(){
+  'use strict';
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  /* ---------- Search index: real pages only ---------- */
+  var INDEX=[
+    {t:'Title Length Checker',k:'title length 100 characters truncation caps emoji',u:'tools/title-length-checker.html',d:'YouTube tool · 100-character count'},
+    {t:'Thumbnail Preview',k:'thumbnail preview home search sidebar mobile feed dark light',u:'tools/thumbnail-preview.html',d:'YouTube tool · real-size previews'},
+    {t:'Thumbnail Readability Checker',k:'thumbnail readability text contrast badge',u:'tools/thumbnail-readability-checker.html',d:'YouTube tool · text height & contrast'},
+    {t:'Tag Character Counter',k:'tags tag counter 500 characters duplicate',u:'tools/tag-character-counter.html',d:'YouTube tool · 500-character budget'},
+    {t:'Chapter Formatter',k:'chapters chapter formatter timestamps 00:00',u:'tools/chapter-formatter.html',d:'YouTube tool · timestamp validation'},
+    {t:'Description Builder',k:'description builder 5000 characters hashtags links',u:'tools/description-builder.html',d:'YouTube tool · structured description'},
+    {t:'Duration & Script Word Calculator',k:'duration script words wpm calculator video length',u:'tools/duration-script-calculator.html',d:'YouTube tool · words to minutes'},
+    {t:'Upload Checklist',k:'upload checklist pre-upload steps',u:'tools/upload-checklist.html',d:'YouTube tool · pre-upload checklist'},
+    {t:'30-Day Content Planner',k:'content planner 30 day calendar month plan',u:'tools/content-planner.html',d:'YouTube tool · monthly planning'},
+    {t:'Aspect Ratio Calculator',k:'aspect ratio thumbnail banner shorts profile calculator',u:'tools/aspect-ratio-calculator.html',d:'YouTube tool · YouTube presets'},
+    {t:'Outlier Ratio Calculator',k:'outlier ratio views median calculator',u:'tools/outlier-ratio-calculator.html',d:'YouTube tool · views vs median'},
+    {t:'Thumbnail Size Checker',k:'thumbnail size dimensions 1280 720 file size mb checker',u:'tools/thumbnail-size-checker.html',d:'YouTube tool · dimensions & file size'},
+    {t:'YouTube Studio — All 12 Tools',k:'tools youtube studio directory all tools',u:'tools/',d:'Tools directory'},
+    {t:'Keyword Lab',k:'keyword lab research intelligence hub',u:'keywords/',d:'Keyword Lab · 16 submodules'},
+    {t:'Keyword Discovery',k:'keyword discovery search find new keywords',u:'keywords/discovery.html',d:'Keyword Lab'},
+    {t:'Keyword Suggestions',k:'keyword suggestions autocomplete variations',u:'keywords/suggestions.html',d:'Keyword Lab'},
+    {t:'Long-Tail Keyword Finder',k:'long tail keywords 4 words specific',u:'keywords/long-tail.html',d:'Keyword Lab'},
+    {t:'Question-Based Keyword Explorer',k:'questions what why how question keywords',u:'keywords/questions.html',d:'Keyword Lab'},
+    {t:'Competitor Keyword Analysis',k:'competitor keywords rival channel analysis',u:'keywords/competitor.html',d:'Keyword Lab'},
+    {t:'Search Trend Analysis',k:'trends trend analysis search interest over time',u:'keywords/trends.html',d:'Keyword Lab'},
+    {t:'Keyword Difficulty Estimator',k:'difficulty estimator hard easy competition',u:'keywords/difficulty.html',d:'Keyword Lab'},
+    {t:'Keyword Opportunity Scoring',k:'opportunity scoring best keywords score',u:'keywords/opportunity.html',d:'Keyword Lab'},
+    {t:'Keyword Clustering',k:'clustering groups cluster topics',u:'keywords/clustering.html',d:'Keyword Lab'},
+    {t:'Export Center',k:'export csv json pdf download keywords',u:'keywords/export.html',d:'Keyword Lab'},
+    {t:'Google Search Keyword Research',k:'google search web keywords trends chart',u:'keywords/google.html',d:'Keyword Lab'},
+    {t:'YouTube Keyword Research',k:'youtube keywords search video',u:'keywords/youtube.html',d:'Keyword Lab'},
+    {t:'YouTube Shorts Keyword Research',k:'shorts short video keywords 60 seconds',u:'keywords/shorts.html',d:'Keyword Lab'},
+    {t:'Search Intent Analysis',k:'intent search intent informational commercial',u:'keywords/intent.html',d:'Keyword Lab'},
+    {t:'Content Gap Finder',k:'gap content gap missing topics finder',u:'keywords/gap.html',d:'Keyword Lab'},
+    {t:'Keyword History',k:'history saved keywords past research',u:'keywords/history.html',d:'Keyword Lab'},
+    {t:'AI Agent — Command Center',k:'ai agent command center dashboard tasks automation',u:'agent/',d:'AI Agent · hub'},
+    {t:'YouTube Agent',k:'youtube agent topics seo package script thumbnail brief',u:'agent/youtube.html',d:'AI Agent'},
+    {t:'Facebook Agent',k:'facebook agent posts captions hashtags reel',u:'agent/facebook.html',d:'AI Agent'},
+    {t:'WordPress Agent',k:'wordpress agent article blog post headings meta',u:'agent/wordpress.html',d:'AI Agent'},
+    {t:'Research Agent',k:'research agent report data links',u:'agent/research.html',d:'AI Agent'},
+    {t:'Content Production Agent',k:'production content agent script long form shorts seo package blog post',u:'agent/production.html',d:'AI Agent'},
+    {t:'Automation Scheduler',k:'scheduler automation schedule tasks calendar',u:'agent/scheduler.html',d:'AI Agent'},
+    {t:'Memory & Knowledge',k:'memory knowledge rules projects',u:'agent/memory.html',d:'AI Agent'},
+    {t:'Connected Accounts',k:'accounts connected youtube facebook wordpress workers ai integration',u:'agent/accounts.html',d:'AI Agent'},
+    {t:'Activity Logs',k:'logs activity log history daily report',u:'agent/logs.html',d:'AI Agent'},
+    {t:'Usage & Free Limits',k:'limits usage free limits quota neurons api',u:'agent/limits.html',d:'AI Agent'},
+    {t:'Settings & Security',k:'settings security theme timezone daily limit permissions',u:'agent/settings.html',d:'AI Agent'},
+    {t:'Outlier Engine',k:'outlier engine views median last 10 uploads',u:'intelligence/outlier-engine.html',d:'Creator Intelligence'},
+    {t:'Niche & Content-Gap Discovery',k:'niche gap discovery content gap topics',u:'intelligence/niche-gap-discovery.html',d:'Creator Intelligence'},
+    {t:'Creator Intelligence',k:'intelligence outlier niche hub',u:'intelligence/',d:'Section hub'},
+    {t:'Competitor Radar',k:'competitor radar rival channels snapshots',u:'research/competitor-radar.html',d:'Competitor Research'},
+    {t:'Competitor Research',k:'research competitor hub',u:'research/',d:'Section hub'},
+    {t:'Channel Audit',k:'channel audit csv studio export performance',u:'analytics/channel-audit.html',d:'Channel Analytics'},
+    {t:'Retention Analyzer',k:'retention analyzer audience retention curve csv',u:'analytics/retention-analyzer.html',d:'Channel Analytics'},
+    {t:'Performance Diagnosis',k:'performance diagnosis why video underperformed csv',u:'analytics/performance-diagnosis.html',d:'Channel Analytics'},
+    {t:'Channel Analytics',k:'analytics audit retention diagnosis hub',u:'analytics/',d:'Section hub'},
+    {t:'Content Strategy Simulator',k:'strategy simulator content strategy compare assumptions',u:'strategy/content-simulator.html',d:'Content Strategy'},
+    {t:'Content Strategy',k:'strategy simulator hub',u:'strategy/',d:'Section hub'},
+    {t:'Thumbnail Experiment Lab',k:'thumbnail experiment lab test compare journal',u:'lab/thumbnail-experiment-lab.html',d:'Thumbnail Lab'},
+    {t:'Thumbnail & Packaging Lab',k:'thumbnail lab packaging hub',u:'lab/',d:'Section hub'},
+    {t:'Transcript Studio',k:'transcript studio repurpose chapters shorts quotes captions',u:'transcript/transcript-studio.html',d:'Transcript & Repurposing'},
+    {t:'Transcript & Repurposing',k:'transcript repurposing hub',u:'transcript/',d:'Section hub'},
+    {t:'Creator Workspace',k:'workspace multi channel calendar projects library',u:'workspace/',d:'Workspace'},
+    {t:'Sections',k:'sections browse all sections hub',u:'sections/',d:'Browse by section'},
+    {t:'Learning Resources',k:'resources guides learning templates',u:'resources/',d:'Resources'},
+    {t:'Beginner Creator Guide',k:'beginner guide start first video',u:'guides/beginner-creator-guide.html',d:'Guide'},
+    {t:'Video SEO Guide',k:'video seo guide search optimisation',u:'guides/video-seo-guide.html',d:'Guide'},
+    {t:'Thumbnail Planning Guide',k:'thumbnail planning guide design',u:'guides/thumbnail-planning-guide.html',d:'Guide'},
+    {t:'YouTube Upload Checklist',k:'youtube upload checklist guide steps',u:'guides/youtube-upload-checklist.html',d:'Guide'},
+    {t:'Content Planning Templates',k:'content planning templates calendar',u:'guides/content-planning-templates.html',d:'Guide'},
+    {t:'About',k:'about what is creator utility lab',u:'about.html',d:'About the site'},
+    {t:'Contact',k:'contact email get in touch',u:'contact.html',d:'Contact'},
+    {t:'Privacy Policy',k:'privacy policy data browser only',u:'privacy-policy.html',d:'Legal'},
+    {t:'Terms of Service',k:'terms service conditions',u:'terms-of-service.html',d:'Legal'}
+  ];
+
+  /* ---------- Dropdown / popover helpers ---------- */
+  var openPanels=[];
+  function closeAll(except){
+    openPanels.slice().forEach(function(p){ if(p!==except) closePanel(p); });
+  }
+  function closePanel(p){
+    if(!p) return;
+    var panel=p.panel, btn=p.btn;
+    if(panel) panel.hidden=true;
+    if(btn) btn.setAttribute('aria-expanded','false');
+    var i=openPanels.indexOf(p); if(i!==-1) openPanels.splice(i,1);
+  }
+  function togglePanel(btnId,panelId){
+    var btn=$(btnId), panel=$(panelId);
+    if(!btn||!panel) return null;
+    var pair={btn:btn,panel:panel};
+    var isOpen=openPanels.indexOf(pair)!==-1 || !panel.hidden;
+    if(isOpen){ closePanel(pair); return null; }
+    closeAll();
+    panel.hidden=false;
+    btn.setAttribute('aria-expanded','true');
+    openPanels.push(pair);
+    return pair;
+  }
+  function wireToggle(btnId,panelId){
+    var btn=$(btnId);
+    if(!btn) return;
+    btn.addEventListener('click',function(ev){ ev.stopPropagation(); togglePanel(btnId,panelId); });
+    var panel=$(panelId);
+    if(panel) panel.addEventListener('click',function(ev){ ev.stopPropagation(); });
+  }
+  wireToggle('toolsBtn','toolsMenu');
+  wireToggle('resBtn','resMenu');
+  wireToggle('bellBtn','bellPanel');
+  wireToggle('profileBtn','profilePanel');
+  document.addEventListener('click',function(){ closeAll(); });
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape'){ closeAll(); var s=$('globalSearch'); if(s) s.blur(); }
+    if((ev.ctrlKey||ev.metaKey) && ev.key.toLowerCase()==='k'){ var s2=$('globalSearch'); if(s2){ ev.preventDefault(); s2.focus(); } }
+  });
+  /* Dropdown keyboard: ArrowDown opens and focuses first link */
+  ['toolsBtn','resBtn'].forEach(function(id){
+    var b=$(id); if(!b) return;
+    b.addEventListener('keydown',function(ev){
+      if(ev.key==='ArrowDown'){ ev.preventDefault(); var p=togglePanel(id, id==='toolsBtn'?'toolsMenu':'resMenu'); var panel=$(id==='toolsBtn'?'toolsMenu':'resMenu'); if(panel && !panel.hidden){ var first=panel.querySelector('a'); if(first) first.focus(); } }
+    });
+  });
+
+  /* ---------- Mobile hamburger / drawer ---------- */
+  var burger=$('hamburger'), nav=$('mainnav');
+  function setNav(open){
+    if(!nav||!burger) return;
+    if(open){ nav.hidden=false; burger.setAttribute('aria-expanded','true'); burger.setAttribute('aria-label','Close menu'); }
+    else { if(window.innerWidth<=900){ nav.hidden=true; } burger.setAttribute('aria-expanded','false'); burger.setAttribute('aria-label','Open menu'); }
+  }
+  function syncNav(){
+    if(!nav) return;
+    if(window.innerWidth>900){ nav.hidden=false; } else if(burger && burger.getAttribute('aria-expanded')!=='true'){ nav.hidden=true; }
+  }
+  if(burger&&nav){
+    burger.addEventListener('click',function(ev){ ev.stopPropagation(); setNav(nav.hidden); });
+    window.addEventListener('resize',syncNav);
+    syncNav();
+  }
+
+  /* ---------- Global search ---------- */
+  var input=$('globalSearch'), panel=$('searchPanel'), activeIdx=-1, current=[];
+  function renderSearch(){
+    if(!input||!panel) return;
+    var q=input.value.trim().toLowerCase();
+    if(!q){ panel.hidden=true; input.setAttribute('aria-expanded','false'); activeIdx=-1; current=[]; return; }
+    var words=q.split(/\s+/);
+    current=INDEX.filter(function(it){
+      var hay=(it.t+' '+it.k+' '+it.d).toLowerCase();
+      return words.every(function(w){ return hay.indexOf(w)!==-1; });
+    }).slice(0,8);
+    if(!current.length){
+      panel.innerHTML='<p class="search-empty">No matching tool — try another word.</p>';
+    } else {
+      panel.innerHTML=current.map(function(it,i){
+        return '<a href="'+esc(it.u)+'" role="option" data-idx="'+i+'"><strong>'+esc(it.t)+'</strong><span>'+esc(it.d)+'</span></a>';
+      }).join('');
+    }
+    panel.hidden=false;
+    input.setAttribute('aria-expanded','true');
+    activeIdx=-1;
+  }
+  function setActive(i){
+    var links=panel.querySelectorAll('a');
+    links.forEach(function(a){ a.classList.remove('active'); });
+    if(i>=0 && links[i]){ links[i].classList.add('active'); activeIdx=i; }
+    else activeIdx=-1;
+  }
+  if(input){
+    input.addEventListener('input',renderSearch);
+    input.addEventListener('focus',renderSearch);
+    input.addEventListener('click',function(ev){ ev.stopPropagation(); renderSearch(); });
+    input.addEventListener('keydown',function(ev){
+      var links=panel.querySelectorAll('a');
+      if(ev.key==='ArrowDown'){ ev.preventDefault(); if(panel.hidden) renderSearch(); setActive(Math.min(activeIdx+1,links.length-1)); }
+      else if(ev.key==='ArrowUp'){ ev.preventDefault(); setActive(Math.max(activeIdx-1,0)); }
+      else if(ev.key==='Enter'){
+        if(activeIdx>=0 && current[activeIdx]){ ev.preventDefault(); location.href=current[activeIdx].u; }
+        else if(current.length===1){ ev.preventDefault(); location.href=current[0].u; }
+      }
+      else if(ev.key==='Escape'){ panel.hidden=true; input.setAttribute('aria-expanded','false'); }
+    });
+    panel.addEventListener('click',function(ev){ ev.stopPropagation(); });
+  }
+
+  /* ---------- Real agent tasks (localStorage cul_agent_tasks) ---------- */
+  function readTasks(){
+    try{
+      var raw=localStorage.getItem('cul_agent_tasks');
+      if(!raw) return [];
+      var arr=JSON.parse(raw);
+      return Array.isArray(arr)?arr:[];
+    }catch(e){ return []; }
+  }
+  var tasks=readTasks();
+  function statusOf(t){ return String((t&&t.status)||'pending').toLowerCase(); }
+  var completed=tasks.filter(function(t){ return statusOf(t)==='completed'; });
+  var failed=tasks.filter(function(t){ return statusOf(t)==='failed'; });
+  var pending=tasks.filter(function(t){ return statusOf(t)!=='completed' && statusOf(t)!=='failed'; });
+
+  /* Dashboard preview */
+  var total=tasks.length;
+  var el;
+  if((el=$('dashTotal'))) el.textContent=String(total);
+  if((el=$('dashCompleted'))) el.textContent=String(completed.length);
+  if((el=$('dashPending'))) el.textContent=String(pending.length);
+  if(total>0){
+    var empty=$('dashEmpty'); if(empty) empty.hidden=true;
+    var bars=$('dashBars'); if(bars) bars.hidden=false;
+    var pct=function(n){ return Math.round(n/total*100); };
+    if((el=$('barCompleted'))){ el.style.width=pct(completed.length)+'%'; }
+    if((el=$('barCompletedN'))) el.textContent=String(completed.length);
+    if((el=$('barPending'))){ el.style.width=pct(pending.length)+'%'; }
+    if((el=$('barPendingN'))) el.textContent=String(pending.length);
+    if((el=$('barFailed'))){ el.style.width=pct(failed.length)+'%'; }
+    if((el=$('barFailedN'))) el.textContent=String(failed.length);
+    var list=$('dashTasks');
+    if(list){
+      var last=tasks.slice(-3).reverse();
+      list.innerHTML=last.map(function(t){
+        var st=statusOf(t);
+        return '<li><span class="t-title">'+esc(t.title||'Untitled task')+'</span><span class="pill '+esc(st)+'">'+esc(st)+'</span></li>';
+      }).join('');
+      list.hidden=false;
+    }
+    var more=$('dashMore'); if(more) more.hidden=false;
+  }
+
+  /* Notifications: recent completed tasks only */
+  var badge=$('bellBadge'), bellEmpty=$('bellEmpty'), bellList=$('bellList');
+  if(completed.length>0){
+    if(badge){ badge.textContent=String(Math.min(completed.length,9)); badge.hidden=false; }
+    if(bellEmpty) bellEmpty.hidden=true;
+    if(bellList){
+      var recent=completed.slice(-5).reverse();
+      bellList.innerHTML=recent.map(function(t){
+        return '<li><a href="agent/logs.html">'+esc(t.title||'Untitled task')+'</a><span class="meta">Completed · AI Agent</span></li>';
+      }).join('');
+    }
+  } else {
+    if(badge) badge.hidden=true;
+    if(bellEmpty) bellEmpty.textContent='No notifications yet';
+  }
+})();
+</script>
+</body>
+</html>

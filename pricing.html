@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing — Creator Utility Lab</title>
+<meta name="description" content="Creator Utility Lab pricing: everything on this site is free — $0, no paid plans, no trials, no card, no account. See the free-tier limits that apply.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/pricing.html">
+<meta property="og:title" content="Pricing — Creator Utility Lab">
+<meta property="og:description" content="Creator Utility Lab pricing: everything on this site is free — $0, no paid plans, no trials, no card, no account. See the free-tier limits that apply.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/pricing.html">
+<link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="index.html">Home</a><a href="sections/">Sections</a><a href="tools/">Tools</a><a href="resources/">Resources</a><a href="about.html">About</a>
+<a href="agent/">AI Agent</a>
+<a href="keywords/">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> › Pricing</nav>
+<h1>Pricing</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device.</p>
+<p>Everything on this site is free. There are no paid plans, no trials, no card and no account. There is one plan, and it costs $0.</p>
+
+<div class="card">
+<h2>Free — $0</h2>
+<p><strong>$0, forever, for everything on this site.</strong> No card, no trial that turns into a charge, no account to create.</p>
+<p>Included:</p>
+<ul>
+<li>All 12 original free tools — title checker, thumbnail preview and readability, tag counter, chapter formatter, description builder, duration and script-word calculator, upload checklist, 30-day planner, aspect-ratio calculator, outlier-ratio calculator and thumbnail size and file checker (<a href="tools/">browse the tools</a>)</li>
+<li>All 10 advanced creator-intelligence workspaces — Outlier Engine, Competitor Radar, Channel Audit, Retention Analyzer, Niche &amp; Gap Discovery, Thumbnail Lab, Transcript Studio, Strategy Simulator, Performance Diagnosis and Multi-Channel Workspace (<a href="sections/">browse the sections</a>)</li>
+<li>All 16 Keyword Lab submodules — discovery, suggestions, long-tail, questions, competitors, trends, difficulty, opportunity, clustering, intent, content gaps and exports (<a href="keywords/">open the Keyword Lab</a>)</li>
+<li>The AI Command Center, in template mode until Workers AI is connected (<a href="agent/">open the Command Center</a>)</li>
+<li>All guides in the <a href="resources/">Learning Resources</a></li>
+</ul>
+<p><a href="agent/">Start free — open the Command Center</a></p>
+</div>
+
+<h2>Free-tier limits</h2>
+<p>Free does not mean unlimited. The tools on this site run inside other services' free tiers, and those tiers have real limits. Everything in this table was verified against the official documentation on the date shown — nothing here is guessed.</p>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>Service</th><th>Free limit</th><th>What happens at the limit</th><th>Verified</th></tr></thead>
+<tbody>
+<tr><td>YouTube Data API</td><td>100 <code>search.list</code> calls/day in its own bucket, plus 10,000 units/day per Google Cloud project for other endpoints; resets at midnight Pacific Time (PT)</td><td>Further calls fail with a quota error until the midnight-PT reset; there is no charge and no way to pay to unblock it</td><td>Official YouTube Data API quota documentation, 27 Nov 2026</td></tr>
+<tr><td>Cloudflare Workers AI</td><td>10,000 Neurons/day free, reset 00:00 UTC; verified default model <code>@cf/google/gemma-4-26b-a4b-it</code>, about 785 calls/day inside the free allocation (800 in / 200 out tokens per call)</td><td>Further calls fail with error 3036 (HTTP 429) until 00:00 UTC; nothing is billed, because no payment method is connected</td><td>Official Cloudflare documentation, 28 Nov 2026</td></tr>
+<tr><td>Browser storage</td><td>localStorage about 5 MiB per origin; IndexedDB uses a shared per-origin quota that depends on the browser and the device, and stored data can be evicted by the browser</td><td>Past the cap, saving fails with a quota error; under storage pressure the browser may delete stored data — export anything you want to keep</td><td>MDN storage quotas documentation, 27 Nov 2026</td></tr>
+<tr><td>Cloudflare Pages hosting + GitHub Free public repo</td><td>Static hosting and the public code repository are free; no card is required for either free plan</td><td>Build and file caps apply (500 builds/month, 20,000 files per site); the published site keeps serving if a build cap is hit</td><td>Official Cloudflare Pages and GitHub Free documentation, 27 Nov 2026</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>What could cost money — if the owner ever chooses it</h2>
+<p>Nothing on this site charges you. The only paid option that exists anywhere in the stack is Cloudflare Workers Paid, which charges $0.011 per 1,000 Neurons above the free allocation — and <strong>this site never activates it</strong>. On the free plan, over-allocation simply fails with an error and nothing is billed. No paid plan, trial or billing account will ever be enabled without the owner's explicit approval, and the free tools will stay free. See the <a href="affiliate-disclosure.html">Affiliate Disclosure</a> for how any future income would be disclosed.</p>
+
+<h2>What is not included / not connected yet</h2>
+<p>These features are not live on this site yet. Each one needs the owner to connect an account or create a service first. Until then, the site shows an honest "Not configured" state instead of fake data.</p>
+<ul>
+<li>Live YouTube Data API — <strong>Not configured</strong> (<a href="agent/accounts.html">Connected Accounts</a>)</li>
+<li>YouTube Analytics OAuth — <strong>Not configured</strong> (<a href="agent/accounts.html">Connected Accounts</a>)</li>
+<li>Facebook publishing — <strong>Not configured</strong> (<a href="agent/accounts.html">Connected Accounts</a>)</li>
+<li>WordPress publishing — <strong>Not configured</strong> (<a href="agent/accounts.html">Connected Accounts</a>)</li>
+<li>Live Workers AI — <strong>Not configured</strong> (<a href="agent/accounts.html">Connected Accounts</a>)</li>
+</ul>
+<p>Publishing stays off until an account is connected and publishing is enabled per project — the agent only ever prepares drafts until then. See <a href="support.html">Support</a> for what each of these means.</p>
+
+<p><a href="agent/">Start free — open the Command Center</a></p>
+
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="tools/">All tools</a><br><a href="tools/title-length-checker.html">Title Checker</a><br><a href="tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="resources/">Guides</a><br><a href="about.html">About</a><br><a href="contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="privacy-policy.html">Privacy Policy</a><br><a href="terms-of-service.html">Terms</a><br><a href="disclaimer.html">Disclaimer</a><br><a href="affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="assets/js/common.js"></script>
+
+</body></html>

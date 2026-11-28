@@ -196,6 +196,23 @@
   var hash = (location.hash || '').replace('#', '');
   if (hash === 'panel-chat' || hash === 'panel-tasks' || hash === 'panel-overview') { showPanel(hash); }
 
+  /* ---------- Prefill from homepage (?command= ...) — never auto-run ---------- */
+  try {
+    var prefill = new URLSearchParams(location.search).get('command');
+    if (prefill) {
+      var ci = $('cmdInput');
+      if (ci) { ci.value = prefill; }
+      showPanel('panel-chat');
+      var hint = document.createElement('p');
+      hint.className = 'hint';
+      hint.id = 'commandPrefillHint';
+      hint.textContent = 'Command from the homepage — press Send to run it.';
+      var row = ci ? ci.closest('.chat-row') : null;
+      if (row && row.parentNode) { row.parentNode.insertBefore(hint, row.nextSibling); }
+      if (ci) { ci.focus(); }
+    }
+  } catch (e) { /* prefill is a convenience only; a bad query string must not break the page */ }
+
   /* ---------- Voice input (Web Speech API, with an honest unsupported state) ---------- */
   var voiceBtn = $('voiceBtn');
   var voiceStatus = $('voiceStatus');
