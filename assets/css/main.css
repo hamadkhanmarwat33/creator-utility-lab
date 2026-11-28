@@ -48,3 +48,5 @@ footer.site a{color:#e2e8f0}footer.site .cols{display:grid;grid-template-columns
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:100}
 @media(max-width:480px){h1{font-size:1.55rem}.hero h1{font-size:1.8rem}.hero{padding:32px 0}}
+/* Tables must reflow on phones instead of forcing a page-wide scroll (bug #10) */
+@media(max-width:720px){table{font-size:.85rem}th,td{padding:6px;overflow-wrap:anywhere}}

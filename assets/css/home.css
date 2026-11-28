@@ -62,6 +62,7 @@ body.home .container{max-width:1200px}
 .search-panel a.active,.search-panel a:hover{background:var(--lav)}
 .search-panel a strong{display:block;font-size:.95rem}
 .search-panel a span{font-size:.83rem;color:var(--muted)}
+.drawer-search{display:none}
 .search-empty{padding:14px 12px;color:var(--muted)}
 .pop-panel{position:absolute;top:calc(100% + 8px);right:0;width:min(360px,90vw);background:#fff;border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-md);padding:14px;z-index:70}
 .pop-panel[hidden]{display:none}
@@ -237,7 +238,10 @@ footer.site li a{min-height:44px;display:inline-flex;align-items:center}
   .stat-cell:nth-child(n+3){border-top:1px solid var(--border)}
   .benefits-grid{grid-template-columns:1fr}
   .dash-counts{grid-template-columns:1fr 1fr 1fr}
-  .search-wrap{display:none}
+  .top-actions .search-wrap{display:none}
+  .drawer-search{display:block;margin-bottom:12px}
+  .drawer-search .search-box input{width:100%}
+  .drawer-search .search-panel{position:static;width:100%;max-height:none;box-shadow:none;border:0;padding:6px 0 0}
 }
 @media(max-width:480px){
   .hero-new h1{font-size:1.8rem}

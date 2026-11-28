@@ -24,6 +24,14 @@
     </a>
     <button class="icon-btn hamburger" id="hamburger" type="button" aria-expanded="false" aria-controls="mainnav" aria-label="Open menu">☰</button>
     <nav class="mainnav" id="mainnav" aria-label="Main" hidden>
+      <div class="search-wrap drawer-search">
+        <div class="search-box">
+          <label class="sr-only" for="mobileSearch">Search tools and pages</label>
+          <span aria-hidden="true">🔍</span>
+          <input type="text" id="mobileSearch" placeholder="Search tools…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="mobileSearchPanel" aria-autocomplete="list">
+        </div>
+        <div class="search-panel" id="mobileSearchPanel" role="listbox" aria-label="Search results" hidden></div>
+      </div>
       <ul>
         <li><a href="index.html" aria-current="page">Home</a></li>
         <li><a href="agent/">Dashboard</a></li>
@@ -495,35 +503,35 @@
     syncNav();
   }
 
-  /* ---------- Global search ---------- */
-  var input=$('globalSearch'), panel=$('searchPanel'), activeIdx=-1, current=[];
-  function renderSearch(){
+  /* ---------- Global search (header + mobile drawer share one index) ---------- */
+  function wireSearch(input, panel){
     if(!input||!panel) return;
-    var q=input.value.trim().toLowerCase();
-    if(!q){ panel.hidden=true; input.setAttribute('aria-expanded','false'); activeIdx=-1; current=[]; return; }
-    var words=q.split(/\s+/);
-    current=INDEX.filter(function(it){
-      var hay=(it.t+' '+it.k+' '+it.d).toLowerCase();
-      return words.every(function(w){ return hay.indexOf(w)!==-1; });
-    }).slice(0,8);
-    if(!current.length){
-      panel.innerHTML='<p class="search-empty">No matching tool — try another word.</p>';
-    } else {
-      panel.innerHTML=current.map(function(it,i){
-        return '<a href="'+esc(it.u)+'" role="option" data-idx="'+i+'"><strong>'+esc(it.t)+'</strong><span>'+esc(it.d)+'</span></a>';
-      }).join('');
+    var activeIdx=-1, current=[];
+    function renderSearch(){
+      var q=input.value.trim().toLowerCase();
+      if(!q){ panel.hidden=true; input.setAttribute('aria-expanded','false'); activeIdx=-1; current=[]; return; }
+      var words=q.split(/\s+/);
+      current=INDEX.filter(function(it){
+        var hay=(it.t+' '+it.k+' '+it.d).toLowerCase();
+        return words.every(function(w){ return hay.indexOf(w)!==-1; });
+      }).slice(0,8);
+      if(!current.length){
+        panel.innerHTML='<p class="search-empty">No matching tool — try another word.</p>';
+      } else {
+        panel.innerHTML=current.map(function(it,i){
+          return '<a href="'+esc(it.u)+'" role="option" data-idx="'+i+'"><strong>'+esc(it.t)+'</strong><span>'+esc(it.d)+'</span></a>';
+        }).join('');
+      }
+      panel.hidden=false;
+      input.setAttribute('aria-expanded','true');
+      activeIdx=-1;
     }
-    panel.hidden=false;
-    input.setAttribute('aria-expanded','true');
-    activeIdx=-1;
-  }
-  function setActive(i){
-    var links=panel.querySelectorAll('a');
-    links.forEach(function(a){ a.classList.remove('active'); });
-    if(i>=0 && links[i]){ links[i].classList.add('active'); activeIdx=i; }
-    else activeIdx=-1;
-  }
-  if(input){
+    function setActive(i){
+      var links=panel.querySelectorAll('a');
+      links.forEach(function(a){ a.classList.remove('active'); });
+      if(i>=0 && links[i]){ links[i].classList.add('active'); activeIdx=i; }
+      else activeIdx=-1;
+    }
     input.addEventListener('input',renderSearch);
     input.addEventListener('focus',renderSearch);
     input.addEventListener('click',function(ev){ ev.stopPropagation(); renderSearch(); });
@@ -539,6 +547,8 @@
     });
     panel.addEventListener('click',function(ev){ ev.stopPropagation(); });
   }
+  wireSearch($('globalSearch'), $('searchPanel'));
+  wireSearch($('mobileSearch'), $('mobileSearchPanel'));
 
   /* ---------- Real agent tasks (localStorage cul_agent_tasks) ---------- */
   function readTasks(){
