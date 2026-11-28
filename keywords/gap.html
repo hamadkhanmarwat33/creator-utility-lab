@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content Gap Finder — Creator Utility Lab</title>
+<meta name="description" content="Compare your imported video titles against a competitor&#x27;s imported titles: topics they cover that you don&#x27;t, topics only you cover, and uncovered topics — qualitative opportunity notes, no invented volume.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/gap.html">
+<meta property="og:title" content="Content Gap Finder — Creator Utility Lab">
+<meta property="og:description" content="Compare your imported video titles against a competitor&#x27;s imported titles: topics they cover that you don&#x27;t, topics only you cover, and uncovered topics — qualitative opportunity notes, no invented volume.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/keywords/gap.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../agent/">AI Agent</a><a href="index.html">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Keyword Lab</a> › Content Gap Finder</nav>
+<h1>Content Gap Finder</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device.</p>
+<h2>What it does</h2>
+<p>Paste or upload two title lists — <strong>yours</strong> and a <strong>competitor's</strong> — and this page compares their topics: topics the competitor covers that you do not, topics only you cover, and topics from your own watch-list that <strong>neither</strong> of you covers. Every gap gets a qualitative opportunity note only — <strong>no volume is claimed for any gap</strong>, because no volume was imported.</p>
+<h2>Who needs it</h2>
+<p>Creators planning their next batch of videos who want to see, from real title lists, what a competitor is doing that they are not — and what neither side has tried yet.</p>
+<h2>How to use</h2>
+<ol><li><strong>Import your titles</strong> (paste or CSV: title, views, publish date, duration, likes, comments).</li><li><strong>Import the competitor's titles</strong> in the same format. Competitor channel URLs are stored as text only and never fetched.</li><li><strong>Add uncovered topics</strong> (optional): a watch-list of topics to check against both lists.</li><li><strong>Find gaps</strong> and save the gap report to history.</li></ol>
+
+<div class="card">
+<h3>1. Your titles</h3>
+<p class="hint" id="engineNote" aria-live="polite"></p>
+<label for="projectSelect">Project</label>
+<select id="projectSelect">
+<option value="health-files">The Health Files</option>
+<option value="inside-you-daily">INSIDE YOU DAILY</option>
+<option value="football-world">Football World</option>
+</select>
+<p class="hint" id="projectNote" aria-live="polite"></p>
+<div id="disclaimerBox" aria-live="polite"></div>
+<label for="ownPaste">Paste your video titles</label>
+<textarea id="ownPaste" rows="6" placeholder="Title,Views,Publish date,Duration (s),Likes,Comments&#10;How to Grow Tomatoes in Pots,48200,2026-11-20,620,2400,180"></textarea>
+<label for="ownFile">Or upload a CSV file</label>
+<input type="file" id="ownFile" accept=".csv,text/csv,text/plain">
+<p><button class="btn" type="button" id="ownImportBtn">Import my titles</button>
+<button class="btn secondary" type="button" id="ownExampleBtn">Load example (mine)</button>
+<button class="btn secondary" type="button" id="ownClearBtn">Clear my titles</button></p>
+<p class="error" id="ownErrors" aria-live="polite"></p>
+<div class="result" id="ownSummary" aria-live="polite">No own titles imported yet.</div>
+</div>
+
+<div class="card">
+<h3>2. Competitor titles</h3>
+<p class="hint">Same columns as above. A competitor channel URL, if you want to record it, is stored as text only and never fetched.</p>
+<label for="compUrl">Competitor channel URL (optional, stored as text, never fetched)</label>
+<input type="text" id="compUrl" placeholder="https://www.youtube.com/@examplechannel">
+<label for="compPaste">Paste competitor titles</label>
+<textarea id="compPaste" rows="6" placeholder="Title,Views,Publish date,Duration (s),Likes,Comments"></textarea>
+<label for="compFile">Or upload a CSV file</label>
+<input type="file" id="compFile" accept=".csv,text/csv,text/plain">
+<p><button class="btn" type="button" id="compImportBtn">Import competitor titles</button>
+<button class="btn secondary" type="button" id="compExampleBtn">Load example (competitor)</button>
+<button class="btn secondary" type="button" id="compClearBtn">Clear competitor titles</button></p>
+<p class="error" id="compErrors" aria-live="polite"></p>
+<div class="result" id="compSummary" aria-live="polite">No competitor titles imported yet.</div>
+</div>
+
+<div class="card">
+<h3>3. Uncovered topics watch-list (optional)</h3>
+<p class="hint">Topics you are watching — one per line. The finder checks whether each one appears in either title list. A topic in neither list is "uncovered by both".</p>
+<label for="watchPaste">Topics to check (one per line)</label>
+<textarea id="watchPaste" rows="4" placeholder="growing tomatoes in winter&#10;tomato grafting&#10;hydroponic tomatoes"></textarea>
+<p><button class="btn" type="button" id="findGapsBtn">Find gaps</button>
+<button class="btn secondary" type="button" id="saveGapBtn">Save gap report</button>
+<button class="btn secondary" type="button" id="exportGapBtn">Export gap report CSV</button></p>
+</div>
+
+<div class="card">
+<h3>4. Gap results</h3>
+<div id="gapBox" aria-live="polite"><p class="hint">Import both title lists, then press "Find gaps".</p></div>
+</div>
+
+<div class="card">
+<h3>Live competitor data — Not configured</h3>
+<p>This page does not fetch a competitor channel. A pasted URL is stored as text only and never requested. Live fetching needs the site owner to set up a Cloudflare Workers proxy holding a YouTube Data API v3 key as a Worker secret — the key must never appear in static JavaScript. Until then, the paste/CSV path above is the full working version of this tool.</p>
+</div>
+
+<h2>Limitations</h2><ul><li><strong>Comparison needs both sides.</strong> With only one title list imported, no gap can be computed.</li><li><strong>Stems are approximate.</strong> Two titles can share a stem and still be different videos — check the titles themselves.</li><li><strong>Uncovered does not mean unpopular.</strong> A topic neither side covers may be uncovered because nobody searches for it. Validate with a Trends import first.</li></ul>
+<h2>FAQs</h2><h3>What is a "topic stem"?</h3><p>The first two significant words of a title, with common stop-words removed. It is a rough topic match, not an exact one — read the titles before acting on a gap.</p><h3>Why is there no volume on a gap?</h3><p>A gap is a difference between two title lists. No volume was imported, so none is claimed — inventing one would be dishonest.</p><h3>Does this page fetch the competitor channel?</h3><p>No. A pasted URL is stored as text only and never requested. Live fetching is Not configured.</p>
+<h2>Related tools</h2>
+<p><a href="competitor.html">Competitor Keyword Analysis</a> · <a href="clustering.html">Keyword Clustering</a> · <a href="trends.html">Search Trend Analysis</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>&copy; <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
+<script src="../assets/js/cul-keywords.js"></script>
+<script>
+(function(){
+
+/* ---- Keyword Lab shared kernel (per-page copy; no network calls) ---- */
+function $(id){return document.getElementById(id);}
+function KW(){return (typeof window!=='undefined'&&window.CULKeywords)?window.CULKeywords:null;}
+function fmtN(n){return (n===null||n===undefined||!isFinite(n))?'—':Math.round(n).toLocaleString('en-US');}
+function fmtVol(n){return (n===null||n===undefined||n===''||!isFinite(Number(n)))?'—':Math.round(Number(n)).toLocaleString('en-US');}
+function todayISO(){var d=new Date();function p(x){return (x<10?'0':'')+x;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function medianOf(a){var s=a.slice().sort(function(x,y){return x-y;});if(!s.length)return null;var m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+function meanOf(a){if(!a.length)return null;var t=0;a.forEach(function(v){t+=v;});return t/a.length;}
+var BLOCKLIST=['sex','sexual','porn','erectile','viagra','penis','vagina','vaginal','orgasm','masturbat','libido','condom','herpes','gonorrhea','gonorrhoea','chlamydia','syphilis','ejaculat','arousal','kamasutra'];
+function getProject(){try{var s=JSON.parse(localStorage.getItem('cul_kw_settings')||'{}');return s.project||'football-world';}catch(e){return 'football-world';}}
+function setProject(p){try{var s=JSON.parse(localStorage.getItem('cul_kw_settings')||'{}');s.project=p;localStorage.setItem('cul_kw_settings',JSON.stringify(s));}catch(e){}}
+function projectLabel(p){return p==='health-files'?'The Health Files':p==='inside-you-daily'?'INSIDE YOU DAILY':'Football World';}
+function isBlocked(kw){if(getProject()!=='inside-you-daily')return false;var t=' '+String(kw||'').toLowerCase().replace(/[^a-z ]/g,' ')+' ';for(var i=0;i<BLOCKLIST.length;i++){if(t.indexOf(' '+BLOCKLIST[i])>=0||t.indexOf(BLOCKLIST[i]+' ')>=0)return true;}return false;}
+function refusalText(kw){return 'Refused: "'+kw+'" is on the INSIDE YOU DAILY blocklist (sexual-health terms are not covered by this project). Try a different keyword.';}
+function disclaimerHTML(){if(getProject()==='health-files')return '<p class="hint"><strong>Medical disclaimer:</strong> Outputs for The Health Files are general information only and are not medical advice, diagnosis or treatment. Always consult a qualified health professional, and verify health claims against reputable sources before publishing.</p>';return '';}
+function renderProjectUI(){var sel=$('projectSelect');if(sel){sel.value=getProject();}var n=$('projectNote');if(n){n.textContent='Active project: '+projectLabel(getProject())+(getProject()==='inside-you-daily'?' — sexual-health terms are refused on this project.':'');}var d=$('disclaimerBox');if(d){d.innerHTML=disclaimerHTML();}}
+function engineStatus(id){var el=id?$(id):null;var k=KW();var msg=k?'Keyword engine loaded (cul-keywords.js).':'Engine loading… The keyword engine (cul-keywords.js) is not loaded yet — this page is using its built-in fallback calculations, labelled on screen. Nothing is invented: volumes still show "—" unless imported.';if(el)el.textContent=msg;return !!k;}
+function getHistory(){try{var h=JSON.parse(localStorage.getItem('cul_kw_history')||'[]');return Array.isArray(h)?h:[];}catch(e){return [];}}
+function saveHistoryRuns(h){try{localStorage.setItem('cul_kw_history',JSON.stringify(h));}catch(e){showToast('Could not save — browser storage may be full or blocked.');}}
+function saveRun(run){var k=KW();if(k&&typeof k.saveRun==='function'){try{k.saveRun(run);return true;}catch(e){}}var h=getHistory();run.id=run.id||('run_'+Date.now());run.savedAt=run.savedAt||new Date().toISOString();h.push(run);saveHistoryRuns(h);return true;}
+function loadCurrentRows(){try{var r=JSON.parse(localStorage.getItem('cul_kw_current_rows')||'null');if(Array.isArray(r)&&r.length)return r.map(normRow);}catch(e){}var h=getHistory();for(var i=h.length-1;i>=0;i--){if(h[i]&&Array.isArray(h[i].rows)&&h[i].rows.length)return h[i].rows.map(normRow);}return [];}
+function saveCurrentRows(rows){try{localStorage.setItem('cul_kw_current_rows',JSON.stringify(rows));}catch(e){showToast('Could not save rows — browser storage may be full or blocked.');}}
+function normRow(r){r=r||{};function num(v){if(v===null||v===undefined||v==='')return null;var n=Number(v);return isFinite(n)?n:null;}return {keyword:String(r.keyword||'').trim(),platform:r.platform||'YouTube',country:r.country||'',language:r.language||'en',type:r.type||'',intent:r.intent||'',source:r.source||'Generated',search_volume:num(r.search_volume),volume_source:r.volume_source||'',trend_index:num(r.trend_index),competition:num(r.competition),opportunity_score:num(r.opportunity_score),factors:r.factors||null,project:r.project||getProject(),last_updated:r.last_updated||todayISO()};}
+var CSV12=['keyword','platform','country','language','search_volume','volume_source','trend_index','competition','opportunity_score','intent','source','last_updated'];
+function rowsToCSV12(rows){function q(v){var s=(v===null||v===undefined)?'':String(v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}var lines=[CSV12.join(',')];(rows||[]).forEach(function(r){r=normRow(r);lines.push(CSV12.map(function(c){return q(r[c]);}).join(','));});return lines.join('\n');}
+function splitLine(line,delim){var out=[],cur='',inQ=false;for(var i=0;i<line.length;i++){var c=line[i];if(c==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(c===delim&&!inQ){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out.map(function(f){return f.trim();});}
+function detectDelim(line){if(line.indexOf('\t')>=0)return '\t';if(line.indexOf(';')>=0)return ';';return ',';}
+function parseRowsText(text){var rows=[];var lines=String(text||'').split(/\r\n|\r|\n/);var started=false;lines.forEach(function(raw){var line=raw.trim();if(!line)return;var f=splitLine(line,detectDelim(line));if(!started){started=true;var low=f.join(' ').toLowerCase();if(low.indexOf('keyword')>=0||low.indexOf('title')>=0)return;}rows.push(f);});return rows;}
+function parsePastedKeywords(text,source){var k=KW();if(k&&typeof k.parseKeywordCSV==='function'){try{var parsed=k.parseKeywordCSV(text);if(Array.isArray(parsed)&&parsed.length)return {rows:parsed.map(normRow),refused:[]};}catch(e){}}var out=[],refused=[];parseRowsText(text).forEach(function(f){var kw=(f[0]||'').trim();if(!kw)return;if(isBlocked(kw)){refused.push(kw);return;}function num(v){if(v===undefined||v==='')return null;var n=Number(String(v).replace(/,/g,''));return isFinite(n)?n:null;}out.push(normRow({keyword:kw,platform:f[1]||'YouTube',country:f[2]||'',language:f[3]||'en',search_volume:num(f[4]),volume_source:num(f[4])!==null?'Imported':'',trend_index:num(f[5]),competition:num(f[6]),intent:f[7]||'',source:source||'Pasted'}));});return {rows:out,refused:refused};}
+var STOPWORDS={a:1,an:1,the:1,and:1,or:1,of:1,to:1,in:1,on:1,for:1,how:1,why:1,what:1,when:1,my:1,your:1,with:1,by:1,at:1,is:1,are:1,do:1,does:1,can:1,should:1,best:1,top:1,new:1,more:1,than:1,from:1,it:1,its:1,this:1,that:1,you:1,we:1,our:1,not:1,no:1,so:1,if:1,up:1,out:1,into:1,over:1,after:1,before:1,first:1,make:1,makes:1,made:1,get:1,gets:1,vs:1};
+function stemOf(kw){var words=String(kw||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w.length>2&&!STOPWORDS[w];});return words.slice(0,2).join(' ')||String(kw||'').toLowerCase().trim();}
+function localClassify(kw){var t=' '+String(kw||'').toLowerCase()+' ';if(/\b(buy|price|pricing|cost|cheap|discount|deal|coupon|order|shop|purchase)\b/.test(t))return 'transactional';if(/\b(best|top|review|vs|versus|compare|alternative|worth it)\b/.test(t))return 'commercial';if(/\b(how to|tutorial|guide|learn|lesson|course|explained|what is|what are|why|meaning|tips|steps)\b/.test(t))return 'educational';if(/\b(login|official|website|channel|download|sign in|app)\b/.test(t))return 'navigational';return 'informational';}
+function classifyKw(kw){var k=KW();if(k&&typeof k.classifyIntent==='function'){try{var v=k.classifyIntent(kw);if(v)return v;}catch(e){}}return localClassify(kw);}
+function localCluster(rows){var map={};rows.forEach(function(r){var intent=r.intent||classifyKw(r.keyword);var stem=stemOf(r.keyword);var key=intent+' | '+stem;if(!map[key])map[key]={key:key,intent:intent,stem:stem,keywords:[],rows:[]};map[key].keywords.push(r.keyword);map[key].rows.push(r);});return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return b.keywords.length-a.keywords.length;});}
+function clusterRows(rows){var k=KW();if(k&&typeof k.clusterKeywords==='function'){try{var c=k.clusterKeywords(rows);if(Array.isArray(c)&&c.length)return c;}catch(e){}}return localCluster(rows);}
+function bindProjectSelect(){var sel=$('projectSelect');if(sel){sel.addEventListener('change',function(){setProject(sel.value);renderProjectUI();if(typeof onProjectChange==='function')onProjectChange();});}renderProjectUI();}
+
+
+var ownTitles=[], compTitles=[]; var lastGaps=null;
+var OWN_EX=[
+ 'Title,Views,Publish date,Duration (s),Likes,Comments',
+ '"How to Grow Tomatoes in Pots",48200,2026-11-20,620,2400,180',
+ '"5 Tomato Mistakes Beginners Make",12400,2026-11-15,480,610,42',
+ '"Best Soil for Container Gardening",9800,2026-11-10,545,430,31',
+ '"Watering Tomatoes the Right Way",11200,2026-11-05,390,520,27'
+].join('\n');
+var COMP_EX=[
+ 'Title,Views,Publish date,Duration (s),Likes,Comments',
+ '"Pruning Tomato Plants for Bigger Harvests",8600,2026-10-30,705,380,19',
+ '"Cheap DIY Raised Beds",15300,2026-10-25,540,940,88',
+ '"When to Plant Tomatoes Outdoors",9100,2026-10-20,455,410,22',
+ '"Tomato Pests and How to Stop Them",10400,2026-10-15,590,470,35',
+ '"Compost Tea Recipe for Beginners",7900,2026-10-10,510,290,14',
+ '"30-Second Tomato Tip",12800,2026-10-05,45,900,64'
+].join('\n');
+function parseNum(raw){if(raw===null||raw===undefined)return null;var s=String(raw).trim().replace(/,/g,'');if(s==='')return null;var v=Number(s);return isFinite(v)?v:NaN;}
+function importTitles(text,target){var errors=[],added=0;var started=false;parseRowsText(text).forEach(function(f,idx){var lineNo=idx+1;if(!started){started=true;var low=f.join(' ').toLowerCase();if(low.indexOf('title')>=0)return;}var title=(f[0]||'').trim();if(!title){errors.push('Row '+lineNo+': missing title.');return;}var views=parseNum(f[1]);if(f[1]!==undefined&&f[1]!==''&&(typeof views!=='number'||!isFinite(views))){errors.push('Row '+lineNo+': views must be a number.');return;}target.push({title:title,views:views===null?null:Math.round(views),date:(f[2]||'').trim()});added++;});return {added:added,errors:errors};}
+function stemsOf(titles){var map={};titles.forEach(function(v){var st=stemOf(v.title);if(st){if(!map[st])map[st]={count:0,titles:[]};map[st].count++;map[st].titles.push(v.title);}});return map;}
+function showImport(res,errId,sumId,total){var e=$(errId);e.textContent=res.errors.length?res.errors.slice(0,10).join(' | '):'';setResult(sumId,esc(res.added+' title(s) imported ('+total+' total).'+(res.errors.length?' '+res.errors.length+' row(s) skipped — see above.':'')));}
+function readFile(input,fn){var f=input.files&&input.files[0];if(!f)return;if(f.size>10*1024*1024){showToast('That file is over 10 MB — split it and try again.');input.value='';return;}var r=new FileReader();r.onload=function(){fn(String(r.result||''));};r.onerror=function(){showToast('Could not read that file.');};r.readAsText(f);input.value='';}
+$('ownImportBtn').addEventListener('click',function(){var t=$('ownPaste').value;if(!t.trim()){showToast('Paste some rows first, or load the example.');return;}showImport(importTitles(t,ownTitles),'ownErrors','ownSummary',ownTitles.length);});
+$('ownExampleBtn').addEventListener('click',function(){$('ownPaste').value=OWN_EX;ownTitles=[];showImport(importTitles(OWN_EX,ownTitles),'ownErrors','ownSummary',ownTitles.length);showToast('Example own titles loaded — fictional channel, 4 videos.');});
+$('ownClearBtn').addEventListener('click',function(){ownTitles=[];$('ownPaste').value='';$('ownErrors').textContent='';setResult('ownSummary','No own titles imported yet.');});
+$('compImportBtn').addEventListener('click',function(){var t=$('compPaste').value;if(!t.trim()){showToast('Paste some rows first, or load the example.');return;}showImport(importTitles(t,compTitles),'compErrors','compSummary',compTitles.length);});
+$('compExampleBtn').addEventListener('click',function(){$('compPaste').value=COMP_EX;compTitles=[];showImport(importTitles(COMP_EX,compTitles),'compErrors','compSummary',compTitles.length);showToast('Example competitor titles loaded — fictional channel, 6 videos.');});
+$('compClearBtn').addEventListener('click',function(){compTitles=[];$('compPaste').value='';$('compErrors').textContent='';setResult('compSummary','No competitor titles imported yet.');});
+$('ownFile').addEventListener('change',function(){readFile(this,function(t){showImport(importTitles(t,ownTitles),'ownErrors','ownSummary',ownTitles.length);});});
+$('compFile').addEventListener('change',function(){readFile(this,function(t){showImport(importTitles(t,compTitles),'compErrors','compSummary',compTitles.length);});});
+$('findGapsBtn').addEventListener('click',function(){var box=$('gapBox');if(!ownTitles.length||!compTitles.length){box.innerHTML='<p class="error">Import both title lists first — gaps are a comparison, and a comparison needs both sides.</p>';return;}var os=stemsOf(ownTitles),cs=stemsOf(compTitles);var compOnly=Object.keys(cs).filter(function(k){return !os[k];});var ownOnly=Object.keys(os).filter(function(k){return !cs[k];});var both=Object.keys(cs).filter(function(k){return os[k];});
+var watch=$('watchPaste').value.split(/\n/).map(function(s){return s.trim();}).filter(Boolean);var uncovered=[];watch.forEach(function(w){var st=stemOf(w);var inOwn=!!os[st]||ownTitles.some(function(v){return v.title.toLowerCase().indexOf(w.toLowerCase())>=0;});var inComp=!!cs[st]||compTitles.some(function(v){return v.title.toLowerCase().indexOf(w.toLowerCase())>=0;});if(!inOwn&&!inComp)uncovered.push(w);});
+lastGaps={compOnly:compOnly,ownOnly:ownOnly,both:both,uncovered:uncovered,compCounts:cs,ownCounts:os};
+var html='<p>Compared '+ownTitles.length+' of your titles with '+compTitles.length+' competitor titles (topic stems = first two significant words, stop-words removed).</p>';
+html+='<h3>Topics the competitor covers that you don\'t ('+compOnly.length+')</h3>';if(!compOnly.length)html+='<p class="hint">None — every competitor topic stem also appears in your titles.</p>';else{html+='<table><thead><tr><th>Topic stem</th><th>Competitor videos</th><th>Opportunity note (qualitative only)</th></tr></thead><tbody>';compOnly.forEach(function(k){var n=cs[k].count;var note=n>=2?'Repeated by the competitor ('+n+' videos) — a proven topic for them; consider one video in your own style.':'Covered once by the competitor — untried by you; a single video tests it cheaply.';html+='<tr><td>'+esc(k)+'</td><td>'+n+'</td><td>'+esc(note)+' No volume is claimed for this topic.</td></tr>';});html+='</tbody></table>';}
+html+='<h3>Topics only you cover ('+ownOnly.length+')</h3><p>'+(ownOnly.length?ownOnly.map(esc).join(', '):'None — every one of your topic stems also appears in the competitor\'s titles.')+' These are your differentiators: topics the competitor has not tried in the imported titles.</p>';
+html+='<h3>Topics you both cover ('+both.length+')</h3><p>'+(both.length?both.map(esc).join(', '):'None')+'</p>';
+html+='<h3>Uncovered topics — in neither list ('+uncovered.length+')</h3>';if(!watch.length)html+='<p class="hint">No watch-list entered. Add topics in the box above to check them against both lists.</p>';else if(!uncovered.length)html+='<p>Every watch-list topic appears in at least one of the two lists — nothing is uncovered.</p>';else{html+='<table><thead><tr><th>Topic</th><th>Opportunity note (qualitative only)</th></tr></thead><tbody>';uncovered.forEach(function(w){html+='<tr><td>'+esc(w)+'</td><td>Untried by you and by this competitor in the imported titles — a genuine open lane, but with no volume evidence. Validate it with a Trends import before committing.</td></tr>';});html+='</tbody></table>';}
+html+='<p class="hint">Gaps are topic differences in the imported titles only. No search volume, ranking or traffic is claimed for any gap.</p>';box.innerHTML=html;});
+$('saveGapBtn').addEventListener('click',function(){if(!lastGaps){showToast('Find gaps first.');return;}saveRun({type:'gap',seed:'gap vs competitor',project:getProject(),rows:ownTitles.map(function(v){return normRow({keyword:v.title,source:'Imported'});}),gaps:lastGaps,note:lastGaps.compOnly.length+' competitor-only topics, '+lastGaps.ownOnly.length+' own-only topics, '+lastGaps.uncovered.length+' uncovered'});showToast('Gap report saved to Keyword History.');});
+$('exportGapBtn').addEventListener('click',function(){if(!lastGaps){showToast('Find gaps first.');return;}function q(v){var s=String(v==null?'':v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}var lines=['gap_type,topic_stem,competitor_videos,own_videos,note'];lastGaps.compOnly.forEach(function(k){lines.push(['competitor-only',k,lastGaps.compCounts[k].count,0,'Qualitative only — no volume claimed'].map(q).join(','));});lastGaps.ownOnly.forEach(function(k){lines.push(['own-only',k,0,lastGaps.ownCounts[k].count,'Your differentiator in the imported titles'].map(q).join(','));});lastGaps.uncovered.forEach(function(w){lines.push(['uncovered-by-both',w,0,0,'Untried by either side in the imported titles'].map(q).join(','));});downloadText('content-gap-report.csv',lines.join('\n'),'text/csv;charset=utf-8');showToast('Gap report exported as CSV.');});
+engineStatus('engineNote');bindProjectSelect();
+
+})();
+</script>
+</body></html>

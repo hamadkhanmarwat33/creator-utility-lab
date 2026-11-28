@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyword Difficulty Estimator — Creator Utility Lab</title>
+<meta name="description" content="Estimate keyword difficulty only from real competition data you supply — imported or entered by hand. With no competition input the result is Insufficient Data, never a number.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/difficulty.html">
+<meta property="og:title" content="Keyword Difficulty Estimator — Creator Utility Lab">
+<meta property="og:description" content="Estimate keyword difficulty only from real competition data you supply — imported or entered by hand. With no competition input the result is Insufficient Data, never a number.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/keywords/difficulty.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../agent/">AI Agent</a><a href="index.html">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Keyword Lab</a> › Keyword Difficulty Estimator</nav>
+<h1>Keyword Difficulty Estimator</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device.</p>
+<h2>What it does</h2>
+<p>Enter a keyword and the competition evidence for it — imported competition data, or a competition figure you enter by hand — and this page estimates difficulty with the full factor breakdown shown. The rule is strict: <strong>if no competition input is supplied, the result is "Insufficient Data — no competition data supplied", never a number.</strong> No difficulty score is ever invented from a keyword alone, and no search volume is shown unless it was imported.</p>
+<h2>Who needs it</h2>
+<p>Creators deciding whether a keyword is realistically winnable for their channel before they script around it — using competition evidence they actually have, not a made-up score.</p>
+<h2>How to use</h2>
+<ol><li><strong>Pick a project and enter a keyword.</strong> The INSIDE YOU DAILY blocklist is enforced; health-project outputs carry the medical disclaimer.</li><li><strong>Supply competition evidence.</strong> Import keyword rows with a competition column, or enter competition (0–100) by hand for this keyword. Optionally add imported search volume and trend index.</li><li><strong>Read the estimate.</strong> The difficulty band, the methodology and the factor table are all shown. With no competition input you get Insufficient Data.</li><li><strong>Save the estimate</strong> to the research history, or export it.</li></ol>
+
+<div class="card">
+<h3>1. Keyword + competition evidence</h3>
+<p class="hint" id="engineNote" aria-live="polite"></p>
+<label for="projectSelect">Project</label>
+<select id="projectSelect">
+<option value="health-files">The Health Files</option>
+<option value="inside-you-daily">INSIDE YOU DAILY</option>
+<option value="football-world">Football World</option>
+</select>
+<p class="hint" id="projectNote" aria-live="polite"></p>
+<div id="disclaimerBox" aria-live="polite"></div>
+<label for="kwInput">Keyword</label>
+<input type="text" id="kwInput" placeholder="e.g. how to grow tomatoes in pots">
+<label for="compInput">Competition (0–100) — enter by hand, or import below</label>
+<input type="number" id="compInput" min="0" max="100" step="1" placeholder="e.g. 62 — leave blank if unknown">
+<p class="hint">Competition 0–100: 0 = almost no competing content, 100 = saturated. Only enter a figure you actually have (from an imported file, a tool you trust, or your own judgement — and say which in the source box).</p>
+<label for="compSource">Where did the competition figure come from?</label>
+<select id="compSource">
+<option value="">— not supplied —</option>
+<option value="Imported file">Imported file (CSV you supplied)</option>
+<option value="Manual judgement">My own judgement (manual entry)</option>
+<option value="Other tool">Another tool (named below)</option>
+</select>
+<input type="text" id="compSourceNote" placeholder="e.g. name of the tool or file (optional)">
+<div class="two-col">
+<div><label for="volInput">Search volume (imported only — leave blank if unknown)</label><input type="number" id="volInput" min="0" step="1" placeholder="—"></div>
+<div><label for="trendInput">Trend index 0–100 (imported or manual — leave blank if unknown)</label><input type="number" id="trendInput" min="0" max="100" step="1" placeholder="—"></div>
+</div>
+<p><button class="btn" type="button" id="estimateBtn">Estimate difficulty</button>
+<button class="btn secondary" type="button" id="clearDiffBtn">Clear</button></p>
+<p class="error" id="diffError" aria-live="polite"></p>
+</div>
+
+<div class="card">
+<h3>2. Import keyword rows with competition</h3>
+<p class="hint">Paste or upload keyword rows: keyword, platform, country, language, search_volume, trend_index, competition, intent. Competition is the column this page needs. Rows are added to the table below; click a row to estimate it.</p>
+<label for="diffPaste">Paste keyword rows</label>
+<textarea id="diffPaste" rows="6" placeholder="Keyword,Platform,Country,Language,Search volume,Trend index,Competition,Intent&#10;how to grow tomatoes in pots,YouTube,US,en,,58,62,informational"></textarea>
+<label for="diffFile">Or upload a CSV file</label>
+<input type="file" id="diffFile" accept=".csv,text/csv,text/plain">
+<p><button class="btn" type="button" id="diffImportBtn">Import rows</button>
+<button class="btn secondary" type="button" id="diffExampleBtn">Load example</button></p>
+<p class="error" id="diffImportErrors" aria-live="polite"></p>
+<div class="result" id="diffImportSummary" aria-live="polite">No rows imported yet. You can also estimate a single keyword above without importing.</div>
+<div id="diffTableBox" aria-live="polite"></div>
+</div>
+
+<div class="card">
+<h3>3. Difficulty result</h3>
+<div id="diffResult" aria-live="polite"><p class="hint">Enter a keyword and competition evidence, then press "Estimate difficulty".</p></div>
+</div>
+
+<div class="card">
+<h3>Methodology — how difficulty is estimated</h3>
+<p><strong>Difficulty = 0.6 × competition + 0.2 × (100 − trend index, when supplied) + 0.2 × volume pressure, when supplied.</strong> Volume pressure is the imported search volume scaled 0–100 against the largest volume in the current import (a keyword with the largest imported volume in the set scores 100 on this factor; with no imported volume the factor is unavailable and the weights are re-normalised over the factors that exist). Competition is always required: it carries at least 60% of the weight and the estimate is refused without it.</p>
+<p><strong>Bands:</strong> 0–24 Easy · 25–49 Moderate · 50–74 Hard · 75–100 Very hard. Bands describe the supplied evidence only. They are not a ranking prediction and they do not use any vendor's proprietary score.</p>
+<p><strong>Verified / Estimated / Unavailable:</strong> competition from an imported file is <em>Verified</em> (you supplied the file); competition entered by hand is <em>Estimated</em> (your judgement); search volume and trend index are <em>Verified</em> only when imported, otherwise <em>Unavailable</em> and shown as "—". A factor that is Unavailable contributes nothing and is never guessed.</p>
+<p><button class="btn secondary" type="button" id="saveDiffBtn">Save estimate to history</button>
+<button class="btn secondary" type="button" id="exportDiffBtn">Export estimates CSV</button></p>
+</div>
+
+<h2>Limitations</h2><ul><li><strong>Competition is required.</strong> No competition input means Insufficient Data, never a number.</li><li><strong>Volume is never guessed.</strong> Search volume shows "—" unless imported; the volume-pressure factor is Unavailable without it.</li><li><strong>Weights re-normalise.</strong> When a factor is Unavailable its weight is dropped, not filled in with a guess.</li><li><strong>Not a vendor score.</strong> The bands are this page's transparent methodology, not any keyword tool's proprietary difficulty score.</li></ul>
+<h2>FAQs</h2><h3>Why does the page refuse to give a number without competition data?</h3><p>A difficulty score without competition evidence would be invented. The page only scores what you supplied, and says Insufficient Data when the required input is missing.</p><h3>Where should competition figures come from?</h3><p>An imported CSV you trust, another tool (name it in the source box), or your own judgement — the page labels each factor Verified, Estimated or Unavailable so you can see which is which.</p><h3>Is this a ranking prediction?</h3><p>No. It describes the evidence you supplied. It does not predict a search ranking or a view count.</p>
+<h2>Related tools</h2>
+<p><a href="opportunity.html">Keyword Opportunity Scoring</a> · <a href="clustering.html">Keyword Clustering</a> · <a href="../tools/title-length-checker.html">Title Checker</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>&copy; <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
+<script src="../assets/js/cul-keywords.js"></script>
+<script>
+(function(){
+
+/* ---- Keyword Lab shared kernel (per-page copy; no network calls) ---- */
+function $(id){return document.getElementById(id);}
+function KW(){return (typeof window!=='undefined'&&window.CULKeywords)?window.CULKeywords:null;}
+function fmtN(n){return (n===null||n===undefined||!isFinite(n))?'—':Math.round(n).toLocaleString('en-US');}
+function fmtVol(n){return (n===null||n===undefined||n===''||!isFinite(Number(n)))?'—':Math.round(Number(n)).toLocaleString('en-US');}
+function todayISO(){var d=new Date();function p(x){return (x<10?'0':'')+x;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function medianOf(a){var s=a.slice().sort(function(x,y){return x-y;});if(!s.length)return null;var m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+function meanOf(a){if(!a.length)return null;var t=0;a.forEach(function(v){t+=v;});return t/a.length;}
+var BLOCKLIST=['sex','sexual','porn','erectile','viagra','penis','vagina','vaginal','orgasm','masturbat','libido','condom','herpes','gonorrhea','gonorrhoea','chlamydia','syphilis','ejaculat','arousal','kamasutra'];
+function getProject(){try{var s=JSON.parse(localStorage.getItem('cul_kw_settings')||'{}');return s.project||'football-world';}catch(e){return 'football-world';}}
+function setProject(p){try{var s=JSON.parse(localStorage.getItem('cul_kw_settings')||'{}');s.project=p;localStorage.setItem('cul_kw_settings',JSON.stringify(s));}catch(e){}}
+function projectLabel(p){return p==='health-files'?'The Health Files':p==='inside-you-daily'?'INSIDE YOU DAILY':'Football World';}
+function isBlocked(kw){if(getProject()!=='inside-you-daily')return false;var t=' '+String(kw||'').toLowerCase().replace(/[^a-z ]/g,' ')+' ';for(var i=0;i<BLOCKLIST.length;i++){if(t.indexOf(' '+BLOCKLIST[i])>=0||t.indexOf(BLOCKLIST[i]+' ')>=0)return true;}return false;}
+function refusalText(kw){return 'Refused: "'+kw+'" is on the INSIDE YOU DAILY blocklist (sexual-health terms are not covered by this project). Try a different keyword.';}
+function disclaimerHTML(){if(getProject()==='health-files')return '<p class="hint"><strong>Medical disclaimer:</strong> Outputs for The Health Files are general information only and are not medical advice, diagnosis or treatment. Always consult a qualified health professional, and verify health claims against reputable sources before publishing.</p>';return '';}
+function renderProjectUI(){var sel=$('projectSelect');if(sel){sel.value=getProject();}var n=$('projectNote');if(n){n.textContent='Active project: '+projectLabel(getProject())+(getProject()==='inside-you-daily'?' — sexual-health terms are refused on this project.':'');}var d=$('disclaimerBox');if(d){d.innerHTML=disclaimerHTML();}}
+function engineStatus(id){var el=id?$(id):null;var k=KW();var msg=k?'Keyword engine loaded (cul-keywords.js).':'Engine loading… The keyword engine (cul-keywords.js) is not loaded yet — this page is using its built-in fallback calculations, labelled on screen. Nothing is invented: volumes still show "—" unless imported.';if(el)el.textContent=msg;return !!k;}
+function getHistory(){try{var h=JSON.parse(localStorage.getItem('cul_kw_history')||'[]');return Array.isArray(h)?h:[];}catch(e){return [];}}
+function saveHistoryRuns(h){try{localStorage.setItem('cul_kw_history',JSON.stringify(h));}catch(e){showToast('Could not save — browser storage may be full or blocked.');}}
+function saveRun(run){var k=KW();if(k&&typeof k.saveRun==='function'){try{k.saveRun(run);return true;}catch(e){}}var h=getHistory();run.id=run.id||('run_'+Date.now());run.savedAt=run.savedAt||new Date().toISOString();h.push(run);saveHistoryRuns(h);return true;}
+function loadCurrentRows(){try{var r=JSON.parse(localStorage.getItem('cul_kw_current_rows')||'null');if(Array.isArray(r)&&r.length)return r.map(normRow);}catch(e){}var h=getHistory();for(var i=h.length-1;i>=0;i--){if(h[i]&&Array.isArray(h[i].rows)&&h[i].rows.length)return h[i].rows.map(normRow);}return [];}
+function saveCurrentRows(rows){try{localStorage.setItem('cul_kw_current_rows',JSON.stringify(rows));}catch(e){showToast('Could not save rows — browser storage may be full or blocked.');}}
+function normRow(r){r=r||{};function num(v){if(v===null||v===undefined||v==='')return null;var n=Number(v);return isFinite(n)?n:null;}return {keyword:String(r.keyword||'').trim(),platform:r.platform||'YouTube',country:r.country||'',language:r.language||'en',type:r.type||'',intent:r.intent||'',source:r.source||'Generated',search_volume:num(r.search_volume),volume_source:r.volume_source||'',trend_index:num(r.trend_index),competition:num(r.competition),opportunity_score:num(r.opportunity_score),factors:r.factors||null,project:r.project||getProject(),last_updated:r.last_updated||todayISO()};}
+var CSV12=['keyword','platform','country','language','search_volume','volume_source','trend_index','competition','opportunity_score','intent','source','last_updated'];
+function rowsToCSV12(rows){function q(v){var s=(v===null||v===undefined)?'':String(v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}var lines=[CSV12.join(',')];(rows||[]).forEach(function(r){r=normRow(r);lines.push(CSV12.map(function(c){return q(r[c]);}).join(','));});return lines.join('\n');}
+function splitLine(line,delim){var out=[],cur='',inQ=false;for(var i=0;i<line.length;i++){var c=line[i];if(c==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(c===delim&&!inQ){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out.map(function(f){return f.trim();});}
+function detectDelim(line){if(line.indexOf('\t')>=0)return '\t';if(line.indexOf(';')>=0)return ';';return ',';}
+function parseRowsText(text){var rows=[];var lines=String(text||'').split(/\r\n|\r|\n/);var started=false;lines.forEach(function(raw){var line=raw.trim();if(!line)return;var f=splitLine(line,detectDelim(line));if(!started){started=true;var low=f.join(' ').toLowerCase();if(low.indexOf('keyword')>=0||low.indexOf('title')>=0)return;}rows.push(f);});return rows;}
+function parsePastedKeywords(text,source){var k=KW();if(k&&typeof k.parseKeywordCSV==='function'){try{var parsed=k.parseKeywordCSV(text);if(Array.isArray(parsed)&&parsed.length)return {rows:parsed.map(normRow),refused:[]};}catch(e){}}var out=[],refused=[];parseRowsText(text).forEach(function(f){var kw=(f[0]||'').trim();if(!kw)return;if(isBlocked(kw)){refused.push(kw);return;}function num(v){if(v===undefined||v==='')return null;var n=Number(String(v).replace(/,/g,''));return isFinite(n)?n:null;}out.push(normRow({keyword:kw,platform:f[1]||'YouTube',country:f[2]||'',language:f[3]||'en',search_volume:num(f[4]),volume_source:num(f[4])!==null?'Imported':'',trend_index:num(f[5]),competition:num(f[6]),intent:f[7]||'',source:source||'Pasted'}));});return {rows:out,refused:refused};}
+var STOPWORDS={a:1,an:1,the:1,and:1,or:1,of:1,to:1,in:1,on:1,for:1,how:1,why:1,what:1,when:1,my:1,your:1,with:1,by:1,at:1,is:1,are:1,do:1,does:1,can:1,should:1,best:1,top:1,new:1,more:1,than:1,from:1,it:1,its:1,this:1,that:1,you:1,we:1,our:1,not:1,no:1,so:1,if:1,up:1,out:1,into:1,over:1,after:1,before:1,first:1,make:1,makes:1,made:1,get:1,gets:1,vs:1};
+function stemOf(kw){var words=String(kw||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w.length>2&&!STOPWORDS[w];});return words.slice(0,2).join(' ')||String(kw||'').toLowerCase().trim();}
+function localClassify(kw){var t=' '+String(kw||'').toLowerCase()+' ';if(/\b(buy|price|pricing|cost|cheap|discount|deal|coupon|order|shop|purchase)\b/.test(t))return 'transactional';if(/\b(best|top|review|vs|versus|compare|alternative|worth it)\b/.test(t))return 'commercial';if(/\b(how to|tutorial|guide|learn|lesson|course|explained|what is|what are|why|meaning|tips|steps)\b/.test(t))return 'educational';if(/\b(login|official|website|channel|download|sign in|app)\b/.test(t))return 'navigational';return 'informational';}
+function classifyKw(kw){var k=KW();if(k&&typeof k.classifyIntent==='function'){try{var v=k.classifyIntent(kw);if(v)return v;}catch(e){}}return localClassify(kw);}
+function localCluster(rows){var map={};rows.forEach(function(r){var intent=r.intent||classifyKw(r.keyword);var stem=stemOf(r.keyword);var key=intent+' | '+stem;if(!map[key])map[key]={key:key,intent:intent,stem:stem,keywords:[],rows:[]};map[key].keywords.push(r.keyword);map[key].rows.push(r);});return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return b.keywords.length-a.keywords.length;});}
+function clusterRows(rows){var k=KW();if(k&&typeof k.clusterKeywords==='function'){try{var c=k.clusterKeywords(rows);if(Array.isArray(c)&&c.length)return c;}catch(e){}}return localCluster(rows);}
+function bindProjectSelect(){var sel=$('projectSelect');if(sel){sel.addEventListener('change',function(){setProject(sel.value);renderProjectUI();if(typeof onProjectChange==='function')onProjectChange();});}renderProjectUI();}
+
+
+var rows=[]; var lastEstimate=null;
+var EXAMPLE=[
+ 'Keyword,Platform,Country,Language,Search volume,Trend index,Competition,Intent',
+ 'how to grow tomatoes in pots,YouTube,US,en,,58,62,informational',
+ 'best soil for container gardening,YouTube,US,en,,44,71,commercial',
+ 'tomato pests and how to stop them,YouTube,US,en,,63,38,informational',
+ 'cheap diy raised beds,YouTube,US,en,,51,,',
+ 'when to plant tomatoes outdoors,YouTube,US,en,,47,29,informational'
+].join('\n');
+function bandOf(d){if(d===null)return 'Insufficient Data';if(d<25)return 'Easy';if(d<50)return 'Moderate';if(d<75)return 'Hard';return 'Very hard';}
+function estimate(kw,comp,vol,trend,compOrigin){if(comp===null||comp===undefined||comp===''||!isFinite(Number(comp)))return {status:'insufficient',difficulty:null,reason:'Insufficient Data — no competition data supplied. Enter a competition figure (0–100) or import rows with a competition column. No difficulty number is shown without competition evidence.'};var c=Number(comp);if(c<0||c>100)return {status:'error',difficulty:null,reason:'Competition must be 0–100.'};var factors=[];var total=0,weight=0;factors.push({name:'Competition',value:c,weight:0.6,status:compOrigin==='Imported file'?'Verified':'Estimated',note:compOrigin||'Manual entry'});total+=c*0.6;weight+=0.6;if(trend!==null&&trend!==''&&isFinite(Number(trend))){var tv=100-Number(trend);factors.push({name:'Trend (100 − trend index)',value:Math.round(tv),weight:0.2,status:'Verified',note:'Trend index '+trend+' supplied'});total+=tv*0.2;weight+=0.2;}else{factors.push({name:'Trend (100 − trend index)',value:null,weight:0.2,status:'Unavailable',note:'No trend index supplied'});}
+if(vol!==null&&vol!==''&&isFinite(Number(vol))){var maxVol=0;rows.forEach(function(r){if(r.search_volume!==null&&r.search_volume>maxVol)maxVol=r.search_volume;});if(Number(vol)>maxVol)maxVol=Number(vol);var vp=maxVol>0?Math.round(Number(vol)/maxVol*100):0;factors.push({name:'Volume pressure (volume vs largest in set)',value:vp,weight:0.2,status:'Verified',note:'Imported volume '+fmtN(Number(vol))+' vs largest in set '+fmtN(maxVol)});total+=vp*0.2;weight+=0.2;}else{factors.push({name:'Volume pressure',value:null,weight:0.2,status:'Unavailable',note:'No search volume supplied — shown as "—", never guessed'});}
+var diff=weight>0?total/weight:null;return {status:'ok',difficulty:Math.round(diff),band:bandOf(diff),factors:factors,keyword:kw,competition:c,volume:vol,trend:trend,compOrigin:compOrigin};}
+function renderResult(res){var box=$('diffResult');if(!res){box.innerHTML='<p class="hint">Enter a keyword and competition evidence, then press "Estimate difficulty".</p>';return;}if(res.status==='insufficient'){box.innerHTML='<p class="error"><strong>'+esc(res.reason)+'</strong></p><p class="hint">Methodology: difficulty = 0.6 × competition + 0.2 × (100 − trend index) + 0.2 × volume pressure. Competition is required and carries at least 60% of the weight.</p>';return;}if(res.status==='error'){box.innerHTML='<p class="error">'+esc(res.reason)+'</p>';return;}var k=KW();var eng='';if(k&&typeof k.scoreKeyword==='function'){try{var s=k.scoreKeyword(normRow({keyword:res.keyword,competition:res.competition,search_volume:res.volume,trend_index:res.trend}),{});if(s&&typeof s.score==='number')eng='<p class="hint">Engine score (CULKeywords.scoreKeyword) for the same inputs: '+s.score+' ('+esc(s.band||'')+'). The estimate above is this page\'s transparent methodology; the engine score is shown for comparison only.</p>';}catch(e){}}
+var html='<p><strong>'+esc(res.keyword)+'</strong> — difficulty <strong>'+res.difficulty+' / 100 ('+esc(res.band)+')</strong></p>';
+html+='<table><thead><tr><th>Factor</th><th>Score (0–100)</th><th>Weight</th><th>Status</th><th>Note</th></tr></thead><tbody>';res.factors.forEach(function(f){html+='<tr><td>'+esc(f.name)+'</td><td>'+(f.value===null?'—':f.value)+'</td><td>'+Math.round(f.weight*100)+'%</td><td>'+esc(f.status)+'</td><td>'+esc(f.note)+'</td></tr>';});html+='</tbody></table>';
+html+='<p class="hint">Search volume: '+fmtVol(res.volume)+' (shown as "—" unless imported). Trend index: '+(res.trend===null||res.trend===''?'—':res.trend)+'. Competition source: '+esc(res.compOrigin||'Manual entry')+'. Bands: 0–24 Easy · 25–49 Moderate · 50–74 Hard · 75–100 Very hard. This describes the evidence supplied only — it is not a ranking prediction.</p>'+eng;box.innerHTML=html;}
+function renderTable(){var box=$('diffTableBox');if(!rows.length){box.innerHTML='';return;}var html='<table><thead><tr><th>Keyword</th><th>Search volume</th><th>Trend</th><th>Competition</th><th>Intent</th><th>Source</th><th></th></tr></thead><tbody>';rows.forEach(function(r,i){html+='<tr><td>'+esc(r.keyword)+'</td><td>'+fmtVol(r.search_volume)+'</td><td>'+(r.trend_index===null?'—':r.trend_index)+'</td><td>'+(r.competition===null?'—':r.competition)+'</td><td>'+esc(r.intent||'—')+'</td><td>'+esc(r.source)+'</td><td><button class="btn secondary" type="button" data-est="'+i+'">Estimate</button></td></tr>';});html+='</tbody></table>';box.innerHTML=html;box.querySelectorAll('[data-est]').forEach(function(b){b.addEventListener('click',function(){var r=rows[Number(b.getAttribute('data-est'))];$('kwInput').value=r.keyword;$('compInput').value=r.competition===null?'':r.competition;$('volInput').value=r.search_volume===null?'':r.search_volume;$('trendInput').value=r.trend_index===null?'':r.trend_index;$('compSource').value=r.source==='Imported'?'Imported file':'';doEstimate();});});}
+function doEstimate(){var kw=$('kwInput').value.trim();if(!kw){$('diffError').textContent='Enter a keyword first.';return;}if(isBlocked(kw)){$('diffError').textContent=refusalText(kw);renderResult(null);return;}$('diffError').textContent='';var comp=$('compInput').value===''?null:Number($('compInput').value);var vol=$('volInput').value===''?null:Number($('volInput').value);var trend=$('trendInput').value===''?null:Number($('trendInput').value);var origin=$('compSource').value||($('compInput').value===''?'':'Manual judgement');if($('compSource').value==='Other tool'&&$('compSourceNote').value.trim())origin='Other tool: '+$('compSourceNote').value.trim();lastEstimate=estimate(kw,comp,vol,trend,origin);renderResult(lastEstimate);}
+$('estimateBtn').addEventListener('click',doEstimate);
+$('clearDiffBtn').addEventListener('click',function(){$('kwInput').value='';$('compInput').value='';$('volInput').value='';$('trendInput').value='';$('compSource').value='';$('compSourceNote').value='';$('diffError').textContent='';lastEstimate=null;renderResult(null);});
+$('diffImportBtn').addEventListener('click',function(){var t=$('diffPaste').value;if(!t.trim()){showToast('Paste some rows first, or load the example.');return;}var res=parsePastedKeywords(t,'Imported');var blocked=res.refused.length;rows=rows.concat(res.rows);saveCurrentRows(rows);$('diffImportErrors').textContent=res.refused.length?res.refused.map(refusalText).join(' '):'';setResult('diffImportSummary',esc(res.rows.length+' row(s) imported ('+rows.length+' total).'+(blocked?' '+blocked+' refused by the project blocklist.':'')));renderTable();});
+$('diffExampleBtn').addEventListener('click',function(){$('diffPaste').value=EXAMPLE;rows=[];var res=parsePastedKeywords(EXAMPLE,'Imported');rows=res.rows;saveCurrentRows(rows);setResult('diffImportSummary',esc('Example loaded: '+rows.length+' rows. Note: one row has no competition data — estimating it returns Insufficient Data, by design.'));renderTable();showToast('Example data loaded.');});
+$('diffFile').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;if(f.size>10*1024*1024){showToast('That file is over 10 MB — split it and try again.');this.value='';return;}var r=new FileReader();r.onload=function(){var res=parsePastedKeywords(String(r.result||''),'Imported');rows=rows.concat(res.rows);saveCurrentRows(rows);setResult('diffImportSummary',esc(res.rows.length+' row(s) imported ('+rows.length+' total).'));renderTable();};r.onerror=function(){showToast('Could not read that file.');};r.readAsText(f);this.value='';});
+$('saveDiffBtn').addEventListener('click',function(){if(!lastEstimate||lastEstimate.status!=='ok'){showToast('Run a successful estimate first — Insufficient Data results are not saved as scores.');return;}saveRun({type:'difficulty',seed:lastEstimate.keyword,project:getProject(),rows:[normRow({keyword:lastEstimate.keyword,competition:lastEstimate.competition,search_volume:lastEstimate.volume,trend_index:lastEstimate.trend,opportunity_score:lastEstimate.difficulty,source:'Imported'})],note:'Difficulty '+lastEstimate.difficulty+' ('+lastEstimate.band+')'});showToast('Estimate saved to Keyword History.');});
+$('exportDiffBtn').addEventListener('click',function(){if(!rows.length){showToast('Nothing to export — import rows first.');return;}downloadText('keyword-difficulty.csv',rowsToCSV12(rows),'text/csv;charset=utf-8');showToast('Exported '+rows.length+' rows as CSV (12 columns).');});
+engineStatus('engineNote');bindProjectSelect();renderTable();
+
+})();
+</script>
+</body></html>

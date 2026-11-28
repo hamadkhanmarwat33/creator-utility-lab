@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyword Clustering — Creator Utility Lab</title>
+<meta name="description" content="Group your research keywords into topic clusters by intent and topic stem, with a suggested angle and formats per cluster, cannibalisation warnings, and a topic-cluster plan you can export.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/clustering.html">
+<meta property="og:title" content="Keyword Clustering — Creator Utility Lab">
+<meta property="og:description" content="Group your research keywords into topic clusters by intent and topic stem, with a suggested angle and formats per cluster, cannibalisation warnings, and a topic-cluster plan you can export.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/keywords/clustering.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../agent/">AI Agent</a><a href="index.html">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Keyword Lab</a> › Keyword Clustering</nav>
+<h1>Keyword Clustering</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device.</p>
+<h2>What it does</h2>
+<p>Run clustering on your current research rows — from Discovery or pasted here — and get clusters grouped by <strong>intent + topic stem</strong>. Each cluster gets a suggested angle and content formats, a topic-cluster plan with supporting content, and a <strong>cannibalisation warning</strong> when two clusters share the same intent and stem (two videos competing for the same search). Clusters export as CSV or JSON.</p>
+<h2>Who needs it</h2>
+<p>Creators with a pile of keyword ideas who need to organise them into a content plan — one pillar video per cluster, supporting videos underneath — without accidentally planning two videos on the same thing.</p>
+<h2>How to use</h2>
+<ol><li><strong>Load keywords.</strong> Load the current research rows, paste rows, or load the example.</li><li><strong>Run clustering.</strong> Clusters are grouped by intent + topic stem; the engine is used when loaded, otherwise the on-page fallback (same grouping, labelled on screen).</li><li><strong>Read the plan.</strong> Each cluster shows its angle, formats, pillar vs supporting split, and any cannibalisation warning.</li><li><strong>Export</strong> clusters as CSV or JSON, or save the run.</li></ol>
+
+<div class="card">
+<h3>1. Keywords to cluster</h3>
+<p class="hint" id="engineNote" aria-live="polite"></p>
+<label for="projectSelect">Project</label>
+<select id="projectSelect">
+<option value="health-files">The Health Files</option>
+<option value="inside-you-daily">INSIDE YOU DAILY</option>
+<option value="football-world">Football World</option>
+</select>
+<p class="hint" id="projectNote" aria-live="polite"></p>
+<div id="disclaimerBox" aria-live="polite"></div>
+<p><button class="btn" type="button" id="loadCurrentBtn">Load current research rows</button>
+<button class="btn secondary" type="button" id="loadExampleBtn">Load example keywords</button>
+<button class="btn secondary" type="button" id="clearRowsBtn">Clear keywords</button></p>
+<label for="clPaste">Or paste keyword rows (keyword, platform, country, language, search_volume, trend_index, competition, intent)</label>
+<textarea id="clPaste" rows="6" placeholder="how to grow tomatoes in pots,YouTube,US,en,,58,62,informational&#10;tomato pests and how to stop them,YouTube,US,en,,63,38,informational"></textarea>
+<p><button class="btn" type="button" id="clImportBtn">Import pasted rows</button></p>
+<p class="error" id="clErrors" aria-live="polite"></p>
+<div class="result" id="clSummary" aria-live="polite">No keywords loaded yet.</div>
+<div id="rowsBox" aria-live="polite"></div>
+</div>
+
+<div class="card">
+<h3>2. Clusters</h3>
+<p><button class="btn" type="button" id="clusterBtn">Run clustering</button>
+<button class="btn secondary" type="button" id="saveClBtn">Save clusters to history</button>
+<button class="btn secondary" type="button" id="exportCsvBtn">Export clusters CSV</button>
+<button class="btn secondary" type="button" id="exportJsonBtn">Export clusters JSON</button></p>
+<div id="clusterBox" aria-live="polite"><p class="hint">Load keywords, then press "Run clustering".</p></div>
+</div>
+
+<div class="card">
+<h3>3. Topic-cluster plan</h3>
+<div id="planBox" aria-live="polite"><p class="hint">Run clustering to see the plan here.</p></div>
+</div>
+
+<h2>Limitations</h2><ul><li><strong>Grouping is words + intent only.</strong> No volume, ranking or traffic claim is made by a cluster.</li><li><strong>Small clusters are a small list, not a small opportunity.</strong> Cluster size reflects how many keywords you entered.</li><li><strong>Angles are suggestions.</strong> The suggested angle and formats are starting points, not prescriptions.</li></ul>
+<h2>FAQs</h2><h3>How are clusters formed?</h3><p>By intent + topic stem: the keyword's classified intent, and the first two significant words of the keyword (stop-words removed). Two keywords with the same intent and stem land in one cluster.</p><h3>What is a cannibalisation warning?</h3><p>Two clusters sharing the same intent and stem mean two planned videos competing for the same search. Merge them, or give each a clearly different angle.</p><h3>Does clustering use search volume?</h3><p>No. Clustering groups by words and intent only. Volume is shown in the tables as "—" unless you imported it.</p>
+<h2>Related tools</h2>
+<p><a href="intent.html">Search Intent Analysis</a> · <a href="opportunity.html">Keyword Opportunity Scoring</a> · <a href="gap.html">Content Gap Finder</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>&copy; <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
+<script src="../assets/js/cul-keywords.js"></script>
+<script>
+(function(){
+
+/* ---- Keyword Lab shared kernel (per-page copy; no network calls) ---- */
+function $(id){return document.getElementById(id);}
+function KW(){return (typeof window!=='undefined'&&window.CULKeywords)?window.CULKeywords:null;}
+function fmtN(n){return (n===null||n===undefined||!isFinite(n))?'—':Math.round(n).toLocaleString('en-US');}
+function fmtVol(n){return (n===null||n===undefined||n===''||!isFinite(Number(n)))?'—':Math.round(Number(n)).toLocaleString('en-US');}
+function todayISO(){var d=new Date();function p(x){return (x<10?'0':'')+x;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function medianOf(a){var s=a.slice().sort(function(x,y){return x-y;});if(!s.length)return null;var m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+function meanOf(a){if(!a.length)return null;var t=0;a.forEach(function(v){t+=v;});return t/a.length;}
+var BLOCKLIST=['sex','sexual','porn','erectile','viagra','penis','vagina','vaginal','orgasm','masturbat','libido','condom','herpes','gonorrhea','gonorrhoea','chlamydia','syphilis','ejaculat','arousal','kamasutra'];
+function getProject(){try{var s=JSON.parse(localStorage.getItem('cul_kw_settings')||'{}');return s.project||'football-world';}catch(e){return 'football-world';}}
+function setProject(p){try{var s=JSON.parse(localStorage.getItem('cul_kw_settings')||'{}');s.project=p;localStorage.setItem('cul_kw_settings',JSON.stringify(s));}catch(e){}}
+function projectLabel(p){return p==='health-files'?'The Health Files':p==='inside-you-daily'?'INSIDE YOU DAILY':'Football World';}
+function isBlocked(kw){if(getProject()!=='inside-you-daily')return false;var t=' '+String(kw||'').toLowerCase().replace(/[^a-z ]/g,' ')+' ';for(var i=0;i<BLOCKLIST.length;i++){if(t.indexOf(' '+BLOCKLIST[i])>=0||t.indexOf(BLOCKLIST[i]+' ')>=0)return true;}return false;}
+function refusalText(kw){return 'Refused: "'+kw+'" is on the INSIDE YOU DAILY blocklist (sexual-health terms are not covered by this project). Try a different keyword.';}
+function disclaimerHTML(){if(getProject()==='health-files')return '<p class="hint"><strong>Medical disclaimer:</strong> Outputs for The Health Files are general information only and are not medical advice, diagnosis or treatment. Always consult a qualified health professional, and verify health claims against reputable sources before publishing.</p>';return '';}
+function renderProjectUI(){var sel=$('projectSelect');if(sel){sel.value=getProject();}var n=$('projectNote');if(n){n.textContent='Active project: '+projectLabel(getProject())+(getProject()==='inside-you-daily'?' — sexual-health terms are refused on this project.':'');}var d=$('disclaimerBox');if(d){d.innerHTML=disclaimerHTML();}}
+function engineStatus(id){var el=id?$(id):null;var k=KW();var msg=k?'Keyword engine loaded (cul-keywords.js).':'Engine loading… The keyword engine (cul-keywords.js) is not loaded yet — this page is using its built-in fallback calculations, labelled on screen. Nothing is invented: volumes still show "—" unless imported.';if(el)el.textContent=msg;return !!k;}
+function getHistory(){try{var h=JSON.parse(localStorage.getItem('cul_kw_history')||'[]');return Array.isArray(h)?h:[];}catch(e){return [];}}
+function saveHistoryRuns(h){try{localStorage.setItem('cul_kw_history',JSON.stringify(h));}catch(e){showToast('Could not save — browser storage may be full or blocked.');}}
+function saveRun(run){var k=KW();if(k&&typeof k.saveRun==='function'){try{k.saveRun(run);return true;}catch(e){}}var h=getHistory();run.id=run.id||('run_'+Date.now());run.savedAt=run.savedAt||new Date().toISOString();h.push(run);saveHistoryRuns(h);return true;}
+function loadCurrentRows(){try{var r=JSON.parse(localStorage.getItem('cul_kw_current_rows')||'null');if(Array.isArray(r)&&r.length)return r.map(normRow);}catch(e){}var h=getHistory();for(var i=h.length-1;i>=0;i--){if(h[i]&&Array.isArray(h[i].rows)&&h[i].rows.length)return h[i].rows.map(normRow);}return [];}
+function saveCurrentRows(rows){try{localStorage.setItem('cul_kw_current_rows',JSON.stringify(rows));}catch(e){showToast('Could not save rows — browser storage may be full or blocked.');}}
+function normRow(r){r=r||{};function num(v){if(v===null||v===undefined||v==='')return null;var n=Number(v);return isFinite(n)?n:null;}return {keyword:String(r.keyword||'').trim(),platform:r.platform||'YouTube',country:r.country||'',language:r.language||'en',type:r.type||'',intent:r.intent||'',source:r.source||'Generated',search_volume:num(r.search_volume),volume_source:r.volume_source||'',trend_index:num(r.trend_index),competition:num(r.competition),opportunity_score:num(r.opportunity_score),factors:r.factors||null,project:r.project||getProject(),last_updated:r.last_updated||todayISO()};}
+var CSV12=['keyword','platform','country','language','search_volume','volume_source','trend_index','competition','opportunity_score','intent','source','last_updated'];
+function rowsToCSV12(rows){function q(v){var s=(v===null||v===undefined)?'':String(v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}var lines=[CSV12.join(',')];(rows||[]).forEach(function(r){r=normRow(r);lines.push(CSV12.map(function(c){return q(r[c]);}).join(','));});return lines.join('\n');}
+function splitLine(line,delim){var out=[],cur='',inQ=false;for(var i=0;i<line.length;i++){var c=line[i];if(c==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(c===delim&&!inQ){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out.map(function(f){return f.trim();});}
+function detectDelim(line){if(line.indexOf('\t')>=0)return '\t';if(line.indexOf(';')>=0)return ';';return ',';}
+function parseRowsText(text){var rows=[];var lines=String(text||'').split(/\r\n|\r|\n/);var started=false;lines.forEach(function(raw){var line=raw.trim();if(!line)return;var f=splitLine(line,detectDelim(line));if(!started){started=true;var low=f.join(' ').toLowerCase();if(low.indexOf('keyword')>=0||low.indexOf('title')>=0)return;}rows.push(f);});return rows;}
+function parsePastedKeywords(text,source){var k=KW();if(k&&typeof k.parseKeywordCSV==='function'){try{var parsed=k.parseKeywordCSV(text);if(Array.isArray(parsed)&&parsed.length)return {rows:parsed.map(normRow),refused:[]};}catch(e){}}var out=[],refused=[];parseRowsText(text).forEach(function(f){var kw=(f[0]||'').trim();if(!kw)return;if(isBlocked(kw)){refused.push(kw);return;}function num(v){if(v===undefined||v==='')return null;var n=Number(String(v).replace(/,/g,''));return isFinite(n)?n:null;}out.push(normRow({keyword:kw,platform:f[1]||'YouTube',country:f[2]||'',language:f[3]||'en',search_volume:num(f[4]),volume_source:num(f[4])!==null?'Imported':'',trend_index:num(f[5]),competition:num(f[6]),intent:f[7]||'',source:source||'Pasted'}));});return {rows:out,refused:refused};}
+var STOPWORDS={a:1,an:1,the:1,and:1,or:1,of:1,to:1,in:1,on:1,for:1,how:1,why:1,what:1,when:1,my:1,your:1,with:1,by:1,at:1,is:1,are:1,do:1,does:1,can:1,should:1,best:1,top:1,new:1,more:1,than:1,from:1,it:1,its:1,this:1,that:1,you:1,we:1,our:1,not:1,no:1,so:1,if:1,up:1,out:1,into:1,over:1,after:1,before:1,first:1,make:1,makes:1,made:1,get:1,gets:1,vs:1};
+function stemOf(kw){var words=String(kw||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w.length>2&&!STOPWORDS[w];});return words.slice(0,2).join(' ')||String(kw||'').toLowerCase().trim();}
+function localClassify(kw){var t=' '+String(kw||'').toLowerCase()+' ';if(/\b(buy|price|pricing|cost|cheap|discount|deal|coupon|order|shop|purchase)\b/.test(t))return 'transactional';if(/\b(best|top|review|vs|versus|compare|alternative|worth it)\b/.test(t))return 'commercial';if(/\b(how to|tutorial|guide|learn|lesson|course|explained|what is|what are|why|meaning|tips|steps)\b/.test(t))return 'educational';if(/\b(login|official|website|channel|download|sign in|app)\b/.test(t))return 'navigational';return 'informational';}
+function classifyKw(kw){var k=KW();if(k&&typeof k.classifyIntent==='function'){try{var v=k.classifyIntent(kw);if(v)return v;}catch(e){}}return localClassify(kw);}
+function localCluster(rows){var map={};rows.forEach(function(r){var intent=r.intent||classifyKw(r.keyword);var stem=stemOf(r.keyword);var key=intent+' | '+stem;if(!map[key])map[key]={key:key,intent:intent,stem:stem,keywords:[],rows:[]};map[key].keywords.push(r.keyword);map[key].rows.push(r);});return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return b.keywords.length-a.keywords.length;});}
+function clusterRows(rows){var k=KW();if(k&&typeof k.clusterKeywords==='function'){try{var c=k.clusterKeywords(rows);if(Array.isArray(c)&&c.length)return c;}catch(e){}}return localCluster(rows);}
+function bindProjectSelect(){var sel=$('projectSelect');if(sel){sel.addEventListener('change',function(){setProject(sel.value);renderProjectUI();if(typeof onProjectChange==='function')onProjectChange();});}renderProjectUI();}
+
+
+var rows=[]; var clusters=[];
+var EXAMPLE=[
+ 'how to grow tomatoes in pots,YouTube,US,en,,58,62,informational',
+ 'tomato pests and how to stop them,YouTube,US,en,,63,38,informational',
+ 'best soil for container gardening,YouTube,US,en,,44,71,commercial',
+ 'cheap diy raised beds,YouTube,US,en,,51,55,commercial',
+ 'when to plant tomatoes outdoors,YouTube,US,en,,47,29,informational',
+ 'how to prune tomato plants,YouTube,US,en,,52,44,educational',
+ 'tomato growing tips for beginners,YouTube,US,en,,60,48,educational',
+ 'watering tomatoes the right way,YouTube,US,en,,49,41,informational'
+].join('\n');
+var ANGLE={'informational':'Answer the question fully in one video; lead with the direct answer, then the detail.','educational':'Teach it step by step — a tutorial or guided walkthrough with chapters.','commercial':'Compare and recommend — best options, what to avoid, and who each suits.','transactional':'Show the thing in use and where to get it; keep the video short and decisive.','navigational':'Point viewers to the exact place or resource they are looking for.'};
+var FORMATS={'informational':['Long-form explainer','Shorts (quick answer)'],'educational':['Long-form tutorial','Series / playlist','Shorts (one step each)'],'commercial':['Long-form comparison','Shorts (top pick)'],'transactional':['Shorts','Long-form demo'],'navigational':['Shorts','Community post / pinned comment']};
+function renderRows(){var box=$('rowsBox');if(!rows.length){box.innerHTML='';return;}var html='<table><thead><tr><th>Keyword</th><th>Intent</th><th>Trend</th><th>Competition</th><th>Search volume</th></tr></thead><tbody>';rows.forEach(function(r){html+='<tr><td>'+esc(r.keyword)+'</td><td>'+esc(r.intent||classifyKw(r.keyword))+'</td><td>'+(r.trend_index===null?'—':r.trend_index)+'</td><td>'+(r.competition===null?'—':r.competition)+'</td><td>'+fmtVol(r.search_volume)+'</td></tr>';});html+='</tbody></table>';box.innerHTML=html;}
+function enrich(cl){return cl.map(function(c){var intent=c.intent||(c.rows&&c.rows[0]&&c.rows[0].intent)||classifyKw(c.keywords[0]);var stem=c.stem||stemOf(c.keywords[0]);var kws=c.keywords||c.rows.map(function(r){return r.keyword;});var pillar=kws.slice().sort(function(a,b){return b.length-a.length;})[0];return {intent:intent,stem:stem,keywords:kws,rows:c.rows||[],pillar:pillar,angle:ANGLE[intent]||ANGLE.informational,formats:FORMATS[intent]||FORMATS.informational};});}
+function runClustering(){if(rows.length<2){$('clusterBox').innerHTML='<p class="error">Need at least 2 keywords to cluster. Load keywords first.</p>';return;}var raw=clusterRows(rows);clusters=enrich(raw);var box=$('clusterBox');var html='<p><strong>'+clusters.length+' cluster(s)</strong> from '+rows.length+' keyword(s). Grouping: intent + topic stem (first two significant words of the keyword). '+(KW()?'Clustered by the keyword engine.':'Clustered by the on-page fallback — same intent + stem grouping, labelled here.')+'</p>';
+var seen={};var warnings=[];clusters.forEach(function(c){var key=c.intent+'|'+c.stem;if(seen[key])warnings.push('Clusters "'+esc(seen[key].stem)+'" and "'+esc(c.stem)+'" share intent "'+esc(c.intent)+'" and stem "'+esc(c.stem)+'"');seen[key]=c;});
+if(warnings.length){html+='<p class="error"><strong>Cannibalisation warning:</strong> '+warnings.join('; ')+'. Two videos targeting the same intent + topic stem compete with each other — merge them into one video or give each a clearly different angle.</p>';}
+clusters.forEach(function(c,i){html+='<h3>Cluster '+(i+1)+': '+esc(c.stem)+' ('+esc(c.intent)+', '+c.keywords.length+' keyword'+(c.keywords.length===1?'':'s')+')</h3><p><strong>Suggested angle:</strong> '+esc(c.angle)+'</p><p><strong>Suggested formats:</strong> '+c.formats.map(esc).join(', ')+'</p><p><strong>Pillar keyword:</strong> '+esc(c.pillar)+' — make this the main video; the rest become supporting videos.</p><table><thead><tr><th>Keyword</th><th>Search volume</th><th>Trend</th></tr></thead><tbody>';c.keywords.forEach(function(kw){var r=c.rows.filter(function(x){return x.keyword===kw;})[0]||{};html+='<tr><td>'+esc(kw)+'</td><td>'+fmtVol(r.search_volume)+'</td><td>'+(r.trend_index===null||r.trend_index===undefined?'—':r.trend_index)+'</td></tr>';});html+='</tbody></table>';});
+box.innerHTML=html;renderPlan();}
+function renderPlan(){var box=$('planBox');if(!clusters.length){box.innerHTML='<p class="hint">Run clustering to see the plan here.</p>';return;}var html='<p>One pillar video per cluster, with the other keywords in the cluster as supporting content. Publish the pillar first, then link the supporting videos to it.</p><table><thead><tr><th>Cluster (pillar)</th><th>Pillar video</th><th>Supporting content</th><th>Format</th></tr></thead><tbody>';clusters.forEach(function(c){var sup=c.keywords.filter(function(k){return k!==c.pillar;});html+='<tr><td>'+esc(c.stem)+' ('+esc(c.intent)+')</td><td>'+esc(c.pillar)+'</td><td>'+(sup.length?sup.map(esc).join('; '):'— none; single-keyword cluster')+'</td><td>'+c.formats.map(esc).join(', ')+'</td></tr>';});html+='</tbody></table><p class="hint">Search volumes show "—" unless imported. Cluster sizes come from your keyword list only — a small cluster is not a small opportunity, it is a small list.</p>';box.innerHTML=html;}
+function setRows(newRows,msg){rows=newRows;clusters=[];$('clusterBox').innerHTML='<p class="hint">Load keywords, then press "Run clustering".</p>';$('planBox').innerHTML='<p class="hint">Run clustering to see the plan here.</p>';setResult('clSummary',esc(msg));renderRows();}
+$('loadCurrentBtn').addEventListener('click',function(){var r=loadCurrentRows();if(!r.length){showToast('No current research rows found — import rows below or load the example.');return;}setRows(r,r.length+' keyword(s) loaded from the current research run.');});
+$('loadExampleBtn').addEventListener('click',function(){var res=parsePastedKeywords(EXAMPLE,'Generated');setRows(res.rows,'Example loaded: '+res.rows.length+' keywords across several topic stems.');showToast('Example keywords loaded.');});
+$('clearRowsBtn').addEventListener('click',function(){setRows([],'No keywords loaded yet.');$('clErrors').textContent='';});
+$('clImportBtn').addEventListener('click',function(){var t=$('clPaste').value;if(!t.trim()){showToast('Paste some rows first.');return;}var res=parsePastedKeywords(t,'Pasted');rows=rows.concat(res.rows);$('clErrors').textContent=res.refused.length?res.refused.map(refusalText).join(' '):'';setRows(rows,res.rows.length+' row(s) imported ('+rows.length+' total).'+(res.refused.length?' '+res.refused.length+' refused by the project blocklist.':''));});
+$('clusterBtn').addEventListener('click',runClustering);
+$('saveClBtn').addEventListener('click',function(){if(!clusters.length){showToast('Run clustering first.');return;}saveRun({type:'clustering',seed:clusters[0].stem,project:getProject(),rows:rows,clusters:clusters,note:clusters.length+' clusters from '+rows.length+' keywords'});showToast('Clusters saved to Keyword History.');});
+function clustersCSV(){var lines=['cluster,intent,topic_stem,keyword,role,search_volume,trend_index,competition'];clusters.forEach(function(c,i){c.keywords.forEach(function(kw){var r=c.rows.filter(function(x){return x.keyword===kw;})[0]||{};function q(v){var s=(v===null||v===undefined)?'':String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}lines.push([i+1,c.intent,c.stem,kw,kw===c.pillar?'pillar':'supporting',r.search_volume===null||r.search_volume===undefined?'':r.search_volume,r.trend_index===null||r.trend_index===undefined?'':r.trend_index,r.competition===null||r.competition===undefined?'':r.competition].map(q).join(','));});});return lines.join('\n');}
+$('exportCsvBtn').addEventListener('click',function(){if(!clusters.length){showToast('Run clustering first.');return;}downloadText('keyword-clusters.csv',clustersCSV(),'text/csv;charset=utf-8');showToast('Exported '+clusters.length+' cluster(s) as CSV.');});
+$('exportJsonBtn').addEventListener('click',function(){if(!clusters.length){showToast('Run clustering first.');return;}var k=KW();if(k&&typeof k.exportJSON==='function'){try{downloadText('keyword-clusters.json',k.exportJSON({type:'clusters',project:getProject(),clusters:clusters,exportedAt:new Date().toISOString()}),'application/json;charset=utf-8');showToast('Exported clusters as JSON.');return;}catch(e){}}downloadText('keyword-clusters.json',JSON.stringify({app:'creator-utility-lab-keywords',type:'clusters',project:getProject(),exportedAt:new Date().toISOString(),clusters:clusters},null,2),'application/json;charset=utf-8');showToast('Exported '+clusters.length+' cluster(s) as JSON.');});
+engineStatus('engineNote');bindProjectSelect();
+
+})();
+</script>
+</body></html>

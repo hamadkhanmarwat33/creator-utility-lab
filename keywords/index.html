@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyword Lab — Keyword Intelligence &amp; Research Lab — Creator Utility Lab</title>
+<meta name="description" content="Research keywords honestly: generated ideas labelled Generated, no invented search volume, save runs and export CSV or JSON — for YouTube, Shorts and Google.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/index.html">
+<meta property="og:title" content="Keyword Lab — Keyword Intelligence &amp; Research Lab — Creator Utility Lab">
+<meta property="og:description" content="Research keywords honestly: generated ideas labelled Generated, no invented search volume, save runs and export CSV or JSON — for YouTube, Shorts and Google.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/keywords/index.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../agent/">AI Agent</a><a href="index.html">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Keyword Lab</a> › Keyword Lab</nav>
+<h1>Keyword Lab</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. 16 submodules: 7 live tools, the rest honestly marked planned.</p>
+
+<h2>What it does</h2>
+<p>The Keyword Lab is the research front door of Creator Utility Lab: start from one seed keyword and build a labelled, honest keyword list for YouTube long-form, Shorts or Google web search. Every row carries its <strong>source</strong> — Generated, Imported or Pasted — so you can always tell what came from this tool and what came from real data. It never invents search volume: volume shows “—” unless you import it.</p>
+<h2>Who needs it</h2>
+<p>Creators on the lab’s three projects — The Health Files, INSIDE YOU DAILY and Football World — planning their next videos, plus any creator who wants a keyword list they can audit instead of a black-box “score”.</p>
+<h2>How to use</h2>
+<ol>
+<li><strong>Pick a project</strong> below (The Health Files, INSIDE YOU DAILY, Football World, or a custom project).</li>
+<li><strong>Type a seed keyword</strong> in the quick start and jump to Discovery, or open any submodule card directly.</li>
+<li><strong>Generate, filter and save.</strong> Save runs to history in this browser and export CSV or JSON from the Export Center.</li>
+</ol>
+<p class="hint" data-disclaimer style="display:none"></p>
+<div class="card">
+<h3>Data-source honesty</h3>
+<p><strong>No search volume is invented on this site.</strong> Generated rows have <code>search_volume</code> empty and display “—”. Volume appears only when <em>you</em> import it (CSV/paste with a volume column), and then it is labelled with its source. Trend is a relative 0–100 index from imported Google Trends data — never an absolute search count. Opportunity scores are shown only where imported data exists; otherwise the row reads “Insufficient Data”. <strong>Live API: Not configured.</strong> There is no live YouTube Data API or Google Trends connection on this site yet — see the live-data box on the YouTube and Google pages for the owner setup steps. Nothing you type or upload leaves your device.</p>
+</div>
+<div class="card">
+<h3>Project</h3>
+<p class="hint">Keywords are saved under one project at a time. Pick the project before you generate — the project name is stored with every row and every saved run.</p>
+<label for="projectSelect">Active project</label>
+<select id="projectSelect">
+<option value="health-files">The Health Files</option>
+<option value="inside-you-daily">INSIDE YOU DAILY</option>
+<option value="football-world">Football World</option>
+<option value="custom">Custom project…</option>
+</select>
+<label for="customProject">Custom project name (only when “Custom project…” is selected)</label>
+<input type="text" id="customProject" placeholder="e.g. My Gardening Channel">
+<p class="hint" id="projectNote" aria-live="polite"></p>
+</div>
+<div class="card">
+<h3>Quick start — seed keyword</h3>
+<p class="hint">Type a seed and jump straight to Keyword Discovery with it filled in.</p>
+<label for="hubSeed">Seed keyword</label>
+<input type="text" id="hubSeed" placeholder="e.g. vitamin D benefits">
+<p><button class="btn" type="button" id="hubGoBtn">Research this seed in Discovery</button>
+<button class="btn secondary" type="button" id="hubExampleBtn">Try the example: vitamin D benefits</button></p>
+<p class="error" id="hubError" aria-live="polite"></p>
+</div>
+<h2>Submodules</h2>
+<div class="tool-grid">
+<div class="card"><span class="tag">Live</span><p><a href="discovery.html">Keyword Discovery →</a></p><p>Advanced search across YouTube, Shorts and Google from one seed keyword.</p><p><strong>Can:</strong> Generate keyword ideas with type, intent and source labels; filter, sort, paginate, save and export.</p><p><strong>Can’t:</strong> Show real search volume — volume is “—” unless you import it.</p></div>
+<div class="card"><span class="tag">Live</span><p><a href="youtube.html">YouTube Keyword Research →</a></p><p>Long-form YouTube keyword research plus imported video-stats analysis.</p><p><strong>Can:</strong> Expand a seed for long-form; analyse pasted video stats with outlier ratios vs the median of the last 10.</p><p><strong>Can’t:</strong> Fetch live YouTube data or predict rankings — live API is Not configured.</p></div>
+<div class="card"><span class="tag">Live</span><p><a href="shorts.html">YouTube Shorts Keyword Research →</a></p><p>Shorts-first keyword research with 60-second filters and Shorts modifiers.</p><p><strong>Can:</strong> Generate Shorts-style keywords (“in 60 seconds”, “quick”); filter imported stats to under 60 seconds.</p><p><strong>Can’t:</strong> Fetch live Shorts data or guarantee Shorts views.</p></div>
+<div class="card"><span class="tag">Live</span><p><a href="google.html">Google Search Keyword Research →</a></p><p>Web-search keyword research with a Google Trends CSV import and chart.</p><p><strong>Can:</strong> Expand a seed for web intent; chart imported Trends interest (relative, 0–100) as a hand-drawn SVG.</p><p><strong>Can’t:</strong> Call the live Trends API — Google offers no official public Trends API.</p></div>
+<div class="card"><span class="tag">Live</span><p><a href="suggestions.html">Keyword Suggestions →</a></p><p>Seed → suggestion list, plus a box for suggestions you paste from YouTube or Google.</p><p><strong>Can:</strong> Generate labelled suggestions; paste real suggestions (one per line, source “Pasted”).</p><p><strong>Can’t:</strong> Claim suggestions are verified search-volume data — they are suggestions only.</p></div>
+<div class="card"><span class="tag">Live</span><p><a href="long-tail.html">Long-Tail Keyword Finder →</a></p><p>Seed → long-tail keywords of 4+ words, split into questions and statements.</p><p><strong>Can:</strong> Filter by word count; score opportunity only where imported data exists, otherwise “Insufficient Data”.</p><p><strong>Can’t:</strong> Invent search volume or competition for generated rows.</p></div>
+<div class="card"><span class="tag">Live</span><p><a href="questions.html">Question-Based Keyword Explorer →</a></p><p>Seed → question keywords grouped by question word, each with a video angle.</p><p><strong>Can:</strong> Group what/why/how/when/where/is/can/should questions and suggest a video angle per group.</p><p><strong>Can’t:</strong> Verify that people actually ask these questions — they are generated patterns, not search logs.</p></div>
+<div class="card"><span class="tag">Live</span><p><a href="competitor.html">Competitor Keyword Analysis →</a></p><p>Analyse competitor channels from imported public video stats.</p><p><strong>Can:</strong> Totals, top videos, topic frequency, views-to-subscriber ratios, outliers vs the median of the last 10, repeated vs emerging topics.</p><p><strong>Can’t:</strong> Fetch live channel data — live API is Not configured; stats come from your paste/CSV import.</p></div>
+<div class="card"><span class="tag">Live</span><p><a href="trends.html">Search Trend Analysis →</a></p><p>Chart imported Google Trends data (relative 0–100 interest) over time.</p><p><strong>Can:</strong> SVG line chart + data table from your Trends CSV import, rising queries, seasonal notes from the imported range.</p><p><strong>Can’t:</strong> Call the live Trends API — Google offers no official public Trends API.</p></div>
+<div class="card"><span class="tag">Live</span><p><a href="difficulty.html">Keyword Difficulty Estimator →</a></p><p>Estimate difficulty only from real competition inputs, with the method shown.</p><p><strong>Can:</strong> Factor breakdown (Verified / Estimated / Unavailable) and a score when competition data is supplied.</p><p><strong>Can’t:</strong> Invent a difficulty score — with no competition input it says “Insufficient Data”.</p></div>
+<div class="card"><span class="tag">Live</span><p><a href="opportunity.html">Keyword Opportunity Scoring →</a></p><p>Transparent 5-factor opportunity scores with every factor shown.</p><p><strong>Can:</strong> Score keywords from imported data; bar chart of scored keywords; methodology published on the page.</p><p><strong>Can’t:</strong> Score without data — fewer than 3 factors means “Insufficient Data”, never a false number.</p></div>
+<div class="card"><span class="tag">Live</span><p><a href="clustering.html">Keyword Clustering →</a></p><p>Group keywords by intent and topic into clusters for video series planning.</p><p><strong>Can:</strong> Clusters with angle + formats, pillar vs supporting split, cannibalisation warnings, topic-cluster plan, CSV/JSON export.</p><p><strong>Can’t:</strong> Guarantee clusters match real search demand — they group your rows, not Google’s data.</p></div>
+<div class="card"><span class="tag">Live</span><p><a href="intent.html">Search Intent Analysis →</a></p><p>Classify every keyword’s search intent and plan content formats per intent.</p><p><strong>Can:</strong> 5-intent classification with the rule printed, distribution donut, per-intent formats, mismatch flags.</p><p><strong>Can’t:</strong> Verify intent from real search logs — classification is rule-based on the keyword text.</p></div>
+<div class="card"><span class="tag">Live</span><p><a href="gap.html">Content Gap Finder →</a></p><p>Compare your titles with competitors’ titles and find the gaps.</p><p><strong>Can:</strong> Competitor-only / own-only / both / uncovered topics from your paste/CSV imports, with qualitative opportunity notes.</p><p><strong>Can’t:</strong> Claim search volume for gaps — no volume data exists for these topics.</p></div>
+<div class="card"><span class="tag">Live</span><p><a href="export.html">SEO Package Export →</a></p><p>Turn a primary keyword + supporting rows into a title, description and tags package.</p><p><strong>Can:</strong> 3 title options, SEO description, relevant tags (no stuffing), intent, angle, thumbnail concept — also available in the Export Center below.</p><p><strong>Can’t:</strong> Produce a verified SEO score — packages are templates, not ranking predictions.</p></div>
+<div class="card"><span class="tag">Live</span><p><a href="discovery.html">Keyword Import (CSV) →</a></p><p>Import a keyword CSV with real volume, trend and competition columns.</p><p><strong>Can:</strong> Discovery and Google pages accept pasted/imported rows; volume is kept only when its source names a real export.</p><p><strong>Can’t:</strong> Import volume from thin air — untrusted numbers are dropped to “—”.</p></div>
+<div class="card"><span class="tag">Live</span><p><a href="export.html">Export Center →</a></p><p>Export any keyword list as CSV (12 columns) or JSON, and build an SEO package.</p><p><strong>Can:</strong> A full Export Center page, plus a basic version below on this page — export saved runs and build a template SEO package.</p><p><strong>Can’t:</strong> Export live API data — there is no live data to export.</p></div>
+<div class="card"><span class="tag">Live</span><p><a href="history.html">Keyword History →</a></p><p>Every saved research run, stored in this browser, with delete and clear.</p><p><strong>Can:</strong> A full History page, plus a version below on this page — view, re-open and delete saved runs.</p><p><strong>Can’t:</strong> Sync history across devices — history is this browser only.</p></div>
+<div class="card"><span class="tag">Planned — picker live</span><p><strong>Project Manager</strong></p><p>Manage the three projects and custom projects, with per-project notes and blocklists.</p><p><strong>Can:</strong> Project picking works on every page (top card); full management is planned.</p><p><strong>Can’t:</strong> Nothing yet beyond the project picker.</p></div>
+</div>
+<div class="card" id="export-center">
+<h3>Export Center</h3>
+<p class="hint">Export saved runs as CSV (the exact 12 columns: keyword, platform, country, language, search_volume, volume_source, trend_index, competition, opportunity_score, intent, source, last_updated) or JSON. Build a template SEO package from a primary keyword.</p>
+<label for="seoPrimary">Primary keyword for the SEO package</label>
+<input type="text" id="seoPrimary" placeholder="e.g. vitamin D benefits">
+<p><button class="btn" type="button" id="seoBuildBtn">Build SEO package</button>
+<button class="btn secondary" type="button" id="exportAllCsvBtn">Export all saved runs (CSV)</button>
+<button class="btn secondary" type="button" id="exportAllJsonBtn">Export all saved runs (JSON)</button></p>
+<div class="result" id="seoResult" aria-live="polite">No SEO package built yet. Enter a primary keyword above, or arrive here from Discovery’s “Generate SEO package” button.</div>
+</div>
+<div class="card" id="history">
+<h3>Run history</h3>
+<p class="hint">Saved research runs live in this browser only (localStorage key <code>cul_kw_history</code>). Export a CSV if you want a copy that survives clearing browser data.</p>
+<p><button class="btn secondary" type="button" id="refreshHistoryBtn">Refresh history</button>
+<button class="btn secondary" type="button" id="clearHistoryBtn">Clear all history</button></p>
+<div id="historyWrap" aria-live="polite"><p class="hint">No saved runs yet.</p></div>
+</div>
+<h2>Limitations</h2>
+<ul>
+<li><strong>No real search volume.</strong> Generated keywords have no volume, trend or competition data. Any “opportunity” judgement needs imported data.</li>
+<li><strong>Generated ≠ searched.</strong> Generated variations are plausible phrasings, not a record of what people typed. Pasted suggestions are real suggestions you copied; generated ones are not.</li>
+<li><strong>No live API yet.</strong> YouTube Data API and Google Trends live data are Not configured (see the YouTube and Google pages).</li>
+<li><strong>History is this browser only.</strong> It is not synced and can be cleared by the browser.</li>
+<li><strong>INSIDE YOU DAILY blocklist.</strong> Sexual-health terms are refused on that project, on every page.</li>
+</ul>
+<h2>FAQs</h2>
+<h3>Why does search volume show “—”?</h3>
+<p>Because this tool does not have a live keyword-volume source, and inventing a number would mislead you. Import real volume (CSV/paste) and the column fills in, labelled with its source.</p>
+<h3>What is the difference between Generated, Imported and Pasted?</h3>
+<p>Generated: this tool created the phrasing from your seed. Pasted: you copied it from YouTube/Google suggestions. Imported: it came from a file you uploaded, with any volume/trend data that file contained.</p>
+<h3>Where is my research saved?</h3>
+<p>In this browser’s localStorage (<code>cul_kw_history</code>, <code>cul_kw_projects</code>, <code>cul_kw_settings</code>). Nothing is sent to a server.</p>
+<h2>Related tools</h2>
+<p><a href="../intelligence/outlier-engine.html">Outlier Engine</a> · <a href="../tools/title-length-checker.html">Title Length Checker</a> · <a href="../tools/tag-character-counter.html">Tag Counter</a> · <a href="../tools/description-builder.html">Description Builder</a></p>
+
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
+<script src="../assets/js/cul-keywords.js"></script>
+<script>
+
+/* Keyword Lab shared helpers — defensive: works with or without the CULKeywords engine. */
+var KW=(function(){
+  var PROJECTS={'health-files':'The Health Files','inside-you-daily':'INSIDE YOU DAILY','football-world':'Football World'};
+  var BLOCK_RE=/\b(sex|sexual|porn|pornography|erectile|viagra|penis|vagina|masturbat\w*|orgasm|libido|herpes|chlamydia|gonorrhea|gonorrhoea|syphilis|hiv|std|sti|contracept\w*|condom)\b/i;
+  function $(id){return document.getElementById(id);}
+  function todayISO(){var d=new Date();function p(n){return (n<10?'0':'')+n;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+  function lsGet(k,fb){try{var v=localStorage.getItem(k);return v===null?fb:JSON.parse(v);}catch(e){return fb;}}
+  function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+  function settings(){return lsGet('cul_kw_settings',{project:'health-files'});}
+  function currentProject(){var s=settings();return PROJECTS[s.project]?s.project:(s.custom||'health-files');}
+  function projectLabel(){var s=settings();if(s.project==='custom')return s.custom||'Custom project';return PROJECTS[s.project]||s.project;}
+  function bindProjectPicker(selectId,customId){
+    var sel=$(selectId);if(!sel)return;
+    var s=settings();
+    sel.value=s.project||'health-files';
+    var cw=customId?$(customId):null;
+    function sync(){if(cw)cw.style.display=sel.value==='custom'?'':'none';}
+    sync();
+    sel.addEventListener('change',function(){var st=settings();st.project=sel.value;if(sel.value==='custom'&&cw)st.custom=cw.value.trim();lsSet('cul_kw_settings',st);sync();renderDisclaimer();showToast('Project set to '+projectLabel()+'.');});
+    if(cw){cw.value=s.custom||'';cw.addEventListener('input',function(){var st=settings();st.custom=cw.value.trim();lsSet('cul_kw_settings',st);});}
+  }
+  function renderDisclaimer(){
+    var els=document.querySelectorAll('[data-disclaimer]');
+    els.forEach(function(el){
+      if(currentProject()==='health-files'){el.style.display='';el.innerHTML='<strong>Medical disclaimer:</strong> This content is for general information only and is not medical advice. Always consult a qualified health professional before acting on health information.';}
+      else el.style.display='none';
+    });
+  }
+  function engine(){return (typeof window!=='undefined'&&window.CULKeywords)?window.CULKeywords:null;}
+  function engineNote(elId){
+    var el=$(elId);if(!el)return;
+    if(engine()){el.innerHTML='<span class="ok">Keyword engine loaded (CULKeywords).</span> Generated rows are labelled Generated; search volume is shown only when imported.';}
+    else{el.innerHTML='<span class="warn">Engine loading&hellip; CULKeywords is not loaded yet, so this page is using its built-in generator.</span> Rows are still labelled Generated and no search volume is invented &mdash; volume shows &ldquo;&mdash;&rdquo; until you import real data.';}
+  }
+  function blocked(seed){return currentProject()==='inside-you-daily'&&BLOCK_RE.test(seed||'');}
+  function refusal(){return 'This seed was refused: it contains a sexual-health term, which the INSIDE YOU DAILY project does not cover. Choose a different seed keyword, or switch project.';}
+  function detectType(kw){
+    var t=String(kw||'').trim().toLowerCase();
+    if(/^(what|why|how|when|where|who|which|is|can|should|are|do|does)\b/.test(t))return 'Question';
+    if(t.indexOf('how to')===0||t.indexOf(' how to ')>=0)return 'How-to';
+    if(/\bvs\b|versus/.test(t))return 'Comparison';
+    if(/\bbest\b|\btop\b/.test(t))return 'Best-of';
+    if(/review/.test(t))return 'Review';
+    if(/\bshorts\b|60 seconds|1 minute/.test(t))return 'Shorts';
+    return 'Informational';
+  }
+  function classifyIntent(kw){
+    var k=String(kw||'').toLowerCase();
+    if(/\b(buy|price|pricing|discount|cheap|deal|coupon|order|shop)\b/.test(k))return 'Transactional';
+    if(/\b(best|top|review|vs|versus|compare|alternative|which)\b/.test(k))return 'Commercial';
+    return 'Informational';
+  }
+  function wordCount(s){return String(s||'').trim().split(/\s+/).filter(Boolean).length;}
+  function makeRow(kw,opts){
+    opts=opts||{};
+    return {keyword:kw,platform:opts.platform||'YouTube',country:opts.country||'',language:opts.language||'English',type:opts.type||detectType(kw),intent:opts.intent||classifyIntent(kw),source:opts.source||'Generated',search_volume:(opts.search_volume===undefined?null:opts.search_volume),volume_source:opts.volume_source||'',trend_index:(opts.trend_index===undefined?null:opts.trend_index),competition:opts.competition||'Unknown',opportunity_score:(opts.opportunity_score===undefined?null:opts.opportunity_score),factors:opts.factors||[],project:currentProject(),last_updated:todayISO()};
+  }
+  var MODS={
+    base:['benefits','for beginners','tips','guide','explained','mistakes to avoid','step by step','how to start','for women','for men','at home','daily routine','before and after','foods','supplements','science explained','myths vs facts','in 2026','for weight loss','for energy'],
+    shorts:['shorts','in 60 seconds','quick','in 1 minute','shorts explained','60 second guide','fast','quick tips'],
+    google:['near me','cost','symptoms','causes','treatment','meaning','definition','examples','how long','side effects'],
+    questions:['what is {s}','why is {s} important','how does {s} work','when should you {s}','where can I learn {s}','is {s} good for you','can {s} help with','should you try {s}','what are the benefits of {s}','how much {s} do you need'],
+    longtail:['how to use {s} for beginners at home','what are the benefits of {s} for health','best way to start {s} every morning','{s} for beginners step by step guide','is {s} good for you every day','how much {s} should you take daily','{s} mistakes to avoid for beginners','what happens if you take {s} daily']
+  };
+  function localExpand(seed,opts){
+    opts=opts||{};
+    var mode=opts.mode||'discovery';
+    var rows=[];var seen={};
+    function add(kw,type){kw=String(kw).replace(/\{s\}/g,seed).trim().replace(/\s+/g,' ');if(!kw||seen[kw.toLowerCase()])return;seen[kw.toLowerCase()]=1;rows.push(makeRow(kw,opts));}
+    var s=String(seed||'').trim();
+    if(mode==='questions'){MODS.questions.forEach(function(t){add(t,'Question');});return rows;}
+    if(mode==='longtail'){MODS.longtail.forEach(function(t){add(t);});add('best '+s+' routine for beginners at home');add('how to add '+s+' to your daily routine');return rows.filter(function(r){return wordCount(r.keyword)>=4;});}
+    if(mode==='suggestions'){MODS.base.slice(0,10).forEach(function(m){add(s+' '+m);});add('how to '+s);add(s+' explained');add(s+' for beginners');return rows;}
+    var mods=MODS.base.slice();
+    if(mode==='shorts')mods=MODS.shorts.concat(MODS.base.slice(0,6));
+    if(mode==='google')mods=MODS.google.concat(MODS.base.slice(0,6));
+    mods.forEach(function(m){add(s+' '+m);});
+    add('how to '+s);add('what is '+s);add('why '+s+' matters');add(s+' vs alternatives');
+    if(mode==='shorts'){add(s+' shorts');add(s+' in 60 seconds');}
+    return rows;
+  }
+  function expand(seed,opts){
+    opts=opts||{};
+    var eng=engine();
+    if(eng&&typeof eng.expandSeed==='function'){
+      try{var r=eng.expandSeed(seed,opts);if(Array.isArray(r)&&r.length)return r;}catch(e){showToast('Engine error — using built-in generator: '+e.message);}
+    }
+    return localExpand(seed,opts);
+  }
+  function scoreRow(row,ctx){
+    var eng=engine();
+    if(eng&&typeof eng.scoreKeyword==='function'){
+      try{return eng.scoreKeyword(row,ctx||{});}catch(e){}
+    }
+    if(row.search_volume===null||row.search_volume===undefined){
+      return {score:null,band:'Insufficient Data',factors:['No search-volume data — import real volume to score this keyword.'],methodology:'Opportunity scoring needs real search volume and competition data. Generated rows have neither, so no score is invented.',status:'Insufficient Data'};
+    }
+    var sc=50;
+    if(row.trend_index!==null&&row.trend_index!==undefined)sc+=Math.round((row.trend_index-50)/5);
+    if(String(row.competition).toLowerCase()==='low')sc+=15;
+    if(String(row.competition).toLowerCase()==='high')sc-=15;
+    sc=Math.max(0,Math.min(100,sc));
+    return {score:sc,band:sc>=70?'High opportunity':sc>=40?'Medium opportunity':'Low opportunity',factors:['Scored from imported volume, trend and competition.'],methodology:'Score from imported search volume, trend index and competition band.',status:'Scored'};
+  }
+  var CSV_COLS=['keyword','platform','country','language','search_volume','volume_source','trend_index','competition','opportunity_score','intent','source','last_updated'];
+  function csvEscape(v){var s=v===null||v===undefined?'':String(v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+  function rowsToCSV(rows){
+    var eng=engine();
+    if(eng&&typeof eng.exportCSV==='function'){try{return eng.exportCSV(rows);}catch(e){}}
+    var lines=[CSV_COLS.join(',')];
+    (rows||[]).forEach(function(r){lines.push(CSV_COLS.map(function(c){return csvEscape(r[c]);}).join(','));});
+    return lines.join('\r\n')+'\r\n';
+  }
+  function exportRowsCSV(rows,filename){
+    if(!rows||!rows.length){showToast('Nothing to export yet.');return;}
+    downloadText(filename||'keyword-lab-export.csv',rowsToCSV(rows),'text/csv;charset=utf-8');
+    showToast('Exported '+rows.length+' rows as CSV.');
+  }
+  function exportRowsJSON(data,filename){
+    var eng=engine();
+    var text=null;
+    if(eng&&typeof eng.exportJSON==='function'){try{text=eng.exportJSON(data);}catch(e){text=null;}}
+    if(!text)text=JSON.stringify(data,null,2);
+    downloadText(filename||'keyword-lab-export.json',text,'application/json;charset=utf-8');
+    showToast('Exported JSON.');
+  }
+  function saveRun(run){
+    var eng=engine();
+    if(eng&&typeof eng.saveRun==='function'){try{eng.saveRun(run);showToast('Run saved to history.');return true;}catch(e){}}
+    var hist=lsGet('cul_kw_history',[]);
+    run.id='run_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    run.savedAt=new Date().toISOString();
+    hist.unshift(run);
+    lsSet('cul_kw_history',hist.slice(0,100));
+    showToast('Run saved to history (this browser).');
+    return true;
+  }
+  function getHistory(){
+    var eng=engine();
+    if(eng&&typeof eng.getHistory==='function'){try{var h=eng.getHistory();if(Array.isArray(h))return h;}catch(e){}}
+    return lsGet('cul_kw_history',[]);
+  }
+  function deleteRun(id){
+    var eng=engine();
+    if(eng&&typeof eng.deleteRun==='function'){try{eng.deleteRun(id);return;}catch(e){}}
+    lsSet('cul_kw_history',lsGet('cul_kw_history',[]).filter(function(r){return r.id!==id;}));
+  }
+  function clearHistory(){
+    var eng=engine();
+    if(eng&&typeof eng.clearHistory==='function'){try{eng.clearHistory();return;}catch(e){}}
+    lsSet('cul_kw_history',[]);
+  }
+  function tableHTML(rows){
+    var html='<table><thead><tr><th>Keyword</th><th>Type</th><th>Intent</th><th>Source</th><th>Search volume</th><th>Trend</th><th>Competition</th><th>Opportunity</th><th>Last updated</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      var opp=r.opportunity_score===null||r.opportunity_score===undefined?'Insufficient Data':r.opportunity_score;
+      html+='<tr><td>'+esc(r.keyword)+'</td><td>'+esc(r.type||'—')+'</td><td>'+esc(r.intent||'—')+'</td><td>'+esc(r.source||'Generated')+'</td><td>'+(r.search_volume===null||r.search_volume===undefined?'—':esc(r.search_volume)+(r.volume_source?' ('+esc(r.volume_source)+')':''))+'</td><td>'+(r.trend_index===null||r.trend_index===undefined?'—':esc(r.trend_index))+'</td><td>'+esc(r.competition||'Unknown')+'</td><td>'+esc(opp)+'</td><td>'+esc(r.last_updated||'—')+'</td></tr>';
+    });
+    return html+'</tbody></table>';
+  }
+  function paginateLocal(rows,page,perPage){
+    var eng=engine();
+    if(eng&&typeof eng.paginate==='function'){try{return eng.paginate(rows,page,perPage);}catch(e){}}
+    var total=rows.length,pages=Math.max(1,Math.ceil(total/perPage));
+    page=Math.max(1,Math.min(page,pages));
+    return {rows:rows.slice((page-1)*perPage,page*perPage),page:page,perPage:perPage,total:total,pages:pages};
+  }
+  function filterLocal(rows,f){
+    var eng=engine();
+    if(eng&&typeof eng.filterRows==='function'){try{return eng.filterRows(rows,f);}catch(e){}}
+    return (rows||[]).filter(function(r){
+      if(f&&f.text&&String(r.keyword).toLowerCase().indexOf(String(f.text).toLowerCase())<0)return false;
+      if(f&&f.type&&f.type!=='all'&&r.type!==f.type)return false;
+      if(f&&f.intent&&f.intent!=='all'&&r.intent!==f.intent)return false;
+      if(f&&f.source&&f.source!=='all'&&r.source!==f.source)return false;
+      if(f&&f.minWords&&wordCount(r.keyword)<f.minWords)return false;
+      if(f&&f.maxWords&&wordCount(r.keyword)>f.maxWords)return false;
+      return true;
+    });
+  }
+  function sortLocal(rows,key){
+    var eng=engine();
+    if(eng&&typeof eng.sortRows==='function'){try{return eng.sortRows(rows,key);}catch(e){}}
+    var arr=rows.slice();
+    if(key==='alpha')arr.sort(function(a,b){return String(a.keyword).localeCompare(String(b.keyword));});
+    else if(key==='opportunity')arr.sort(function(a,b){return (b.opportunity_score===null||b.opportunity_score===undefined?-1:b.opportunity_score)-(a.opportunity_score===null||a.opportunity_score===undefined?-1:a.opportunity_score);});
+    else if(key==='type')arr.sort(function(a,b){return String(a.type||'').localeCompare(String(b.type||''));});
+    return arr;
+  }
+  function seoPackage(primary,rows,opts){
+    var eng=engine();
+    if(eng&&typeof eng.buildSEOPackage==='function'){try{return eng.buildSEOPackage(primary,rows,opts||{});}catch(e){}}
+    var tags=(rows||[]).slice(0,5).map(function(r){return r.keyword;});
+    while(tags.length<5)tags.push(primary);
+    return {title:primary+' — What You Need to Know',titleOptions:[primary+' — What You Need to Know',primary+' Explained: Benefits, Mistakes & How to Start',primary+' for Beginners (2026 Guide)'],description:'In this video we break down '+primary+' — what it is, why it matters, and how to start. Chapters and links below.\n\n'+(rows||[]).slice(0,5).map(function(r){return '• '+r.keyword;}).join('\n'),tags:tags.slice(0,5),methodology:'Template package built from generated keywords. No search volume was used — verify the title against real audience data before publishing.',status:'Template — verify before publishing'};
+  }
+  function qs(name){var m=new RegExp('[?&]'+name+'=([^&]*)').exec(location.search);return m?decodeURIComponent(m[1].replace(/\+/g,' ')):'';}
+  return {PROJECTS:PROJECTS,$:$,todayISO:todayISO,lsGet:lsGet,lsSet:lsSet,settings:settings,currentProject:currentProject,projectLabel:projectLabel,bindProjectPicker:bindProjectPicker,renderDisclaimer:renderDisclaimer,engine:engine,engineNote:engineNote,blocked:blocked,refusal:refusal,detectType:detectType,classifyIntent:classifyIntent,wordCount:wordCount,makeRow:makeRow,localExpand:localExpand,expand:expand,scoreRow:scoreRow,CSV_COLS:CSV_COLS,rowsToCSV:rowsToCSV,exportRowsCSV:exportRowsCSV,exportRowsJSON:exportRowsJSON,saveRun:saveRun,getHistory:getHistory,deleteRun:deleteRun,clearHistory:clearHistory,tableHTML:tableHTML,paginateLocal:paginateLocal,filterLocal:filterLocal,sortLocal:sortLocal,seoPackage:seoPackage,qs:qs};
+})();
+
+
+(function(){
+  KW.bindProjectPicker('projectSelect','customProject');
+  KW.renderDisclaimer();
+  KW.engineNote('engineNote');
+  var $=KW.$;
+  function go(seed){
+    var s=(seed||'').trim();
+    if(!s){$('hubError').textContent='Type a seed keyword first.';return;}
+    if(KW.blocked(s)){$('hubError').textContent=KW.refusal();return;}
+    location.href='discovery.html?seed='+encodeURIComponent(s);
+  }
+  $('hubGoBtn').addEventListener('click',function(){go($('hubSeed').value);});
+  $('hubExampleBtn').addEventListener('click',function(){$('hubSeed').value='vitamin D benefits';go('vitamin D benefits');});
+  $('hubSeed').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go($('hubSeed').value);}});
+  function renderHistory(){
+    var wrap=$('historyWrap');
+    var hist=KW.getHistory();
+    if(!hist.length){wrap.innerHTML='<p class="hint">No saved runs yet. Generate keywords on any submodule page and press “Save run”.</p>';return;}
+    var html='<table><thead><tr><th>Saved</th><th>Page</th><th>Seed</th><th>Project</th><th>Rows</th><th></th></tr></thead><tbody>';
+    hist.forEach(function(r){
+      var when=r.savedAt?String(r.savedAt).slice(0,10):'—';
+      html+='<tr><td>'+esc(when)+'</td><td>'+esc(r.page||'—')+'</td><td>'+esc(r.seed||'—')+'</td><td>'+esc(r.project||'—')+'</td><td>'+((r.rows||[]).length)+'</td>'
+        +'<td><button class="btn secondary" type="button" data-exp="'+esc(r.id||'')+'">Export CSV</button> <button class="btn secondary" type="button" data-del="'+esc(r.id||'')+'">Delete</button></td></tr>';
+    });
+    html+='</tbody></table>';
+    wrap.innerHTML=html;
+    wrap.querySelectorAll('[data-exp]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var run=hist.filter(function(r){return r.id===b.getAttribute('data-exp');})[0];
+        if(run)KW.exportRowsCSV(run.rows||[],'keyword-lab-run.csv');
+      });
+    });
+    wrap.querySelectorAll('[data-del]').forEach(function(b){
+      b.addEventListener('click',function(){KW.deleteRun(b.getAttribute('data-del'));renderHistory();showToast('Run deleted.');});
+    });
+  }
+  $('refreshHistoryBtn').addEventListener('click',renderHistory);
+  $('clearHistoryBtn').addEventListener('click',function(){
+    if(!window.confirm('Clear all saved keyword runs in this browser?'))return;
+    KW.clearHistory();renderHistory();showToast('History cleared.');
+  });
+  $('exportAllCsvBtn').addEventListener('click',function(){
+    var all=[];KW.getHistory().forEach(function(r){(r.rows||[]).forEach(function(x){all.push(x);});});
+    if(!all.length){showToast('No saved runs to export yet.');return;}
+    KW.exportRowsCSV(all,'keyword-lab-all-runs.csv');
+  });
+  $('exportAllJsonBtn').addEventListener('click',function(){
+    var hist=KW.getHistory();
+    if(!hist.length){showToast('No saved runs to export yet.');return;}
+    KW.exportRowsJSON({app:'creator-utility-lab-keyword-lab',exportedAt:new Date().toISOString(),runs:hist},'keyword-lab-all-runs.json');
+  });
+  $('seoBuildBtn').addEventListener('click',function(){
+    var primary=$('seoPrimary').value.trim();
+    if(!primary){showToast('Enter a primary keyword first.');return;}
+    if(KW.blocked(primary)){$('seoResult').textContent=KW.refusal();return;}
+    var rows=KW.expand(primary,{platform:'YouTube',mode:'discovery'});
+    var pkg=KW.seoPackage(primary,rows,{});
+    var txt='SEO package (template — verify before publishing)\n\nTitle: '+pkg.title+'\n\nOther title options:\n'+(pkg.titleOptions||[pkg.title]).map(function(t){return '• '+t;}).join('\n')
+      +'\n\nDescription:\n'+pkg.description
+      +'\n\nTags (exactly 5):\n'+(pkg.tags||[]).map(function(t){return '• '+t;}).join('\n')
+      +'\n\nMethod: '+(pkg.methodology||'Template package built from generated keywords. No search volume was used.')
+      +'\nStatus: '+(pkg.status||'Template — verify before publishing');
+    setResult('seoResult',esc(txt));
+    KW.renderDisclaimer();
+  });
+  var primary=KW.qs('primary');
+  if(primary){$('seoPrimary').value=primary;$('seoBuildBtn').click();}
+  renderHistory();
+})();
+
+</script>
+</body>
+</html>

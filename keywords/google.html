@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Search Keyword Research — Web Keywords &amp; Trends Chart — Creator Utility Lab</title>
+<meta name="description" content="Google web-search keyword research with a Trends CSV import and hand-drawn chart of relative search interest (0–100, not absolute volume). Live Trends API: none exists — stated plainly.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/google.html">
+<meta property="og:title" content="Google Search Keyword Research — Web Keywords &amp; Trends Chart — Creator Utility Lab">
+<meta property="og:description" content="Google web-search keyword research with a Trends CSV import and hand-drawn chart of relative search interest (0–100, not absolute volume). Live Trends API: none exists — stated plainly.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/keywords/google.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../agent/">AI Agent</a><a href="index.html">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Keyword Lab</a> › Google Search Keyword Research</nav>
+<h1>Google Search Keyword Research</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device.</p>
+
+<h2>What it does</h2>
+<p>Google Search Keyword Research expands a seed keyword for web-search intent, and charts Google Trends interest you import as a CSV (date + 0–100 relative interest) as a hand-drawn SVG line chart — clearly labelled “relative search interest, not absolute volume”. A link-out button opens Google Trends itself for your seed. There is no live Trends API call on this page.</p>
+<h2>Who needs it</h2>
+<p>Creators who also publish articles, guides or web pages and want to see whether interest in a topic is rising or falling over time — using Trends data they import themselves.</p>
+<h2>How to use</h2>
+<ol>
+<li>Pick the project, enter a seed, press “Generate Google keywords”.</li>
+<li>To chart interest: export a CSV from <a href="https://trends.google.com" target="_blank" rel="noopener">Google Trends</a> for your seed (columns: date, interest 0–100), paste or upload it below, and press “Import &amp; chart”.</li>
+<li>Use “Open in Google Trends” to check the live Trends page for your seed in a new tab.</li>
+</ol>
+<p class="hint" data-disclaimer style="display:none"></p>
+<p class="hint" id="engineNote" aria-live="polite"></p>
+<div class="card">
+<h3>Project</h3>
+<p class="hint">Keywords are saved under one project at a time. Pick the project before you generate — the project name is stored with every row and every saved run.</p>
+<label for="projectSelect">Active project</label>
+<select id="projectSelect">
+<option value="health-files">The Health Files</option>
+<option value="inside-you-daily">INSIDE YOU DAILY</option>
+<option value="football-world">Football World</option>
+<option value="custom">Custom project…</option>
+</select>
+<label for="customProject">Custom project name (only when “Custom project…” is selected)</label>
+<input type="text" id="customProject" placeholder="e.g. My Gardening Channel">
+<p class="hint" id="projectNote" aria-live="polite"></p>
+</div>
+<div class="card">
+<h3>1. Google keyword expansion</h3>
+<div class="two-col">
+<div>
+<label for="seedInput">Seed keyword</label>
+<input type="text" id="seedInput" placeholder="e.g. vitamin D benefits">
+<label for="countrySelect">Country</label>
+<select id="countrySelect"><option value="USA">United States (USA)</option>
+<option value="UK">United Kingdom (UK)</option>
+<option value="Canada">Canada</option>
+<option value="Australia">Australia</option>
+<option value="Pakistan">Pakistan</option>
+<option value="India">India</option>
+<option value="Other">Other</option></select>
+</div>
+<div>
+<label for="languageSelect">Language</label>
+<select id="languageSelect"><option value="English">English</option>
+<option value="Urdu">Urdu</option>
+<option value="Hindi">Hindi</option>
+<option value="Spanish">Spanish</option>
+<option value="Other">Other</option></select>
+<label for="categorySelect">Category</label>
+<select id="categorySelect">
+<option value="">All categories</option>
+<option value="Health">Health</option>
+<option value="Fitness">Fitness</option>
+<option value="Nutrition">Nutrition</option>
+<option value="Football">Football</option>
+<option value="Education">Education</option>
+<option value="Other">Other</option>
+</select>
+</div>
+</div>
+<p>
+<button class="btn" type="button" id="generateBtn">Generate Google keywords</button>
+<button class="btn secondary" type="button" id="trendsLinkBtn">Open in Google Trends</button>
+<button class="btn secondary" type="button" id="exampleBtn">Load example</button>
+<button class="btn secondary" type="button" id="clearBtn">Clear results</button>
+</p>
+<p class="error" id="genError" aria-live="polite"></p>
+</div>
+<div class="card">
+<h3>Results</h3>
+<p class="hint">Search volume shows “—” unless imported. Every row is labelled with its source (Generated / Imported / Pasted). Opportunity is “Insufficient Data” where no imported data exists.</p>
+<div class="two-col">
+<div>
+<label for="gFilter">Filter keywords (contains text)</label>
+<input type="text" id="gFilter" placeholder="e.g. benefits">
+<label for="gType">Keyword type</label>
+<select id="gType">
+<option value="all">All types</option>
+<option value="Question">Question</option>
+<option value="How-to">How-to</option>
+<option value="Comparison">Comparison</option>
+<option value="Best-of">Best-of</option>
+<option value="Review">Review</option>
+<option value="Informational">Informational</option>
+<option value="Shorts">Shorts</option>
+</select>
+</div>
+<div>
+<label for="gIntent">Intent</label>
+<select id="gIntent">
+<option value="all">All intents</option>
+<option value="Informational">Informational</option>
+<option value="Commercial">Commercial</option>
+<option value="Transactional">Transactional</option>
+</select>
+<label for="gSort">Sort by</label>
+<select id="gSort">
+<option value="default">Generated order</option>
+<option value="alpha">Keyword (A–Z)</option>
+<option value="opportunity">Opportunity (highest first)</option>
+<option value="type">Type</option>
+</select>
+<label for="gPerPage">Rows per page</label>
+<select id="gPerPage">
+<option value="10">10</option>
+<option value="25">25</option>
+<option value="50">50</option>
+</select>
+</div>
+</div>
+<div id="gWrap" aria-live="polite"><p class="hint">No research yet — enter a seed keyword.</p></div>
+<p id="gPager" aria-live="polite"></p>
+<p>
+<button class="btn secondary" type="button" id="gSaveBtn">Save run</button>
+<button class="btn secondary" type="button" id="gCsvBtn">Export CSV</button>
+<button class="btn secondary" type="button" id="gJsonBtn">Export JSON</button>
+
+</p>
+</div>
+<div class="card">
+<h3>2. Google Trends CSV import &amp; chart</h3>
+<p class="hint">Paste or upload a Trends CSV: two columns, <strong>date (YYYY-MM-DD)</strong> and <strong>interest (0–100)</strong>. The chart shows <strong>relative search interest, not absolute volume</strong> — 100 is the peak in the selected period, 0 means not enough data. Source and date range are shown under the chart. Nothing leaves your device.</p>
+<label for="trendsInput">Paste Trends rows (date, interest)</label>
+<textarea id="trendsInput" rows="8" placeholder="Date,Interest&#10;2026-01-01,42&#10;2026-01-08,55&#10;2026-01-15,61"></textarea>
+<label for="trendsFile">Or upload a CSV file (same columns, header row optional)</label>
+<input type="file" id="trendsFile" accept=".csv,text/csv,text/plain">
+<p>
+<button class="btn" type="button" id="trendsImportBtn">Import &amp; chart</button>
+<button class="btn secondary" type="button" id="trendsExampleBtn">Load example Trends data</button>
+<button class="btn secondary" type="button" id="trendsClearBtn">Clear Trends data</button>
+</p>
+<p class="error" id="trendsErrors" aria-live="polite"></p>
+<div class="result" id="trendsSummary" aria-live="polite">No Trends data imported yet.</div>
+<div id="trendsChart" aria-live="polite"><p class="hint">Import Trends data to see the chart here.</p></div>
+</div>
+<div class="card">
+<h3>Live Google Trends — not configured</h3>
+<p>There is <strong>no official public Google Trends API</strong>, so this page cannot fetch live Trends data, and it does not try. The working path is the CSV import above: open <a href="https://trends.google.com" target="_blank" rel="noopener">trends.google.com</a>, search your seed, download the CSV (“Interest over time”), and paste or upload it here. Unofficial scraping libraries exist but are not used on this site: they break without warning, violate Google’s terms, and would need a server this static site does not have.</p>
+<p class="hint">Trends interest is relative (0–100 within the chosen period and region), never an absolute search count. Do not read it as search volume.</p>
+</div>
+<h2>Limitations</h2>
+<ul>
+<li><strong>No real search volume.</strong> Generated rows show “—” for search volume, trend and opportunity until you import real data.</li>
+<li><strong>Generated ≠ searched.</strong> Generated phrasings are plausible variations of your seed, not a record of what people typed into YouTube or Google.</li>
+<li><strong>No live data yet.</strong> The live API path is Not configured (see the live-data box on the YouTube and Google pages).</li>
+<li><strong>Saved runs are this browser only.</strong> They live in localStorage (<code>cul_kw_history</code>) and are not synced. Export a CSV for a durable copy.</li>
+</ul>
+<h2>FAQs</h2>
+<h3>Why is the opportunity column “Insufficient Data”?</h3>
+<p>Opportunity scoring needs real volume and competition data. Generated rows have neither, so the page says so instead of inventing a score.</p>
+<h3>Does this page send my seed or data anywhere?</h3>
+<p>No. Everything runs in your browser and the page makes no network requests of its own.</p>
+<h2>Related tools</h2>
+<p><a href="index.html">Keyword Lab</a> · <a href="youtube.html">YouTube Keyword Research</a> · <a href="shorts.html">YouTube Shorts Keyword Research</a> · <a href="google.html">Google Search Keyword Research</a> · <a href="../tools/title-length-checker.html">Title Length Checker</a> · <a href="../tools/tag-character-counter.html">Tag Counter</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
+<script src="../assets/js/cul-keywords.js"></script>
+<script>
+
+/* Keyword Lab shared helpers — defensive: works with or without the CULKeywords engine. */
+var KW=(function(){
+  var PROJECTS={'health-files':'The Health Files','inside-you-daily':'INSIDE YOU DAILY','football-world':'Football World'};
+  var BLOCK_RE=/\b(sex|sexual|porn|pornography|erectile|viagra|penis|vagina|masturbat\w*|orgasm|libido|herpes|chlamydia|gonorrhea|gonorrhoea|syphilis|hiv|std|sti|contracept\w*|condom)\b/i;
+  function $(id){return document.getElementById(id);}
+  function todayISO(){var d=new Date();function p(n){return (n<10?'0':'')+n;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+  function lsGet(k,fb){try{var v=localStorage.getItem(k);return v===null?fb:JSON.parse(v);}catch(e){return fb;}}
+  function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+  function settings(){return lsGet('cul_kw_settings',{project:'health-files'});}
+  function currentProject(){var s=settings();return PROJECTS[s.project]?s.project:(s.custom||'health-files');}
+  function projectLabel(){var s=settings();if(s.project==='custom')return s.custom||'Custom project';return PROJECTS[s.project]||s.project;}
+  function bindProjectPicker(selectId,customId){
+    var sel=$(selectId);if(!sel)return;
+    var s=settings();
+    sel.value=s.project||'health-files';
+    var cw=customId?$(customId):null;
+    function sync(){if(cw)cw.style.display=sel.value==='custom'?'':'none';}
+    sync();
+    sel.addEventListener('change',function(){var st=settings();st.project=sel.value;if(sel.value==='custom'&&cw)st.custom=cw.value.trim();lsSet('cul_kw_settings',st);sync();renderDisclaimer();showToast('Project set to '+projectLabel()+'.');});
+    if(cw){cw.value=s.custom||'';cw.addEventListener('input',function(){var st=settings();st.custom=cw.value.trim();lsSet('cul_kw_settings',st);});}
+  }
+  function renderDisclaimer(){
+    var els=document.querySelectorAll('[data-disclaimer]');
+    els.forEach(function(el){
+      if(currentProject()==='health-files'){el.style.display='';el.innerHTML='<strong>Medical disclaimer:</strong> This content is for general information only and is not medical advice. Always consult a qualified health professional before acting on health information.';}
+      else el.style.display='none';
+    });
+  }
+  function engine(){return (typeof window!=='undefined'&&window.CULKeywords)?window.CULKeywords:null;}
+  function engineNote(elId){
+    var el=$(elId);if(!el)return;
+    if(engine()){el.innerHTML='<span class="ok">Keyword engine loaded (CULKeywords).</span> Generated rows are labelled Generated; search volume is shown only when imported.';}
+    else{el.innerHTML='<span class="warn">Engine loading&hellip; CULKeywords is not loaded yet, so this page is using its built-in generator.</span> Rows are still labelled Generated and no search volume is invented &mdash; volume shows &ldquo;&mdash;&rdquo; until you import real data.';}
+  }
+  function blocked(seed){return currentProject()==='inside-you-daily'&&BLOCK_RE.test(seed||'');}
+  function refusal(){return 'This seed was refused: it contains a sexual-health term, which the INSIDE YOU DAILY project does not cover. Choose a different seed keyword, or switch project.';}
+  function detectType(kw){
+    var t=String(kw||'').trim().toLowerCase();
+    if(/^(what|why|how|when|where|who|which|is|can|should|are|do|does)\b/.test(t))return 'Question';
+    if(t.indexOf('how to')===0||t.indexOf(' how to ')>=0)return 'How-to';
+    if(/\bvs\b|versus/.test(t))return 'Comparison';
+    if(/\bbest\b|\btop\b/.test(t))return 'Best-of';
+    if(/review/.test(t))return 'Review';
+    if(/\bshorts\b|60 seconds|1 minute/.test(t))return 'Shorts';
+    return 'Informational';
+  }
+  function classifyIntent(kw){
+    var k=String(kw||'').toLowerCase();
+    if(/\b(buy|price|pricing|discount|cheap|deal|coupon|order|shop)\b/.test(k))return 'Transactional';
+    if(/\b(best|top|review|vs|versus|compare|alternative|which)\b/.test(k))return 'Commercial';
+    return 'Informational';
+  }
+  function wordCount(s){return String(s||'').trim().split(/\s+/).filter(Boolean).length;}
+  function makeRow(kw,opts){
+    opts=opts||{};
+    return {keyword:kw,platform:opts.platform||'YouTube',country:opts.country||'',language:opts.language||'English',type:opts.type||detectType(kw),intent:opts.intent||classifyIntent(kw),source:opts.source||'Generated',search_volume:(opts.search_volume===undefined?null:opts.search_volume),volume_source:opts.volume_source||'',trend_index:(opts.trend_index===undefined?null:opts.trend_index),competition:opts.competition||'Unknown',opportunity_score:(opts.opportunity_score===undefined?null:opts.opportunity_score),factors:opts.factors||[],project:currentProject(),last_updated:todayISO()};
+  }
+  var MODS={
+    base:['benefits','for beginners','tips','guide','explained','mistakes to avoid','step by step','how to start','for women','for men','at home','daily routine','before and after','foods','supplements','science explained','myths vs facts','in 2026','for weight loss','for energy'],
+    shorts:['shorts','in 60 seconds','quick','in 1 minute','shorts explained','60 second guide','fast','quick tips'],
+    google:['near me','cost','symptoms','causes','treatment','meaning','definition','examples','how long','side effects'],
+    questions:['what is {s}','why is {s} important','how does {s} work','when should you {s}','where can I learn {s}','is {s} good for you','can {s} help with','should you try {s}','what are the benefits of {s}','how much {s} do you need'],
+    longtail:['how to use {s} for beginners at home','what are the benefits of {s} for health','best way to start {s} every morning','{s} for beginners step by step guide','is {s} good for you every day','how much {s} should you take daily','{s} mistakes to avoid for beginners','what happens if you take {s} daily']
+  };
+  function localExpand(seed,opts){
+    opts=opts||{};
+    var mode=opts.mode||'discovery';
+    var rows=[];var seen={};
+    function add(kw,type){kw=String(kw).replace(/\{s\}/g,seed).trim().replace(/\s+/g,' ');if(!kw||seen[kw.toLowerCase()])return;seen[kw.toLowerCase()]=1;rows.push(makeRow(kw,opts));}
+    var s=String(seed||'').trim();
+    if(mode==='questions'){MODS.questions.forEach(function(t){add(t,'Question');});return rows;}
+    if(mode==='longtail'){MODS.longtail.forEach(function(t){add(t);});add('best '+s+' routine for beginners at home');add('how to add '+s+' to your daily routine');return rows.filter(function(r){return wordCount(r.keyword)>=4;});}
+    if(mode==='suggestions'){MODS.base.slice(0,10).forEach(function(m){add(s+' '+m);});add('how to '+s);add(s+' explained');add(s+' for beginners');return rows;}
+    var mods=MODS.base.slice();
+    if(mode==='shorts')mods=MODS.shorts.concat(MODS.base.slice(0,6));
+    if(mode==='google')mods=MODS.google.concat(MODS.base.slice(0,6));
+    mods.forEach(function(m){add(s+' '+m);});
+    add('how to '+s);add('what is '+s);add('why '+s+' matters');add(s+' vs alternatives');
+    if(mode==='shorts'){add(s+' shorts');add(s+' in 60 seconds');}
+    return rows;
+  }
+  function expand(seed,opts){
+    opts=opts||{};
+    var eng=engine();
+    if(eng&&typeof eng.expandSeed==='function'){
+      try{var r=eng.expandSeed(seed,opts);if(Array.isArray(r)&&r.length)return r;}catch(e){showToast('Engine error — using built-in generator: '+e.message);}
+    }
+    return localExpand(seed,opts);
+  }
+  function scoreRow(row,ctx){
+    var eng=engine();
+    if(eng&&typeof eng.scoreKeyword==='function'){
+      try{return eng.scoreKeyword(row,ctx||{});}catch(e){}
+    }
+    if(row.search_volume===null||row.search_volume===undefined){
+      return {score:null,band:'Insufficient Data',factors:['No search-volume data — import real volume to score this keyword.'],methodology:'Opportunity scoring needs real search volume and competition data. Generated rows have neither, so no score is invented.',status:'Insufficient Data'};
+    }
+    var sc=50;
+    if(row.trend_index!==null&&row.trend_index!==undefined)sc+=Math.round((row.trend_index-50)/5);
+    if(String(row.competition).toLowerCase()==='low')sc+=15;
+    if(String(row.competition).toLowerCase()==='high')sc-=15;
+    sc=Math.max(0,Math.min(100,sc));
+    return {score:sc,band:sc>=70?'High opportunity':sc>=40?'Medium opportunity':'Low opportunity',factors:['Scored from imported volume, trend and competition.'],methodology:'Score from imported search volume, trend index and competition band.',status:'Scored'};
+  }
+  var CSV_COLS=['keyword','platform','country','language','search_volume','volume_source','trend_index','competition','opportunity_score','intent','source','last_updated'];
+  function csvEscape(v){var s=v===null||v===undefined?'':String(v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+  function rowsToCSV(rows){
+    var eng=engine();
+    if(eng&&typeof eng.exportCSV==='function'){try{return eng.exportCSV(rows);}catch(e){}}
+    var lines=[CSV_COLS.join(',')];
+    (rows||[]).forEach(function(r){lines.push(CSV_COLS.map(function(c){return csvEscape(r[c]);}).join(','));});
+    return lines.join('\r\n')+'\r\n';
+  }
+  function exportRowsCSV(rows,filename){
+    if(!rows||!rows.length){showToast('Nothing to export yet.');return;}
+    downloadText(filename||'keyword-lab-export.csv',rowsToCSV(rows),'text/csv;charset=utf-8');
+    showToast('Exported '+rows.length+' rows as CSV.');
+  }
+  function exportRowsJSON(data,filename){
+    var eng=engine();
+    var text=null;
+    if(eng&&typeof eng.exportJSON==='function'){try{text=eng.exportJSON(data);}catch(e){text=null;}}
+    if(!text)text=JSON.stringify(data,null,2);
+    downloadText(filename||'keyword-lab-export.json',text,'application/json;charset=utf-8');
+    showToast('Exported JSON.');
+  }
+  function saveRun(run){
+    var eng=engine();
+    if(eng&&typeof eng.saveRun==='function'){try{eng.saveRun(run);showToast('Run saved to history.');return true;}catch(e){}}
+    var hist=lsGet('cul_kw_history',[]);
+    run.id='run_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    run.savedAt=new Date().toISOString();
+    hist.unshift(run);
+    lsSet('cul_kw_history',hist.slice(0,100));
+    showToast('Run saved to history (this browser).');
+    return true;
+  }
+  function getHistory(){
+    var eng=engine();
+    if(eng&&typeof eng.getHistory==='function'){try{var h=eng.getHistory();if(Array.isArray(h))return h;}catch(e){}}
+    return lsGet('cul_kw_history',[]);
+  }
+  function deleteRun(id){
+    var eng=engine();
+    if(eng&&typeof eng.deleteRun==='function'){try{eng.deleteRun(id);return;}catch(e){}}
+    lsSet('cul_kw_history',lsGet('cul_kw_history',[]).filter(function(r){return r.id!==id;}));
+  }
+  function clearHistory(){
+    var eng=engine();
+    if(eng&&typeof eng.clearHistory==='function'){try{eng.clearHistory();return;}catch(e){}}
+    lsSet('cul_kw_history',[]);
+  }
+  function tableHTML(rows){
+    var html='<table><thead><tr><th>Keyword</th><th>Type</th><th>Intent</th><th>Source</th><th>Search volume</th><th>Trend</th><th>Competition</th><th>Opportunity</th><th>Last updated</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      var opp=r.opportunity_score===null||r.opportunity_score===undefined?'Insufficient Data':r.opportunity_score;
+      html+='<tr><td>'+esc(r.keyword)+'</td><td>'+esc(r.type||'—')+'</td><td>'+esc(r.intent||'—')+'</td><td>'+esc(r.source||'Generated')+'</td><td>'+(r.search_volume===null||r.search_volume===undefined?'—':esc(r.search_volume)+(r.volume_source?' ('+esc(r.volume_source)+')':''))+'</td><td>'+(r.trend_index===null||r.trend_index===undefined?'—':esc(r.trend_index))+'</td><td>'+esc(r.competition||'Unknown')+'</td><td>'+esc(opp)+'</td><td>'+esc(r.last_updated||'—')+'</td></tr>';
+    });
+    return html+'</tbody></table>';
+  }
+  function paginateLocal(rows,page,perPage){
+    var eng=engine();
+    if(eng&&typeof eng.paginate==='function'){try{return eng.paginate(rows,page,perPage);}catch(e){}}
+    var total=rows.length,pages=Math.max(1,Math.ceil(total/perPage));
+    page=Math.max(1,Math.min(page,pages));
+    return {rows:rows.slice((page-1)*perPage,page*perPage),page:page,perPage:perPage,total:total,pages:pages};
+  }
+  function filterLocal(rows,f){
+    var eng=engine();
+    if(eng&&typeof eng.filterRows==='function'){try{return eng.filterRows(rows,f);}catch(e){}}
+    return (rows||[]).filter(function(r){
+      if(f&&f.text&&String(r.keyword).toLowerCase().indexOf(String(f.text).toLowerCase())<0)return false;
+      if(f&&f.type&&f.type!=='all'&&r.type!==f.type)return false;
+      if(f&&f.intent&&f.intent!=='all'&&r.intent!==f.intent)return false;
+      if(f&&f.source&&f.source!=='all'&&r.source!==f.source)return false;
+      if(f&&f.minWords&&wordCount(r.keyword)<f.minWords)return false;
+      if(f&&f.maxWords&&wordCount(r.keyword)>f.maxWords)return false;
+      return true;
+    });
+  }
+  function sortLocal(rows,key){
+    var eng=engine();
+    if(eng&&typeof eng.sortRows==='function'){try{return eng.sortRows(rows,key);}catch(e){}}
+    var arr=rows.slice();
+    if(key==='alpha')arr.sort(function(a,b){return String(a.keyword).localeCompare(String(b.keyword));});
+    else if(key==='opportunity')arr.sort(function(a,b){return (b.opportunity_score===null||b.opportunity_score===undefined?-1:b.opportunity_score)-(a.opportunity_score===null||a.opportunity_score===undefined?-1:a.opportunity_score);});
+    else if(key==='type')arr.sort(function(a,b){return String(a.type||'').localeCompare(String(b.type||''));});
+    return arr;
+  }
+  function seoPackage(primary,rows,opts){
+    var eng=engine();
+    if(eng&&typeof eng.buildSEOPackage==='function'){try{return eng.buildSEOPackage(primary,rows,opts||{});}catch(e){}}
+    var tags=(rows||[]).slice(0,5).map(function(r){return r.keyword;});
+    while(tags.length<5)tags.push(primary);
+    return {title:primary+' — What You Need to Know',titleOptions:[primary+' — What You Need to Know',primary+' Explained: Benefits, Mistakes & How to Start',primary+' for Beginners (2026 Guide)'],description:'In this video we break down '+primary+' — what it is, why it matters, and how to start. Chapters and links below.\n\n'+(rows||[]).slice(0,5).map(function(r){return '• '+r.keyword;}).join('\n'),tags:tags.slice(0,5),methodology:'Template package built from generated keywords. No search volume was used — verify the title against real audience data before publishing.',status:'Template — verify before publishing'};
+  }
+  function qs(name){var m=new RegExp('[?&]'+name+'=([^&]*)').exec(location.search);return m?decodeURIComponent(m[1].replace(/\+/g,' ')):'';}
+  return {PROJECTS:PROJECTS,$:$,todayISO:todayISO,lsGet:lsGet,lsSet:lsSet,settings:settings,currentProject:currentProject,projectLabel:projectLabel,bindProjectPicker:bindProjectPicker,renderDisclaimer:renderDisclaimer,engine:engine,engineNote:engineNote,blocked:blocked,refusal:refusal,detectType:detectType,classifyIntent:classifyIntent,wordCount:wordCount,makeRow:makeRow,localExpand:localExpand,expand:expand,scoreRow:scoreRow,CSV_COLS:CSV_COLS,rowsToCSV:rowsToCSV,exportRowsCSV:exportRowsCSV,exportRowsJSON:exportRowsJSON,saveRun:saveRun,getHistory:getHistory,deleteRun:deleteRun,clearHistory:clearHistory,tableHTML:tableHTML,paginateLocal:paginateLocal,filterLocal:filterLocal,sortLocal:sortLocal,seoPackage:seoPackage,qs:qs};
+})();
+
+
+function wireResults(cfg){
+  var state={rows:[],page:1};
+  var $=KW.$;
+  function current(){
+    var f={text:($(cfg.filter)||{value:''}).value||'',type:($(cfg.typeFilter)||{value:'all'}).value||'all',intent:($(cfg.intentFilter)||{value:'all'}).value||'all',minWords:cfg.minWords?Number(($(cfg.minWords)||{value:''}).value||0)||0:0,maxWords:cfg.maxWords?Number(($(cfg.maxWords)||{value:''}).value||0)||0:0};
+    var rows=KW.filterLocal(state.rows,f);
+    var sortKey=($(cfg.sort)||{value:'default'}).value||'default';
+    rows=KW.sortLocal(rows,sortKey);
+    var per=Number(($(cfg.perPage)||{value:'10'}).value||10);
+    return KW.paginateLocal(rows,state.page,per);
+  }
+  function render(){
+    var wrap=$(cfg.wrap);
+    if(!state.rows.length){wrap.innerHTML='<p class="hint">No research yet — enter a seed keyword and press &ldquo;'+(cfg.generateLabel||'Generate keywords')+'&rdquo;.</p>';var pg=$(cfg.pager);if(pg)pg.innerHTML='';return;}
+    var p=current();
+    wrap.innerHTML='<p>'+p.total+' keyword'+(p.total===1?'':'s')+' &middot; page '+p.page+' of '+p.pages+'.</p>'+KW.tableHTML(p.rows);
+    var pg=$(cfg.pager);
+    if(pg){
+      pg.innerHTML='<button class="btn secondary" type="button" id="'+cfg.idPrefix+'Prev"'+(p.page<=1?' disabled':'')+'>&larr; Previous</button> <span>Page '+p.page+' of '+p.pages+'</span> <button class="btn secondary" type="button" id="'+cfg.idPrefix+'Next"'+(p.page>=p.pages?' disabled':'')+'>Next &rarr;</button>';
+      var pv=$(cfg.idPrefix+'Prev'),nx=$(cfg.idPrefix+'Next');
+      if(pv)pv.addEventListener('click',function(){state.page=Math.max(1,state.page-1);render();});
+      if(nx)nx.addEventListener('click',function(){state.page=state.page+1;render();});
+    }
+  }
+  ['filter','typeFilter','intentFilter','sort','perPage','minWords','maxWords'].forEach(function(k){
+    var el=cfg[k]?$(cfg[k]):null;
+    if(el){el.addEventListener('input',function(){state.page=1;render();});el.addEventListener('change',function(){state.page=1;render();});}
+  });
+  return {setRows:function(r){state.rows=r||[];state.page=1;render();},getRows:function(){return state.rows;},render:render,getFiltered:function(){return current().rows;}};
+}
+function splitLine(line,delim){var out=[],cur='',inQ=false;for(var i=0;i<line.length;i++){var c=line[i];if(c==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(c===delim&&!inQ){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out.map(function(f){return f.trim();});}
+function detectDelim(line){if(line.indexOf('\t')>=0)return '\t';if(line.indexOf(';')>=0)return ';';return ',';}
+function parseNum(v){if(v===null||v===undefined||String(v).trim()==='')return null;var n=Number(String(v).replace(/,/g,''));return isFinite(n)?n:null;}
+function importKeywordText(text,defaultPlatform){
+  var eng=KW.engine();
+  if(eng&&typeof eng.parseKeywordCSV==='function'){
+    try{var r=eng.parseKeywordCSV(text);if(Array.isArray(r)&&r.length)return {rows:r,errors:[]};}catch(e){return {rows:[],errors:[e.message]};}
+  }
+  var rows=[],errors=[];
+  var lines=String(text||'').split(/\r\n|\r|\n/);
+  var started=false;
+  lines.forEach(function(raw,idx){
+    var line=raw.trim();if(!line)return;
+    var f=splitLine(line,detectDelim(line));
+    if(!started){started=true;var low=f.join(' ').toLowerCase();if(low.indexOf('keyword')>=0)return;}
+    var kw=(f[0]||'').trim();
+    if(!kw){errors.push('Row '+(idx+1)+': missing keyword.');return;}
+    if(KW.blocked(kw)){errors.push('Row '+(idx+1)+': refused by the INSIDE YOU DAILY blocklist.');return;}
+    var vol=parseNum(f[4]);
+    rows.push(KW.makeRow(kw,{platform:f[1]||defaultPlatform||'YouTube',country:f[2]||'',language:f[3]||'English',search_volume:vol,volume_source:vol!==null?'Imported':'',trend_index:parseNum(f[5]),competition:(f[6]||'Unknown'),intent:f[7]||undefined,source:vol!==null?'Imported':'Pasted'}));
+  });
+  return {rows:rows,errors:errors};
+}
+
+(function(){
+  KW.bindProjectPicker('projectSelect','customProject');
+  KW.renderDisclaimer();
+  KW.engineNote('engineNote');
+  var $=KW.$;
+  var res=wireResults({filter:'gFilter',typeFilter:'gType',intentFilter:'gIntent',sort:'gSort',perPage:'gPerPage',wrap:'gWrap',pager:'gPager',idPrefix:'g',generateLabel:'Generate Google keywords'});
+  var lastSeed='';
+  function generate(seed){
+    var s=(seed===undefined?$('seedInput').value:seed).trim();
+    $('genError').textContent='';
+    if(!s){$('genError').textContent='Enter a seed keyword first.';return;}
+    if(KW.blocked(s)){$('genError').textContent=KW.refusal();return;}
+    var rows=KW.expand(s,{platform:'Google',country:$('countrySelect').value,language:$('languageSelect').value,category:$('categorySelect').value,mode:'google'});
+    lastSeed=s;
+    res.setRows(rows);
+    showToast(rows.length+' Google keywords generated (labelled Generated).');
+  }
+  $('generateBtn').addEventListener('click',function(){generate();});
+  $('seedInput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();generate();}});
+  $('exampleBtn').addEventListener('click',function(){$('seedInput').value='vitamin D benefits';generate('vitamin D benefits');});
+  $('clearBtn').addEventListener('click',function(){res.setRows([]);$('seedInput').value='';lastSeed='';});
+  $('trendsLinkBtn').addEventListener('click',function(){
+    var s=$('seedInput').value.trim()||lastSeed;
+    if(!s){showToast('Enter a seed keyword first.');return;}
+    if(KW.blocked(s)){$('genError').textContent=KW.refusal();return;}
+    var url='https://trends.google.com/trends/explore?q='+encodeURIComponent(s)+'&geo='+encodeURIComponent($('countrySelect').value==='USA'?'US':$('countrySelect').value);
+    window.open(url,'_blank','noopener');
+  });
+  $('gSaveBtn').addEventListener('click',function(){
+    var rows=res.getRows();
+    if(!rows.length){showToast('Nothing to save — generate keywords first.');return;}
+    KW.saveRun({page:'google',seed:lastSeed||$('seedInput').value.trim(),project:KW.currentProject(),platform:'Google',rows:rows});
+  });
+  $('gCsvBtn').addEventListener('click',function(){KW.exportRowsCSV(res.getFiltered(),'google-keywords.csv');});
+  $('gJsonBtn').addEventListener('click',function(){KW.exportRowsJSON({page:'google',seed:lastSeed,project:KW.currentProject(),rows:res.getFiltered()},'google-keywords.json');});
+  var trends=[];
+  function parseTrends(text){
+    var eng=KW.engine();
+    if(eng&&typeof eng.parseTrendsCSV==='function'){
+      try{var r=eng.parseTrendsCSV(text);if(Array.isArray(r)&&r.length)return {rows:r,errors:[]};}catch(e){return {rows:[],errors:[e.message]};}
+    }
+    var rows=[],errors=[];
+    var lines=String(text||'').split(/\r\n|\r|\n/);
+    var started=false;
+    lines.forEach(function(raw,idx){
+      var line=raw.trim();if(!line)return;
+      var f=splitLine(line,detectDelim(line));
+      if(!started){started=true;var low=f.join(' ').toLowerCase();if(low.indexOf('date')>=0)return;}
+      var d=String(f[0]||'').trim();
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){errors.push('Row '+(idx+1)+': date must be YYYY-MM-DD.');return;}
+      var v=parseNum(f[1]);
+      if(v===null||v<0||v>100){errors.push('Row '+(idx+1)+': interest must be a number from 0 to 100.');return;}
+      rows.push({date:d,interest:v});
+    });
+    rows.sort(function(a,b){return a.date.localeCompare(b.date);});
+    return {rows:rows,errors:errors};
+  }
+  function renderChart(){
+    var box=$('trendsChart');
+    if(!trends.length){box.innerHTML='<p class="hint">Import Trends data to see the chart here.</p>';return;}
+    var W=640,H=260,PL=44,PR=12,PT=16,PB=30;
+    var min=0,max=100;
+    var xs=trends.map(function(p,i){return PL+(W-PL-PR)*(trends.length===1?0.5:i/(trends.length-1));});
+    var ys=trends.map(function(p){return PT+(H-PT-PB)*(1-(p.interest-min)/(max-min));});
+    var pts=trends.map(function(p,i){return xs[i].toFixed(1)+','+ys[i].toFixed(1);}).join(' ');
+    var svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Line chart of relative Google Trends interest over time, 0 to 100" style="background:#fff;border:1px solid #e2e8f0;border-radius:8px">';
+    [0,25,50,75,100].forEach(function(v){
+      var y=PT+(H-PT-PB)*(1-v/100);
+      svg+='<line x1="'+PL+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'" stroke="#e2e8f0" stroke-width="1"/><text x="'+(PL-6)+'" y="'+(y+4)+'" font-size="11" text-anchor="end" fill="#64748b">'+v+'</text>';
+    });
+    svg+='<polyline points="'+pts+'" fill="none" stroke="#2563eb" stroke-width="2"/>';
+    trends.forEach(function(p,i){
+      svg+='<circle cx="'+xs[i].toFixed(1)+'" cy="'+ys[i].toFixed(1)+'" r="3.5" fill="#2563eb"><title>'+esc(p.date)+': '+p.interest+'</title></circle>';
+    });
+    var first=trends[0].date,last=trends[trends.length-1].date;
+    svg+='<text x="'+PL+'" y="'+(H-8)+'" font-size="11" fill="#64748b">'+esc(first)+'</text>';
+    svg+='<text x="'+(W-PR)+'" y="'+(H-8)+'" font-size="11" text-anchor="end" fill="#64748b">'+esc(last)+'</text>';
+    svg+='</svg>';
+    box.innerHTML=svg
+      +'<p><strong>Relative search interest (0–100), not absolute volume.</strong> 100 = the peak in this period; 0 = not enough data.</p>'
+      +'<p class="hint">Source: Google Trends CSV imported by you'+(lastSeed?' for “'+esc(lastSeed)+'”':'')+'. Date range: '+esc(first)+' to '+esc(last)+'. Points: '+trends.length+'. Peak: '+Math.max.apply(null,trends.map(function(p){return p.interest;}))+' · Lowest: '+Math.min.apply(null,trends.map(function(p){return p.interest;}))+'. These are relative values within the chosen period and region — do not read them as search counts.</p>';
+    setResult('trendsSummary',esc(trends.length+' Trends points imported ('+first+' to '+last+'). Chart shows relative interest 0–100, not absolute volume.'));
+  }
+  function importTrends(text){
+    var out=parseTrends(text);
+    if(out.errors.length)$('trendsErrors').textContent=out.errors.slice(0,8).join(' | ');
+    else $('trendsErrors').textContent='';
+    if(out.rows.length){trends=out.rows;renderChart();}
+    else if(!out.errors.length){$('trendsErrors').textContent='No rows found — paste Trends rows first.';}
+  }
+  var EXAMPLE_TRENDS=[
+    'Date,Interest',
+    '2026-01-01,42','2026-01-08,55','2026-01-15,61','2026-01-22,48','2026-01-29,70',
+    '2026-02-05,66','2026-02-12,80','2026-02-19,74','2026-02-26,88','2026-03-05,95',
+    '2026-03-12,100','2026-03-19,82','2026-03-26,77','2026-04-02,69','2026-04-09,73'
+  ].join('\n');
+  $('trendsImportBtn').addEventListener('click',function(){
+    var text=$('trendsInput').value;
+    if(!text.trim()){showToast('Paste some rows first, or load the example.');return;}
+    importTrends(text);
+  });
+  $('trendsFile').addEventListener('change',function(){
+    var f=this.files&&this.files[0];
+    if(!f)return;
+    if(f.size>10*1024*1024){showToast('That file is over 10 MB — split it and try again.');this.value='';return;}
+    var reader=new FileReader();
+    reader.onload=function(){importTrends(String(reader.result||''));};
+    reader.onerror=function(){showToast('Could not read that file.');};
+    reader.readAsText(f);
+    this.value='';
+  });
+  $('trendsExampleBtn').addEventListener('click',function(){
+    $('trendsInput').value=EXAMPLE_TRENDS;
+    trends=[];
+    importTrends(EXAMPLE_TRENDS);
+    setResult('trendsSummary','EXAMPLE DATA — fictional Trends-style series for “vitamin D benefits”, Jan–Apr 2026. This is example data, not real Google Trends data. Replace it with your own exported CSV any time.');
+    showToast('Example Trends data loaded.');
+  });
+  $('trendsClearBtn').addEventListener('click',function(){
+    trends=[];$('trendsInput').value='';$('trendsErrors').textContent='';
+    setResult('trendsSummary','No Trends data imported yet.');
+    $('trendsChart').innerHTML='<p class="hint">Import Trends data to see the chart here.</p>';
+  });
+  var seed=KW.qs('seed');
+  if(seed){$('seedInput').value=seed;generate(seed);}
+})();
+
+</script>
+</body>
+</html>

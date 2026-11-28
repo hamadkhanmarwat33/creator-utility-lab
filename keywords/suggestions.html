@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyword Suggestions — Suggestion Lists, Labelled Honestly — Creator Utility Lab</title>
+<meta name="description" content="Keyword suggestions from a seed, plus a box for real suggestions pasted from YouTube or Google. Clearly labelled: suggestions, not verified search-volume data.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/suggestions.html">
+<meta property="og:title" content="Keyword Suggestions — Suggestion Lists, Labelled Honestly — Creator Utility Lab">
+<meta property="og:description" content="Keyword suggestions from a seed, plus a box for real suggestions pasted from YouTube or Google. Clearly labelled: suggestions, not verified search-volume data.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/keywords/suggestions.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../agent/">AI Agent</a><a href="index.html">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Keyword Lab</a> › Keyword Suggestions</nav>
+<h1>Keyword Suggestions</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device.</p>
+
+<h2>What it does</h2>
+<p>Keyword Suggestions turns a seed into a suggestion list — and lets you paste real suggestions copied from YouTube or Google, one per line, which are stored with source “Pasted”. <strong>These are suggestions, not verified search-volume data.</strong> Generated rows are labelled Generated; pasted rows are labelled Pasted; nothing here carries a volume number unless you import one.</p>
+<h2>Who needs it</h2>
+<p>Creators who start from autocomplete-style suggestions and want to keep the real ones they collected separate from the generated variations this tool invents.</p>
+<h2>How to use</h2>
+<ol>
+<li>Enter a seed and press “Generate suggestions”.</li>
+<li>Or paste suggestions you copied from YouTube/Google search (one per line) and press “Add pasted suggestions” — they join the same list, labelled Pasted.</li>
+<li>Filter, sort, save the run or export CSV/JSON.</li>
+</ol>
+<p class="hint" data-disclaimer style="display:none"></p>
+<p class="hint" id="engineNote" aria-live="polite"></p>
+<div class="card">
+<h3>Project</h3>
+<p class="hint">Keywords are saved under one project at a time. Pick the project before you generate — the project name is stored with every row and every saved run.</p>
+<label for="projectSelect">Active project</label>
+<select id="projectSelect">
+<option value="health-files">The Health Files</option>
+<option value="inside-you-daily">INSIDE YOU DAILY</option>
+<option value="football-world">Football World</option>
+<option value="custom">Custom project…</option>
+</select>
+<label for="customProject">Custom project name (only when “Custom project…” is selected)</label>
+<input type="text" id="customProject" placeholder="e.g. My Gardening Channel">
+<p class="hint" id="projectNote" aria-live="polite"></p>
+</div>
+<div class="card">
+<h3>1. Generate suggestions</h3>
+<p class="hint"><strong>Suggestions, not verified search-volume data.</strong> Generated suggestions are plausible phrasings built from your seed. They are not a record of what people searched.</p>
+<div class="two-col">
+<div>
+<label for="seedInput">Seed keyword</label>
+<input type="text" id="seedInput" placeholder="e.g. vitamin D benefits">
+<label for="platformSelect">Platform these suggestions are for</label>
+<select id="platformSelect">
+<option value="YouTube">YouTube</option>
+<option value="Shorts">YouTube Shorts</option>
+<option value="Google">Google</option>
+</select>
+</div>
+<div>
+<label for="countrySelect">Country</label>
+<select id="countrySelect"><option value="USA">United States (USA)</option>
+<option value="UK">United Kingdom (UK)</option>
+<option value="Canada">Canada</option>
+<option value="Australia">Australia</option>
+<option value="Pakistan">Pakistan</option>
+<option value="India">India</option>
+<option value="Other">Other</option></select>
+<label for="languageSelect">Language</label>
+<select id="languageSelect"><option value="English">English</option>
+<option value="Urdu">Urdu</option>
+<option value="Hindi">Hindi</option>
+<option value="Spanish">Spanish</option>
+<option value="Other">Other</option></select>
+</div>
+</div>
+<p>
+<button class="btn" type="button" id="generateBtn">Generate suggestions</button>
+<button class="btn secondary" type="button" id="exampleBtn">Load example</button>
+<button class="btn secondary" type="button" id="clearBtn">Clear results</button>
+</p>
+<p class="error" id="genError" aria-live="polite"></p>
+</div>
+<div class="card">
+<h3>2. Paste real suggestions</h3>
+<p class="hint">Paste suggestions you copied from YouTube or Google autocomplete, one per line. They are stored with source “Pasted” — the only rows on this page that came from a real suggestion source. Duplicates of rows already in the list are skipped.</p>
+<label for="pasteInput">Pasted suggestions (one per line)</label>
+<textarea id="pasteInput" rows="6" placeholder="vitamin d benefits for skin&#10;vitamin d benefits for hair&#10;vitamin d benefits for bones"></textarea>
+<p>
+<button class="btn" type="button" id="pasteBtn">Add pasted suggestions</button>
+<button class="btn secondary" type="button" id="pasteClearBtn">Clear paste box</button>
+</p>
+<p class="error" id="pasteErrors" aria-live="polite"></p>
+<div class="result" id="pasteSummary" aria-live="polite">Nothing pasted yet.</div>
+</div>
+<div class="card">
+<h3>Results</h3>
+<p class="hint">Search volume shows “—” unless imported. Every row is labelled with its source (Generated / Imported / Pasted). Opportunity is “Insufficient Data” where no imported data exists.</p>
+<div class="two-col">
+<div>
+<label for="uFilter">Filter keywords (contains text)</label>
+<input type="text" id="uFilter" placeholder="e.g. benefits">
+<label for="uType">Keyword type</label>
+<select id="uType">
+<option value="all">All types</option>
+<option value="Question">Question</option>
+<option value="How-to">How-to</option>
+<option value="Comparison">Comparison</option>
+<option value="Best-of">Best-of</option>
+<option value="Review">Review</option>
+<option value="Informational">Informational</option>
+<option value="Shorts">Shorts</option>
+</select>
+</div>
+<div>
+<label for="uIntent">Intent</label>
+<select id="uIntent">
+<option value="all">All intents</option>
+<option value="Informational">Informational</option>
+<option value="Commercial">Commercial</option>
+<option value="Transactional">Transactional</option>
+</select>
+<label for="uSort">Sort by</label>
+<select id="uSort">
+<option value="default">Generated order</option>
+<option value="alpha">Keyword (A–Z)</option>
+<option value="opportunity">Opportunity (highest first)</option>
+<option value="type">Type</option>
+</select>
+<label for="uPerPage">Rows per page</label>
+<select id="uPerPage">
+<option value="10">10</option>
+<option value="25">25</option>
+<option value="50">50</option>
+</select>
+</div>
+</div>
+<div id="uWrap" aria-live="polite"><p class="hint">No research yet — enter a seed keyword.</p></div>
+<p id="uPager" aria-live="polite"></p>
+<p>
+<button class="btn secondary" type="button" id="uSaveBtn">Save run</button>
+<button class="btn secondary" type="button" id="uCsvBtn">Export CSV</button>
+<button class="btn secondary" type="button" id="uJsonBtn">Export JSON</button>
+
+</p>
+</div><h2>Limitations</h2>
+<ul>
+<li><strong>No real search volume.</strong> Generated rows show “—” for search volume, trend and opportunity until you import real data.</li>
+<li><strong>Generated ≠ searched.</strong> Generated phrasings are plausible variations of your seed, not a record of what people typed into YouTube or Google.</li>
+<li><strong>No live data yet.</strong> The live API path is Not configured (see the live-data box on the YouTube and Google pages).</li>
+<li><strong>Saved runs are this browser only.</strong> They live in localStorage (<code>cul_kw_history</code>) and are not synced. Export a CSV for a durable copy.</li>
+</ul>
+<h2>FAQs</h2>
+<h3>Why is the opportunity column “Insufficient Data”?</h3>
+<p>Opportunity scoring needs real volume and competition data. Generated rows have neither, so the page says so instead of inventing a score.</p>
+<h3>Does this page send my seed or data anywhere?</h3>
+<p>No. Everything runs in your browser and the page makes no network requests of its own.</p>
+<h2>Related tools</h2>
+<p><a href="index.html">Keyword Lab</a> · <a href="youtube.html">YouTube Keyword Research</a> · <a href="shorts.html">YouTube Shorts Keyword Research</a> · <a href="google.html">Google Search Keyword Research</a> · <a href="../tools/title-length-checker.html">Title Length Checker</a> · <a href="../tools/tag-character-counter.html">Tag Counter</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
+<script src="../assets/js/cul-keywords.js"></script>
+<script>
+
+/* Keyword Lab shared helpers — defensive: works with or without the CULKeywords engine. */
+var KW=(function(){
+  var PROJECTS={'health-files':'The Health Files','inside-you-daily':'INSIDE YOU DAILY','football-world':'Football World'};
+  var BLOCK_RE=/\b(sex|sexual|porn|pornography|erectile|viagra|penis|vagina|masturbat\w*|orgasm|libido|herpes|chlamydia|gonorrhea|gonorrhoea|syphilis|hiv|std|sti|contracept\w*|condom)\b/i;
+  function $(id){return document.getElementById(id);}
+  function todayISO(){var d=new Date();function p(n){return (n<10?'0':'')+n;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+  function lsGet(k,fb){try{var v=localStorage.getItem(k);return v===null?fb:JSON.parse(v);}catch(e){return fb;}}
+  function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+  function settings(){return lsGet('cul_kw_settings',{project:'health-files'});}
+  function currentProject(){var s=settings();return PROJECTS[s.project]?s.project:(s.custom||'health-files');}
+  function projectLabel(){var s=settings();if(s.project==='custom')return s.custom||'Custom project';return PROJECTS[s.project]||s.project;}
+  function bindProjectPicker(selectId,customId){
+    var sel=$(selectId);if(!sel)return;
+    var s=settings();
+    sel.value=s.project||'health-files';
+    var cw=customId?$(customId):null;
+    function sync(){if(cw)cw.style.display=sel.value==='custom'?'':'none';}
+    sync();
+    sel.addEventListener('change',function(){var st=settings();st.project=sel.value;if(sel.value==='custom'&&cw)st.custom=cw.value.trim();lsSet('cul_kw_settings',st);sync();renderDisclaimer();showToast('Project set to '+projectLabel()+'.');});
+    if(cw){cw.value=s.custom||'';cw.addEventListener('input',function(){var st=settings();st.custom=cw.value.trim();lsSet('cul_kw_settings',st);});}
+  }
+  function renderDisclaimer(){
+    var els=document.querySelectorAll('[data-disclaimer]');
+    els.forEach(function(el){
+      if(currentProject()==='health-files'){el.style.display='';el.innerHTML='<strong>Medical disclaimer:</strong> This content is for general information only and is not medical advice. Always consult a qualified health professional before acting on health information.';}
+      else el.style.display='none';
+    });
+  }
+  function engine(){return (typeof window!=='undefined'&&window.CULKeywords)?window.CULKeywords:null;}
+  function engineNote(elId){
+    var el=$(elId);if(!el)return;
+    if(engine()){el.innerHTML='<span class="ok">Keyword engine loaded (CULKeywords).</span> Generated rows are labelled Generated; search volume is shown only when imported.';}
+    else{el.innerHTML='<span class="warn">Engine loading&hellip; CULKeywords is not loaded yet, so this page is using its built-in generator.</span> Rows are still labelled Generated and no search volume is invented &mdash; volume shows &ldquo;&mdash;&rdquo; until you import real data.';}
+  }
+  function blocked(seed){return currentProject()==='inside-you-daily'&&BLOCK_RE.test(seed||'');}
+  function refusal(){return 'This seed was refused: it contains a sexual-health term, which the INSIDE YOU DAILY project does not cover. Choose a different seed keyword, or switch project.';}
+  function detectType(kw){
+    var t=String(kw||'').trim().toLowerCase();
+    if(/^(what|why|how|when|where|who|which|is|can|should|are|do|does)\b/.test(t))return 'Question';
+    if(t.indexOf('how to')===0||t.indexOf(' how to ')>=0)return 'How-to';
+    if(/\bvs\b|versus/.test(t))return 'Comparison';
+    if(/\bbest\b|\btop\b/.test(t))return 'Best-of';
+    if(/review/.test(t))return 'Review';
+    if(/\bshorts\b|60 seconds|1 minute/.test(t))return 'Shorts';
+    return 'Informational';
+  }
+  function classifyIntent(kw){
+    var k=String(kw||'').toLowerCase();
+    if(/\b(buy|price|pricing|discount|cheap|deal|coupon|order|shop)\b/.test(k))return 'Transactional';
+    if(/\b(best|top|review|vs|versus|compare|alternative|which)\b/.test(k))return 'Commercial';
+    return 'Informational';
+  }
+  function wordCount(s){return String(s||'').trim().split(/\s+/).filter(Boolean).length;}
+  function makeRow(kw,opts){
+    opts=opts||{};
+    return {keyword:kw,platform:opts.platform||'YouTube',country:opts.country||'',language:opts.language||'English',type:opts.type||detectType(kw),intent:opts.intent||classifyIntent(kw),source:opts.source||'Generated',search_volume:(opts.search_volume===undefined?null:opts.search_volume),volume_source:opts.volume_source||'',trend_index:(opts.trend_index===undefined?null:opts.trend_index),competition:opts.competition||'Unknown',opportunity_score:(opts.opportunity_score===undefined?null:opts.opportunity_score),factors:opts.factors||[],project:currentProject(),last_updated:todayISO()};
+  }
+  var MODS={
+    base:['benefits','for beginners','tips','guide','explained','mistakes to avoid','step by step','how to start','for women','for men','at home','daily routine','before and after','foods','supplements','science explained','myths vs facts','in 2026','for weight loss','for energy'],
+    shorts:['shorts','in 60 seconds','quick','in 1 minute','shorts explained','60 second guide','fast','quick tips'],
+    google:['near me','cost','symptoms','causes','treatment','meaning','definition','examples','how long','side effects'],
+    questions:['what is {s}','why is {s} important','how does {s} work','when should you {s}','where can I learn {s}','is {s} good for you','can {s} help with','should you try {s}','what are the benefits of {s}','how much {s} do you need'],
+    longtail:['how to use {s} for beginners at home','what are the benefits of {s} for health','best way to start {s} every morning','{s} for beginners step by step guide','is {s} good for you every day','how much {s} should you take daily','{s} mistakes to avoid for beginners','what happens if you take {s} daily']
+  };
+  function localExpand(seed,opts){
+    opts=opts||{};
+    var mode=opts.mode||'discovery';
+    var rows=[];var seen={};
+    function add(kw,type){kw=String(kw).replace(/\{s\}/g,seed).trim().replace(/\s+/g,' ');if(!kw||seen[kw.toLowerCase()])return;seen[kw.toLowerCase()]=1;rows.push(makeRow(kw,opts));}
+    var s=String(seed||'').trim();
+    if(mode==='questions'){MODS.questions.forEach(function(t){add(t,'Question');});return rows;}
+    if(mode==='longtail'){MODS.longtail.forEach(function(t){add(t);});add('best '+s+' routine for beginners at home');add('how to add '+s+' to your daily routine');return rows.filter(function(r){return wordCount(r.keyword)>=4;});}
+    if(mode==='suggestions'){MODS.base.slice(0,10).forEach(function(m){add(s+' '+m);});add('how to '+s);add(s+' explained');add(s+' for beginners');return rows;}
+    var mods=MODS.base.slice();
+    if(mode==='shorts')mods=MODS.shorts.concat(MODS.base.slice(0,6));
+    if(mode==='google')mods=MODS.google.concat(MODS.base.slice(0,6));
+    mods.forEach(function(m){add(s+' '+m);});
+    add('how to '+s);add('what is '+s);add('why '+s+' matters');add(s+' vs alternatives');
+    if(mode==='shorts'){add(s+' shorts');add(s+' in 60 seconds');}
+    return rows;
+  }
+  function expand(seed,opts){
+    opts=opts||{};
+    var eng=engine();
+    if(eng&&typeof eng.expandSeed==='function'){
+      try{var r=eng.expandSeed(seed,opts);if(Array.isArray(r)&&r.length)return r;}catch(e){showToast('Engine error — using built-in generator: '+e.message);}
+    }
+    return localExpand(seed,opts);
+  }
+  function scoreRow(row,ctx){
+    var eng=engine();
+    if(eng&&typeof eng.scoreKeyword==='function'){
+      try{return eng.scoreKeyword(row,ctx||{});}catch(e){}
+    }
+    if(row.search_volume===null||row.search_volume===undefined){
+      return {score:null,band:'Insufficient Data',factors:['No search-volume data — import real volume to score this keyword.'],methodology:'Opportunity scoring needs real search volume and competition data. Generated rows have neither, so no score is invented.',status:'Insufficient Data'};
+    }
+    var sc=50;
+    if(row.trend_index!==null&&row.trend_index!==undefined)sc+=Math.round((row.trend_index-50)/5);
+    if(String(row.competition).toLowerCase()==='low')sc+=15;
+    if(String(row.competition).toLowerCase()==='high')sc-=15;
+    sc=Math.max(0,Math.min(100,sc));
+    return {score:sc,band:sc>=70?'High opportunity':sc>=40?'Medium opportunity':'Low opportunity',factors:['Scored from imported volume, trend and competition.'],methodology:'Score from imported search volume, trend index and competition band.',status:'Scored'};
+  }
+  var CSV_COLS=['keyword','platform','country','language','search_volume','volume_source','trend_index','competition','opportunity_score','intent','source','last_updated'];
+  function csvEscape(v){var s=v===null||v===undefined?'':String(v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+  function rowsToCSV(rows){
+    var eng=engine();
+    if(eng&&typeof eng.exportCSV==='function'){try{return eng.exportCSV(rows);}catch(e){}}
+    var lines=[CSV_COLS.join(',')];
+    (rows||[]).forEach(function(r){lines.push(CSV_COLS.map(function(c){return csvEscape(r[c]);}).join(','));});
+    return lines.join('\r\n')+'\r\n';
+  }
+  function exportRowsCSV(rows,filename){
+    if(!rows||!rows.length){showToast('Nothing to export yet.');return;}
+    downloadText(filename||'keyword-lab-export.csv',rowsToCSV(rows),'text/csv;charset=utf-8');
+    showToast('Exported '+rows.length+' rows as CSV.');
+  }
+  function exportRowsJSON(data,filename){
+    var eng=engine();
+    var text=null;
+    if(eng&&typeof eng.exportJSON==='function'){try{text=eng.exportJSON(data);}catch(e){text=null;}}
+    if(!text)text=JSON.stringify(data,null,2);
+    downloadText(filename||'keyword-lab-export.json',text,'application/json;charset=utf-8');
+    showToast('Exported JSON.');
+  }
+  function saveRun(run){
+    var eng=engine();
+    if(eng&&typeof eng.saveRun==='function'){try{eng.saveRun(run);showToast('Run saved to history.');return true;}catch(e){}}
+    var hist=lsGet('cul_kw_history',[]);
+    run.id='run_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    run.savedAt=new Date().toISOString();
+    hist.unshift(run);
+    lsSet('cul_kw_history',hist.slice(0,100));
+    showToast('Run saved to history (this browser).');
+    return true;
+  }
+  function getHistory(){
+    var eng=engine();
+    if(eng&&typeof eng.getHistory==='function'){try{var h=eng.getHistory();if(Array.isArray(h))return h;}catch(e){}}
+    return lsGet('cul_kw_history',[]);
+  }
+  function deleteRun(id){
+    var eng=engine();
+    if(eng&&typeof eng.deleteRun==='function'){try{eng.deleteRun(id);return;}catch(e){}}
+    lsSet('cul_kw_history',lsGet('cul_kw_history',[]).filter(function(r){return r.id!==id;}));
+  }
+  function clearHistory(){
+    var eng=engine();
+    if(eng&&typeof eng.clearHistory==='function'){try{eng.clearHistory();return;}catch(e){}}
+    lsSet('cul_kw_history',[]);
+  }
+  function tableHTML(rows){
+    var html='<table><thead><tr><th>Keyword</th><th>Type</th><th>Intent</th><th>Source</th><th>Search volume</th><th>Trend</th><th>Competition</th><th>Opportunity</th><th>Last updated</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      var opp=r.opportunity_score===null||r.opportunity_score===undefined?'Insufficient Data':r.opportunity_score;
+      html+='<tr><td>'+esc(r.keyword)+'</td><td>'+esc(r.type||'—')+'</td><td>'+esc(r.intent||'—')+'</td><td>'+esc(r.source||'Generated')+'</td><td>'+(r.search_volume===null||r.search_volume===undefined?'—':esc(r.search_volume)+(r.volume_source?' ('+esc(r.volume_source)+')':''))+'</td><td>'+(r.trend_index===null||r.trend_index===undefined?'—':esc(r.trend_index))+'</td><td>'+esc(r.competition||'Unknown')+'</td><td>'+esc(opp)+'</td><td>'+esc(r.last_updated||'—')+'</td></tr>';
+    });
+    return html+'</tbody></table>';
+  }
+  function paginateLocal(rows,page,perPage){
+    var eng=engine();
+    if(eng&&typeof eng.paginate==='function'){try{return eng.paginate(rows,page,perPage);}catch(e){}}
+    var total=rows.length,pages=Math.max(1,Math.ceil(total/perPage));
+    page=Math.max(1,Math.min(page,pages));
+    return {rows:rows.slice((page-1)*perPage,page*perPage),page:page,perPage:perPage,total:total,pages:pages};
+  }
+  function filterLocal(rows,f){
+    var eng=engine();
+    if(eng&&typeof eng.filterRows==='function'){try{return eng.filterRows(rows,f);}catch(e){}}
+    return (rows||[]).filter(function(r){
+      if(f&&f.text&&String(r.keyword).toLowerCase().indexOf(String(f.text).toLowerCase())<0)return false;
+      if(f&&f.type&&f.type!=='all'&&r.type!==f.type)return false;
+      if(f&&f.intent&&f.intent!=='all'&&r.intent!==f.intent)return false;
+      if(f&&f.source&&f.source!=='all'&&r.source!==f.source)return false;
+      if(f&&f.minWords&&wordCount(r.keyword)<f.minWords)return false;
+      if(f&&f.maxWords&&wordCount(r.keyword)>f.maxWords)return false;
+      return true;
+    });
+  }
+  function sortLocal(rows,key){
+    var eng=engine();
+    if(eng&&typeof eng.sortRows==='function'){try{return eng.sortRows(rows,key);}catch(e){}}
+    var arr=rows.slice();
+    if(key==='alpha')arr.sort(function(a,b){return String(a.keyword).localeCompare(String(b.keyword));});
+    else if(key==='opportunity')arr.sort(function(a,b){return (b.opportunity_score===null||b.opportunity_score===undefined?-1:b.opportunity_score)-(a.opportunity_score===null||a.opportunity_score===undefined?-1:a.opportunity_score);});
+    else if(key==='type')arr.sort(function(a,b){return String(a.type||'').localeCompare(String(b.type||''));});
+    return arr;
+  }
+  function seoPackage(primary,rows,opts){
+    var eng=engine();
+    if(eng&&typeof eng.buildSEOPackage==='function'){try{return eng.buildSEOPackage(primary,rows,opts||{});}catch(e){}}
+    var tags=(rows||[]).slice(0,5).map(function(r){return r.keyword;});
+    while(tags.length<5)tags.push(primary);
+    return {title:primary+' — What You Need to Know',titleOptions:[primary+' — What You Need to Know',primary+' Explained: Benefits, Mistakes & How to Start',primary+' for Beginners (2026 Guide)'],description:'In this video we break down '+primary+' — what it is, why it matters, and how to start. Chapters and links below.\n\n'+(rows||[]).slice(0,5).map(function(r){return '• '+r.keyword;}).join('\n'),tags:tags.slice(0,5),methodology:'Template package built from generated keywords. No search volume was used — verify the title against real audience data before publishing.',status:'Template — verify before publishing'};
+  }
+  function qs(name){var m=new RegExp('[?&]'+name+'=([^&]*)').exec(location.search);return m?decodeURIComponent(m[1].replace(/\+/g,' ')):'';}
+  return {PROJECTS:PROJECTS,$:$,todayISO:todayISO,lsGet:lsGet,lsSet:lsSet,settings:settings,currentProject:currentProject,projectLabel:projectLabel,bindProjectPicker:bindProjectPicker,renderDisclaimer:renderDisclaimer,engine:engine,engineNote:engineNote,blocked:blocked,refusal:refusal,detectType:detectType,classifyIntent:classifyIntent,wordCount:wordCount,makeRow:makeRow,localExpand:localExpand,expand:expand,scoreRow:scoreRow,CSV_COLS:CSV_COLS,rowsToCSV:rowsToCSV,exportRowsCSV:exportRowsCSV,exportRowsJSON:exportRowsJSON,saveRun:saveRun,getHistory:getHistory,deleteRun:deleteRun,clearHistory:clearHistory,tableHTML:tableHTML,paginateLocal:paginateLocal,filterLocal:filterLocal,sortLocal:sortLocal,seoPackage:seoPackage,qs:qs};
+})();
+
+
+function wireResults(cfg){
+  var state={rows:[],page:1};
+  var $=KW.$;
+  function current(){
+    var f={text:($(cfg.filter)||{value:''}).value||'',type:($(cfg.typeFilter)||{value:'all'}).value||'all',intent:($(cfg.intentFilter)||{value:'all'}).value||'all',minWords:cfg.minWords?Number(($(cfg.minWords)||{value:''}).value||0)||0:0,maxWords:cfg.maxWords?Number(($(cfg.maxWords)||{value:''}).value||0)||0:0};
+    var rows=KW.filterLocal(state.rows,f);
+    var sortKey=($(cfg.sort)||{value:'default'}).value||'default';
+    rows=KW.sortLocal(rows,sortKey);
+    var per=Number(($(cfg.perPage)||{value:'10'}).value||10);
+    return KW.paginateLocal(rows,state.page,per);
+  }
+  function render(){
+    var wrap=$(cfg.wrap);
+    if(!state.rows.length){wrap.innerHTML='<p class="hint">No research yet — enter a seed keyword and press &ldquo;'+(cfg.generateLabel||'Generate keywords')+'&rdquo;.</p>';var pg=$(cfg.pager);if(pg)pg.innerHTML='';return;}
+    var p=current();
+    wrap.innerHTML='<p>'+p.total+' keyword'+(p.total===1?'':'s')+' &middot; page '+p.page+' of '+p.pages+'.</p>'+KW.tableHTML(p.rows);
+    var pg=$(cfg.pager);
+    if(pg){
+      pg.innerHTML='<button class="btn secondary" type="button" id="'+cfg.idPrefix+'Prev"'+(p.page<=1?' disabled':'')+'>&larr; Previous</button> <span>Page '+p.page+' of '+p.pages+'</span> <button class="btn secondary" type="button" id="'+cfg.idPrefix+'Next"'+(p.page>=p.pages?' disabled':'')+'>Next &rarr;</button>';
+      var pv=$(cfg.idPrefix+'Prev'),nx=$(cfg.idPrefix+'Next');
+      if(pv)pv.addEventListener('click',function(){state.page=Math.max(1,state.page-1);render();});
+      if(nx)nx.addEventListener('click',function(){state.page=state.page+1;render();});
+    }
+  }
+  ['filter','typeFilter','intentFilter','sort','perPage','minWords','maxWords'].forEach(function(k){
+    var el=cfg[k]?$(cfg[k]):null;
+    if(el){el.addEventListener('input',function(){state.page=1;render();});el.addEventListener('change',function(){state.page=1;render();});}
+  });
+  return {setRows:function(r){state.rows=r||[];state.page=1;render();},getRows:function(){return state.rows;},render:render,getFiltered:function(){return current().rows;}};
+}
+function splitLine(line,delim){var out=[],cur='',inQ=false;for(var i=0;i<line.length;i++){var c=line[i];if(c==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(c===delim&&!inQ){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out.map(function(f){return f.trim();});}
+function detectDelim(line){if(line.indexOf('\t')>=0)return '\t';if(line.indexOf(';')>=0)return ';';return ',';}
+function parseNum(v){if(v===null||v===undefined||String(v).trim()==='')return null;var n=Number(String(v).replace(/,/g,''));return isFinite(n)?n:null;}
+function importKeywordText(text,defaultPlatform){
+  var eng=KW.engine();
+  if(eng&&typeof eng.parseKeywordCSV==='function'){
+    try{var r=eng.parseKeywordCSV(text);if(Array.isArray(r)&&r.length)return {rows:r,errors:[]};}catch(e){return {rows:[],errors:[e.message]};}
+  }
+  var rows=[],errors=[];
+  var lines=String(text||'').split(/\r\n|\r|\n/);
+  var started=false;
+  lines.forEach(function(raw,idx){
+    var line=raw.trim();if(!line)return;
+    var f=splitLine(line,detectDelim(line));
+    if(!started){started=true;var low=f.join(' ').toLowerCase();if(low.indexOf('keyword')>=0)return;}
+    var kw=(f[0]||'').trim();
+    if(!kw){errors.push('Row '+(idx+1)+': missing keyword.');return;}
+    if(KW.blocked(kw)){errors.push('Row '+(idx+1)+': refused by the INSIDE YOU DAILY blocklist.');return;}
+    var vol=parseNum(f[4]);
+    rows.push(KW.makeRow(kw,{platform:f[1]||defaultPlatform||'YouTube',country:f[2]||'',language:f[3]||'English',search_volume:vol,volume_source:vol!==null?'Imported':'',trend_index:parseNum(f[5]),competition:(f[6]||'Unknown'),intent:f[7]||undefined,source:vol!==null?'Imported':'Pasted'}));
+  });
+  return {rows:rows,errors:errors};
+}
+
+(function(){
+  KW.bindProjectPicker('projectSelect','customProject');
+  KW.renderDisclaimer();
+  KW.engineNote('engineNote');
+  var $=KW.$;
+  var res=wireResults({filter:'uFilter',typeFilter:'uType',intentFilter:'uIntent',sort:'uSort',perPage:'uPerPage',wrap:'uWrap',pager:'uPager',idPrefix:'u',generateLabel:'Generate suggestions'});
+  var lastSeed='';
+  function generate(seed){
+    var s=(seed===undefined?$('seedInput').value:seed).trim();
+    $('genError').textContent='';
+    if(!s){$('genError').textContent='Enter a seed keyword first.';return;}
+    if(KW.blocked(s)){$('genError').textContent=KW.refusal();return;}
+    var rows=KW.expand(s,{platform:$('platformSelect').value,country:$('countrySelect').value,language:$('languageSelect').value,mode:'suggestions'});
+    lastSeed=s;
+    res.setRows(rows);
+    showToast(rows.length+' suggestions generated (labelled Generated — not verified volume data).');
+  }
+  $('generateBtn').addEventListener('click',function(){generate();});
+  $('seedInput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();generate();}});
+  $('exampleBtn').addEventListener('click',function(){$('seedInput').value='vitamin D benefits';generate('vitamin D benefits');});
+  $('clearBtn').addEventListener('click',function(){res.setRows([]);$('seedInput').value='';lastSeed='';});
+  $('pasteBtn').addEventListener('click',function(){
+    var text=$('pasteInput').value;
+    if(!text.trim()){showToast('Paste some suggestions first.');return;}
+    var existing={};
+    res.getRows().forEach(function(r){existing[String(r.keyword).toLowerCase()]=1;});
+    var added=0,skipped=0,refused=[];
+    text.split(/\r\n|\r|\n/).forEach(function(raw){
+      var kw=raw.trim().replace(/\s+/g,' ');
+      if(!kw)return;
+      if(KW.blocked(kw)){refused.push(kw);return;}
+      if(existing[kw.toLowerCase()]){skipped++;return;}
+      existing[kw.toLowerCase()]=1;
+      res.getRows().unshift(KW.makeRow(kw,{platform:$('platformSelect').value,country:$('countrySelect').value,language:$('languageSelect').value,source:'Pasted'}));
+      added++;
+    });
+    $('pasteErrors').textContent=refused.length?refused.length+' refused by the INSIDE YOU DAILY blocklist: '+refused.slice(0,5).join(', '):'';
+    setResult('pasteSummary',esc(added+' pasted suggestion(s) added (source “Pasted”). '+skipped+' duplicate(s) skipped. '+(refused.length?refused.length+' refused by the project blocklist.':'')));
+    res.render();
+    if(added)showToast(added+' pasted suggestion(s) added.');
+    else if(!refused.length)showToast('Nothing new to add — all lines were duplicates or blank.');
+  });
+  $('pasteClearBtn').addEventListener('click',function(){$('pasteInput').value='';$('pasteErrors').textContent='';setResult('pasteSummary','Nothing pasted yet.');});
+  $('uSaveBtn').addEventListener('click',function(){
+    var rows=res.getRows();
+    if(!rows.length){showToast('Nothing to save — generate or paste suggestions first.');return;}
+    KW.saveRun({page:'suggestions',seed:lastSeed||$('seedInput').value.trim(),project:KW.currentProject(),platform:$('platformSelect').value,rows:rows});
+  });
+  $('uCsvBtn').addEventListener('click',function(){KW.exportRowsCSV(res.getFiltered(),'keyword-suggestions.csv');});
+  $('uJsonBtn').addEventListener('click',function(){KW.exportRowsJSON({page:'suggestions',seed:lastSeed,project:KW.currentProject(),rows:res.getFiltered()},'keyword-suggestions.json');});
+  var seed=KW.qs('seed');
+  if(seed){$('seedInput').value=seed;generate(seed);}
+})();
+
+</script>
+</body>
+</html>

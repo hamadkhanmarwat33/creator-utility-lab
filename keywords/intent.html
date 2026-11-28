@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search Intent Analysis — Creator Utility Lab</title>
+<meta name="description" content="Classify every keyword&#x27;s search intent — informational, commercial, navigational, transactional or educational — with the rule shown, an intent distribution donut, per-intent formats, and mismatch flags.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/intent.html">
+<meta property="og:title" content="Search Intent Analysis — Creator Utility Lab">
+<meta property="og:description" content="Classify every keyword&#x27;s search intent — informational, commercial, navigational, transactional or educational — with the rule shown, an intent distribution donut, per-intent formats, and mismatch flags.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/keywords/intent.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../agent/">AI Agent</a><a href="index.html">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Keyword Lab</a> › Search Intent Analysis</nav>
+<h1>Search Intent Analysis</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device.</p>
+<h2>What it does</h2>
+<p>Classify each keyword's search intent — <strong>informational, commercial, navigational, transactional or educational</strong> — with the classification rule shown on the page, so you can check it yourself. The page draws an intent-distribution donut chart, recommends a content format per intent, and flags <strong>mismatches</strong> — for example a commercial-intent keyword paired with an informational video idea.</p>
+<h2>Who needs it</h2>
+<p>Creators who keep making the wrong kind of video for a keyword — a plain explainer for a keyword where searchers want a comparison, or a review for a keyword where searchers want a how-to — and want to catch that before scripting.</p>
+<h2>How to use</h2>
+<ol><li><strong>Load keywords</strong> from the current research run, paste rows, or load the example.</li><li><strong>Classify.</strong> Each keyword gets an intent and the rule that produced it. The engine is used when loaded; otherwise the on-page rule (shown below) classifies it.</li><li><strong>Pick a planned format</strong> for each keyword, or leave the default, and press "Check mismatches".</li><li><strong>Read the donut and the format table</strong> — then save the run or export it.</li></ol>
+
+<div class="card">
+<h3>1. Keywords to classify</h3>
+<p class="hint" id="engineNote" aria-live="polite"></p>
+<label for="projectSelect">Project</label>
+<select id="projectSelect">
+<option value="health-files">The Health Files</option>
+<option value="inside-you-daily">INSIDE YOU DAILY</option>
+<option value="football-world">Football World</option>
+</select>
+<p class="hint" id="projectNote" aria-live="polite"></p>
+<div id="disclaimerBox" aria-live="polite"></div>
+<p><button class="btn" type="button" id="loadCurrentBtn">Load current research rows</button>
+<button class="btn secondary" type="button" id="loadExampleBtn">Load example keywords</button>
+<button class="btn secondary" type="button" id="clearRowsBtn">Clear keywords</button></p>
+<label for="inPaste">Or paste keyword rows (keyword, platform, country, language, search_volume, trend_index, competition, intent — intent may be blank; it will be classified)</label>
+<textarea id="inPaste" rows="6" placeholder="how to grow tomatoes in pots,YouTube,US,en,,58,62,&#10;best soil for container gardening,YouTube,US,en,,44,71,"></textarea>
+<p><button class="btn" type="button" id="inImportBtn">Import pasted rows</button></p>
+<p class="error" id="inErrors" aria-live="polite"></p>
+<div class="result" id="inSummary" aria-live="polite">No keywords loaded yet.</div>
+</div>
+
+<div class="card">
+<h3>2. Classification rule (shown so you can check it)</h3>
+<table><thead><tr><th>Intent</th><th>Rule — keyword contains…</th><th>Recommended format</th></tr></thead><tbody>
+<tr><td>Transactional</td><td>buy, price, pricing, cost, cheap, discount, deal, coupon, order, shop, purchase</td><td>Short demo / review with a clear call to action</td></tr>
+<tr><td>Commercial</td><td>best, top, review, vs, versus, compare, alternative, worth it</td><td>Long-form comparison or ranked list</td></tr>
+<tr><td>Educational</td><td>how to, tutorial, guide, learn, lesson, course, explained, what is, what are, why, meaning, tips, steps</td><td>Long-form tutorial with chapters</td></tr>
+<tr><td>Navigational</td><td>login, official, website, channel, download, sign in, app</td><td>Short pointer video (rarely worth a full video)</td></tr>
+<tr><td>Informational</td><td>none of the above</td><td>Long-form explainer or Shorts quick answer</td></tr>
+</tbody></table>
+<p class="hint">Rules are checked in the order above — a keyword matching both "best" and "how to" is classified commercial, because the commercial words are checked first. When the engine (cul-keywords.js) is loaded it classifies instead, using the same five intents; the rule above still documents the fallback.</p>
+</div>
+
+<div class="card">
+<h3>3. Classified keywords + planned format</h3>
+<p><button class="btn" type="button" id="classifyBtn">Classify keywords</button>
+<button class="btn secondary" type="button" id="saveInBtn">Save run to history</button>
+<button class="btn secondary" type="button" id="exportInBtn">Export CSV</button></p>
+<div id="classBox" aria-live="polite"><p class="hint">Load keywords, then press "Classify keywords".</p></div>
+</div>
+
+<div class="card">
+<h3>4. Intent distribution</h3>
+<div id="donutBox" aria-live="polite"><p class="hint">No classified keywords yet.</p></div>
+</div>
+
+<div class="card">
+<h3>5. Mismatch check</h3>
+<p class="hint">A mismatch is a planned format that does not fit the keyword's intent — for example a commercial-intent keyword ("best …") with an informational explainer planned, or a transactional keyword with a long tutorial planned. Pick each keyword's planned format in the table above, then press the button.</p>
+<p><button class="btn" type="button" id="mismatchBtn">Check mismatches</button></p>
+<div id="mismatchBox" aria-live="polite"><p class="hint">Classify keywords and set a planned format first.</p></div>
+</div>
+
+<h2>Limitations</h2><ul><li><strong>Rule-based, not magic.</strong> Intent comes from the words in the keyword; the rule is printed on the page so you can audit it.</li><li><strong>Volume is irrelevant here.</strong> Intent classification does not use search volume, which shows as "—" unless imported.</li><li><strong>Mismatches are warnings, not bans.</strong> A flagged pairing may still be the right video — the flag asks you to check, not to obey.</li></ul>
+<h2>FAQs</h2><h3>Is intent classification exact?</h3><p>No — it is a word-rule heuristic (or the engine's classifier when loaded). It is a starting point: read the keyword yourself and overrule it if the rule got it wrong.</p><h3>Why does a commercial keyword need a comparison video?</h3><p>Searchers using "best", "review" or "vs" are comparing options before deciding. A plain explainer answers a question they did not ask.</p><h3>What counts as a mismatch?</h3><p>A planned format whose kind differs from the keyword's intent — e.g. commercial intent with an informational explainer, or transactional intent with a long tutorial.</p>
+<h2>Related tools</h2>
+<p><a href="clustering.html">Keyword Clustering</a> · <a href="opportunity.html">Keyword Opportunity Scoring</a> · <a href="gap.html">Content Gap Finder</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>&copy; <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
+<script src="../assets/js/cul-keywords.js"></script>
+<script>
+(function(){
+
+/* ---- Keyword Lab shared kernel (per-page copy; no network calls) ---- */
+function $(id){return document.getElementById(id);}
+function KW(){return (typeof window!=='undefined'&&window.CULKeywords)?window.CULKeywords:null;}
+function fmtN(n){return (n===null||n===undefined||!isFinite(n))?'—':Math.round(n).toLocaleString('en-US');}
+function fmtVol(n){return (n===null||n===undefined||n===''||!isFinite(Number(n)))?'—':Math.round(Number(n)).toLocaleString('en-US');}
+function todayISO(){var d=new Date();function p(x){return (x<10?'0':'')+x;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function medianOf(a){var s=a.slice().sort(function(x,y){return x-y;});if(!s.length)return null;var m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+function meanOf(a){if(!a.length)return null;var t=0;a.forEach(function(v){t+=v;});return t/a.length;}
+var BLOCKLIST=['sex','sexual','porn','erectile','viagra','penis','vagina','vaginal','orgasm','masturbat','libido','condom','herpes','gonorrhea','gonorrhoea','chlamydia','syphilis','ejaculat','arousal','kamasutra'];
+function getProject(){try{var s=JSON.parse(localStorage.getItem('cul_kw_settings')||'{}');return s.project||'football-world';}catch(e){return 'football-world';}}
+function setProject(p){try{var s=JSON.parse(localStorage.getItem('cul_kw_settings')||'{}');s.project=p;localStorage.setItem('cul_kw_settings',JSON.stringify(s));}catch(e){}}
+function projectLabel(p){return p==='health-files'?'The Health Files':p==='inside-you-daily'?'INSIDE YOU DAILY':'Football World';}
+function isBlocked(kw){if(getProject()!=='inside-you-daily')return false;var t=' '+String(kw||'').toLowerCase().replace(/[^a-z ]/g,' ')+' ';for(var i=0;i<BLOCKLIST.length;i++){if(t.indexOf(' '+BLOCKLIST[i])>=0||t.indexOf(BLOCKLIST[i]+' ')>=0)return true;}return false;}
+function refusalText(kw){return 'Refused: "'+kw+'" is on the INSIDE YOU DAILY blocklist (sexual-health terms are not covered by this project). Try a different keyword.';}
+function disclaimerHTML(){if(getProject()==='health-files')return '<p class="hint"><strong>Medical disclaimer:</strong> Outputs for The Health Files are general information only and are not medical advice, diagnosis or treatment. Always consult a qualified health professional, and verify health claims against reputable sources before publishing.</p>';return '';}
+function renderProjectUI(){var sel=$('projectSelect');if(sel){sel.value=getProject();}var n=$('projectNote');if(n){n.textContent='Active project: '+projectLabel(getProject())+(getProject()==='inside-you-daily'?' — sexual-health terms are refused on this project.':'');}var d=$('disclaimerBox');if(d){d.innerHTML=disclaimerHTML();}}
+function engineStatus(id){var el=id?$(id):null;var k=KW();var msg=k?'Keyword engine loaded (cul-keywords.js).':'Engine loading… The keyword engine (cul-keywords.js) is not loaded yet — this page is using its built-in fallback calculations, labelled on screen. Nothing is invented: volumes still show "—" unless imported.';if(el)el.textContent=msg;return !!k;}
+function getHistory(){try{var h=JSON.parse(localStorage.getItem('cul_kw_history')||'[]');return Array.isArray(h)?h:[];}catch(e){return [];}}
+function saveHistoryRuns(h){try{localStorage.setItem('cul_kw_history',JSON.stringify(h));}catch(e){showToast('Could not save — browser storage may be full or blocked.');}}
+function saveRun(run){var k=KW();if(k&&typeof k.saveRun==='function'){try{k.saveRun(run);return true;}catch(e){}}var h=getHistory();run.id=run.id||('run_'+Date.now());run.savedAt=run.savedAt||new Date().toISOString();h.push(run);saveHistoryRuns(h);return true;}
+function loadCurrentRows(){try{var r=JSON.parse(localStorage.getItem('cul_kw_current_rows')||'null');if(Array.isArray(r)&&r.length)return r.map(normRow);}catch(e){}var h=getHistory();for(var i=h.length-1;i>=0;i--){if(h[i]&&Array.isArray(h[i].rows)&&h[i].rows.length)return h[i].rows.map(normRow);}return [];}
+function saveCurrentRows(rows){try{localStorage.setItem('cul_kw_current_rows',JSON.stringify(rows));}catch(e){showToast('Could not save rows — browser storage may be full or blocked.');}}
+function normRow(r){r=r||{};function num(v){if(v===null||v===undefined||v==='')return null;var n=Number(v);return isFinite(n)?n:null;}return {keyword:String(r.keyword||'').trim(),platform:r.platform||'YouTube',country:r.country||'',language:r.language||'en',type:r.type||'',intent:r.intent||'',source:r.source||'Generated',search_volume:num(r.search_volume),volume_source:r.volume_source||'',trend_index:num(r.trend_index),competition:num(r.competition),opportunity_score:num(r.opportunity_score),factors:r.factors||null,project:r.project||getProject(),last_updated:r.last_updated||todayISO()};}
+var CSV12=['keyword','platform','country','language','search_volume','volume_source','trend_index','competition','opportunity_score','intent','source','last_updated'];
+function rowsToCSV12(rows){function q(v){var s=(v===null||v===undefined)?'':String(v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}var lines=[CSV12.join(',')];(rows||[]).forEach(function(r){r=normRow(r);lines.push(CSV12.map(function(c){return q(r[c]);}).join(','));});return lines.join('\n');}
+function splitLine(line,delim){var out=[],cur='',inQ=false;for(var i=0;i<line.length;i++){var c=line[i];if(c==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(c===delim&&!inQ){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out.map(function(f){return f.trim();});}
+function detectDelim(line){if(line.indexOf('\t')>=0)return '\t';if(line.indexOf(';')>=0)return ';';return ',';}
+function parseRowsText(text){var rows=[];var lines=String(text||'').split(/\r\n|\r|\n/);var started=false;lines.forEach(function(raw){var line=raw.trim();if(!line)return;var f=splitLine(line,detectDelim(line));if(!started){started=true;var low=f.join(' ').toLowerCase();if(low.indexOf('keyword')>=0||low.indexOf('title')>=0)return;}rows.push(f);});return rows;}
+function parsePastedKeywords(text,source){var k=KW();if(k&&typeof k.parseKeywordCSV==='function'){try{var parsed=k.parseKeywordCSV(text);if(Array.isArray(parsed)&&parsed.length)return {rows:parsed.map(normRow),refused:[]};}catch(e){}}var out=[],refused=[];parseRowsText(text).forEach(function(f){var kw=(f[0]||'').trim();if(!kw)return;if(isBlocked(kw)){refused.push(kw);return;}function num(v){if(v===undefined||v==='')return null;var n=Number(String(v).replace(/,/g,''));return isFinite(n)?n:null;}out.push(normRow({keyword:kw,platform:f[1]||'YouTube',country:f[2]||'',language:f[3]||'en',search_volume:num(f[4]),volume_source:num(f[4])!==null?'Imported':'',trend_index:num(f[5]),competition:num(f[6]),intent:f[7]||'',source:source||'Pasted'}));});return {rows:out,refused:refused};}
+var STOPWORDS={a:1,an:1,the:1,and:1,or:1,of:1,to:1,in:1,on:1,for:1,how:1,why:1,what:1,when:1,my:1,your:1,with:1,by:1,at:1,is:1,are:1,do:1,does:1,can:1,should:1,best:1,top:1,new:1,more:1,than:1,from:1,it:1,its:1,this:1,that:1,you:1,we:1,our:1,not:1,no:1,so:1,if:1,up:1,out:1,into:1,over:1,after:1,before:1,first:1,make:1,makes:1,made:1,get:1,gets:1,vs:1};
+function stemOf(kw){var words=String(kw||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w.length>2&&!STOPWORDS[w];});return words.slice(0,2).join(' ')||String(kw||'').toLowerCase().trim();}
+function localClassify(kw){var t=' '+String(kw||'').toLowerCase()+' ';if(/\b(buy|price|pricing|cost|cheap|discount|deal|coupon|order|shop|purchase)\b/.test(t))return 'transactional';if(/\b(best|top|review|vs|versus|compare|alternative|worth it)\b/.test(t))return 'commercial';if(/\b(how to|tutorial|guide|learn|lesson|course|explained|what is|what are|why|meaning|tips|steps)\b/.test(t))return 'educational';if(/\b(login|official|website|channel|download|sign in|app)\b/.test(t))return 'navigational';return 'informational';}
+function classifyKw(kw){var k=KW();if(k&&typeof k.classifyIntent==='function'){try{var v=k.classifyIntent(kw);if(v)return v;}catch(e){}}return localClassify(kw);}
+function localCluster(rows){var map={};rows.forEach(function(r){var intent=r.intent||classifyKw(r.keyword);var stem=stemOf(r.keyword);var key=intent+' | '+stem;if(!map[key])map[key]={key:key,intent:intent,stem:stem,keywords:[],rows:[]};map[key].keywords.push(r.keyword);map[key].rows.push(r);});return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return b.keywords.length-a.keywords.length;});}
+function clusterRows(rows){var k=KW();if(k&&typeof k.clusterKeywords==='function'){try{var c=k.clusterKeywords(rows);if(Array.isArray(c)&&c.length)return c;}catch(e){}}return localCluster(rows);}
+function bindProjectSelect(){var sel=$('projectSelect');if(sel){sel.addEventListener('change',function(){setProject(sel.value);renderProjectUI();if(typeof onProjectChange==='function')onProjectChange();});}renderProjectUI();}
+
+
+var rows=[]; var classified=[];
+var EXAMPLE=[
+ 'how to grow tomatoes in pots,YouTube,US,en,,58,62,',
+ 'best soil for container gardening,YouTube,US,en,,44,71,',
+ 'tomato pests and how to stop them,YouTube,US,en,,63,38,',
+ 'cheap diy raised beds,YouTube,US,en,,51,55,',
+ 'buy tomato seeds online,YouTube,US,en,,40,80,',
+ 'tomato growing guide for beginners,YouTube,US,en,,60,48,',
+ 'when to plant tomatoes outdoors,YouTube,US,en,,47,29,',
+ 'best tomato fertilizer review,YouTube,US,en,,55,66,'
+].join('\n');
+var FORMAT_FOR={'informational':['Long-form explainer','Shorts quick answer'],'educational':['Long-form tutorial','Series / playlist'],'commercial':['Long-form comparison','Ranked list'],'transactional':['Short demo','Review with call to action'],'navigational':['Short pointer video','No video — link only']};
+var FORMAT_KIND={'Long-form explainer':'informational','Shorts quick answer':'informational','Long-form tutorial':'educational','Series / playlist':'educational','Long-form comparison':'commercial','Ranked list':'commercial','Short demo':'transactional','Review with call to action':'transactional','Short pointer video':'navigational','No video — link only':'navigational'};
+function classifyAll(){classified=rows.map(function(r){var intent=r.intent||classifyKw(r.keyword);var k=KW();var via='rule';if(k&&typeof k.classifyIntent==='function'){try{var v=k.classifyIntent(r.keyword);if(v){intent=v;via='engine';}}catch(e){}}return {row:r,intent:intent,via:via,planned:r.planned||FORMAT_FOR[intent][0]};});renderClass();}
+function renderClass(){var box=$('classBox');if(!classified.length){box.innerHTML='<p class="hint">Load keywords, then press "Classify keywords".</p>';return;}var html='<table><thead><tr><th>Keyword</th><th>Intent</th><th>Classified by</th><th>Recommended format</th><th>Your planned format</th></tr></thead><tbody>';classified.forEach(function(c,i){var opts='';Object.keys(FORMAT_KIND).forEach(function(f){opts+='<option value="'+esc(f)+'"'+(c.planned===f?' selected':'')+'>'+esc(f)+'</option>';});html+='<tr><td>'+esc(c.row.keyword)+'</td><td>'+esc(c.intent)+'</td><td>'+esc(c.via)+'</td><td>'+FORMAT_FOR[c.intent].map(esc).join(' / ')+'</td><td><select data-plan="'+i+'" aria-label="Planned format for '+esc(c.row.keyword)+'">'+opts+'</select></td></tr>';});html+='</tbody></table><p class="hint">Search volume is not used for intent — it shows as "—" unless imported. Intent comes from the words in the keyword only.</p>';box.innerHTML=html;box.querySelectorAll('[data-plan]').forEach(function(sel){sel.addEventListener('change',function(){classified[Number(sel.getAttribute('data-plan'))].planned=sel.value;rows[Number(sel.getAttribute('data-plan'))].planned=sel.value;});});renderDonut();}
+function renderDonut(){var box=$('donutBox');if(!classified.length){box.innerHTML='<p class="hint">No classified keywords yet.</p>';return;}var counts={};classified.forEach(function(c){counts[c.intent]=(counts[c.intent]||0)+1;});var colors={'informational':'#0b5fff','educational':'#00a86b','commercial':'#f59e0b','transactional':'#dc2626','navigational':'#8b5cf6'};var total=classified.length;var cx=110,cy=110,r=80,ir=48;var html='<svg viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Donut chart of intent distribution">';var start=-Math.PI/2;Object.keys(counts).forEach(function(intent){var frac=counts[intent]/total;var end=start+frac*2*Math.PI;var large=(end-start)>Math.PI?1:0;var x1=cx+r*Math.cos(start),y1=cy+r*Math.sin(start),x2=cx+r*Math.cos(end),y2=cy+r*Math.sin(end);var xi1=cx+ir*Math.cos(end),yi1=cy+ir*Math.sin(end),xi2=cx+ir*Math.cos(start),yi2=cy+ir*Math.sin(start);if(frac>=1){html+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+colors[intent]+'"/><circle cx="'+cx+'" cy="'+cy+'" r="'+ir+'" fill="#ffffff"/>';}else{html+='<path d="M '+x1.toFixed(1)+' '+y1.toFixed(1)+' A '+r+' '+r+' 0 '+large+' 1 '+x2.toFixed(1)+' '+y2.toFixed(1)+' L '+xi1.toFixed(1)+' '+yi1.toFixed(1)+' A '+ir+' '+ir+' 0 '+large+' 0 '+xi2.toFixed(1)+' '+yi2.toFixed(1)+' Z" fill="'+colors[intent]+'"><title>'+esc(intent)+': '+counts[intent]+' of '+total+'</title></path>';}start=end;});html+='<text x="'+cx+'" y="'+(cy-4)+'" font-size="16" text-anchor="middle" fill="#222222">'+total+'</text><text x="'+cx+'" y="'+(cy+16)+'" font-size="11" text-anchor="middle" fill="#555555">keywords</text></svg>';
+html+='<table><thead><tr><th>Intent</th><th>Keywords</th><th>Share</th><th>Recommended format</th></tr></thead><tbody>';Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];}).forEach(function(intent){html+='<tr><td><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" fill="'+colors[intent]+'"/></svg> '+esc(intent)+'</td><td>'+counts[intent]+'</td><td>'+Math.round(counts[intent]/total*100)+'%</td><td>'+FORMAT_FOR[intent].map(esc).join(' / ')+'</td></tr>';});html+='</tbody></table>';box.innerHTML=html;}
+function setRows(newRows,msg){rows=newRows;classified=[];$('classBox').innerHTML='<p class="hint">Load keywords, then press "Classify keywords".</p>';$('donutBox').innerHTML='<p class="hint">No classified keywords yet.</p>';$('mismatchBox').innerHTML='<p class="hint">Classify keywords and set a planned format first.</p>';setResult('inSummary',esc(msg));}
+$('loadCurrentBtn').addEventListener('click',function(){var r=loadCurrentRows();if(!r.length){showToast('No current research rows found — import rows below or load the example.');return;}setRows(r,r.length+' keyword(s) loaded from the current research run.');});
+$('loadExampleBtn').addEventListener('click',function(){var res=parsePastedKeywords(EXAMPLE,'Generated');setRows(res.rows,'Example loaded: '+res.rows.length+' keywords across all five intents.');showToast('Example keywords loaded.');});
+$('clearRowsBtn').addEventListener('click',function(){setRows([],'No keywords loaded yet.');$('inErrors').textContent='';});
+$('inImportBtn').addEventListener('click',function(){var t=$('inPaste').value;if(!t.trim()){showToast('Paste some rows first.');return;}var res=parsePastedKeywords(t,'Pasted');rows=rows.concat(res.rows);$('inErrors').textContent=res.refused.length?res.refused.map(refusalText).join(' '):'';setRows(rows,res.rows.length+' row(s) imported ('+rows.length+' total).'+(res.refused.length?' '+res.refused.length+' refused by the project blocklist.':''));});
+$('classifyBtn').addEventListener('click',function(){if(!rows.length){showToast('Load keywords first.');return;}classifyAll();showToast('Classified '+classified.length+' keyword(s).');});
+$('mismatchBtn').addEventListener('click',function(){var box=$('mismatchBox');if(!classified.length){box.innerHTML='<p class="hint">Classify keywords and set a planned format first.</p>';return;}var bad=classified.filter(function(c){return FORMAT_KIND[c.planned]&&FORMAT_KIND[c.planned]!==c.intent;});if(!bad.length){box.innerHTML='<p class="ok"><strong>No mismatches.</strong> Every planned format fits its keyword\'s intent.</p>';return;}var html='<p class="error"><strong>'+bad.length+' mismatch(es) found:</strong></p><table><thead><tr><th>Keyword</th><th>Intent</th><th>Planned format</th><th>Why it mismatches</th><th>Fix</th></tr></thead><tbody>';bad.forEach(function(c){var why=c.intent==='commercial'?'Searchers want a comparison or recommendation, not a plain explainer.':c.intent==='transactional'?'Searchers want to act (buy/order), not sit through a tutorial.':c.intent==='educational'?'Searchers want to learn step by step, not a quick pointer.':c.intent==='navigational'?'Searchers want a specific page or channel, not a full video.':'Searchers want a direct answer, not a sales-style comparison.';html+='<tr><td>'+esc(c.row.keyword)+'</td><td>'+esc(c.intent)+'</td><td>'+esc(c.planned)+'</td><td>'+esc(why)+'</td><td>Use: '+FORMAT_FOR[c.intent].map(esc).join(' / ')+'</td></tr>';});html+='</tbody></table>';box.innerHTML=html;});
+$('saveInBtn').addEventListener('click',function(){if(!classified.length){showToast('Classify keywords first.');return;}var outRows=classified.map(function(c){var r=normRow(c.row);r.intent=c.intent;return r;});saveRun({type:'intent',seed:outRows[0].keyword,project:getProject(),rows:outRows,note:classified.length+' keywords classified'});saveCurrentRows(outRows);showToast('Intent run saved to Keyword History.');});
+$('exportInBtn').addEventListener('click',function(){if(!classified.length){showToast('Classify keywords first.');return;}downloadText('keyword-intent.csv',rowsToCSV12(classified.map(function(c){var r=normRow(c.row);r.intent=c.intent;return r;})),'text/csv;charset=utf-8');showToast('Exported '+classified.length+' rows as CSV (12 columns).');});
+engineStatus('engineNote');bindProjectSelect();
+
+})();
+</script>
+</body></html>

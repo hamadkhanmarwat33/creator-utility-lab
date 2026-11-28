@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyword History — Creator Utility Lab</title>
+<meta name="description" content="Browse every saved keyword research run in this browser — filter by project, seed or date, re-open a run into Discovery, delete runs, or export the whole history as JSON.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/history.html">
+<meta property="og:title" content="Keyword History — Creator Utility Lab">
+<meta property="og:description" content="Browse every saved keyword research run in this browser — filter by project, seed or date, re-open a run into Discovery, delete runs, or export the whole history as JSON.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/keywords/history.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../agent/">AI Agent</a><a href="index.html">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Keyword Lab</a> › Keyword History</nav>
+<h1>Keyword History</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device.</p>
+<h2>What it does</h2>
+<p>Every research run saved from the Keyword Lab pages lives here, in this browser only (localStorage key <code>cul_kw_history</code>). Filter runs by project, seed keyword or date, <strong>re-open</strong> a run to load its keywords back into Discovery, delete single runs, clear all of them, or export the whole history as JSON for a durable copy.</p>
+<h2>Who needs it</h2>
+<p>Any creator who has run several keyword sessions and wants to come back to an earlier shortlist instead of starting over — or to clean up old runs.</p>
+<h2>How to use</h2>
+<ol><li><strong>Filter</strong> the list by project, seed text or date.</li><li><strong>Re-open a run</strong> to load its rows into Discovery (the current research rows, used by the other Keyword Lab pages).</li><li><strong>Delete</strong> a run you no longer need, or clear all runs.</li><li><strong>Export history JSON</strong> before clearing — browser storage is evictable and is not a backup.</li></ol>
+
+<div class="card">
+<h3>1. Filter runs</h3>
+<p class="hint" id="engineNote" aria-live="polite"></p>
+<label for="projectSelect">Project</label>
+<select id="projectSelect">
+<option value="health-files">The Health Files</option>
+<option value="inside-you-daily">INSIDE YOU DAILY</option>
+<option value="football-world">Football World</option>
+</select>
+<p class="hint" id="projectNote" aria-live="polite"></p>
+<div id="disclaimerBox" aria-live="polite"></div>
+<div class="two-col">
+<div>
+<label for="filterProject">Project</label>
+<select id="filterProject">
+<option value="">All projects</option>
+<option value="health-files">The Health Files</option>
+<option value="inside-you-daily">INSIDE YOU DAILY</option>
+<option value="football-world">Football World</option>
+</select>
+<label for="filterSeed">Seed keyword contains</label>
+<input type="text" id="filterSeed" placeholder="e.g. tomato">
+</div>
+<div>
+<label for="filterFrom">Saved from</label>
+<input type="date" id="filterFrom">
+<label for="filterTo">Saved to</label>
+<input type="date" id="filterTo">
+</div>
+</div>
+<p><button class="btn" type="button" id="applyFilterBtn">Apply filter</button>
+<button class="btn secondary" type="button" id="resetFilterBtn">Reset filter</button></p>
+</div>
+
+<div class="card">
+<h3>2. Saved runs</h3>
+<p><button class="btn secondary" type="button" id="exportHistoryBtn">Export history JSON</button>
+<button class="btn secondary" type="button" id="clearHistoryBtn">Clear all runs</button></p>
+<div class="result" id="historySummary" aria-live="polite">Loading saved runs…</div>
+<div id="historyBox" aria-live="polite"></div>
+</div>
+
+<div class="card">
+<h3>3. Run detail</h3>
+<div id="detailBox" aria-live="polite"><p class="hint">Click "View" on a run to see its keywords here.</p></div>
+</div>
+
+<h2>Limitations</h2><ul><li><strong>This browser only.</strong> History lives in localStorage; clearing browser data clears it.</li><li><strong>Export before clearing.</strong> There is no undo for Clear all or Delete.</li><li><strong>Stale data.</strong> A run's imported volumes and trend values are a snapshot from when it was saved — re-import fresh data before acting on an old run.</li></ul>
+<h2>FAQs</h2><h3>Where are runs stored?</h3><p>In this browser only, under localStorage key cul_kw_history. They are not synced to other devices and the browser can evict them — export JSON for a durable copy.</p><h3>What does "Re-open" do?</h3><p>It loads the run's keyword rows back as the current research rows, so Discovery and the other Keyword Lab pages can keep working on them.</p><h3>Can I get a deleted run back?</h3><p>No. Deleting a run removes it from localStorage permanently. Export history JSON before deleting anything you may want later.</p>
+<h2>Related tools</h2>
+<p><a href="export.html">Export Center</a> · <a href="opportunity.html">Keyword Opportunity Scoring</a> · <a href="clustering.html">Keyword Clustering</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>&copy; <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
+<script src="../assets/js/cul-keywords.js"></script>
+<script>
+(function(){
+
+/* ---- Keyword Lab shared kernel (per-page copy; no network calls) ---- */
+function $(id){return document.getElementById(id);}
+function KW(){return (typeof window!=='undefined'&&window.CULKeywords)?window.CULKeywords:null;}
+function fmtN(n){return (n===null||n===undefined||!isFinite(n))?'—':Math.round(n).toLocaleString('en-US');}
+function fmtVol(n){return (n===null||n===undefined||n===''||!isFinite(Number(n)))?'—':Math.round(Number(n)).toLocaleString('en-US');}
+function todayISO(){var d=new Date();function p(x){return (x<10?'0':'')+x;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function medianOf(a){var s=a.slice().sort(function(x,y){return x-y;});if(!s.length)return null;var m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+function meanOf(a){if(!a.length)return null;var t=0;a.forEach(function(v){t+=v;});return t/a.length;}
+var BLOCKLIST=['sex','sexual','porn','erectile','viagra','penis','vagina','vaginal','orgasm','masturbat','libido','condom','herpes','gonorrhea','gonorrhoea','chlamydia','syphilis','ejaculat','arousal','kamasutra'];
+function getProject(){try{var s=JSON.parse(localStorage.getItem('cul_kw_settings')||'{}');return s.project||'football-world';}catch(e){return 'football-world';}}
+function setProject(p){try{var s=JSON.parse(localStorage.getItem('cul_kw_settings')||'{}');s.project=p;localStorage.setItem('cul_kw_settings',JSON.stringify(s));}catch(e){}}
+function projectLabel(p){return p==='health-files'?'The Health Files':p==='inside-you-daily'?'INSIDE YOU DAILY':'Football World';}
+function isBlocked(kw){if(getProject()!=='inside-you-daily')return false;var t=' '+String(kw||'').toLowerCase().replace(/[^a-z ]/g,' ')+' ';for(var i=0;i<BLOCKLIST.length;i++){if(t.indexOf(' '+BLOCKLIST[i])>=0||t.indexOf(BLOCKLIST[i]+' ')>=0)return true;}return false;}
+function refusalText(kw){return 'Refused: "'+kw+'" is on the INSIDE YOU DAILY blocklist (sexual-health terms are not covered by this project). Try a different keyword.';}
+function disclaimerHTML(){if(getProject()==='health-files')return '<p class="hint"><strong>Medical disclaimer:</strong> Outputs for The Health Files are general information only and are not medical advice, diagnosis or treatment. Always consult a qualified health professional, and verify health claims against reputable sources before publishing.</p>';return '';}
+function renderProjectUI(){var sel=$('projectSelect');if(sel){sel.value=getProject();}var n=$('projectNote');if(n){n.textContent='Active project: '+projectLabel(getProject())+(getProject()==='inside-you-daily'?' — sexual-health terms are refused on this project.':'');}var d=$('disclaimerBox');if(d){d.innerHTML=disclaimerHTML();}}
+function engineStatus(id){var el=id?$(id):null;var k=KW();var msg=k?'Keyword engine loaded (cul-keywords.js).':'Engine loading… The keyword engine (cul-keywords.js) is not loaded yet — this page is using its built-in fallback calculations, labelled on screen. Nothing is invented: volumes still show "—" unless imported.';if(el)el.textContent=msg;return !!k;}
+function getHistory(){try{var h=JSON.parse(localStorage.getItem('cul_kw_history')||'[]');return Array.isArray(h)?h:[];}catch(e){return [];}}
+function saveHistoryRuns(h){try{localStorage.setItem('cul_kw_history',JSON.stringify(h));}catch(e){showToast('Could not save — browser storage may be full or blocked.');}}
+function saveRun(run){var k=KW();if(k&&typeof k.saveRun==='function'){try{k.saveRun(run);return true;}catch(e){}}var h=getHistory();run.id=run.id||('run_'+Date.now());run.savedAt=run.savedAt||new Date().toISOString();h.push(run);saveHistoryRuns(h);return true;}
+function loadCurrentRows(){try{var r=JSON.parse(localStorage.getItem('cul_kw_current_rows')||'null');if(Array.isArray(r)&&r.length)return r.map(normRow);}catch(e){}var h=getHistory();for(var i=h.length-1;i>=0;i--){if(h[i]&&Array.isArray(h[i].rows)&&h[i].rows.length)return h[i].rows.map(normRow);}return [];}
+function saveCurrentRows(rows){try{localStorage.setItem('cul_kw_current_rows',JSON.stringify(rows));}catch(e){showToast('Could not save rows — browser storage may be full or blocked.');}}
+function normRow(r){r=r||{};function num(v){if(v===null||v===undefined||v==='')return null;var n=Number(v);return isFinite(n)?n:null;}return {keyword:String(r.keyword||'').trim(),platform:r.platform||'YouTube',country:r.country||'',language:r.language||'en',type:r.type||'',intent:r.intent||'',source:r.source||'Generated',search_volume:num(r.search_volume),volume_source:r.volume_source||'',trend_index:num(r.trend_index),competition:num(r.competition),opportunity_score:num(r.opportunity_score),factors:r.factors||null,project:r.project||getProject(),last_updated:r.last_updated||todayISO()};}
+var CSV12=['keyword','platform','country','language','search_volume','volume_source','trend_index','competition','opportunity_score','intent','source','last_updated'];
+function rowsToCSV12(rows){function q(v){var s=(v===null||v===undefined)?'':String(v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}var lines=[CSV12.join(',')];(rows||[]).forEach(function(r){r=normRow(r);lines.push(CSV12.map(function(c){return q(r[c]);}).join(','));});return lines.join('\n');}
+function splitLine(line,delim){var out=[],cur='',inQ=false;for(var i=0;i<line.length;i++){var c=line[i];if(c==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(c===delim&&!inQ){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out.map(function(f){return f.trim();});}
+function detectDelim(line){if(line.indexOf('\t')>=0)return '\t';if(line.indexOf(';')>=0)return ';';return ',';}
+function parseRowsText(text){var rows=[];var lines=String(text||'').split(/\r\n|\r|\n/);var started=false;lines.forEach(function(raw){var line=raw.trim();if(!line)return;var f=splitLine(line,detectDelim(line));if(!started){started=true;var low=f.join(' ').toLowerCase();if(low.indexOf('keyword')>=0||low.indexOf('title')>=0)return;}rows.push(f);});return rows;}
+function parsePastedKeywords(text,source){var k=KW();if(k&&typeof k.parseKeywordCSV==='function'){try{var parsed=k.parseKeywordCSV(text);if(Array.isArray(parsed)&&parsed.length)return {rows:parsed.map(normRow),refused:[]};}catch(e){}}var out=[],refused=[];parseRowsText(text).forEach(function(f){var kw=(f[0]||'').trim();if(!kw)return;if(isBlocked(kw)){refused.push(kw);return;}function num(v){if(v===undefined||v==='')return null;var n=Number(String(v).replace(/,/g,''));return isFinite(n)?n:null;}out.push(normRow({keyword:kw,platform:f[1]||'YouTube',country:f[2]||'',language:f[3]||'en',search_volume:num(f[4]),volume_source:num(f[4])!==null?'Imported':'',trend_index:num(f[5]),competition:num(f[6]),intent:f[7]||'',source:source||'Pasted'}));});return {rows:out,refused:refused};}
+var STOPWORDS={a:1,an:1,the:1,and:1,or:1,of:1,to:1,in:1,on:1,for:1,how:1,why:1,what:1,when:1,my:1,your:1,with:1,by:1,at:1,is:1,are:1,do:1,does:1,can:1,should:1,best:1,top:1,new:1,more:1,than:1,from:1,it:1,its:1,this:1,that:1,you:1,we:1,our:1,not:1,no:1,so:1,if:1,up:1,out:1,into:1,over:1,after:1,before:1,first:1,make:1,makes:1,made:1,get:1,gets:1,vs:1};
+function stemOf(kw){var words=String(kw||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w.length>2&&!STOPWORDS[w];});return words.slice(0,2).join(' ')||String(kw||'').toLowerCase().trim();}
+function localClassify(kw){var t=' '+String(kw||'').toLowerCase()+' ';if(/\b(buy|price|pricing|cost|cheap|discount|deal|coupon|order|shop|purchase)\b/.test(t))return 'transactional';if(/\b(best|top|review|vs|versus|compare|alternative|worth it)\b/.test(t))return 'commercial';if(/\b(how to|tutorial|guide|learn|lesson|course|explained|what is|what are|why|meaning|tips|steps)\b/.test(t))return 'educational';if(/\b(login|official|website|channel|download|sign in|app)\b/.test(t))return 'navigational';return 'informational';}
+function classifyKw(kw){var k=KW();if(k&&typeof k.classifyIntent==='function'){try{var v=k.classifyIntent(kw);if(v)return v;}catch(e){}}return localClassify(kw);}
+function localCluster(rows){var map={};rows.forEach(function(r){var intent=r.intent||classifyKw(r.keyword);var stem=stemOf(r.keyword);var key=intent+' | '+stem;if(!map[key])map[key]={key:key,intent:intent,stem:stem,keywords:[],rows:[]};map[key].keywords.push(r.keyword);map[key].rows.push(r);});return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return b.keywords.length-a.keywords.length;});}
+function clusterRows(rows){var k=KW();if(k&&typeof k.clusterKeywords==='function'){try{var c=k.clusterKeywords(rows);if(Array.isArray(c)&&c.length)return c;}catch(e){}}return localCluster(rows);}
+function bindProjectSelect(){var sel=$('projectSelect');if(sel){sel.addEventListener('change',function(){setProject(sel.value);renderProjectUI();if(typeof onProjectChange==='function')onProjectChange();});}renderProjectUI();}
+
+
+var runs=[];
+function fmtDate(iso){if(!iso)return '—';var d=new Date(iso);return isFinite(d.getTime())?d.toISOString().slice(0,10)+' '+d.toISOString().slice(11,16):String(iso).slice(0,16);}
+function loadRuns(){var k=KW();if(k&&typeof k.getHistory==='function'){try{var h=k.getHistory();if(Array.isArray(h)){runs=h;render();return;}}catch(e){}}runs=getHistory();render();}
+function filtered(){var fp=$('filterProject').value,fs=$('filterSeed').value.trim().toLowerCase(),ff=$('filterFrom').value,ft=$('filterTo').value;return runs.filter(function(r){if(fp&&(r.project||'')!==fp)return false;if(fs&&String(r.seed||'').toLowerCase().indexOf(fs)<0)return false;var d=r.savedAt?String(r.savedAt).slice(0,10):'';if(ff&&d<ff)return false;if(ft&&d>ft)return false;return true;});}
+function render(){var list=filtered();setResult('historySummary',esc(list.length+' run(s) shown of '+runs.length+' saved. Storage: localStorage key cul_kw_history, this browser only. Export JSON before clearing — cleared runs cannot be recovered.'));var box=$('historyBox');if(!list.length){box.innerHTML='<p class="hint">No runs match the current filter.'+(runs.length?' Loosen the filter.':' No runs saved yet — save a run from any Keyword Lab page (Opportunity, Clustering, Intent, Difficulty or Gap) and it will appear here.')+'</p>';return;}var html='<table><thead><tr><th>Saved</th><th>Type</th><th>Seed</th><th>Project</th><th>Keywords</th><th>Note</th><th></th></tr></thead><tbody>';list.forEach(function(r){var idx=runs.indexOf(r);var n=Array.isArray(r.rows)?r.rows.length:0;html+='<tr><td>'+esc(fmtDate(r.savedAt))+'</td><td>'+esc(r.type||'research')+'</td><td>'+esc(r.seed||'—')+'</td><td>'+esc(projectLabel(r.project||''))+'</td><td>'+n+'</td><td>'+esc(r.note||'')+'</td><td><button class="btn secondary" type="button" data-view="'+idx+'">View</button> <button class="btn secondary" type="button" data-reopen="'+idx+'">Re-open</button> <button class="btn secondary" type="button" data-del="'+idx+'">Delete</button></td></tr>';});html+='</tbody></table>';box.innerHTML=html;
+box.querySelectorAll('[data-view]').forEach(function(b){b.addEventListener('click',function(){viewRun(Number(b.getAttribute('data-view')));});});
+box.querySelectorAll('[data-reopen]').forEach(function(b){b.addEventListener('click',function(){reopenRun(Number(b.getAttribute('data-reopen')));});});
+box.querySelectorAll('[data-del]').forEach(function(b){b.addEventListener('click',function(){deleteRun(Number(b.getAttribute('data-del')));});});}
+function viewRun(idx){var r=runs[idx];if(!r)return;var box=$('detailBox');var html='<h3>Run: '+esc(r.seed||'(no seed)')+' — '+esc(r.type||'research')+' — '+esc(fmtDate(r.savedAt))+'</h3><p>Project: '+esc(projectLabel(r.project||''))+' · Note: '+esc(r.note||'—')+'</p>';if(Array.isArray(r.rows)&&r.rows.length){html+='<table><thead><tr><th>Keyword</th><th>Search volume</th><th>Trend</th><th>Competition</th><th>Opportunity</th><th>Intent</th><th>Source</th></tr></thead><tbody>';r.rows.forEach(function(row){var n=normRow(row);html+='<tr><td>'+esc(n.keyword)+'</td><td>'+fmtVol(n.search_volume)+'</td><td>'+(n.trend_index===null?'—':n.trend_index)+'</td><td>'+(n.competition===null?'—':n.competition)+'</td><td>'+(n.opportunity_score===null?'—':n.opportunity_score)+'</td><td>'+esc(n.intent||'—')+'</td><td>'+esc(n.source)+'</td></tr>';});html+='</tbody></table>';}else html+='<p class="hint">This run has no keyword rows stored.</p>';if(r.clusters&&r.clusters.length){html+='<p>Clusters: '+r.clusters.length+' — '+(r.clusters.map(function(c){return esc(c.stem||c.key||'');}).join(', '))+'</p>';}if(r.gaps){html+='<p>Gaps: '+(r.gaps.compOnly?r.gaps.compOnly.length:0)+' competitor-only topics, '+(r.gaps.ownOnly?r.gaps.ownOnly.length:0)+' own-only, '+(r.gaps.uncovered?r.gaps.uncovered.length:0)+' uncovered.</p>';}html+='<p><button class="btn" type="button" id="detailReopenBtn">Re-open this run in Discovery</button></p>';box.innerHTML=html;$('detailReopenBtn').addEventListener('click',function(){reopenRun(idx);});}
+function reopenRun(idx){var r=runs[idx];if(!r||!Array.isArray(r.rows)||!r.rows.length){showToast('That run has no keyword rows to re-open.');return;}var rows=r.rows.map(normRow);saveCurrentRows(rows);try{var s=JSON.parse(localStorage.getItem('cul_kw_settings')||'{}');if(r.project){s.project=r.project;localStorage.setItem('cul_kw_settings',JSON.stringify(s));}}catch(e){}showToast('Run re-opened: '+rows.length+' keyword(s) loaded as the current research rows.');setResult('historySummary',esc('Re-opened run "'+(r.seed||'')+'" — '+rows.length+' keyword(s) are now the current research rows. Continue in Discovery (keywords/discovery.html) or any Keyword Lab page that loads current rows.'));renderProjectUI();}
+function deleteRun(idx){var r=runs[idx];if(!r)return;if(!window.confirm('Delete this run ("'+(r.seed||r.type||'run')+'")? This cannot be undone. Export history JSON first if you want a copy.'))return;var k=KW();if(k&&typeof k.deleteRun==='function'){try{k.deleteRun(r.id);}catch(e){}}runs.splice(idx,1);saveHistoryRuns(runs);$('detailBox').innerHTML='<p class="hint">Click "View" on a run to see its keywords here.</p>';render();showToast('Run deleted.');}
+$('applyFilterBtn').addEventListener('click',render);
+$('resetFilterBtn').addEventListener('click',function(){$('filterProject').value='';$('filterSeed').value='';$('filterFrom').value='';$('filterTo').value='';render();});
+['filterProject','filterSeed','filterFrom','filterTo'].forEach(function(id){$(id).addEventListener('change',render);$(id).addEventListener('input',render);});
+$('exportHistoryBtn').addEventListener('click',function(){var k=KW();if(k&&typeof k.exportJSON==='function'){try{downloadText('keyword-history.json',k.exportJSON({type:'history',project:getProject(),runs:runs,exportedAt:new Date().toISOString()}),'application/json;charset=utf-8');showToast('Exported '+runs.length+' run(s) as JSON.');return;}catch(e){}}downloadText('keyword-history.json',JSON.stringify({app:'creator-utility-lab-keywords',type:'history',exportedAt:new Date().toISOString(),runs:runs},null,2),'application/json;charset=utf-8');showToast('Exported '+runs.length+' run(s) as JSON.');});
+$('clearHistoryBtn').addEventListener('click',function(){if(!runs.length){showToast('No runs to clear.');return;}if(!window.confirm('Clear ALL '+runs.length+' saved run(s)? This cannot be undone. Export history JSON first if you want a copy.'))return;var k=KW();if(k&&typeof k.clearHistory==='function'){try{k.clearHistory();}catch(e){}}try{localStorage.removeItem('cul_kw_history');}catch(e){}runs=[];$('detailBox').innerHTML='<p class="hint">Click "View" on a run to see its keywords here.</p>';render();showToast('All runs cleared.');});
+engineStatus('engineNote');bindProjectSelect();loadRuns();
+
+})();
+</script>
+</body></html>

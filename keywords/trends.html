@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search Trend Analysis — Creator Utility Lab</title>
+<meta name="description" content="Import a Google Trends CSV (date + relative interest 0–100) and see a hand-drawn line chart, rising queries and a seasonal note computed from your own imported range — no live Trends data.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/trends.html">
+<meta property="og:title" content="Search Trend Analysis — Creator Utility Lab">
+<meta property="og:description" content="Import a Google Trends CSV (date + relative interest 0–100) and see a hand-drawn line chart, rising queries and a seasonal note computed from your own imported range — no live Trends data.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/keywords/trends.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../agent/">AI Agent</a><a href="index.html">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Keyword Lab</a> › Search Trend Analysis</nav>
+<h1>Search Trend Analysis</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device.</p>
+<h2>What it does</h2>
+<p>Import a CSV of relative search interest over time — the kind you download from Google Trends (date + a 0–100 index) — and this page draws a line chart, lists rising queries from data you supply, and writes a seasonal note computed from the imported series itself. Every chart is labelled <strong>relative search interest 0–100, not absolute volume</strong>, with its source and date range. There is no live Google Trends feed on this page: Google publishes no official public Trends API.</p>
+<h2>Who needs it</h2>
+<p>Creators checking whether interest in a topic is rising, falling or seasonal before committing to a video — using a Trends export they downloaded themselves, or values they entered by hand.</p>
+<h2>How to use</h2>
+<ol><li><strong>Get the data yourself.</strong> At <a href="https://trends.google.com">trends.google.com</a>, search a term, set the region and date range, and download the CSV ("Interest over time").</li><li><strong>Import it here</strong> (paste or upload). Columns: date (YYYY-MM-DD), interest (0–100). Or add points one by one with the manual entry form.</li><li><strong>Read the chart.</strong> The line chart, the data table, the rising-queries list and the seasonal note all come from your imported range only.</li><li><strong>Save or export.</strong> Save the series in this browser, or export it as CSV.</li></ol>
+
+<div class="card">
+<h3>1. Import a Trends CSV</h3>
+<p class="hint">Columns: date (YYYY-MM-DD), interest (0–100). This is the "Interest over time" export from Google Trends. Nothing you paste or upload leaves your device.</p>
+<label for="trendsPaste">Paste Trends rows</label>
+<textarea id="trendsPaste" rows="8" placeholder="Date,Interest&#10;2026-09-01,42&#10;2026-09-08,55&#10;2026-09-15,61"></textarea>
+<label for="trendsFile">Or upload a CSV file (same columns, header row optional)</label>
+<input type="file" id="trendsFile" accept=".csv,text/csv,text/plain">
+<p><button class="btn" type="button" id="trendsImportBtn">Import series</button>
+<button class="btn secondary" type="button" id="trendsExampleBtn">Load example</button>
+<button class="btn secondary" type="button" id="trendsClearBtn">Clear series</button></p>
+<p class="error" id="trendsErrors" aria-live="polite"></p>
+<div class="result" id="trendsSummary" aria-live="polite">No series imported yet.</div>
+<p class="hint" id="engineNote" aria-live="polite"></p>
+<label for="projectSelect">Project</label>
+<select id="projectSelect">
+<option value="health-files">The Health Files</option>
+<option value="inside-you-daily">INSIDE YOU DAILY</option>
+<option value="football-world">Football World</option>
+</select>
+<p class="hint" id="projectNote" aria-live="polite"></p>
+<div id="disclaimerBox" aria-live="polite"></div>
+</div>
+
+<div class="card">
+<h3>2. Manual interest entry</h3>
+<p class="hint">Add a single point by hand — for example a value you read off a Trends chart. Values are relative interest 0–100, not absolute volume.</p>
+<div class="two-col">
+<div><label for="mDate">Date</label><input type="date" id="mDate"></div>
+<div><label for="mValue">Interest (0–100)</label><input type="number" id="mValue" min="0" max="100" step="1" placeholder="e.g. 63"></div>
+</div>
+<p><button class="btn" type="button" id="addPointBtn">Add point</button></p>
+<p class="hint">Or open Google Trends in a new tab to look a term up yourself: <a href="https://trends.google.com">trends.google.com</a> (external link — this page does not fetch it).</p>
+</div>
+
+<div class="card">
+<h3>3. Interest over time</h3>
+<p class="hint" id="chartLabel" aria-live="polite">Relative search interest 0–100, not absolute volume. No data imported yet.</p>
+<div id="chartBox" aria-live="polite"><p class="hint">Import a series to see the chart here.</p></div>
+<div id="tableBox" aria-live="polite"></div>
+</div>
+
+<div class="card">
+<h3>4. Rising queries (from your imported data only)</h3>
+<p class="hint">Enter related queries with their interest at the start and end of your imported range. Change is computed from those two numbers only — nothing here comes from a live Trends feed.</p>
+<label for="queriesPaste">Paste queries: query, interest at start, interest at end (one per line)</label>
+<textarea id="queriesPaste" rows="5" placeholder="tomato growing tips,18,54&#10;container gardening,30,41&#10;tomato pests,22,20"></textarea>
+<p><button class="btn" type="button" id="queriesBtn">Compute rising queries</button></p>
+<div id="queriesBox" aria-live="polite"><p class="hint">No queries entered yet.</p></div>
+</div>
+
+<div class="card">
+<h3>5. Seasonal note</h3>
+<div id="seasonBox" aria-live="polite"><p class="hint">Import a series to see the seasonal note here.</p></div>
+<p><button class="btn secondary" type="button" id="saveSeriesBtn">Save series in this browser</button>
+<button class="btn secondary" type="button" id="exportSeriesBtn">Export series CSV</button></p>
+</div>
+
+<div class="card">
+<h3>Live Google Trends — Not configured</h3>
+<p>Google Trends has <strong>no official public API</strong>, so there is no live Trends feed on this page and no API-key field. The working path is the one above: download the CSV from <a href="https://trends.google.com">trends.google.com</a> yourself and import it here. Any third-party Trends scraper would break Google's terms and would need a server — it is not built into this static site.</p>
+</div>
+
+<h2>Limitations</h2><ul><li><strong>Imported range only.</strong> The chart, rising queries and seasonal note describe the series you imported — nothing beyond its date range.</li><li><strong>Less than a year is not a season.</strong> A seasonal claim needs several years of the same range; a few weeks of data can only show a rise or fall inside that window.</li><li><strong>Relative, not absolute.</strong> A score of 80 for one term and 80 for another do not mean equal search counts — each term is scaled to its own peak.</li><li><strong>No live data.</strong> There is no official public Trends API; live Trends is Not configured (see the box on this page).</li></ul>
+<h2>FAQs</h2><h3>Why 0–100 and not real search volume?</h3><p>Google Trends reports relative interest: 100 is the peak in the selected range, 0 is the lowest. It never shows how many searches happened. This page keeps that honest — every chart is labelled relative interest, not volume.</p><h3>Can this page fetch live Trends data?</h3><p>No. Google Trends has no official public API. Download the CSV from trends.google.com yourself and import it here.</p><h3>Does this page send my data anywhere?</h3><p>No. Everything runs in your browser; pasted rows and uploaded files stay on your device.</p>
+<h2>Related tools</h2>
+<p><a href="opportunity.html">Keyword Opportunity Scoring</a> · <a href="clustering.html">Keyword Clustering</a> · <a href="../intelligence/outlier-engine.html">Viral Outlier Intelligence Engine</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>&copy; <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
+<script src="../assets/js/cul-keywords.js"></script>
+<script>
+(function(){
+
+/* ---- Keyword Lab shared kernel (per-page copy; no network calls) ---- */
+function $(id){return document.getElementById(id);}
+function KW(){return (typeof window!=='undefined'&&window.CULKeywords)?window.CULKeywords:null;}
+function fmtN(n){return (n===null||n===undefined||!isFinite(n))?'—':Math.round(n).toLocaleString('en-US');}
+function fmtVol(n){return (n===null||n===undefined||n===''||!isFinite(Number(n)))?'—':Math.round(Number(n)).toLocaleString('en-US');}
+function todayISO(){var d=new Date();function p(x){return (x<10?'0':'')+x;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function medianOf(a){var s=a.slice().sort(function(x,y){return x-y;});if(!s.length)return null;var m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+function meanOf(a){if(!a.length)return null;var t=0;a.forEach(function(v){t+=v;});return t/a.length;}
+var BLOCKLIST=['sex','sexual','porn','erectile','viagra','penis','vagina','vaginal','orgasm','masturbat','libido','condom','herpes','gonorrhea','gonorrhoea','chlamydia','syphilis','ejaculat','arousal','kamasutra'];
+function getProject(){try{var s=JSON.parse(localStorage.getItem('cul_kw_settings')||'{}');return s.project||'football-world';}catch(e){return 'football-world';}}
+function setProject(p){try{var s=JSON.parse(localStorage.getItem('cul_kw_settings')||'{}');s.project=p;localStorage.setItem('cul_kw_settings',JSON.stringify(s));}catch(e){}}
+function projectLabel(p){return p==='health-files'?'The Health Files':p==='inside-you-daily'?'INSIDE YOU DAILY':'Football World';}
+function isBlocked(kw){if(getProject()!=='inside-you-daily')return false;var t=' '+String(kw||'').toLowerCase().replace(/[^a-z ]/g,' ')+' ';for(var i=0;i<BLOCKLIST.length;i++){if(t.indexOf(' '+BLOCKLIST[i])>=0||t.indexOf(BLOCKLIST[i]+' ')>=0)return true;}return false;}
+function refusalText(kw){return 'Refused: "'+kw+'" is on the INSIDE YOU DAILY blocklist (sexual-health terms are not covered by this project). Try a different keyword.';}
+function disclaimerHTML(){if(getProject()==='health-files')return '<p class="hint"><strong>Medical disclaimer:</strong> Outputs for The Health Files are general information only and are not medical advice, diagnosis or treatment. Always consult a qualified health professional, and verify health claims against reputable sources before publishing.</p>';return '';}
+function renderProjectUI(){var sel=$('projectSelect');if(sel){sel.value=getProject();}var n=$('projectNote');if(n){n.textContent='Active project: '+projectLabel(getProject())+(getProject()==='inside-you-daily'?' — sexual-health terms are refused on this project.':'');}var d=$('disclaimerBox');if(d){d.innerHTML=disclaimerHTML();}}
+function engineStatus(id){var el=id?$(id):null;var k=KW();var msg=k?'Keyword engine loaded (cul-keywords.js).':'Engine loading… The keyword engine (cul-keywords.js) is not loaded yet — this page is using its built-in fallback calculations, labelled on screen. Nothing is invented: volumes still show "—" unless imported.';if(el)el.textContent=msg;return !!k;}
+function getHistory(){try{var h=JSON.parse(localStorage.getItem('cul_kw_history')||'[]');return Array.isArray(h)?h:[];}catch(e){return [];}}
+function saveHistoryRuns(h){try{localStorage.setItem('cul_kw_history',JSON.stringify(h));}catch(e){showToast('Could not save — browser storage may be full or blocked.');}}
+function saveRun(run){var k=KW();if(k&&typeof k.saveRun==='function'){try{k.saveRun(run);return true;}catch(e){}}var h=getHistory();run.id=run.id||('run_'+Date.now());run.savedAt=run.savedAt||new Date().toISOString();h.push(run);saveHistoryRuns(h);return true;}
+function loadCurrentRows(){try{var r=JSON.parse(localStorage.getItem('cul_kw_current_rows')||'null');if(Array.isArray(r)&&r.length)return r.map(normRow);}catch(e){}var h=getHistory();for(var i=h.length-1;i>=0;i--){if(h[i]&&Array.isArray(h[i].rows)&&h[i].rows.length)return h[i].rows.map(normRow);}return [];}
+function saveCurrentRows(rows){try{localStorage.setItem('cul_kw_current_rows',JSON.stringify(rows));}catch(e){showToast('Could not save rows — browser storage may be full or blocked.');}}
+function normRow(r){r=r||{};function num(v){if(v===null||v===undefined||v==='')return null;var n=Number(v);return isFinite(n)?n:null;}return {keyword:String(r.keyword||'').trim(),platform:r.platform||'YouTube',country:r.country||'',language:r.language||'en',type:r.type||'',intent:r.intent||'',source:r.source||'Generated',search_volume:num(r.search_volume),volume_source:r.volume_source||'',trend_index:num(r.trend_index),competition:num(r.competition),opportunity_score:num(r.opportunity_score),factors:r.factors||null,project:r.project||getProject(),last_updated:r.last_updated||todayISO()};}
+var CSV12=['keyword','platform','country','language','search_volume','volume_source','trend_index','competition','opportunity_score','intent','source','last_updated'];
+function rowsToCSV12(rows){function q(v){var s=(v===null||v===undefined)?'':String(v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}var lines=[CSV12.join(',')];(rows||[]).forEach(function(r){r=normRow(r);lines.push(CSV12.map(function(c){return q(r[c]);}).join(','));});return lines.join('\n');}
+function splitLine(line,delim){var out=[],cur='',inQ=false;for(var i=0;i<line.length;i++){var c=line[i];if(c==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(c===delim&&!inQ){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out.map(function(f){return f.trim();});}
+function detectDelim(line){if(line.indexOf('\t')>=0)return '\t';if(line.indexOf(';')>=0)return ';';return ',';}
+function parseRowsText(text){var rows=[];var lines=String(text||'').split(/\r\n|\r|\n/);var started=false;lines.forEach(function(raw){var line=raw.trim();if(!line)return;var f=splitLine(line,detectDelim(line));if(!started){started=true;var low=f.join(' ').toLowerCase();if(low.indexOf('keyword')>=0||low.indexOf('title')>=0)return;}rows.push(f);});return rows;}
+function parsePastedKeywords(text,source){var k=KW();if(k&&typeof k.parseKeywordCSV==='function'){try{var parsed=k.parseKeywordCSV(text);if(Array.isArray(parsed)&&parsed.length)return {rows:parsed.map(normRow),refused:[]};}catch(e){}}var out=[],refused=[];parseRowsText(text).forEach(function(f){var kw=(f[0]||'').trim();if(!kw)return;if(isBlocked(kw)){refused.push(kw);return;}function num(v){if(v===undefined||v==='')return null;var n=Number(String(v).replace(/,/g,''));return isFinite(n)?n:null;}out.push(normRow({keyword:kw,platform:f[1]||'YouTube',country:f[2]||'',language:f[3]||'en',search_volume:num(f[4]),volume_source:num(f[4])!==null?'Imported':'',trend_index:num(f[5]),competition:num(f[6]),intent:f[7]||'',source:source||'Pasted'}));});return {rows:out,refused:refused};}
+var STOPWORDS={a:1,an:1,the:1,and:1,or:1,of:1,to:1,in:1,on:1,for:1,how:1,why:1,what:1,when:1,my:1,your:1,with:1,by:1,at:1,is:1,are:1,do:1,does:1,can:1,should:1,best:1,top:1,new:1,more:1,than:1,from:1,it:1,its:1,this:1,that:1,you:1,we:1,our:1,not:1,no:1,so:1,if:1,up:1,out:1,into:1,over:1,after:1,before:1,first:1,make:1,makes:1,made:1,get:1,gets:1,vs:1};
+function stemOf(kw){var words=String(kw||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w.length>2&&!STOPWORDS[w];});return words.slice(0,2).join(' ')||String(kw||'').toLowerCase().trim();}
+function localClassify(kw){var t=' '+String(kw||'').toLowerCase()+' ';if(/\b(buy|price|pricing|cost|cheap|discount|deal|coupon|order|shop|purchase)\b/.test(t))return 'transactional';if(/\b(best|top|review|vs|versus|compare|alternative|worth it)\b/.test(t))return 'commercial';if(/\b(how to|tutorial|guide|learn|lesson|course|explained|what is|what are|why|meaning|tips|steps)\b/.test(t))return 'educational';if(/\b(login|official|website|channel|download|sign in|app)\b/.test(t))return 'navigational';return 'informational';}
+function classifyKw(kw){var k=KW();if(k&&typeof k.classifyIntent==='function'){try{var v=k.classifyIntent(kw);if(v)return v;}catch(e){}}return localClassify(kw);}
+function localCluster(rows){var map={};rows.forEach(function(r){var intent=r.intent||classifyKw(r.keyword);var stem=stemOf(r.keyword);var key=intent+' | '+stem;if(!map[key])map[key]={key:key,intent:intent,stem:stem,keywords:[],rows:[]};map[key].keywords.push(r.keyword);map[key].rows.push(r);});return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return b.keywords.length-a.keywords.length;});}
+function clusterRows(rows){var k=KW();if(k&&typeof k.clusterKeywords==='function'){try{var c=k.clusterKeywords(rows);if(Array.isArray(c)&&c.length)return c;}catch(e){}}return localCluster(rows);}
+function bindProjectSelect(){var sel=$('projectSelect');if(sel){sel.addEventListener('change',function(){setProject(sel.value);renderProjectUI();if(typeof onProjectChange==='function')onProjectChange();});}renderProjectUI();}
+
+
+var series=[]; // {date, value}
+var EXAMPLE=[
+ 'Date,Interest',
+ '2026-09-01,42','2026-09-08,55','2026-09-15,61','2026-09-22,58','2026-09-29,47',
+ '2026-10-06,39','2026-10-13,44','2026-10-20,52','2026-10-27,66','2026-11-03,71',
+ '2026-11-10,64','2026-11-17,59'
+].join('\n');
+function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;var d=new Date(s+'T12:00:00');return !isNaN(d)&&d.toISOString().slice(0,10)===s;}
+function importSeries(text){var errors=[],added=0;var started=false;parseRowsText(text).forEach(function(f,idx){var lineNo=idx+1;if(!started){started=true;var low=f.join(' ').toLowerCase();if(low.indexOf('date')>=0)return;}var dateStr=(f[0]||'').trim();var v=Number(String(f[1]||'').replace(/,/g,''));if(!validDate(dateStr)){errors.push('Row '+lineNo+': date must be YYYY-MM-DD.');return;}if(f[1]===undefined||f[1]===''||!isFinite(v)||v<0||v>100){errors.push('Row '+lineNo+': interest must be 0–100.');return;}if(series.some(function(p){return p.date===dateStr;})){errors.push('Row '+lineNo+': duplicate date '+dateStr+' — skipped.');return;}series.push({date:dateStr,value:Math.round(v)});added++;});series.sort(function(a,b){return a.date.localeCompare(b.date);});return {added:added,errors:errors};}
+function lineChart(){var box=$('chartBox');if(series.length<2){box.innerHTML='<p class="hint">Need at least 2 points to draw a chart. Import a series or add points by hand.</p>';return;}var W=640,H=260,PL=44,PR=12,PT=18,PB=30;var min=0,max=100;var xs=series.map(function(p,i){return PL+(W-PL-PR)*(series.length===1?0.5:i/(series.length-1));});var ys=series.map(function(p){return PT+(H-PT-PB)*(1-p.value/100);});var pts=series.map(function(p,i){return xs[i].toFixed(1)+','+ys[i].toFixed(1);}).join(' ');var html='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Line chart of relative search interest over time"><rect x="0" y="0" width="'+W+'" height="'+H+'" fill="none"/>';[0,25,50,75,100].forEach(function(g){var y=PT+(H-PT-PB)*(1-g/100);html+='<line x1="'+PL+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'" stroke="#cccccc" stroke-width="1"/><text x="'+(PL-6)+'" y="'+(y+4)+'" font-size="11" text-anchor="end" fill="#555555">'+g+'</text>';});html+='<polyline points="'+pts+'" fill="none" stroke="#0b5fff" stroke-width="2"/>';series.forEach(function(p,i){html+='<circle cx="'+xs[i]+'" cy="'+ys[i]+'" r="3.5" fill="#0b5fff"><title>'+esc(p.date)+': '+p.value+'</title></circle>';});html+='<text x="'+PL+'" y="'+(H-8)+'" font-size="11" fill="#555555">'+esc(series[0].date)+'</text><text x="'+(W-PR)+'" y="'+(H-8)+'" font-size="11" text-anchor="end" fill="#555555">'+esc(series[series.length-1].date)+'</text></svg>';box.innerHTML=html;
+var tb='<table><thead><tr><th>Date</th><th>Relative interest (0–100)</th><th>Change vs previous</th></tr></thead><tbody>';series.forEach(function(p,i){var ch=i===0?'—':((p.value-series[i-1].value)>=0?'+':'')+(p.value-series[i-1].value);tb+='<tr><td>'+esc(p.date)+'</td><td>'+p.value+'</td><td>'+ch+'</td></tr>';});tb+='</tbody></table>';$('tableBox').innerHTML=tb;}
+function renderSeason(){var box=$('seasonBox');if(series.length<3){box.innerHTML='<p class="hint">Import at least 3 points to see the seasonal note.</p>';return;}var peak=series[0],trough=series[0];series.forEach(function(p){if(p.value>peak.value)peak=p;if(p.value<trough.value)trough=p;});var first=series[0].value,last=series[series.length-1].value;var dir=last>first?'rose':last<first?'fell':'was flat';var months={};series.forEach(function(p){var m=p.date.slice(0,7);(months[m]=months[m]||[]).push(p.value);});var mAvg=Object.keys(months).map(function(m){return {m:m,avg:meanOf(months[m])};}).sort(function(a,b){return b.avg-a.avg;});box.innerHTML='<p><strong>Observed in the imported range '+esc(series[0].date)+' to '+esc(series[series.length-1].date)+' ('+series.length+' points, source: your imported CSV / manual entries):</strong></p><ul><li>Interest '+dir+' from '+first+' to '+last+' across the range (change '+(last-first>=0?'+':'')+(last-first)+' points on the 0–100 index).</li><li>Highest point: '+peak.value+' on '+esc(peak.date)+'. Lowest point: '+trough.value+' on '+esc(trough.date)+'.</li><li>Strongest month in the imported range: '+esc(mAvg[0].m)+' (average '+mAvg[0].avg.toFixed(1)+'); weakest: '+esc(mAvg[mAvg.length-1].m)+' (average '+mAvg[mAvg.length-1].avg.toFixed(1)+').</li></ul><p class="hint">This is a description of the imported series only. With less than a full year of data it cannot prove a yearly seasonal pattern — a "season" needs several years of the same range to confirm.</p>';}
+function renderAll(){lineChart();renderSeason();$('chartLabel').textContent=series.length?('Relative search interest 0–100, not absolute volume. Source: your imported CSV / manual entries. Range: '+series[0].date+' to '+series[series.length-1].date+' ('+series.length+' points).'):'Relative search interest 0–100, not absolute volume. No data imported yet.';}
+function showImport(res){var e=$('trendsErrors');e.textContent=res.errors.length?res.errors.slice(0,10).join(' | ')+(res.errors.length>10?' | …and '+(res.errors.length-10)+' more.':''):'';setResult('trendsSummary',esc(res.added+' point'+(res.added===1?'':'s')+' imported ('+series.length+' total).'+(res.errors.length?' '+res.errors.length+' row(s) skipped — see above.':'')));renderAll();}
+$('trendsImportBtn').addEventListener('click',function(){var t=$('trendsPaste').value;if(!t.trim()){showToast('Paste some rows first, or load the example.');return;}showImport(importSeries(t));});
+$('trendsExampleBtn').addEventListener('click',function(){$('trendsPaste').value=EXAMPLE;series=[];showImport(importSeries(EXAMPLE));showToast('Example series loaded — fictional interest values, 12 weekly points.');});
+$('trendsClearBtn').addEventListener('click',function(){series=[];$('trendsPaste').value='';$('trendsErrors').textContent='';$('tableBox').innerHTML='';setResult('trendsSummary','No series imported yet.');renderAll();});
+$('trendsFile').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;if(f.size>10*1024*1024){showToast('That file is over 10 MB — split it and try again.');this.value='';return;}var r=new FileReader();r.onload=function(){showImport(importSeries(String(r.result||'')));};r.onerror=function(){showToast('Could not read that file.');};r.readAsText(f);this.value='';});
+$('addPointBtn').addEventListener('click',function(){var d=$('mDate').value,v=Number($('mValue').value);if(!validDate(d)){showToast('Pick a valid date.');return;}if(!isFinite(v)||v<0||v>100){showToast('Interest must be 0–100.');return;}if(series.some(function(p){return p.date===d;})){showToast('That date is already in the series — remove it first by clearing and re-importing.');return;}series.push({date:d,value:Math.round(v)});series.sort(function(a,b){return a.date.localeCompare(b.date);});$('mValue').value='';setResult('trendsSummary',esc('Point added: '+d+' = '+Math.round(v)+'. '+series.length+' point(s) in the series.'));renderAll();showToast('Point added.');});
+$('queriesBtn').addEventListener('click',function(){var rows=parseRowsText($('queriesPaste').value);var list=[];rows.forEach(function(f){var q=(f[0]||'').trim();var a=Number(String(f[1]||'').replace(/,/g,'')),b=Number(String(f[2]||'').replace(/,/g,''));if(!q||!isFinite(a)||!isFinite(b))return;list.push({q:q,a:a,b:b,chg:b-a,pct:a===0?(b===0?0:null):((b-a)/a*100)});});var box=$('queriesBox');if(!list.length){box.innerHTML='<p class="hint">No valid queries — each line needs: query, interest at start, interest at end.</p>';return;}list.sort(function(x,y){return y.chg-x.chg;});var html='<table><thead><tr><th>Query</th><th>Start</th><th>End</th><th>Change (points)</th><th>Change (%)</th><th>Reading</th></tr></thead><tbody>';list.forEach(function(r){var read=r.chg>0?'Rising':r.chg<0?'Falling':'Flat';html+='<tr><td>'+esc(r.q)+'</td><td>'+r.a+'</td><td>'+r.b+'</td><td>'+(r.chg>=0?'+':'')+r.chg+'</td><td>'+(r.pct===null?'—':(r.pct>=0?'+':'')+r.pct.toFixed(0)+'%')+'</td><td>'+read+'</td></tr>';});html+='</tbody></table><p class="hint">Change is computed from the two numbers you entered for each query. These are not live Trends "rising queries" — Google Trends publishes those only on trends.google.com.</p>';box.innerHTML=html;});
+$('saveSeriesBtn').addEventListener('click',function(){if(!series.length){showToast('Nothing to save — import a series first.');return;}try{localStorage.setItem('cul_kw_trends',JSON.stringify({version:1,savedAt:new Date().toISOString(),project:getProject(),series:series}));showToast('Series saved in this browser.');}catch(e){showToast('Could not save — browser storage may be full or blocked.');}});
+$('exportSeriesBtn').addEventListener('click',function(){if(!series.length){showToast('Nothing to export — import a series first.');return;}var lines=['date,relative_interest_0_100,source'];series.forEach(function(p){lines.push(p.date+','+p.value+',Imported');});downloadText('trends-series.csv',lines.join('\n'),'text/csv;charset=utf-8');showToast('Exported '+series.length+' points as CSV.');});
+(function restore(){try{var s=JSON.parse(localStorage.getItem('cul_kw_trends')||'null');if(s&&Array.isArray(s.series)&&s.series.length){series=s.series;setResult('trendsSummary',esc('Restored '+series.length+' saved point(s) from this browser.'));renderAll();}}catch(e){}})();
+engineStatus('engineNote');bindProjectSelect();renderAll();
+
+})();
+</script>
+</body></html>

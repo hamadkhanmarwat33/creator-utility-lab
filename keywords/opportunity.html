@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyword Opportunity Scoring — Creator Utility Lab</title>
+<meta name="description" content="Score keywords on a transparent model — interest, competition, momentum, intent and relevance — with every factor, its source and its Verified/Estimated/Unavailable status shown. Fewer than 3 factors means Insufficient Data.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/opportunity.html">
+<meta property="og:title" content="Keyword Opportunity Scoring — Creator Utility Lab">
+<meta property="og:description" content="Score keywords on a transparent model — interest, competition, momentum, intent and relevance — with every factor, its source and its Verified/Estimated/Unavailable status shown. Fewer than 3 factors means Insufficient Data.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/keywords/opportunity.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../agent/">AI Agent</a><a href="index.html">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Keyword Lab</a> › Keyword Opportunity Scoring</nav>
+<h1>Keyword Opportunity Scoring</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device.</p>
+<h2>What it does</h2>
+<p>Score your research keywords on a transparent model with five factors — <strong>interest, competition, momentum, intent and relevance</strong> — and see every factor score, its weight and whether it is <strong>Verified</strong> (imported), <strong>Estimated</strong> (entered by hand) or <strong>Unavailable</strong> (not supplied, never guessed). If fewer than 3 factors are available for a keyword, the result is <strong>Insufficient Data</strong>, not a score.</p>
+<h2>Who needs it</h2>
+<p>Creators ranking a shortlist of keywords before choosing what to make next — who want to see <em>why</em> a keyword scored the way it did, instead of trusting a single unexplained number.</p>
+<h2>How to use</h2>
+<ol><li><strong>Load keywords.</strong> Import or paste rows below, or load the rows already saved from Discovery (the current research run loads automatically).</li><li><strong>Add relevance.</strong> Rate each keyword's relevance to your channel (0–100) — relevance is the one factor only you can judge.</li><li><strong>Score.</strong> Every keyword gets a factor breakdown, a total, and a bar in the chart. Keywords with fewer than 3 available factors show Insufficient Data.</li><li><strong>Save or export</strong> the scored list.</li></ol>
+
+<div class="card">
+<h3>1. Keywords to score</h3>
+<p class="hint" id="engineNote" aria-live="polite"></p>
+<label for="projectSelect">Project</label>
+<select id="projectSelect">
+<option value="health-files">The Health Files</option>
+<option value="inside-you-daily">INSIDE YOU DAILY</option>
+<option value="football-world">Football World</option>
+</select>
+<p class="hint" id="projectNote" aria-live="polite"></p>
+<div id="disclaimerBox" aria-live="polite"></div>
+<p><button class="btn" type="button" id="loadCurrentBtn">Load current research rows</button>
+<button class="btn secondary" type="button" id="loadExampleBtn">Load example keywords</button>
+<button class="btn secondary" type="button" id="clearRowsBtn">Clear keywords</button></p>
+<label for="oppPaste">Or paste keyword rows (keyword, platform, country, language, search_volume, trend_index, competition, intent)</label>
+<textarea id="oppPaste" rows="5" placeholder="how to grow tomatoes in pots,YouTube,US,en,,58,62,informational"></textarea>
+<p><button class="btn" type="button" id="oppImportBtn">Import pasted rows</button></p>
+<p class="error" id="oppErrors" aria-live="polite"></p>
+<div class="result" id="oppSummary" aria-live="polite">No keywords loaded yet.</div>
+<div id="relevanceBox" aria-live="polite"></div>
+</div>
+
+<div class="card">
+<h3>2. Opportunity scores</h3>
+<p><button class="btn" type="button" id="scoreBtn">Score keywords</button>
+<button class="btn secondary" type="button" id="saveOppBtn">Save scored run</button>
+<button class="btn secondary" type="button" id="exportOppBtn">Export scored CSV</button></p>
+<div id="scoreBox" aria-live="polite"><p class="hint">Load keywords, then press "Score keywords".</p></div>
+</div>
+
+<div class="card">
+<h3>3. Scored keywords — bar chart</h3>
+<p class="hint">Horizontal bars, 0–100. Keywords with Insufficient Data have no bar — they are listed below the chart instead. Scores are this page's transparent model, not a vendor score.</p>
+<div id="chartBox" aria-live="polite"><p class="hint">No scores yet.</p></div>
+</div>
+
+<div class="card">
+<h3>Methodology — the transparent model</h3>
+<p><strong>Opportunity = 0.25 × interest + 0.25 × (100 − competition) + 0.20 × momentum + 0.15 × intent fit + 0.15 × relevance.</strong> Weights re-normalise over the factors that are actually available; a keyword needs at least 3 available factors or it is Insufficient Data.</p>
+<table><thead><tr><th>Factor</th><th>What it is</th><th>Verified when…</th><th>Unavailable when…</th></tr></thead><tbody>
+<tr><td>Interest</td><td>Trend index 0–100 (relative interest)</td><td>Trend index imported or entered</td><td>No trend index supplied</td></tr>
+<tr><td>Competition</td><td>100 − competition 0–100 (lower competition scores higher)</td><td>Competition imported or entered</td><td>No competition supplied</td></tr>
+<tr><td>Momentum</td><td>Trend index change you entered (rising = higher)</td><td>You enter a start and end trend index</td><td>No start/end trend supplied</td></tr>
+<tr><td>Intent fit</td><td>How well the keyword's intent matches video (informational/educational 90, commercial 70, transactional 55, navigational 30)</td><td>Intent classified by the engine or the on-page rule</td><td>Never — intent is always classified by rule and labelled Estimated</td></tr>
+<tr><td>Relevance</td><td>Your 0–100 rating of fit to your channel</td><td>You enter it (labelled Estimated — it is your judgement)</td><td>You leave it blank</td></tr>
+</tbody></table>
+<p><strong>Bands:</strong> 0–39 Low · 40–59 Moderate · 60–79 Good · 80–100 Strong. Bands describe the supplied evidence only. They do not predict rankings or views, and search volume is shown as "—" unless imported.</p>
+</div>
+
+<h2>Limitations</h2><ul><li><strong>Transparent only.</strong> Every factor, weight and status is shown — there is no hidden score.</li><li><strong>Volume never guessed.</strong> Search volume shows "—" unless imported; it is not a factor in this model.</li><li><strong>Insufficient Data is a result, not an error.</strong> Fewer than 3 available factors means no score, by design.</li><li><strong>Relevance is yours.</strong> Only you can judge fit to your channel — the page never invents a relevance rating.</li></ul>
+<h2>FAQs</h2><h3>Why does a keyword need 3 factors to get a score?</h3><p>With fewer than 3 factors the score would rest mostly on guesses. The page refuses instead — Insufficient Data — and tells you exactly which factors are missing.</p><h3>What does Verified / Estimated / Unavailable mean?</h3><p>Verified = you imported the figure. Estimated = you entered it by hand, or it was classified by rule. Unavailable = not supplied, and it contributes nothing — never a guessed number.</p><h3>Is the score a ranking prediction?</h3><p>No. It ranks the keywords in your list against each other on the evidence you supplied. It does not predict a search ranking or views.</p>
+<h2>Related tools</h2>
+<p><a href="difficulty.html">Keyword Difficulty Estimator</a> · <a href="clustering.html">Keyword Clustering</a> · <a href="intent.html">Search Intent Analysis</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>&copy; <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
+<script src="../assets/js/cul-keywords.js"></script>
+<script>
+(function(){
+
+/* ---- Keyword Lab shared kernel (per-page copy; no network calls) ---- */
+function $(id){return document.getElementById(id);}
+function KW(){return (typeof window!=='undefined'&&window.CULKeywords)?window.CULKeywords:null;}
+function fmtN(n){return (n===null||n===undefined||!isFinite(n))?'—':Math.round(n).toLocaleString('en-US');}
+function fmtVol(n){return (n===null||n===undefined||n===''||!isFinite(Number(n)))?'—':Math.round(Number(n)).toLocaleString('en-US');}
+function todayISO(){var d=new Date();function p(x){return (x<10?'0':'')+x;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function medianOf(a){var s=a.slice().sort(function(x,y){return x-y;});if(!s.length)return null;var m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+function meanOf(a){if(!a.length)return null;var t=0;a.forEach(function(v){t+=v;});return t/a.length;}
+var BLOCKLIST=['sex','sexual','porn','erectile','viagra','penis','vagina','vaginal','orgasm','masturbat','libido','condom','herpes','gonorrhea','gonorrhoea','chlamydia','syphilis','ejaculat','arousal','kamasutra'];
+function getProject(){try{var s=JSON.parse(localStorage.getItem('cul_kw_settings')||'{}');return s.project||'football-world';}catch(e){return 'football-world';}}
+function setProject(p){try{var s=JSON.parse(localStorage.getItem('cul_kw_settings')||'{}');s.project=p;localStorage.setItem('cul_kw_settings',JSON.stringify(s));}catch(e){}}
+function projectLabel(p){return p==='health-files'?'The Health Files':p==='inside-you-daily'?'INSIDE YOU DAILY':'Football World';}
+function isBlocked(kw){if(getProject()!=='inside-you-daily')return false;var t=' '+String(kw||'').toLowerCase().replace(/[^a-z ]/g,' ')+' ';for(var i=0;i<BLOCKLIST.length;i++){if(t.indexOf(' '+BLOCKLIST[i])>=0||t.indexOf(BLOCKLIST[i]+' ')>=0)return true;}return false;}
+function refusalText(kw){return 'Refused: "'+kw+'" is on the INSIDE YOU DAILY blocklist (sexual-health terms are not covered by this project). Try a different keyword.';}
+function disclaimerHTML(){if(getProject()==='health-files')return '<p class="hint"><strong>Medical disclaimer:</strong> Outputs for The Health Files are general information only and are not medical advice, diagnosis or treatment. Always consult a qualified health professional, and verify health claims against reputable sources before publishing.</p>';return '';}
+function renderProjectUI(){var sel=$('projectSelect');if(sel){sel.value=getProject();}var n=$('projectNote');if(n){n.textContent='Active project: '+projectLabel(getProject())+(getProject()==='inside-you-daily'?' — sexual-health terms are refused on this project.':'');}var d=$('disclaimerBox');if(d){d.innerHTML=disclaimerHTML();}}
+function engineStatus(id){var el=id?$(id):null;var k=KW();var msg=k?'Keyword engine loaded (cul-keywords.js).':'Engine loading… The keyword engine (cul-keywords.js) is not loaded yet — this page is using its built-in fallback calculations, labelled on screen. Nothing is invented: volumes still show "—" unless imported.';if(el)el.textContent=msg;return !!k;}
+function getHistory(){try{var h=JSON.parse(localStorage.getItem('cul_kw_history')||'[]');return Array.isArray(h)?h:[];}catch(e){return [];}}
+function saveHistoryRuns(h){try{localStorage.setItem('cul_kw_history',JSON.stringify(h));}catch(e){showToast('Could not save — browser storage may be full or blocked.');}}
+function saveRun(run){var k=KW();if(k&&typeof k.saveRun==='function'){try{k.saveRun(run);return true;}catch(e){}}var h=getHistory();run.id=run.id||('run_'+Date.now());run.savedAt=run.savedAt||new Date().toISOString();h.push(run);saveHistoryRuns(h);return true;}
+function loadCurrentRows(){try{var r=JSON.parse(localStorage.getItem('cul_kw_current_rows')||'null');if(Array.isArray(r)&&r.length)return r.map(normRow);}catch(e){}var h=getHistory();for(var i=h.length-1;i>=0;i--){if(h[i]&&Array.isArray(h[i].rows)&&h[i].rows.length)return h[i].rows.map(normRow);}return [];}
+function saveCurrentRows(rows){try{localStorage.setItem('cul_kw_current_rows',JSON.stringify(rows));}catch(e){showToast('Could not save rows — browser storage may be full or blocked.');}}
+function normRow(r){r=r||{};function num(v){if(v===null||v===undefined||v==='')return null;var n=Number(v);return isFinite(n)?n:null;}return {keyword:String(r.keyword||'').trim(),platform:r.platform||'YouTube',country:r.country||'',language:r.language||'en',type:r.type||'',intent:r.intent||'',source:r.source||'Generated',search_volume:num(r.search_volume),volume_source:r.volume_source||'',trend_index:num(r.trend_index),competition:num(r.competition),opportunity_score:num(r.opportunity_score),factors:r.factors||null,project:r.project||getProject(),last_updated:r.last_updated||todayISO()};}
+var CSV12=['keyword','platform','country','language','search_volume','volume_source','trend_index','competition','opportunity_score','intent','source','last_updated'];
+function rowsToCSV12(rows){function q(v){var s=(v===null||v===undefined)?'':String(v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}var lines=[CSV12.join(',')];(rows||[]).forEach(function(r){r=normRow(r);lines.push(CSV12.map(function(c){return q(r[c]);}).join(','));});return lines.join('\n');}
+function splitLine(line,delim){var out=[],cur='',inQ=false;for(var i=0;i<line.length;i++){var c=line[i];if(c==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(c===delim&&!inQ){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out.map(function(f){return f.trim();});}
+function detectDelim(line){if(line.indexOf('\t')>=0)return '\t';if(line.indexOf(';')>=0)return ';';return ',';}
+function parseRowsText(text){var rows=[];var lines=String(text||'').split(/\r\n|\r|\n/);var started=false;lines.forEach(function(raw){var line=raw.trim();if(!line)return;var f=splitLine(line,detectDelim(line));if(!started){started=true;var low=f.join(' ').toLowerCase();if(low.indexOf('keyword')>=0||low.indexOf('title')>=0)return;}rows.push(f);});return rows;}
+function parsePastedKeywords(text,source){var k=KW();if(k&&typeof k.parseKeywordCSV==='function'){try{var parsed=k.parseKeywordCSV(text);if(Array.isArray(parsed)&&parsed.length)return {rows:parsed.map(normRow),refused:[]};}catch(e){}}var out=[],refused=[];parseRowsText(text).forEach(function(f){var kw=(f[0]||'').trim();if(!kw)return;if(isBlocked(kw)){refused.push(kw);return;}function num(v){if(v===undefined||v==='')return null;var n=Number(String(v).replace(/,/g,''));return isFinite(n)?n:null;}out.push(normRow({keyword:kw,platform:f[1]||'YouTube',country:f[2]||'',language:f[3]||'en',search_volume:num(f[4]),volume_source:num(f[4])!==null?'Imported':'',trend_index:num(f[5]),competition:num(f[6]),intent:f[7]||'',source:source||'Pasted'}));});return {rows:out,refused:refused};}
+var STOPWORDS={a:1,an:1,the:1,and:1,or:1,of:1,to:1,in:1,on:1,for:1,how:1,why:1,what:1,when:1,my:1,your:1,with:1,by:1,at:1,is:1,are:1,do:1,does:1,can:1,should:1,best:1,top:1,new:1,more:1,than:1,from:1,it:1,its:1,this:1,that:1,you:1,we:1,our:1,not:1,no:1,so:1,if:1,up:1,out:1,into:1,over:1,after:1,before:1,first:1,make:1,makes:1,made:1,get:1,gets:1,vs:1};
+function stemOf(kw){var words=String(kw||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w.length>2&&!STOPWORDS[w];});return words.slice(0,2).join(' ')||String(kw||'').toLowerCase().trim();}
+function localClassify(kw){var t=' '+String(kw||'').toLowerCase()+' ';if(/\b(buy|price|pricing|cost|cheap|discount|deal|coupon|order|shop|purchase)\b/.test(t))return 'transactional';if(/\b(best|top|review|vs|versus|compare|alternative|worth it)\b/.test(t))return 'commercial';if(/\b(how to|tutorial|guide|learn|lesson|course|explained|what is|what are|why|meaning|tips|steps)\b/.test(t))return 'educational';if(/\b(login|official|website|channel|download|sign in|app)\b/.test(t))return 'navigational';return 'informational';}
+function classifyKw(kw){var k=KW();if(k&&typeof k.classifyIntent==='function'){try{var v=k.classifyIntent(kw);if(v)return v;}catch(e){}}return localClassify(kw);}
+function localCluster(rows){var map={};rows.forEach(function(r){var intent=r.intent||classifyKw(r.keyword);var stem=stemOf(r.keyword);var key=intent+' | '+stem;if(!map[key])map[key]={key:key,intent:intent,stem:stem,keywords:[],rows:[]};map[key].keywords.push(r.keyword);map[key].rows.push(r);});return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return b.keywords.length-a.keywords.length;});}
+function clusterRows(rows){var k=KW();if(k&&typeof k.clusterKeywords==='function'){try{var c=k.clusterKeywords(rows);if(Array.isArray(c)&&c.length)return c;}catch(e){}}return localCluster(rows);}
+function bindProjectSelect(){var sel=$('projectSelect');if(sel){sel.addEventListener('change',function(){setProject(sel.value);renderProjectUI();if(typeof onProjectChange==='function')onProjectChange();});}renderProjectUI();}
+
+
+var rows=[]; var scored=[];
+var EXAMPLE=[
+ 'how to grow tomatoes in pots,YouTube,US,en,,58,62,informational',
+ 'best soil for container gardening,YouTube,US,en,,44,71,commercial',
+ 'tomato pests and how to stop them,YouTube,US,en,,63,38,informational',
+ 'cheap diy raised beds,YouTube,US,en,,51,55,commercial',
+ 'when to plant tomatoes outdoors,YouTube,US,en,,47,29,informational',
+ 'tomato growing tips for beginners,YouTube,US,en,,,,'
+].join('\n');
+function intentFit(intent){var m={'informational':90,'educational':90,'commercial':70,'transactional':55,'navigational':30};return m[intent]!==undefined?m[intent]:60;}
+function scoreRow(r){var factors=[];function add(name,value,weight,status,note){factors.push({name:name,value:value,weight:weight,status:status,note:note});}
+if(r.trend_index!==null)add('Interest',r.trend_index,0.25,r.source==='Imported'?'Verified':'Estimated','Trend index '+r.trend_index);else add('Interest',null,0.25,'Unavailable','No trend index supplied');
+if(r.competition!==null)add('Competition (100 − competition)',100-r.competition,0.25,r.source==='Imported'?'Verified':'Estimated','Competition '+r.competition);else add('Competition (100 − competition)',null,0.25,'Unavailable','No competition supplied');
+if(r.momentum!==null&&r.momentum!==undefined)add('Momentum',r.momentum,0.20,'Estimated','Trend change you entered: '+(r.momentum>=0?'+':'')+r.momentum+' points');else add('Momentum',null,0.20,'Unavailable','No start/end trend entered');
+var intent=r.intent||classifyKw(r.keyword);add('Intent fit',intentFit(intent),0.15,'Estimated','Intent "'+intent+'" classified by rule (engine when loaded)');if(r.relevance!==null&&r.relevance!==undefined&&r.relevance!=='')add('Relevance',Number(r.relevance),0.15,'Estimated','Your relevance rating '+r.relevance);else add('Relevance',null,0.15,'Unavailable','No relevance rating entered');
+var avail=factors.filter(function(f){return f.value!==null;});if(avail.length<3)return {row:r,factors:factors,status:'insufficient',score:null,band:'Insufficient Data',reason:'Only '+avail.length+' of 5 factors available — at least 3 are needed. Missing: '+factors.filter(function(f){return f.value===null;}).map(function(f){return f.name;}).join(', ')+'.'};
+var total=0,w=0;avail.forEach(function(f){total+=f.value*f.weight;w+=f.weight;});var score=Math.round(total/w);var band=score<40?'Low':score<60?'Moderate':score<80?'Good':'Strong';return {row:r,factors:factors,status:'ok',score:score,band:band,reason:''};}
+function renderRelevance(){var box=$('relevanceBox');if(!rows.length){box.innerHTML='';return;}var html='<h3>Relevance to your channel (0–100, your judgement)</h3><table><thead><tr><th>Keyword</th><th>Trend</th><th>Competition</th><th>Relevance (0–100)</th><th>Momentum: trend at start → end</th></tr></thead><tbody>';rows.forEach(function(r,i){html+='<tr><td>'+esc(r.keyword)+'</td><td>'+(r.trend_index===null?'—':r.trend_index)+'</td><td>'+(r.competition===null?'—':r.competition)+'</td><td><input type="number" min="0" max="100" step="1" data-rel="'+i+'" value="'+(r.relevance!==null&&r.relevance!==undefined?r.relevance:'')+'" placeholder="—" aria-label="Relevance for '+esc(r.keyword)+'"></td><td><input type="number" min="0" max="100" step="1" data-mom-a="'+i+'" value="'+(r.momA!==null&&r.momA!==undefined?r.momA:'')+'" placeholder="start" aria-label="Trend at start for '+esc(r.keyword)+'"> → <input type="number" min="0" max="100" step="1" data-mom-b="'+i+'" value="'+(r.momB!==null&&r.momB!==undefined?r.momB:'')+'" placeholder="end" aria-label="Trend at end for '+esc(r.keyword)+'"></td></tr>';});html+='</tbody></table><p class="hint">Relevance and momentum are your own entries, labelled Estimated. Leave blank and the factor is Unavailable — never guessed.</p>';box.innerHTML=html;
+box.querySelectorAll('[data-rel]').forEach(function(inp){inp.addEventListener('change',function(){var v=inp.value===''?null:Number(inp.value);rows[Number(inp.getAttribute('data-rel'))].relevance=(v!==null&&isFinite(v)&&v>=0&&v<=100)?v:null;});});
+box.querySelectorAll('[data-mom-a]').forEach(function(inp){inp.addEventListener('change',function(){var i=Number(inp.getAttribute('data-mom-a'));rows[i].momA=inp.value===''?null:Number(inp.value);calcMomentum(i);});});
+box.querySelectorAll('[data-mom-b]').forEach(function(inp){inp.addEventListener('change',function(){var i=Number(inp.getAttribute('data-mom-b'));rows[i].momB=inp.value===''?null:Number(inp.value);calcMomentum(i);});});}
+function calcMomentum(i){var r=rows[i];if(r.momA!==null&&r.momA!==undefined&&r.momB!==null&&r.momB!==undefined&&isFinite(r.momA)&&isFinite(r.momB)){var d=r.momB-r.momA;r.momentum=Math.max(0,Math.min(100,50+d));}else r.momentum=null;}
+function renderScores(){var box=$('scoreBox');if(!scored.length){box.innerHTML='<p class="hint">Load keywords, then press "Score keywords".</p>';return;}var html='<table><thead><tr><th>Keyword</th><th>Score</th><th>Band</th><th>Factors available</th><th>Factor detail</th></tr></thead><tbody>';scored.forEach(function(s){var detail=s.factors.map(function(f){return esc(f.name)+': '+(f.value===null?'—':f.value)+' ('+f.status+')';}).join('; ');html+='<tr><td>'+esc(s.row.keyword)+'</td><td>'+(s.score===null?'—':s.score+' / 100')+'</td><td>'+esc(s.band)+'</td><td>'+s.factors.filter(function(f){return f.value!==null;}).length+' / 5</td><td>'+detail+(s.status==='insufficient'?'<br><span class="error">'+esc(s.reason)+'</span>':'')+'</td></tr>';});html+='</tbody></table><p class="hint">Search volume: '+(scored.map(function(s){return fmtVol(s.row.search_volume);}).join(', '))+' — shown as "—" unless imported. Scores describe the evidence supplied only.</p>';box.innerHTML=html;
+var ok=scored.filter(function(s){return s.status==='ok';}).sort(function(a,b){return b.score-a.score;});var chart=$('chartBox');if(!ok.length){chart.innerHTML='<p class="hint">No keyword scored yet — every loaded keyword has fewer than 3 available factors. Add trend, competition or relevance inputs above.</p>';return;}var W=640,rowH=30,H=ok.length*rowH+30;var html2='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Horizontal bar chart of opportunity scores">';ok.forEach(function(s,i){var y=10+i*rowH;var bw=Math.round((s.score/100)*(W-190));html2+='<text x="0" y="'+(y+14)+'" font-size="12" fill="#222222">'+esc(s.row.keyword.length>26?s.row.keyword.slice(0,26)+'…':s.row.keyword)+'</text><rect x="150" y="'+y+'" width="'+bw+'" height="18" fill="#0b5fff"/><text x="'+(158+bw)+'" y="'+(y+14)+'" font-size="12" fill="#222222">'+s.score+' ('+esc(s.band)+')</text>';});html2+='<text x="150" y="'+(H-6)+'" font-size="11" fill="#555555">0</text><text x="'+(W-40)+'" y="'+(H-6)+'" font-size="11" fill="#555555">100</text></svg>';html2+='<table><thead><tr><th>Keyword</th><th>Score</th><th>Band</th></tr></thead><tbody>';ok.forEach(function(s){html2+='<tr><td>'+esc(s.row.keyword)+'</td><td>'+s.score+'</td><td>'+esc(s.band)+'</td></tr>';});html2+='</tbody></table>';var insuff=scored.filter(function(s){return s.status==='insufficient';});if(insuff.length)html2+='<p><strong>Insufficient Data (no bar):</strong> '+insuff.map(function(s){return esc(s.row.keyword);}).join(', ')+' — fewer than 3 factors available.</p>';chart.innerHTML=html2;}
+function setRows(newRows,msg){rows=newRows;scored=[];$('scoreBox').innerHTML='<p class="hint">Load keywords, then press "Score keywords".</p>';$('chartBox').innerHTML='<p class="hint">No scores yet.</p>';setResult('oppSummary',esc(msg));renderRelevance();}
+$('loadCurrentBtn').addEventListener('click',function(){var r=loadCurrentRows();if(!r.length){showToast('No current research rows found — import rows below or load the example.');return;}setRows(r,r.length+' keyword(s) loaded from the current research run.');});
+$('loadExampleBtn').addEventListener('click',function(){var res=parsePastedKeywords(EXAMPLE,'Generated');setRows(res.rows,'Example loaded: '+res.rows.length+' keywords. The last one has no trend, competition or relevance — scoring it returns Insufficient Data, by design.');showToast('Example keywords loaded.');});
+$('clearRowsBtn').addEventListener('click',function(){setRows([],'No keywords loaded yet.');$('oppErrors').textContent='';});
+$('oppImportBtn').addEventListener('click',function(){var t=$('oppPaste').value;if(!t.trim()){showToast('Paste some rows first.');return;}var res=parsePastedKeywords(t,'Pasted');var refused=res.refused.length;rows=rows.concat(res.rows);$('oppErrors').textContent=refused?res.refused.map(refusalText).join(' '):'';setRows(rows,res.rows.length+' row(s) imported ('+rows.length+' total).'+(refused?' '+refused+' refused by the project blocklist.':''));});
+$('scoreBtn').addEventListener('click',function(){if(!rows.length){showToast('Load keywords first.');return;}var k=KW();scored=rows.map(function(r){var s=scoreRow(r);if(k&&typeof k.scoreKeyword==='function'){try{var es=k.scoreKeyword(normRow(r),{});if(es&&typeof es.score==='number'&&s.status==='ok'){s.engineScore=es.score;s.engineBand=es.band||'';}}catch(e){}}return s;});renderScores();showToast('Scored '+scored.length+' keyword(s).');});
+$('saveOppBtn').addEventListener('click',function(){if(!scored.length){showToast('Score keywords first.');return;}var outRows=scored.map(function(s){var r=normRow(s.row);r.opportunity_score=s.score;r.factors=s.factors;return r;});saveRun({type:'opportunity',seed:outRows.length?outRows[0].keyword:'',project:getProject(),rows:outRows,note:scored.filter(function(s){return s.status==='ok';}).length+' scored, '+scored.filter(function(s){return s.status==='insufficient';}).length+' insufficient data'});saveCurrentRows(outRows);showToast('Scored run saved to Keyword History.');});
+$('exportOppBtn').addEventListener('click',function(){if(!scored.length){showToast('Score keywords first.');return;}downloadText('keyword-opportunity.csv',rowsToCSV12(scored.map(function(s){var r=normRow(s.row);r.opportunity_score=s.score;return r;})),'text/csv;charset=utf-8');showToast('Exported '+scored.length+' rows as CSV (12 columns).');});
+engineStatus('engineNote');bindProjectSelect();
+
+})();
+</script>
+</body></html>
