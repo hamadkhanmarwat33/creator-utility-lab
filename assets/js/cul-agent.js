@@ -335,15 +335,15 @@
   }
 
   /* ---- AI engine ----------------------------------------------------------
-   * status is 'not_configured' until the owner sets BOTH an endpoint and a
-   * model in settings (or the DEFAULT_AI_ENDPOINT below is filled in);
-   * then 'awaiting_authorization' (no test has ever succeeded). A
-   * successful call() moves it to 'connected'; a failed request moves it
-   * to 'temporarily_unavailable'; a Worker quota reply (code 3036) moves
-   * it to 'quota_exhausted'. call() throws a plain Error 'AI engine not
-   * configured' unless endpoint + model are set, and NEVER falls back
-   * silently to fake generation — including on a Worker {ok:false} reply,
-   * whose error text is thrown verbatim. */
+   * status is 'not_configured' until an endpoint + a model are resolved
+   * (site defaults below, or saved settings); then 'awaiting_authorization'
+   * (no test has ever succeeded). A successful call() moves it to
+   * 'connected'; a failed request moves it to 'temporarily_unavailable';
+   * a Worker quota reply (code 3036) moves it to 'quota_exhausted'.
+   * call() throws a plain Error 'AI engine not configured' unless endpoint
+   * + model are set, and NEVER falls back silently to fake generation —
+   * including on a Worker {ok:false} reply, whose error text is thrown
+   * verbatim. */
   /* ---- Workers AI default endpoint ---------------------------------------
    * DEFAULT_AI_ENDPOINT is the site-wide default Worker URL, filled in
    * once the owner deploys the Worker (files/workers-ai/worker.js) and its
@@ -354,21 +354,32 @@
    * Worker needs no key (it calls Workers AI through its AI binding).
    * The deployed URL is account-specific and cannot be guessed — do not
    * invent one. */
-  var DEFAULT_AI_ENDPOINT = 'https://creator-lab-ai.hamadkhanmarwat33.workers.dev'; // deployed Worker URL (confirmed live 6 Dec 2026, returns Hello World until worker.js is pasted); empty = template mode
+  var DEFAULT_AI_ENDPOINT = 'https://creator-lab-ai.hamadkhanmarwat33.workers.dev'; // deployed Worker URL (live 6 Dec 2026, runs the real worker.js with the AI binding); empty = template mode
+  // Default model id, verified live 6 Dec 2026: the Worker smoke test and
+  // the Settings Test both returned real text from this model. The Worker
+  // ignores the caller-supplied model and always runs its own fixed MODEL,
+  // so this value is only the engine's gate/display value — a saved model
+  // in settings still wins over it, and a future deprecation would be
+  // fixed in the Worker, not here.
+  var DEFAULT_AI_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 
   /* Resolve the effective Workers AI config. Precedence for the endpoint:
    * saved aiEndpoint > saved workers.endpoint (Settings / Accounts pages)
-   * > DEFAULT_AI_ENDPOINT above. The model always comes from a saved
-   * setting (aiModel, then workers.model); no model id is hard-coded here.
-   * This also bridges the Settings pages, which store the endpoint under
-   * workers.endpoint, to ai.call(), which previously only read aiEndpoint
-   * — without this bridge a saved endpoint never reached the engine. */
+   * > DEFAULT_AI_ENDPOINT above. Same precedence for the model, with
+   * DEFAULT_AI_MODEL as the last fallback — so a fresh browser with no
+   * saved settings still calls the Worker instead of silently staying in
+   * template mode (that gap was found by the live browser test 6 Dec 2026:
+   * the Test button passed while commands stayed in template mode, because
+   * the model had no default). This also bridges the Settings pages, which
+   * store the endpoint under workers.endpoint, to ai.call(), which
+   * previously only read aiEndpoint — without this bridge a saved endpoint
+   * never reached the engine. */
   function effectiveAiConfig() {
     var settings = getSettings();
     var w = (settings.workers && typeof settings.workers === 'object') ? settings.workers : {};
     return {
       endpoint: settings.aiEndpoint || w.endpoint || DEFAULT_AI_ENDPOINT || '',
-      model: settings.aiModel || w.model || ''
+      model: settings.aiModel || w.model || DEFAULT_AI_MODEL || ''
     };
   }
 
