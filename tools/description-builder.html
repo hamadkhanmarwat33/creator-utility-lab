@@ -40,6 +40,13 @@
 <li>Fix any chapter or hashtag warnings, then <strong>Copy description</strong> or <strong>Download .txt</strong>.</li>
 </ol>
 
+<div class="card" id="handoffBanner" style="display:none" role="status">
+<p id="handoffBannerText"></p>
+<p><button class="btn small" type="button" id="handoffAcceptBtn">Accept</button>
+<button class="btn small secondary" type="button" id="handoffDismissBtn">Dismiss</button></p>
+<p class="hint">Accept copies it into the fields below (empty fields are filled; anything you already typed stays). The original is not changed. Dismiss discards it without writing anything.</p>
+</div>
+
 <div class="card">
 <label for="hook">Hook — first 1–2 lines (this is what shows before “…more”, ~100–150 characters)</label>
 <input type="text" id="hook" maxlength="10000" placeholder="The moment that changed football forever — and nobody saw it coming.">
@@ -101,6 +108,7 @@
 <div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
 </div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
 <script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
 <script>
 (function(){
   var LIMIT=5000;
@@ -187,6 +195,56 @@
   document.getElementById('dlBtn').addEventListener('click',function(){var t=document.getElementById('preview').value;if(!t){showToast('Build a description first.');return;}downloadText('description.txt',t);});
   document.getElementById('clearBtn').addEventListener('click',function(){ids.forEach(function(id){document.getElementById(id).value='';});render();document.getElementById('hook').focus();});
   render();
+})();
+</script>
+<script>
+/* Prompt 2 receiving handoff banner (§4b): shown only when a handoff
+ * exists and its target is this page (or ?handoff=1 is present). Nothing
+ * is written until Accept is pressed. */
+(function(){
+  if(!window.CULStore)return;
+  var h=null;
+  try{h=window.CULStore.getHandoff();}catch(e){h=null;}
+  if(!h)return;
+  var isTarget=(h.target||'').indexOf('description-builder')!==-1;
+  var wantsHandoff=false;
+  try{wantsHandoff=new URLSearchParams(window.location.search).get('handoff')==='1';}catch(e){}
+  if(!isTarget&&!wantsHandoff)return;
+  if(h.kind!=='transcript-to-description')return;
+  var p=h.payload||{};
+  var bits=[];
+  if(p.title)bits.push('“'+p.title+'”');
+  if(Array.isArray(p.chapters)&&p.chapters.length)bits.push(p.chapters.length+' chapter(s)');
+  if(p.summary)bits.push('a summary');
+  var banner=document.getElementById('handoffBanner');
+  document.getElementById('handoffBannerText').textContent='Received from '+(h.sourceLabel||h.source||'another tool')+' ('+(h.sourceDate||'')+'): '+bits.join(', ')+'.';
+  banner.style.display='';
+  document.getElementById('handoffAcceptBtn').addEventListener('click',function(){
+    var filled=[];
+    var hookEl=document.getElementById('hook'),sumEl=document.getElementById('summary'),chEl=document.getElementById('chapters');
+    if(p.title&&hookEl&&!hookEl.value.trim()){hookEl.value=p.title;filled.push('hook');}
+    if(p.summary&&sumEl){
+      if(!sumEl.value.trim()){sumEl.value=p.summary;filled.push('summary');}
+      else{sumEl.value=sumEl.value.replace(/\s+$/,'')+'\n\n'+p.summary;filled.push('summary (appended)');}
+    }
+    if(Array.isArray(p.chapters)&&p.chapters.length&&chEl){
+      var lines=p.chapters.map(function(c){return ((c.time||'').trim()+' '+c.title).trim();}).join('\n');
+      if(!chEl.value.trim()){chEl.value=lines;filled.push('chapters');}
+      else{chEl.value=chEl.value.replace(/\s+$/,'')+'\n'+lines;filled.push('chapters (appended)');}
+    }
+    ['hook','summary','chapters'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el)el.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    try{window.CULStore.clearHandoff();}catch(e){}
+    banner.style.display='none';
+    showToast(filled.length?('Accepted from '+(h.sourceLabel||'Transcript Studio')+': '+filled.join(', ')+'. Source: '+(h.source||'')+' ('+(h.sourceDate||'')+').'):'Nothing to fill — every field already had content.');
+  });
+  document.getElementById('handoffDismissBtn').addEventListener('click',function(){
+    try{window.CULStore.clearHandoff();}catch(e){}
+    banner.style.display='none';
+    showToast('Handoff dismissed — nothing was written.');
+  });
 })();
 </script>
 </body></html>

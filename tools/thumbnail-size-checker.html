@@ -40,6 +40,19 @@
 <li>Fix anything marked fail or warn in your image editor and re-check the new file.</li>
 </ol>
 
+<div class="card" id="sharedThumbCard">
+<h3>Shared thumbnail — one upload, three checks</h3>
+<p class="hint">Upload once in any thumbnail tool and the same image is offered here — no need to upload it three times. Only a small downscaled copy (max 640 px, ≤200 KB) is kept in this browser; the full-resolution file is never stored. Size verdicts can run from the stored dimensions and file size alone; the preview below uses the downscaled copy.</p>
+<p id="sharedThumbOffer" class="hint" hidden></p>
+<p>
+<button class="btn small" type="button" id="useSharedBtn" hidden>Use shared image</button>
+<button class="btn small secondary" type="button" id="sendToLabBtn">Send current image to Lab</button>
+<button class="btn small secondary" type="button" id="useInPlannerBtn">Use in Content Planner</button>
+<button class="btn small secondary" type="button" id="clearSharedBtn">Clear shared image</button>
+</p>
+<p class="hint">Other checks: <a href="thumbnail-preview.html">Thumbnail Preview</a> · <a href="thumbnail-readability-checker.html">Readability Checker</a> · <a href="../lab/thumbnail-experiment-lab.html">Experiment Lab</a></p>
+</div>
+
 <div class="card">
 <h3>Check your thumbnail</h3>
 <label for="fileInput">Choose a thumbnail image (max 10 MB for preview)</label>
@@ -81,9 +94,10 @@
 <div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
 </div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
 <script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-thumb.js"></script>
 <script>
 (function(){
-  var MAX_BYTES=10*1024*1024;
+  var MAX_BYTES=10*1024*1024, lastFile=null;
   function fmtSize(bytes){
     if(bytes<1024)return bytes+' B';
     if(bytes<1024*1024)return (bytes/1024).toFixed(1)+' KB';
@@ -126,6 +140,9 @@
       setResult('result','<span class="error">That file is '+fmtSize(file.size)+' — over the 10 MB preview limit for this tool. Compress it below 10 MB and try again. (YouTube itself allows up to 50 MB on desktop.)</span>');
       e.target.value='';return;
     }
+    lastFile=file;
+    // Share a downscaled copy with the other thumbnail tools (never the full file).
+    if(window.CULThumb)CULThumb.setCurrent(file,{source:'tools/thumbnail-size-checker.html'}).then(function(){refreshShared();});
     var url=URL.createObjectURL(file);
     var img=new Image();
     img.onload=function(){
@@ -140,6 +157,54 @@
     };
     img.src=url;
   });
+  // ---- Shared thumbnail (cul_thumb_current) ----
+  // Verdicts run from the stored metadata (width/height/size) alone;
+  // the .mock preview uses the downscaled dataUrl when one was stored.
+  function useSharedImage(){
+    var cur=window.CULThumb&&CULThumb.getCurrent();
+    if(!cur)return;
+    var wrap=document.getElementById('previewWrap');wrap.innerHTML='';
+    render(cur.name,cur.width,cur.height,cur.size,extOf(cur.name));
+    if(cur.dataUrl){
+      var p=document.createElement('div');p.className='mock';
+      var im=document.createElement('img');im.src=cur.dataUrl;im.alt='Shared preview of '+cur.name+' (downscaled copy)';
+      p.appendChild(im);wrap.appendChild(p);
+    }else{
+      var note=document.createElement('p');note.className='hint';
+      note.textContent='Shared image stored as metadata only — verdicts above use the stored dimensions and file size. Re-upload the image to see a preview here.';
+      wrap.appendChild(note);
+    }
+    var res=document.getElementById('result');
+    var srcNote=document.createElement('p');srcNote.className='hint';
+    srcNote.textContent='Shared image from '+(cur.source||'another thumbnail tool')+' — downscaled copy, not the original file.';
+    res.appendChild(srcNote);
+  }
+  function refreshShared(){
+    var offer=document.getElementById('sharedThumbOffer');
+    var btn=document.getElementById('useSharedBtn');
+    if(!window.CULThumb){offer.hidden=true;btn.hidden=true;return;}
+    var cur=CULThumb.getCurrent();
+    if(!cur){offer.hidden=true;btn.hidden=true;return;}
+    offer.hidden=false;
+    offer.textContent='A shared image is available from '+(cur.source||'another thumbnail tool')+' ('+cur.name+', '+cur.width+'×'+cur.height+', saved '+(cur.updatedAt||'').slice(0,10)+').';
+    btn.hidden=false;
+    btn.textContent=CULThumb.offerLabel(cur);
+  }
+  document.getElementById('useSharedBtn').addEventListener('click',useSharedImage);
+  document.getElementById('clearSharedBtn').addEventListener('click',function(){
+    if(window.CULThumb)CULThumb.clearCurrent();
+    refreshShared();showToast('Shared image cleared.');
+  });
+  document.getElementById('useInPlannerBtn').addEventListener('click',function(){
+    window.location.href='content-planner.html';
+  });
+  document.getElementById('sendToLabBtn').addEventListener('click',function(){
+    function go(){window.location.href='../lab/thumbnail-experiment-lab.html?handoff=1';}
+    if(lastFile&&window.CULThumb){CULThumb.setCurrent(lastFile,{source:'tools/thumbnail-size-checker.html'}).then(go);}
+    else if(window.CULThumb&&CULThumb.getCurrent()){go();}
+    else{showToast('Upload an image first, then send it to the Lab.');}
+  });
+  refreshShared();
   document.getElementById('exampleBtn').addEventListener('click',function(){
     document.getElementById('previewWrap').innerHTML='';
     render('example-thumbnail.jpg',3840,2160,1887436,'JPG');

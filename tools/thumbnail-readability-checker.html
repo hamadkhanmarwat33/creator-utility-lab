@@ -15,7 +15,7 @@
 .slot{border:1px solid var(--border);border-radius:8px;padding:12px;margin:12px 0}
 .slot img{width:360px;max-width:100%;display:block;aspect-ratio:16/9;object-fit:cover;background:#0f172a}
 .slot img.squint{filter:blur(2px) grayscale(1)}
-.slot img.side168{width:168px}
+.slot img.side168{width:168px;max-width:100%}
 .badge-note{font-size:.85rem}
 </style>
 </head>
@@ -49,6 +49,19 @@
 <li>Tick the badge-collision box if any text sits in the bottom-right corner.</li>
 <li>Use the squint / blur toggle to see the thumbnail the way a scrolling viewer glances at it.</li>
 </ol>
+
+<div class="card" id="sharedThumbCard">
+<h3>Shared thumbnail — one upload, three checks</h3>
+<p class="hint">Upload once in any thumbnail tool and the same image is offered here — no need to upload it three times. Only a small downscaled copy (max 640 px, ≤200 KB) is kept in this browser; the full-resolution file is never stored.</p>
+<p id="sharedThumbOffer" class="hint" hidden></p>
+<p>
+<button class="btn small" type="button" id="useSharedBtn" hidden>Use shared image</button>
+<button class="btn small secondary" type="button" id="sendToLabBtn">Send current image to Lab</button>
+<button class="btn small secondary" type="button" id="useInPlannerBtn">Use in Content Planner</button>
+<button class="btn small secondary" type="button" id="clearSharedBtn">Clear shared image</button>
+</p>
+<p class="hint">Other checks: <a href="thumbnail-preview.html">Thumbnail Preview</a> · <a href="thumbnail-size-checker.html">Size Checker</a> · <a href="../lab/thumbnail-experiment-lab.html">Experiment Lab</a></p>
+</div>
 
 <div class="card">
 <p><button class="btn small secondary" type="button" id="squintBtn">Turn on squint / blur view</button>
@@ -94,6 +107,7 @@
 <div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
 </div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
 <script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-thumb.js"></script>
 <script>
 (function(){
   var MAX=10*1024*1024, squint=false, slots=[];
@@ -121,7 +135,7 @@
       '<p><label><input type="checkbox" id="badge'+i+'"> Text sits in the bottom-right corner (where the duration badge goes)</label></p>'+
       '<div class="result" id="out'+i+'" aria-live="polite">Upload an image and enter a text height to see measurements.</div>';
     container.appendChild(div);
-    var st={i:i,url:null,width:0};
+    var st={i:i,url:null,width:0,file:null,isShared:false};
     slots.push(st);
     var fileEl=div.querySelector('#file'+i), imgEl=div.querySelector('#img'+i);
     fileEl.addEventListener('change',function(e){
@@ -129,8 +143,10 @@
       var msg=div.querySelector('#msg'+i);
       if(!/^image\//.test(f.type)){msg.innerHTML='<span class="error">Not an image ('+esc(f.type||'unknown type')+'). Choose a JPG or PNG.</span>';e.target.value='';return;}
       if(f.size>MAX){msg.innerHTML='<span class="error">File is '+(f.size/1048576).toFixed(1)+' MB — over the 10 MB preview limit. Choose a smaller file.</span>';e.target.value='';return;}
-      if(st.url)URL.revokeObjectURL(st.url);
-      st.url=URL.createObjectURL(f);
+      if(st.url&&!st.isShared)URL.revokeObjectURL(st.url);
+      st.url=URL.createObjectURL(f);st.file=f;st.isShared=false;
+      // Share a downscaled copy with the other thumbnail tools (never the full file).
+      if(window.CULThumb){var th=parseFloat(div.querySelector('#txtH'+i).value);CULThumb.setCurrent(f,{source:'tools/thumbnail-readability-checker.html',textHeightPx:(th>0?th:null)}).then(function(){refreshShared();});}
       imgEl.src=st.url;imgEl.hidden=false;imgEl.alt='Uploaded thumbnail version '+(i+1);
       if(squint)imgEl.classList.add('squint');
       var probe=new Image();
@@ -140,6 +156,10 @@
     });
     ['txtH','fg','bg','badge'].forEach(function(p){
       div.querySelector('#'+p+i).addEventListener(p==='badge'?'change':'input',function(){renderSlot(i);});
+    });
+    div.querySelector('#txtH'+i).addEventListener('change',function(){
+      // Keep the shared record's text height in step when this slot holds the shared image.
+      if(slots[i].isShared&&window.CULThumb){var v=parseFloat(this.value);CULThumb.setTextHeight(v>0?v:null);}
     });
   }
   function renderSlot(i){
@@ -168,13 +188,59 @@
     out.innerHTML=lines.join('<br>');
   }
   for(var i=0;i<3;i++)buildSlot(i);
+  refreshShared();
   document.getElementById('squintBtn').addEventListener('click',function(){
     squint=!squint;
     document.querySelectorAll('.slot img').forEach(function(im){im.classList.toggle('squint',squint);});
     this.textContent=squint?'Turn off squint / blur view':'Turn on squint / blur view';
   });
+  // ---- Shared thumbnail (cul_thumb_current) ----
+  function refreshShared(){
+    var offer=document.getElementById('sharedThumbOffer');
+    var btn=document.getElementById('useSharedBtn');
+    if(!window.CULThumb){offer.hidden=true;btn.hidden=true;return;}
+    var cur=CULThumb.getCurrent();
+    if(!cur){offer.hidden=true;btn.hidden=true;return;}
+    offer.hidden=false;
+    offer.textContent='A shared image is available from '+(cur.source||'another thumbnail tool')+' ('+cur.name+', '+cur.width+'×'+cur.height+', saved '+(cur.updatedAt||'').slice(0,10)+').';
+    btn.hidden=false;
+    btn.textContent=CULThumb.offerLabel(cur);
+  }
+  document.getElementById('useSharedBtn').addEventListener('click',function(){
+    var cur=window.CULThumb&&CULThumb.getCurrent();
+    if(!cur)return;
+    var idx=0;
+    for(var k=0;k<slots.length;k++){if(!slots[k].url){idx=k;break;}idx=0;}
+    var div=container.children[idx];
+    if(!cur.dataUrl){div.querySelector('#msg'+idx).textContent='The shared image ('+cur.name+') was stored as metadata only — re-upload the image to check it here.';return;}
+    var st=slots[idx];
+    if(st.url&&!st.isShared)URL.revokeObjectURL(st.url);
+    st.url=cur.dataUrl;st.isShared=true;st.file=null;st.width=cur.width;
+    var imgEl=div.querySelector('#img'+idx);
+    imgEl.src=cur.dataUrl;imgEl.hidden=false;imgEl.alt='Shared thumbnail version '+(idx+1);
+    if(squint)imgEl.classList.add('squint');
+    div.querySelector('#msg'+idx).textContent='Shared image from '+(cur.source||'another thumbnail tool')+': '+cur.name+'. Downscaled copy — re-upload the original file for a full-size check.';
+    div.querySelector('#dim'+idx).textContent='Original: '+cur.width+' × '+cur.height+' px · '+(cur.size/1024).toFixed(0)+' KB · read locally, never uploaded.';
+    if(cur.textHeightPx!=null){div.querySelector('#txtH'+idx).value=cur.textHeightPx;}
+    renderSlot(idx);
+  });
+  document.getElementById('clearSharedBtn').addEventListener('click',function(){
+    if(window.CULThumb)CULThumb.clearCurrent();
+    refreshShared();showToast('Shared image cleared.');
+  });
+  document.getElementById('useInPlannerBtn').addEventListener('click',function(){
+    window.location.href='content-planner.html';
+  });
+  document.getElementById('sendToLabBtn').addEventListener('click',function(){
+    function go(){window.location.href='../lab/thumbnail-experiment-lab.html?handoff=1';}
+    var withFile=null;
+    slots.forEach(function(st){if(!withFile&&st.file)withFile=st;});
+    if(withFile&&window.CULThumb){var th=parseFloat(container.children[withFile.i].querySelector('#txtH'+withFile.i).value);CULThumb.setCurrent(withFile.file,{source:'tools/thumbnail-readability-checker.html',textHeightPx:(th>0?th:null)}).then(go);}
+    else if(window.CULThumb&&CULThumb.getCurrent()){go();}
+    else{showToast('Upload an image first, then send it to the Lab.');}
+  });
   document.getElementById('clearAllBtn').addEventListener('click',function(){
-    slots.forEach(function(st){if(st.url)URL.revokeObjectURL(st.url);st.url=null;st.width=0;});
+    slots.forEach(function(st){if(st.url&&!st.isShared)URL.revokeObjectURL(st.url);st.url=null;st.width=0;st.file=null;st.isShared=false;});
     container.querySelectorAll('input[type=file]').forEach(function(el){el.value='';});
     container.querySelectorAll('input[type=number]').forEach(function(el){el.value='';});
     container.querySelectorAll('input[type=checkbox]').forEach(function(el){el.checked=false;});

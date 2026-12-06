@@ -176,12 +176,27 @@
 <button class="btn secondary" type="button" id="dJsonBtn">Export JSON</button>
 <button class="btn secondary" type="button" id="dSeoBtn">Generate SEO package</button>
 </p>
+<p>
+<label for="dCollectionSelect">Add the filtered keywords to a saved collection</label>
+<select id="dCollectionSelect"><option value="">Choose a collection…</option><option value="__new__">+ New collection (named after this seed)</option></select>
+<button class="btn secondary" type="button" id="dAddToCollectionBtn">Add filtered to collection</button>
+</p>
+<p>
+<button class="btn secondary" type="button" id="dToPlannerBtn">Send to Content Planner</button>
+<button class="btn secondary" type="button" id="dToCalendarBtn">Send to Calendar</button>
+<button class="btn secondary" type="button" id="dToScriptBtn">Send to Script Studio</button>
+</p>
+<p class="hint">Handoffs send the filtered keywords on screen (up to 50 rows) as a copy, with their source run and date. The destination page asks you to accept the copy before saving it. This page has no per-row tick boxes, so every filtered row is sent. Save the run first if you want the handoff to carry its run ID; otherwise the filtered rows travel in the handoff itself. Full runs stay in Keyword History.</p>
 </div>
 <div class="card">
 <h3>Import keywords (optional)</h3>
-<p class="hint">Paste rows to add real data. Columns, in order: keyword, platform, country, language, search_volume, volume_source, trend_index (0–100), competition, intent. Only the keyword is required. Rows with a volume become source “Imported”; rows without become “Pasted”. Nothing leaves your device.</p>
+<p class="hint">Two kinds of paste. <strong>Plain keywords</strong> (one per line, no volume column) become Pasted rows with no volume claimed — no source or date needed. <strong>Volume CSVs</strong> (a header row with a search_volume column, or rows like keyword, platform, country, language, search_volume, …) go through the shared volume importer: they need a named source and an import date below, every row needs its own volume number (a missing volume is never guessed), and accepted rows are labelled “Source: &lt;name&gt;, imported &lt;date&gt;”. Nothing leaves your device.</p>
 <label for="importInput">Paste keyword rows</label>
 <textarea id="importInput" rows="5" placeholder="vitamin D benefits,YouTube,USA,English,12000,Imported CSV,62,Medium,Informational"></textarea>
+<label for="importSource">Volume source name (required for volume imports — e.g. Keyword Planner)</label>
+<input type="text" id="importSource" placeholder="e.g. Keyword Planner">
+<label for="importDate">Import date (required for volume imports)</label>
+<input type="date" id="importDate">
 <p>
 <button class="btn" type="button" id="importBtn">Import rows</button>
 <button class="btn secondary" type="button" id="importClearBtn">Clear import box</button>
@@ -456,25 +471,26 @@ function wireResults(cfg){
 function splitLine(line,delim){var out=[],cur='',inQ=false;for(var i=0;i<line.length;i++){var c=line[i];if(c==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(c===delim&&!inQ){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out.map(function(f){return f.trim();});}
 function detectDelim(line){if(line.indexOf('\t')>=0)return '\t';if(line.indexOf(';')>=0)return ';';return ',';}
 function parseNum(v){if(v===null||v===undefined||String(v).trim()==='')return null;var n=Number(String(v).replace(/,/g,''));return isFinite(n)?n:null;}
-function importKeywordText(text,defaultPlatform){
+function importKeywordText(text,defaultPlatform,opts){
+  /* Prompt 2 (W-D): the old per-page ad-hoc importer is gone. This is
+   * now only a call site for the ONE shared importer in cul-keywords.js
+   * (CULKeywords.importKeywordText): volume-shaped input goes through
+   * the strict importVolume (named source + import date required, a
+   * missing volume is never defaulted to a number); plain keyword paste
+   * becomes Pasted rows with no volume claimed. opts.source /
+   * opts.importDate come from the Discovery import box; pages without
+   * an import box pass none, so a volume file there is refused with a
+   * clear error instead of being trusted. */
   var eng=KW.engine();
-  if(eng&&typeof eng.parseKeywordCSV==='function'){
-    try{var r=eng.parseKeywordCSV(text);if(Array.isArray(r)&&r.length)return {rows:r,errors:[]};}catch(e){return {rows:[],errors:[e.message]};}
+  if(eng&&typeof eng.importKeywordText==='function'){
+    try{
+      var o=opts||{};
+      o.platform=o.platform||defaultPlatform;
+      o.project=o.project||KW.currentProject();
+      return eng.importKeywordText(text,o);
+    }catch(e){return {ok:false,rows:[],errors:[{row:0,reason:e.message}]};}
   }
-  var rows=[],errors=[];
-  var lines=String(text||'').split(/\r\n|\r|\n/);
-  var started=false;
-  lines.forEach(function(raw,idx){
-    var line=raw.trim();if(!line)return;
-    var f=splitLine(line,detectDelim(line));
-    if(!started){started=true;var low=f.join(' ').toLowerCase();if(low.indexOf('keyword')>=0)return;}
-    var kw=(f[0]||'').trim();
-    if(!kw){errors.push('Row '+(idx+1)+': missing keyword.');return;}
-    if(KW.blocked(kw)){errors.push('Row '+(idx+1)+': refused by the INSIDE YOU DAILY blocklist.');return;}
-    var vol=parseNum(f[4]);
-    rows.push(KW.makeRow(kw,{platform:f[1]||defaultPlatform||'YouTube',country:f[2]||'',language:f[3]||'English',search_volume:vol,volume_source:vol!==null?'Imported':'',trend_index:parseNum(f[5]),competition:(f[6]||'Unknown'),intent:f[7]||undefined,source:vol!==null?'Imported':'Pasted'}));
-  });
-  return {rows:rows,errors:errors};
+  return {ok:false,rows:[],errors:[{row:0,reason:'Keyword engine not loaded — the shared volume importer is unavailable.'}]};
 }
 
 (function(){
@@ -482,8 +498,10 @@ function importKeywordText(text,defaultPlatform){
   KW.renderDisclaimer();
   KW.engineNote('engineNote');
   var $=KW.$;
+  if($('importDate'))$('importDate').value=KW.todayISO();
   var res=wireResults({filter:'dFilter',typeFilter:'dType',intentFilter:'dIntent',sort:'dSort',perPage:'dPerPage',wrap:'dWrap',pager:'dPager',idPrefix:'d',generateLabel:'Generate keywords'});
   var lastSeed='', lastOpts={};
+  var lastRunId=null;
   function collectOpts(){
     return {platform:$('platformSelect').value,country:$('countrySelect').value,language:$('languageSelect').value,category:$('categorySelect').value,period:$('periodSelect').value,type:$('typeSelect').value,mode:$('platformSelect').value==='Shorts'?'shorts':($('platformSelect').value==='Google'?'google':'discovery'),competitors:$('competitorUrls').value.split(/\n/).map(function(s){return s.trim();}).filter(Boolean)};
   }
@@ -510,13 +528,13 @@ function importKeywordText(text,defaultPlatform){
   $('importBtn').addEventListener('click',function(){
     var text=$('importInput').value;
     if(!text.trim()){showToast('Paste some rows first.');return;}
-    var out=importKeywordText(text,$('platformSelect').value);
-    if(out.errors.length)$('importErrors').textContent=out.errors.slice(0,8).join(' | ');
+    var out=importKeywordText(text,$('platformSelect').value,{source:$('importSource').value,importDate:$('importDate').value,project:KW.currentProject()});
+    if(out.errors.length)$('importErrors').textContent=out.errors.slice(0,8).map(function(e){return 'Row '+e.row+': '+e.reason;}).join(' | ');
     else $('importErrors').textContent='';
     if(out.rows.length){
       var merged=res.getRows().concat(out.rows);
       res.setRows(merged);
-      setResult('importSummary',esc(out.rows.length+' row(s) imported ('+merged.length+' total in this list).'));
+      setResult('importSummary',esc(out.rows.length+' row(s) imported ('+merged.length+' total in this list).'+(out.provenance?' '+out.provenance+'.':'')));
     }else setResult('importSummary','No rows imported — check the errors above.');
   });
   $('importClearBtn').addEventListener('click',function(){$('importInput').value='';$('importErrors').textContent='';setResult('importSummary','Nothing imported yet.');});
@@ -524,9 +542,51 @@ function importKeywordText(text,defaultPlatform){
     var rows=res.getRows();
     if(!rows.length){showToast('Nothing to save — generate keywords first.');return;}
     KW.saveRun({page:'discovery',seed:lastSeed||$('seedInput').value.trim(),project:KW.currentProject(),platform:$('platformSelect').value,country:$('countrySelect').value,language:$('languageSelect').value,competitors:lastOpts.competitors||[],rows:rows});
+    var _h=KW.getHistory();lastRunId=(_h&&_h.length&&_h[0].id)||null;
   });
   $('dCsvBtn').addEventListener('click',function(){KW.exportRowsCSV(res.getFiltered(),'keyword-discovery.csv');});
   $('dJsonBtn').addEventListener('click',function(){KW.exportRowsJSON({page:'discovery',seed:lastSeed,project:KW.currentProject(),rows:res.getFiltered()},'keyword-discovery.json');});
+  /* Prompt 2 (W-D): saved collections + keyword handoffs. This page
+   * has no per-row tick boxes, so "filtered" is the filtered list on
+   * screen (res.getFiltered()). lastRunId is set when the run is saved. */
+  function refreshCollectionSelect(){
+    var sel=$('dCollectionSelect');if(!sel)return;
+    var eng=KW.engine();var cols=(eng&&typeof eng.getCollections==='function')?eng.getCollections():[];
+    var cur=sel.value;
+    sel.innerHTML='<option value="">Choose a collection…</option><option value="__new__">+ New collection (named after this seed)</option>';
+    cols.forEach(function(c){var o=document.createElement('option');o.value=c.id;o.textContent=c.name+' ('+c.keywords.length+')';sel.appendChild(o);});
+    if(cur)sel.value=cur;
+  }
+  function currentFilteredRows(){return res.getFiltered();}
+  function addFilteredToCollection(){
+    var eng=KW.engine();
+    if(!eng||typeof eng.addKeywordsToCollection!=='function'){showToast('Keyword engine not loaded.');return;}
+    var rows=currentFilteredRows();
+    if(!rows.length){showToast('Nothing to add — generate keywords first.');return;}
+    var sel=$('dCollectionSelect');var choice=sel?sel.value:'';
+    var colId=choice;
+    if(choice==='__new__'){
+      var created=eng.createCollection((lastSeed||$('seedInput').value.trim()||'Untitled run'),KW.currentProject());
+      if(!created.ok){showToast(created.error||'Could not create a collection.');return;}
+      colId=created.collection.id;
+    }
+    if(!colId){showToast('Choose a collection first (or “+ New collection”).');return;}
+    var out=eng.addKeywordsToCollection(rows.map(function(r){return r.keyword;}),colId,{sourceRunId:lastRunId,source:'Keyword Lab run "'+(lastSeed||$('seedInput').value.trim())+'"'});
+    refreshCollectionSelect();
+    showToast(out.added+' keyword(s) added to the collection'+(out.duplicates?' ('+out.duplicates+' already in it)':'')+'.');
+  }
+  function sendHandoff(kind,target){
+    var eng=KW.engine();
+    if(!eng||typeof eng.sendKeywordHandoff!=='function'){showToast('Keyword engine not loaded.');return;}
+    var out=eng.sendKeywordHandoff(kind,target,currentFilteredRows(),{seed:lastSeed||$('seedInput').value.trim(),runId:lastRunId,project:KW.currentProject()});
+    if(!out.ok)showToast(out.error||'Could not send the handoff.');
+  }
+  $('dAddToCollectionBtn').addEventListener('click',addFilteredToCollection);
+  $('dCollectionSelect').addEventListener('focus',refreshCollectionSelect);
+  $('dToPlannerBtn').addEventListener('click',function(){sendHandoff('keywords-to-planner','../tools/content-planner.html');});
+  $('dToCalendarBtn').addEventListener('click',function(){sendHandoff('keywords-to-calendar','../workspace/index.html');});
+  $('dToScriptBtn').addEventListener('click',function(){sendHandoff('keywords-to-script','../transcript/script-studio.html');});
+  refreshCollectionSelect();
   $('dSeoBtn').addEventListener('click',function(){
     var rows=res.getRows();
     if(!rows.length){showToast('Generate keywords first — the SEO package needs a top keyword.');return;}

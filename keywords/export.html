@@ -63,6 +63,17 @@
 <p><button class="btn" type="button" id="copyKwBtn">Copy selected keywords</button>
 <button class="btn secondary" type="button" id="copyAllBtn">Copy all keywords</button>
 <button class="btn secondary" type="button" id="copySeoBtn">Copy SEO package</button></p>
+<p>
+<label for="expCollectionSelect">Add keywords to a saved collection</label>
+<select id="expCollectionSelect"><option value="">Choose a collection…</option><option value="__new__">+ New collection (named after this run)</option></select>
+<button class="btn secondary" type="button" id="expAddToCollectionBtn">Add selected to collection</button>
+</p>
+<p>
+<button class="btn secondary" type="button" id="expToPlannerBtn">Send to Content Planner</button>
+<button class="btn secondary" type="button" id="expToCalendarBtn">Send to Calendar</button>
+<button class="btn secondary" type="button" id="expToScriptBtn">Send to Script Studio</button>
+</p>
+<p class="hint">“Selected” means the keywords you ticked in the table above; with nothing ticked, the whole run is used (up to 50 rows in a handoff). Handoffs are copies with their source run and date; the destination page asks you to accept the copy before saving it. Full runs stay in Keyword History.</p>
 <p class="hint">Tick keywords in the table above to choose which ones "Copy selected keywords" copies. The SEO package is a title, description and tags built from the primary keyword and the run's rows — generated on this page (engine buildSEOPackage when loaded, otherwise the on-page builder, labelled on screen).</p>
 <label for="primaryKw">Primary keyword for the SEO package</label>
 <input type="text" id="primaryKw" placeholder="e.g. how to grow tomatoes in pots">
@@ -168,6 +179,48 @@ $('clustersBtn').addEventListener('click',function(){if(!rows.length){showToast(
 $('copyKwBtn').addEventListener('click',function(){var sel=chosenRows();if(!sel.length){showToast('Nothing to copy — choose a run with keywords.');return;}copyText(sel.map(function(r){return r.keyword;}).join('\n'));});
 $('copyAllBtn').addEventListener('click',function(){if(!rows.length){showToast('Nothing to copy — choose a run with keywords.');return;}copyText(rows.map(function(r){return r.keyword;}).join('\n'));});
 $('copySeoBtn').addEventListener('click',function(){var box=$('seoBox');if(!box._pkg){renderSEO();}var pkg=box._pkg;if(!pkg){showToast('Enter a primary keyword first.');return;}copyText('Title: '+(pkg.title||'')+'\n\nDescription: '+(pkg.description||'')+'\n\nTags: '+(pkg.tags||[]).join(', '));});
+/* Prompt 2 (W-D): saved collections + keyword handoffs. "Selected" is
+ * chosenRows(): the ticked rows when any are ticked, otherwise all rows
+ * in the run. runId is the History run id when the run came from
+ * History, else null (the rows still travel in the handoff itself). */
+function expRefreshCollectionSelect(){
+  var sel=$('expCollectionSelect');if(!sel)return;
+  var k=KW();var cols=(k&&typeof k.getCollections==='function')?k.getCollections():[];
+  var cur=sel.value;
+  sel.innerHTML='<option value="">Choose a collection…</option><option value="__new__">+ New collection (named after this run)</option>';
+  cols.forEach(function(c){var o=document.createElement('option');o.value=c.id;o.textContent=c.name+' ('+c.keywords.length+')';sel.appendChild(o);});
+  if(cur)sel.value=cur;
+}
+function expRunName(){return (currentRun&&(currentRun.seed||currentRun.type))||'Untitled run';}
+function expRunId(){return (currentRun&&currentRun.id)||null;}
+$('expAddToCollectionBtn').addEventListener('click',function(){
+  var k=KW();
+  if(!k||typeof k.addKeywordsToCollection!=='function'){showToast('Keyword engine not loaded.');return;}
+  var selRows=chosenRows();
+  if(!selRows.length){showToast('Nothing to add — choose a run with keywords.');return;}
+  var sel=$('expCollectionSelect');var choice=sel?sel.value:'';
+  var colId=choice;
+  if(choice==='__new__'){
+    var created=k.createCollection(expRunName(),getProject());
+    if(!created.ok){showToast(created.error||'Could not create a collection.');return;}
+    colId=created.collection.id;
+  }
+  if(!colId){showToast('Choose a collection first (or “+ New collection”).');return;}
+  var out=k.addKeywordsToCollection(selRows.map(function(r){return r.keyword;}),colId,{sourceRunId:expRunId(),source:'Keyword Lab run "'+expRunName()+'"'});
+  expRefreshCollectionSelect();
+  showToast(out.added+' keyword(s) added to the collection'+(out.duplicates?' ('+out.duplicates+' already in it)':'')+'.');
+});
+$('expCollectionSelect').addEventListener('focus',expRefreshCollectionSelect);
+function expSendHandoff(kind,target){
+  var k=KW();
+  if(!k||typeof k.sendKeywordHandoff!=='function'){showToast('Keyword engine not loaded.');return;}
+  var out=k.sendKeywordHandoff(kind,target,chosenRows(),{seed:expRunName(),runId:expRunId(),project:getProject()});
+  if(!out.ok)showToast(out.error||'Could not send the handoff.');
+}
+$('expToPlannerBtn').addEventListener('click',function(){expSendHandoff('keywords-to-planner','../tools/content-planner.html');});
+$('expToCalendarBtn').addEventListener('click',function(){expSendHandoff('keywords-to-calendar','../workspace/index.html');});
+$('expToScriptBtn').addEventListener('click',function(){expSendHandoff('keywords-to-script','../transcript/script-studio.html');});
+expRefreshCollectionSelect();
 $('primaryKw').addEventListener('input',renderSEO);
 $('printBtn').addEventListener('click',function(){if(!rows.length){showToast('Choose a run with keywords first — there is no report to print yet.');return;}window.print();});
 $('saveProjBtn').addEventListener('click',function(){var name=$('projName').value.trim();if(!name){showToast('Enter a project name first.');return;}if(!rows.length){showToast('Nothing to save — choose a run with keywords.');return;}try{var projs=JSON.parse(localStorage.getItem('cul_kw_projects')||'[]');if(!Array.isArray(projs))projs=[];projs.push({id:'proj_'+Date.now(),name:name,project:getProject(),savedAt:new Date().toISOString(),rows:rows});localStorage.setItem('cul_kw_projects',JSON.stringify(projs));setResult('projSummary',esc('Project "'+name+'" saved in this browser ('+rows.length+' keywords, localStorage key cul_kw_projects). Export a file as well — browser storage is evictable and is not a backup.'));showToast('Research project saved in this browser.');}catch(e){showToast('Could not save — browser storage may be full or blocked.');}});

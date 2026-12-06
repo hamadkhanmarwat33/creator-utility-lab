@@ -293,6 +293,123 @@ function saveToWorkspace(task){
     showToast('Workspace save failed — output kept as a task.');
   });
 }
+/* ---- Prompt 2: save a completed content_calendar task to Workspace ----
+ * Best-effort parse of the AI/template calendar table text (format:
+ * "YYYY-MM-DD | Day | Format | Focus", one row per day). Rows the parser
+ * cannot date are shown for manual correction — never silently dropped
+ * and never dated by invention. Mirrors saveToWorkspace() above: same
+ * CULStore pattern, same provenance wording in notes. */
+function isCalendarTask(t){
+  if(!t)return false;
+  if(t.intent==='content_calendar')return true;
+  if(t.meta&&t.meta.kind==='calendar')return true;
+  return /content calendar/i.test(t.command||'');
+}
+function parseCalendarText(text){
+  var dated=[],undated=[];
+  if(!text)return {dated:dated,undated:undated};
+  var lines=String(text).split(/\r?\n/);
+  lines.forEach(function(raw){
+    var line=raw.trim();
+    if(!line)return;
+    if(/^template mode/i.test(line)||/^ai-generated/i.test(line))return;
+    if(/^date\s*\|/i.test(line))return; // table header
+    if(/^\d+-day content calendar/i.test(line))return;
+    if(/^calendar plan:/i.test(line))return;
+    if(/^---+$/.test(line))return;
+    var m=line.match(/^(\d{4}-\d{2}-\d{2})\s*[|,]\s*(.+)$/);
+    if(m){
+      var parts=m[2].split('|').map(function(s){return s.trim();}).filter(Boolean);
+      var title=parts.length>=3?parts[1]+' — '+parts.slice(2).join(' — '):(parts.length===2?parts[1]:parts.join(' '));
+      if(title)dated.push({date:m[1],title:title});
+      return;
+    }
+    var mn=line.match(/^([A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4})\s*[|,]\s*(.+)$/);
+    if(mn){
+      var d=new Date(mn[1]);
+      if(!isNaN(d)){
+        var iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+        var p2=mn[2].split('|').map(function(s){return s.trim();}).filter(Boolean);
+        var t2=p2.length>=2?p2.slice(1).join(' — '):p2.join(' ');
+        if(t2)dated.push({date:iso,title:t2});
+        return;
+      }
+    }
+    /* Undated candidate: a bullet or "Day N:" entry only — prose lines
+     * are not entries and are ignored, so nothing is invented. */
+    var u=line.match(/^(?:[-•*]\s+|Day\s+\d+\s*[:\-–]\s*)(.+)$/);
+    if(u&&u[1].trim())undated.push({title:u[1].trim()});
+  });
+  return {dated:dated,undated:undated};
+}
+function saveCalendarToWorkspace(task,container){
+  var status=document.getElementById('workspaceStatus');
+  var text=task.result&&task.result.text?task.result.text:'';
+  var parsed=parseCalendarText(text);
+  var isAI=text.indexOf('AI-generated — Workers AI (Gemma)')===0;
+  var provenance=isAI?'AI-generated — Workers AI (Gemma)':'Template mode — no AI connected';
+  if(!parsed.dated.length&&!parsed.undated.length){
+    container.innerHTML='<p class="warn">No dated calendar rows could be read from this task’s text, and no dated entries were found to correct. Nothing was saved — the calendar text may be prose rather than a day-by-day table.</p>';
+    return;
+  }
+  var html='<h4>Save this calendar to the Workspace</h4>'
+    +'<p class="hint">Dated rows go to the Workspace calendar (<code>cul_ws_calendar</code>) and to the unified content-item list, with provenance. Rows already there are counted, not duplicated. '+provenance+'.</p>';
+  if(parsed.dated.length){
+    html+='<table><thead><tr><th>Date</th><th>Title</th></tr></thead><tbody>'
+      +parsed.dated.map(function(r){return '<tr><td>'+esc(r.date)+'</td><td>'+esc(r.title)+'</td></tr>';}).join('')
+      +'</tbody></table>';
+  }
+  if(parsed.undated.length){
+    html+='<p><strong>'+parsed.undated.length+' row(s) could not be dated — give each one a date to save it, or leave it blank to skip it:</strong></p><table><tbody>'
+      +parsed.undated.map(function(r,i){return '<tr><td>'+esc(r.title)+'</td><td><input type="date" data-undated-date="'+i+'" aria-label="Date for '+esc(r.title)+'"></td></tr>';}).join('')
+      +'</tbody></table>';
+  }
+  html+='<p><button class="btn small" type="button" id="calSaveConfirmBtn">Save dated rows to Workspace</button></p><p class="hint" id="calSaveStatus" aria-live="polite"></p>';
+  container.innerHTML=html;
+  document.getElementById('calSaveConfirmBtn').addEventListener('click',function(){
+    var rows=parsed.dated.slice();
+    var skipped=0;
+    parsed.undated.forEach(function(r,i){
+      var inp=container.querySelector('[data-undated-date="'+i+'"]');
+      var d=inp?inp.value:'';
+      if(/^\d{4}-\d{2}-\d{2}$/.test(d))rows.push({date:d,title:r.title});
+      else skipped++;
+    });
+    var calStatus=document.getElementById('calSaveStatus');
+    if(!rows.length){calStatus.textContent='No dated rows to save — give the undated rows a date, or leave them skipped.';return;}
+    if(!window.CULStore){calStatus.textContent='Workspace (CULStore) is not available in this browser — nothing was saved.';return;}
+    var channel=window.CULPage.projectName(task.project);
+    var today=new Date().toISOString().slice(0,10);
+    window.CULStore.init().then(function(){
+      return window.CULStore.getSection('calendar');
+    }).then(function(calRows){
+      var keys={};
+      (calRows||[]).forEach(function(c){if(c&&c.title)keys[(c.date||'')+'\u0000'+String(c.title).trim().toLowerCase()]='1';});
+      var sent=0,already=0,failed=0;
+      var chain=Promise.resolve();
+      rows.forEach(function(r){
+        chain=chain.then(function(){
+          if(keys[(r.date||'')+'\u0000'+String(r.title).trim().toLowerCase()]){already++;return;}
+          var note='From Content Production Agent content_calendar task ('+provenance+'), '+today+'.';
+          try{
+            if(window.CULStore.addContentItem)window.CULStore.addContentItem({title:r.title,date:r.date,status:'planned',channel:channel,kind:'video',source:'agent/task:'+task.id,sourceDate:today,notes:note});
+          }catch(e){}
+          return window.CULStore.addItem('calendar',{date:r.date,title:r.title,channel:channel,status:'planned',notes:note}).then(function(){
+            keys[(r.date||'')+'\u0000'+String(r.title).trim().toLowerCase()]='1';sent++;
+          }).catch(function(){failed++;});
+        });
+      });
+      return chain.then(function(){return {sent:sent,already:already,failed:failed};});
+    }).then(function(c){
+      var msg=c.sent+' calendar row(s) saved, '+c.already+' already present'+(skipped?' — '+skipped+' undated row(s) left unsaved (no date given)':'')+(c.failed?' — '+c.failed+' failed to save':'')+'.';
+      calStatus.textContent=msg;
+      status.textContent=msg+' Open the Workspace to see them.';
+      showToast(msg);
+    }).catch(function(err){
+      calStatus.textContent='Could not save to the Workspace ('+String(err&&err.message||err)+'). The task result is still kept — export it with the buttons above.';
+    });
+  });
+}
 document.getElementById('genForm').addEventListener('submit',function(e){
   e.preventDefault();
   var topic=document.getElementById('genTopic').value.trim();if(!topic)return;
@@ -325,11 +442,14 @@ document.getElementById('genForm').addEventListener('submit',function(e){
         +'<button class="btn small secondary" type="button" data-exp="txt">Export TXT</button> '
         +'<button class="btn small secondary" type="button" data-exp="md">Export Markdown</button> '
         +'<button class="btn small secondary" type="button" data-exp="json">Export JSON</button> '
-        +'<button class="btn small" type="button" id="saveWsBtn">Save to Workspace</button></p>';
+        +'<button class="btn small" type="button" id="saveWsBtn">Save to Workspace</button> '
+        +'<button class="btn small secondary" type="button" id="rememberBtn">Remember this</button></p>';
     }
     out.innerHTML=html;
     var cb=document.getElementById('copyOutBtn');
     if(cb)cb.addEventListener('click',function(){copyText(txt);});
+    var rb=document.getElementById('rememberBtn');
+    if(rb)rb.addEventListener('click',function(){if(window.CULAgent&&typeof window.CULAgent.rememberOutput==='function'){var r=window.CULAgent.rememberOutput(t.id);showToast(r&&r.ok?(r.already?'Already remembered from this task.':'Remembered — saved as a fact in Memory for this project.'):'Could not remember this: '+(r&&r.error?r.error:'unknown error'));}});
     out.querySelectorAll('[data-exp]').forEach(function(b){b.addEventListener('click',function(){window.CULPage.exportTask(t,b.getAttribute('data-exp'));});});
     var sb=document.getElementById('saveWsBtn');
     if(sb)sb.addEventListener('click',function(){saveToWorkspace(t);});
@@ -354,9 +474,12 @@ document.getElementById('outputList').addEventListener('click',function(e){
   if(t&&t.result){
     lastTask=t;lastKind=(t.meta&&t.meta.kind)||'';
     v.innerHTML='<div class="result">'+esc(t.result.text)+'</div><p><button class="btn small" type="button" id="viewCopyBtn">Copy output</button> '
-      +'<button class="btn small" type="button" id="viewSaveWsBtn">Save to Workspace</button></p>';
+      +'<button class="btn small" type="button" id="viewSaveWsBtn">Save to Workspace</button>'
+      +(isCalendarTask(t)?' <button class="btn small" type="button" id="viewSaveCalBtn">Save this calendar to Workspace</button>':'')+'</p><div id="calSaveWrap"></div>';
     document.getElementById('viewCopyBtn').addEventListener('click',function(){copyText(t.result.text);});
     document.getElementById('viewSaveWsBtn').addEventListener('click',function(){saveToWorkspace(t);});
+    var cb2=document.getElementById('viewSaveCalBtn');
+    if(cb2)cb2.addEventListener('click',function(){saveCalendarToWorkspace(t,document.getElementById('calSaveWrap'));});
   }
 });
 document.getElementById('refreshOutputsBtn').addEventListener('click',function(){window.renderHistory();showToast('Outputs refreshed.');});

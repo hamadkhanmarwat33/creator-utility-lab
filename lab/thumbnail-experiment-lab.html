@@ -45,8 +45,26 @@
 <li>Save the experiment to your history, add notes, and export it as CSV or JSON. History lives in this browser only.</li>
 </ol>
 
+<div class="card" id="sharedThumbCard">
+<h3>Shared thumbnail — one upload, three checks</h3>
+<p class="hint">Upload once in any thumbnail tool and the same image is offered here as a concept — no need to upload it again. Only a small downscaled copy (max 640 px, ≤200 KB) is kept in this browser; the full-resolution file is never stored. Your saved experiment history (<code>cul_thumb_lab</code>) is unchanged — it still stores only a 160px preview per concept.</p>
+<p id="sharedThumbOffer" class="hint" hidden></p>
+<p>
+<button class="btn small" type="button" id="shareConceptBtn">Share first loaded concept with the thumbnail tools</button>
+<button class="btn small secondary" type="button" id="labClearSharedBtn">Clear shared image</button>
+</p>
+<p class="hint">Check the same image first: <a href="../tools/thumbnail-preview.html">Thumbnail Preview</a> · <a href="../tools/thumbnail-readability-checker.html">Readability Checker</a> · <a href="../tools/thumbnail-size-checker.html">Size Checker</a></p>
+</div>
+
 <div class="card">
 <h3>Experiment setup</h3>
+<div id="labHandoff" hidden>
+<p class="hint" id="labHandoffText" role="status"></p>
+<p>
+<button class="btn small" type="button" id="labAddConceptBtn">Add as a concept</button>
+<button class="btn small secondary" type="button" id="labDismissHandoffBtn">Dismiss</button>
+</p>
+</div>
 <label for="expName">Experiment name</label>
 <input type="text" id="expName" maxlength="120" placeholder="e.g. How I Fixed My Sleep — thumbnail test">
 <p><label><input type="checkbox" id="sharedTitleChk"> Use one shared title for all concepts</label></p>
@@ -132,6 +150,7 @@
 <div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
 </div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
 <script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-thumb.js"></script>
 <script>
 (function(){
   var MAX=10*1024*1024, KEY='cul_thumb_lab';
@@ -541,8 +560,73 @@
     renderHistory();showToast('All history deleted.');
   });
 
+  // ---- Shared thumbnail (cul_thumb_current) — the one Lab change ----
+  // "Send current image to Lab" on the three tools writes cul_thumb_current
+  // and navigates here with ?handoff=1. The Lab offers to add it as a
+  // concept, accepting its dataUrl as the concept image source.
+  // cul_thumb_lab history is untouched by this section.
+  function refreshLabHandoff(){
+    var box=document.getElementById('labHandoff');
+    var offer=document.getElementById('sharedThumbOffer');
+    if(!window.CULThumb){box.hidden=true;if(offer)offer.hidden=true;return;}
+    var cur=CULThumb.getCurrent();
+    var handoff=new URLSearchParams(window.location.search).get('handoff')==='1';
+    if(cur&&offer){
+      offer.hidden=false;
+      offer.textContent='A shared image is available from '+(cur.source||'another thumbnail tool')+' ('+cur.name+', '+cur.width+'×'+cur.height+', saved '+(cur.updatedAt||'').slice(0,10)+').';
+    }else if(offer){offer.hidden=true;}
+    if(!cur||!handoff){box.hidden=true;return;}
+    box.hidden=false;
+    document.getElementById('labHandoffText').textContent=
+      'Shared image received from '+(cur.source||'another thumbnail tool')+' ('+cur.name+', '+cur.width+'×'+cur.height+'). Add it as the next free concept? It is a downscaled copy — re-upload the original file for full-size measurements.';
+    document.getElementById('labAddConceptBtn').textContent='Add as a concept — '+CULThumb.offerLabel(cur).replace(/^Use the image from /,'');
+  }
+  function addSharedAsConcept(){
+    var cur=window.CULThumb&&CULThumb.getCurrent();
+    if(!cur){showToast('No shared image to add.');return;}
+    var idx=-1;
+    for(var k=0;k<concepts.length;k++){if(!concepts[k].img){idx=k;break;}}
+    if(idx<0){showToast('All three concepts are filled — clear one first, then add the shared image.');return;}
+    var src=cur.dataUrl||cur.thumbUrl;
+    if(!src){showToast('The shared image ('+cur.name+') was stored as metadata only — re-upload the image in a thumbnail tool, then send it to the Lab.');return;}
+    var img=new Image();
+    img.onload=function(){
+      var c=concepts[idx];
+      c.img=img;c.name=cur.name;c.size=cur.size;c.width=cur.width;c.height=cur.height;
+      c.diag=measure(img);c.thumbUrl=cur.thumbUrl||null;
+      var msg=document.getElementById('msg'+idx);if(msg){msg.textContent='Shared image from '+(cur.source||'another thumbnail tool')+': '+cur.name+'. Downscaled copy — re-upload the original file for full-size measurements.';msg.className='hint';}
+      var dim=document.getElementById('dim'+idx);if(dim){dim.textContent='Original: '+cur.width+' × '+cur.height+' px · '+(cur.size/1024).toFixed(0)+' KB · read locally, never uploaded.';}
+      if(cur.textHeightPx!=null){var th=document.getElementById('txtH'+idx);if(th)th.value=cur.textHeightPx;}
+      drawPreviews(idx);renderDiag(idx);
+      document.getElementById('labHandoff').hidden=true;
+      showToast('Shared image added as Concept '+LETTERS[idx]+'.');
+    };
+    img.onerror=function(){showToast('The shared image could not be read — re-upload it in a thumbnail tool and try again.');};
+    img.src=src;
+  }
+  document.getElementById('labAddConceptBtn').addEventListener('click',addSharedAsConcept);
+  document.getElementById('labDismissHandoffBtn').addEventListener('click',function(){
+    document.getElementById('labHandoff').hidden=true;
+  });
+  document.getElementById('labClearSharedBtn').addEventListener('click',function(){
+    if(window.CULThumb)CULThumb.clearCurrent();
+    refreshLabHandoff();showToast('Shared image cleared.');
+  });
+  document.getElementById('shareConceptBtn').addEventListener('click',function(){
+    var first=null;
+    concepts.forEach(function(c){if(!first&&c.img)first=c;});
+    if(!first||!window.CULThumb){showToast('Load a concept image first, then share it.');return;}
+    CULThumb.setCurrentFromImage(first.img,{
+      name:first.name||'lab-concept',type:'image/jpeg',size:first.size||0,
+      width:first.width,height:first.height,source:'lab/thumbnail-experiment-lab.html'
+    }).then(function(res){
+      refreshLabHandoff();
+      showToast(res.metadataOnly?'Shared as metadata only — the concept image could not be downscaled.':'Concept shared with the thumbnail tools.');
+    });
+  });
+
   for(var i=0;i<3;i++){buildConcept(i);buildResult(i);}
-  updateTitles();renderHistory();
+  updateTitles();renderHistory();refreshLabHandoff();
 })();
 </script>
 </body></html>

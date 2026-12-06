@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Script Studio — Creator Utility Lab</title>
+<meta name="description" content="Structure a video script — hook, introduction, main points, payoff and call to action — with word counts and speaking-time estimates. Free, no sign-up, runs in your browser.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/transcript/script-studio.html">
+<meta property="og:title" content="Script Studio — Creator Utility Lab">
+<meta property="og:description" content="Structure a video script with word counts and speaking-time estimates. Drafts save in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/transcript/script-studio.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../agent/">AI Agent</a>
+<a href="../keywords/">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../transcript/">Transcript &amp; Repurposing</a> › Script Studio</nav>
+<h1>Script Studio</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type leaves your device.</p>
+
+<p>Turn an outline into a structured script: a hook that earns the first seconds, an introduction, ordered main sections, supporting points, a closing payoff and a call to action. Word counts and speaking-time estimates update as you type, and drafts autosave in this browser.</p>
+
+<div id="handoffBanner" class="card" hidden>
+<p><strong>Received handoff.</strong> <span id="handoffText"></span></p>
+<p>
+<button class="btn" type="button" id="handoffAccept">Accept — use it as this draft's outline</button>
+<button class="btn secondary" type="button" id="handoffDismiss">Dismiss</button>
+</p>
+<p class="hint">Accepting copies the handoff into this draft and records where it came from. Dismissing clears it without writing anything. Nothing is written until you press Accept.</p>
+</div>
+
+<div class="card">
+<h2>Draft</h2>
+<p>
+<label for="draftSelect">Open a saved draft</label>
+<select id="draftSelect"></select>
+<button class="btn small secondary" type="button" id="newDraftBtn">New draft</button>
+<button class="btn small secondary" type="button" id="deleteDraftBtn">Delete this draft</button>
+<span id="saveState" aria-live="polite"></span>
+</p>
+<p>
+<label for="draftTitle">Working title</label>
+<input type="text" id="draftTitle" maxlength="10000" placeholder="e.g. The goalkeeper who changed the World Cup">
+</p>
+<p>
+<label for="draftProject">Project (optional)</label>
+<input type="text" id="draftProject" maxlength="200" placeholder="e.g. football-world, health-files">
+</p>
+<p>
+<label for="draftSource">Source</label>
+<input type="text" id="draftSource" maxlength="200" readonly>
+<span class="hint" id="draftSourceDate"></span>
+</p>
+</div>
+
+<div class="card">
+<h2>Hook &amp; introduction</h2>
+<p>
+<label for="hook">Opening hook — the first line a viewer hears</label>
+<textarea id="hook" rows="2" maxlength="10000" placeholder="Say the surprising thing first, then promise what the video delivers."></textarea>
+</p>
+<p>
+<label for="introNote">Introduction — what this video is about, in one or two sentences (optional; use the first section below for a longer intro)</label>
+<textarea id="introNote" rows="2" maxlength="10000" placeholder=""></textarea>
+</p>
+</div>
+
+<div class="card">
+<h2>Main sections</h2>
+<p class="hint">Each section has a heading and its script text. Reorder with the up/down buttons; the order here is the order in the finished script and in the .txt export.</p>
+<div id="sections"></div>
+<p><button class="btn small" type="button" id="addSectionBtn">Add section</button></p>
+</div>
+
+<div class="card">
+<h2>Supporting points &amp; closing</h2>
+<p>
+<label for="points">Supporting points — one per line (facts, examples or quotes you want to cover; keep them as notes, not claims — check each one before you record)</label>
+<textarea id="points" rows="4" maxlength="10000" placeholder="One supporting point per line"></textarea>
+</p>
+<p>
+<label for="payoff">Closing / payoff — what the viewer walks away with</label>
+<textarea id="payoff" rows="2" maxlength="10000" placeholder="The takeaway, in one sentence."></textarea>
+</p>
+<p>
+<label for="cta">Call to action</label>
+<input type="text" id="cta" maxlength="10000" placeholder="e.g. Subscribe for a new football story every day.">
+</p>
+</div>
+
+<div class="card">
+<h2>Word count &amp; speaking time</h2>
+<p>
+<label for="wpm">Speaking pace (words per minute)</label>
+<input type="number" id="wpm" min="1" max="400" value="150" style="width:120px;display:inline-block">
+<button class="btn small secondary" type="button" data-wpm="130">130 — slow</button>
+<button class="btn small secondary" type="button" data-wpm="150">150 — conversational</button>
+<button class="btn small secondary" type="button" data-wpm="170">170 — brisk</button>
+</p>
+<p class="hint">Estimate assumes 150 words per minute — change the rate to match your speaking pace. Seconds = words ÷ wpm × 60, the same maths as the <a href="../tools/duration-script-calculator.html">Duration &amp; Script Word Calculator</a>.</p>
+<div class="result" id="counts" aria-live="polite">Start typing and the counts appear here.</div>
+</div>
+
+<div class="card">
+<h2>Export &amp; send on</h2>
+<p>
+<button class="btn" type="button" id="exportBtn">Export as .txt</button>
+<button class="btn secondary" type="button" id="saveWorkspaceBtn">Save finished script to Workspace</button>
+</p>
+<p id="workspaceStatus" aria-live="polite"></p>
+<p>
+<label for="calDate">Publish / slot date (for the Content Calendar)</label>
+<input type="date" id="calDate">
+<label for="calChannel">Channel (optional)</label>
+<input type="text" id="calChannel" maxlength="200" placeholder="e.g. Football stories">
+<label for="calKeywords">Keywords (optional, comma-separated — attached to the calendar item)</label>
+<input type="text" id="calKeywords" maxlength="10000" placeholder="e.g. goalkeeper, world cup, saves">
+</p>
+<p>
+<button class="btn secondary" type="button" id="sendCalendarBtn">Send to Content Calendar</button>
+<span class="hint">Sends this draft to the Workspace calendar and opens the Workspace. The calendar item links back to this draft; the draft itself stays here.</span>
+</p>
+<p id="calendarStatus" aria-live="polite"></p>
+</div>
+
+<div class="card">
+<h2>Want an AI draft?</h2>
+<p>This page writes <strong>manual drafts only</strong> — nothing here is AI-generated, and nothing here is ever labelled as AI-generated. If you want the Content Production agent to draft a script for you, use the agent page: its output is labelled <strong>AI-generated — Workers AI (Gemma)</strong> when the Worker wrote it, or <strong>Template mode — no AI connected</strong> when it fell back to a template. The agent never invents citations, medical facts, statistics or research sources.</p>
+<p><a class="btn" href="../agent/production.html">Generate with the Content Production agent</a></p>
+</div>
+
+<h2>Limitations</h2>
+<ul>
+<li>Drafts are saved in this browser only (localStorage key <code>cul_script_drafts</code>). Clearing browser data or switching devices loses them — export a .txt backup of any draft that matters.</li>
+<li>Speaking times are estimates, not measurements. Pauses, emphasis, on-screen silence, B-roll and music change real runtime.</li>
+<li>Word counting splits on whitespace; hyphenated words and numbers count as one word each.</li>
+<li>This page writes no citations or sources into your script. Any fact, statistic or quote in a supporting point is yours to verify before you record.</li>
+</ul>
+
+<h2>Related tools</h2>
+<p><a href="transcript-studio.html">Transcript Studio</a> · <a href="../tools/duration-script-calculator.html">Duration &amp; Script Word Calculator</a> · <a href="../tools/chapter-formatter.html">Chapter Formatter</a> · <a href="../tools/description-builder.html">Description Builder</a> · <a href="../workspace/">Workspace</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
+<script>
+(function(){
+  var KEY='cul_script_drafts';
+  var DEFAULT_WPM=150;
+  var HANDOFF_KINDS=['chapters-to-script','clips-to-script','keywords-to-script'];
+  var $=function(id){return document.getElementById(id);};
+  var current=null; /* the draft being edited (object from the drafts array) */
+  var saveTimer=null;
+  var pendingHandoff=null;
+
+  function todayISO(){
+    var d=new Date();
+    function p(n){return (n<10?'0':'')+n;}
+    return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+  }
+  function newId(){
+    return 'sd_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  }
+  function countWords(text){
+    if(!text)return 0;
+    var t=String(text).trim();
+    if(!t)return 0;
+    return t.split(/\s+/).filter(Boolean).length;
+  }
+  function fmtDuration(sec){
+    sec=Math.max(0,Math.round(sec));
+    var m=Math.floor(sec/60),s=sec%60;
+    return m+':'+(s<10?'0':'')+s;
+  }
+  function getWpm(){
+    var w=parseFloat($('wpm').value);
+    if(!isFinite(w)||w<=0)return DEFAULT_WPM;
+    if(w>400)return 400;
+    return w;
+  }
+  function loadDrafts(){
+    try{
+      var v=JSON.parse(localStorage.getItem(KEY)||'[]');
+      return Array.isArray(v)?v:[];
+    }catch(e){return [];}
+  }
+  function storeDrafts(list){
+    try{localStorage.setItem(KEY,JSON.stringify(list));}catch(e){showToast('Could not save the draft — browser storage is full or unavailable.');}
+  }
+  function blankDraft(){
+    var now=new Date().toISOString();
+    return {
+      id:newId(), title:'', project:'', contentItemId:null,
+      sections:[
+        {heading:'Introduction',words:0,text:''},
+        {heading:'Main point 1',words:0,text:''},
+        {heading:'Main point 2',words:0,text:''},
+        {heading:'Main point 3',words:0,text:''}
+      ],
+      hook:'', payoff:'', wpm:DEFAULT_WPM, durationSec:0,
+      source:'manual', sourceDate:todayISO(),
+      createdAt:now, updatedAt:now,
+      points:[], cta:'', introNote:''
+    };
+  }
+  function totalWords(d){
+    var n=countWords(d.hook)+countWords(d.payoff)+countWords(d.cta)+countWords(d.introNote||'');
+    (d.points||[]).forEach(function(p){n+=countWords(p);});
+    (d.sections||[]).forEach(function(s){n+=countWords(s.text);});
+    return n;
+  }
+  function scriptText(d){
+    var lines=[];
+    lines.push(d.title||'Untitled script');
+    lines.push('');
+    if(d.hook){lines.push('HOOK');lines.push(d.hook);lines.push('');}
+    if(d.introNote){lines.push('INTRODUCTION');lines.push(d.introNote);lines.push('');}
+    (d.sections||[]).forEach(function(s){
+      lines.push((s.heading||'Section').toUpperCase());
+      if(s.text)lines.push(s.text);
+      lines.push('');
+    });
+    if((d.points||[]).length){
+      lines.push('SUPPORTING POINTS');
+      d.points.forEach(function(p){lines.push('- '+p);});
+      lines.push('');
+    }
+    if(d.payoff){lines.push('CLOSING / PAYOFF');lines.push(d.payoff);lines.push('');}
+    if(d.cta){lines.push('CALL TO ACTION');lines.push(d.cta);lines.push('');}
+    var w=totalWords(d);
+    lines.push('—');
+    lines.push(w+' words · about '+fmtDuration(w/getWpm()*60)+' at '+getWpm()+' wpm (estimate).');
+    return lines.join('\n');
+  }
+  function renderSections(){
+    var wrap=$('sections');
+    wrap.innerHTML='';
+    (current.sections||[]).forEach(function(sec,idx){
+      var div=document.createElement('div');
+      div.className='section-block';
+      div.style.cssText='border:1px solid #ccc;padding:10px;margin-bottom:10px;';
+      var head=document.createElement('input');
+      head.type='text';head.value=sec.heading||'';head.setAttribute('aria-label','Section '+(idx+1)+' heading');
+      head.placeholder='Section heading';
+      head.addEventListener('input',function(){sec.heading=head.value;scheduleSave();});
+      var ta=document.createElement('textarea');
+      ta.rows=4;ta.value=sec.text||'';ta.setAttribute('aria-label','Section '+(idx+1)+' text');
+      ta.placeholder='Write this section\u2019s script here\u2026';
+      ta.addEventListener('input',function(){sec.text=ta.value;sec.words=countWords(ta.value);wcEl.textContent=sec.words+' words · about '+fmtDuration(sec.words/getWpm()*60);scheduleSave();});
+      var wcEl=document.createElement('p');
+      wcEl.className='hint';
+      wcEl.textContent=sec.words+' words · about '+fmtDuration(sec.words/getWpm()*60);
+      var row=document.createElement('p');
+      var up=document.createElement('button');
+      up.type='button';up.className='btn small secondary';up.textContent='Move up';
+      up.disabled=idx===0;
+      up.addEventListener('click',function(){moveSection(idx,-1);});
+      var down=document.createElement('button');
+      down.type='button';down.className='btn small secondary';down.textContent='Move down';
+      down.disabled=idx===current.sections.length-1;
+      down.addEventListener('click',function(){moveSection(idx,1);});
+      var del=document.createElement('button');
+      del.type='button';del.className='btn small secondary';del.textContent='Remove section';
+      del.addEventListener('click',function(){
+        current.sections.splice(idx,1);
+        renderSections();updateCounts();scheduleSave();
+      });
+      row.appendChild(up);row.appendChild(document.createTextNode(' '));
+      row.appendChild(down);row.appendChild(document.createTextNode(' '));
+      row.appendChild(del);
+      div.appendChild(head);div.appendChild(ta);div.appendChild(wcEl);div.appendChild(row);
+      wrap.appendChild(div);
+    });
+  }
+  function moveSection(idx,dir){
+    var j=idx+dir;
+    if(j<0||j>=current.sections.length)return;
+    var tmp=current.sections[idx];
+    current.sections[idx]=current.sections[j];
+    current.sections[j]=tmp;
+    renderSections();updateCounts();scheduleSave();
+  }
+  function updateCounts(){
+    var wpm=getWpm();
+    var lines=[];
+    (current.sections||[]).forEach(function(s){
+      lines.push((s.heading||'Section')+': '+s.words+' words · about '+fmtDuration(s.words/wpm*60));
+    });
+    var total=totalWords(current);
+    var totalSec=total/wpm*60;
+    var html=lines.map(function(l){return esc(l);}).join('<br>')+
+      '<br><strong>Total: '+total+' words · about '+fmtDuration(totalSec)+' at '+wpm+' wpm.</strong>'+
+      '<br>Hook '+countWords(current.hook)+' words · payoff '+countWords(current.payoff)+' words · supporting points '+countWords((current.points||[]).join(' '))+' words.';
+    setResult('counts',html);
+    return {total:total,totalSec:totalSec};
+  }
+  function fillForm(){
+    $('draftTitle').value=current.title||'';
+    $('draftProject').value=current.project||'';
+    $('draftSource').value=current.source||'manual';
+    $('draftSourceDate').textContent=current.sourceDate?(' · source date '+current.sourceDate):'';
+    $('hook').value=current.hook||'';
+    $('introNote').value=current.introNote||'';
+    $('points').value=(current.points||[]).join('\n');
+    $('payoff').value=current.payoff||'';
+    $('cta').value=current.cta||'';
+    $('wpm').value=current.wpm||DEFAULT_WPM;
+    renderSections();
+    updateCounts();
+    refreshDraftList();
+  }
+  function collectFromForm(){
+    current.title=$('draftTitle').value.trim();
+    current.project=$('draftProject').value.trim();
+    current.hook=$('hook').value;
+    current.introNote=$('introNote').value;
+    current.points=$('points').value.split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);
+    current.payoff=$('payoff').value;
+    current.cta=$('cta').value.trim();
+    current.wpm=getWpm();
+    (current.sections||[]).forEach(function(s){s.words=countWords(s.text);});
+    var c=updateCounts();
+    current.durationSec=Math.round(c.totalSec);
+    current.updatedAt=new Date().toISOString();
+  }
+  function saveNow(){
+    collectFromForm();
+    var list=loadDrafts();
+    var idx=-1;
+    list.forEach(function(d,i){if(d.id===current.id)idx=i;});
+    if(idx===-1)list.push(current);else list[idx]=current;
+    storeDrafts(list);
+    var now=new Date();
+    function p(n){return (n<10?'0':'')+n;}
+    $('saveState').textContent='Saved '+p(now.getHours())+':'+p(now.getMinutes())+':'+p(now.getSeconds());
+  }
+  function scheduleSave(){
+    if(saveTimer)clearTimeout(saveTimer);
+    saveTimer=setTimeout(saveNow,800);
+  }
+  function refreshDraftList(){
+    var sel=$('draftSelect');
+    var list=loadDrafts();
+    sel.innerHTML='';
+    list.forEach(function(d){
+      var o=document.createElement('option');
+      o.value=d.id;
+      o.textContent=(d.title||'Untitled script')+' — '+(d.updatedAt||'').slice(0,10);
+      if(current&&d.id===current.id)o.selected=true;
+      sel.appendChild(o);
+    });
+    if(!list.length){
+      var o=document.createElement('option');
+      o.value='';o.textContent='No saved drafts yet';
+      sel.appendChild(o);
+    }
+  }
+  function openDraft(id){
+    var list=loadDrafts();
+    var found=null;
+    list.forEach(function(d){if(d.id===id)found=d;});
+    if(found){current=found;fillForm();}
+  }
+  function newDraft(){
+    saveNow();
+    current=blankDraft();
+    saveNow();
+    fillForm();
+    showToast('New draft started.');
+  }
+  /* ---- Handoff receive (plan §4b) ---- */
+  function handoffSummary(h){
+    var p=h.payload||{};
+    if(h.kind==='chapters-to-script')return '“'+(p.title||'Untitled')+'” — '+(p.chapters||[]).length+' chapters to use as outline sections.';
+    if(h.kind==='clips-to-script')return '“'+(p.title||'Untitled')+'” — '+(p.clips||[]).length+' Shorts clips to use as outline sections.';
+    if(h.kind==='keywords-to-script')return '“'+(p.title||'Untitled')+'” — '+(p.keywords||[]).length+' keywords to use as supporting points.';
+    return 'Data from '+(h.sourceLabel||'unknown source')+'.';
+  }
+  function checkHandoff(){
+    if(!window.CULStore||!window.CULStore.getHandoff)return;
+    var h=window.CULStore.getHandoff();
+    if(!h)return;
+    var params=new URLSearchParams(window.location.search||'');
+    var targetMatch=(h.target||'').indexOf('script-studio')!==-1;
+    if(HANDOFF_KINDS.indexOf(h.kind)===-1)return;
+    if(!targetMatch&&params.get('handoff')!=='1')return;
+    pendingHandoff=h;
+    $('handoffText').textContent='Received from '+(h.sourceLabel||h.source||'another tool')+' ('+(h.sourceDate||'')+'): '+handoffSummary(h);
+    $('handoffBanner').hidden=false;
+  }
+  function acceptHandoff(){
+    if(!pendingHandoff)return;
+    var h=pendingHandoff,p=h.payload||{};
+    if(p.title&&!current.title)current.title=p.title;
+    if(h.kind==='chapters-to-script'&&(p.chapters||[]).length){
+      current.sections=p.chapters.map(function(c){return {heading:c.title||'Section',words:0,text:''};});
+    }else if(h.kind==='clips-to-script'&&(p.clips||[]).length){
+      current.sections=p.clips.map(function(c){
+        return {heading:(c.hook||'Clip'),words:countWords(c.payoff||''),text:c.payoff||''};
+      });
+    }
+    if(h.kind==='keywords-to-script'&&(p.keywords||[]).length){
+      current.points=(current.points||[]).concat(p.keywords);
+    }
+    if(p.title&&h.kind!=='keywords-to-script'&&!current.title)current.title=p.title;
+    current.source=(h.source||'').replace(/^\//,'')||'handoff';
+    current.sourceDate=h.sourceDate||todayISO();
+    window.CULStore.clearHandoff();
+    pendingHandoff=null;
+    $('handoffBanner').hidden=true;
+    saveNow();
+    fillForm();
+    showToast('Handoff accepted — outline added to this draft.');
+  }
+  function dismissHandoff(){
+    if(window.CULStore&&window.CULStore.clearHandoff)window.CULStore.clearHandoff();
+    pendingHandoff=null;
+    $('handoffBanner').hidden=true;
+    showToast('Handoff dismissed — nothing was written.');
+  }
+  /* ---- Export / Workspace / Calendar ---- */
+  function exportTxt(){
+    collectFromForm();
+    var name=(current.title||'script').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'script';
+    downloadText(name+'.txt',scriptText(current));
+    showToast('Exported as '+name+'.txt');
+  }
+  function saveToWorkspace(){
+    collectFromForm();
+    var status=$('workspaceStatus');
+    if(!window.CULStore){
+      status.textContent='Workspace (CULStore) is not available in this browser — the draft is still saved in Script Studio.';
+      return;
+    }
+    var text=scriptText(current);
+    var prov='Script Studio draft'+(current.source&&current.source!=='manual'?' — source: '+current.source+' ('+(current.sourceDate||'')+')':' — written manually in Script Studio')+'.';
+    window.CULStore.init().then(function(){
+      return window.CULStore.addItem('scripts',{
+        title:current.title||'Untitled script',
+        project:current.project||'',
+        kind:'script',
+        words:totalWords(current),
+        text:text,
+        notes:prov
+      });
+    }).then(function(){
+      status.textContent='Saved to Workspace → Scripts & transcripts ('+window.CULStore.getBackend()+'). This is a copy — the draft stays in Script Studio.';
+      showToast('Saved to Workspace.');
+    }).catch(function(err){
+      status.textContent='Could not save to the Workspace ('+String(err&&err.message||err)+'). The draft is still saved in Script Studio.';
+      showToast('Workspace save failed — draft kept here.');
+    });
+  }
+  function sendToCalendar(){
+    collectFromForm();
+    var status=$('calendarStatus');
+    var date=$('calDate').value||null;
+    var channel=$('calChannel').value.trim();
+    var keywords=$('calKeywords').value.split(',').map(function(s){return s.trim();}).filter(Boolean);
+    if(!current.title){status.textContent='Give the draft a working title first.';return;}
+    if(!window.CULStore){
+      status.textContent='Workspace (CULStore) is not available in this browser.';
+      return;
+    }
+    var item=window.CULStore.addContentItem({
+      title:current.title,
+      date:date,
+      channel:channel,
+      status:'scripted',
+      kind:'script',
+      project:current.project||'',
+      keywords:keywords,
+      scriptDraftId:current.id,
+      source:'script-studio',
+      sourceDate:current.sourceDate||todayISO(),
+      notes:'From Script Studio draft “'+current.title+'” ('+(current.sourceDate||todayISO())+').'
+    });
+    if(!item){status.textContent='Could not create the calendar item — the title is required.';return;}
+    current.contentItemId=item.id;
+    saveNow();
+    if(!date){
+      status.textContent='Content item saved (undated — no calendar slot without a date). Add a date and send again to place it on the calendar.';
+      return;
+    }
+    window.CULStore.init().then(function(){
+      return window.CULStore.getSection('calendar');
+    }).then(function(rows){
+      var exists=false;
+      (rows||[]).forEach(function(r){
+        if(r&&typeof r.title==='string'&&r.title.trim().toLowerCase()===current.title.toLowerCase()&&(r.date||null)===date)exists=true;
+      });
+      if(exists)return 'exists';
+      return window.CULStore.addItem('calendar',{
+        date:date,title:current.title,channel:channel,status:'planned',
+        notes:'From Script Studio draft “'+current.title+'”. Content item '+item.id+'.'
+      });
+    }).then(function(res){
+      status.textContent=res==='exists'
+        ?'Already on the Workspace calendar for '+date+' — opening the Workspace.'
+        :'Sent to the Workspace calendar for '+date+' — opening the Workspace.';
+      showToast('Sent to Content Calendar.');
+      setTimeout(function(){window.location.href='../workspace/index.html';},600);
+    }).catch(function(err){
+      status.textContent='Content item saved, but the calendar mirror failed ('+String(err&&err.message||err)+'). The item is in the content list; open the Workspace to add the date manually.';
+    });
+  }
+
+  /* ---- Wire up ---- */
+  ['draftTitle','draftProject','hook','introNote','points','payoff','cta'].forEach(function(id){
+    $(id).addEventListener('input',scheduleSave);
+  });
+  $('wpm').addEventListener('input',function(){updateCounts();scheduleSave();});
+  document.querySelectorAll('[data-wpm]').forEach(function(b){
+    b.addEventListener('click',function(){$('wpm').value=b.getAttribute('data-wpm');updateCounts();scheduleSave();});
+  });
+  $('addSectionBtn').addEventListener('click',function(){
+    current.sections.push({heading:'New section',words:0,text:''});
+    renderSections();updateCounts();scheduleSave();
+  });
+  $('draftSelect').addEventListener('change',function(){
+    if(this.value)openDraft(this.value);
+  });
+  $('newDraftBtn').addEventListener('click',newDraft);
+  $('deleteDraftBtn').addEventListener('click',function(){
+    if(!current)return;
+    var list=loadDrafts().filter(function(d){return d.id!==current.id;});
+    storeDrafts(list);
+    current=list.length?list[0]:blankDraft();
+    if(!list.length)saveNow();
+    fillForm();
+    showToast('Draft deleted.');
+  });
+  $('exportBtn').addEventListener('click',exportTxt);
+  $('saveWorkspaceBtn').addEventListener('click',saveToWorkspace);
+  $('sendCalendarBtn').addEventListener('click',sendToCalendar);
+  $('handoffAccept').addEventListener('click',acceptHandoff);
+  $('handoffDismiss').addEventListener('click',dismissHandoff);
+
+  var existing=loadDrafts();
+  current=existing.length?existing[existing.length-1]:blankDraft();
+  if(!existing.length)saveNow();
+  fillForm();
+  checkHandoff();
+})();
+</script>
+</body></html>

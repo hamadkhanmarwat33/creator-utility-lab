@@ -27,6 +27,13 @@
 <h1>Competitor Intelligence Radar</h1>
 <p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
 
+<div class="card" id="handoffBanner" style="display:none" role="status">
+<p id="handoffBannerText"></p>
+<p><button class="btn small" type="button" id="handoffAcceptBtn">Accept</button>
+<button class="btn small secondary" type="button" id="handoffDismissBtn">Dismiss</button></p>
+<p class="hint">Accept adds the video to the channel below (a new channel is created if it is not already tracked) — the Outlier Calculator is not changed. Dismiss discards it without writing anything.</p>
+</div>
+
 <h2>What it does</h2>
 <p>Tracks up to 3 competitor channels side by side, using upload data <strong>you paste or import</strong> (public titles, view counts, publish dates and durations). For each channel it computes upload frequency, top videos, outlier videos (views ÷ the median of the channel's last 10 uploads, with the median and mean shown and the 10-video list visible), the words that recur in titles, and the median video length. Snapshots are <strong>forward-only</strong>: history starts the day you first snapshot a channel — there is no backfill, because YouTube's API only exposes current titles, thumbnails and views.</p>
 <p>This tool does <strong>not</strong> watch YouTube in the background, send alerts, or claim to be real-time. To refresh a channel, paste its latest uploads again and press <strong>Check now</strong> — the numbers are recomputed from the data you just pasted.</p>
@@ -136,6 +143,7 @@
 <div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
 </div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
 <script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
 <script>
 (function(){
   var KEY='cul_radar';
@@ -418,7 +426,59 @@
     save();renderChannels();showToast('Example channels loaded — fictional data, for trying the tool.');
     analyseChannel('ex1');
   });
+  /* ---- Prompt 2 receiving handoff banner (§4b) ----
+   * outlier-to-radar only. Shown when a handoff exists and its target is
+   * this page (or ?handoff=1 is present). Nothing is written until
+   * Accept is pressed. The video is added to cul_radar (additive row
+   * with provenance); editing it here never changes the source. */
+  function showHandoffBanner(){
+    if(!window.CULStore)return;
+    var h=null;
+    try{h=window.CULStore.getHandoff();}catch(e){h=null;}
+    if(!h)return;
+    var isTarget=(h.target||'').indexOf('competitor-radar')!==-1;
+    var wantsHandoff=false;
+    try{wantsHandoff=new URLSearchParams(window.location.search).get('handoff')==='1';}catch(e){}
+    if(!isTarget&&!wantsHandoff)return;
+    if(h.kind!=='outlier-to-radar')return;
+    var p=h.payload||{};
+    var banner=document.getElementById('handoffBanner');
+    var ratioTxt=(typeof p.ratio==='number'&&isFinite(p.ratio))?p.ratio.toFixed(2)+'×':'—';
+    var medTxt=(typeof p.medianViews==='number'&&isFinite(p.medianViews))?fmt(p.medianViews)+' median views':'median unknown';
+    document.getElementById('handoffBannerText').textContent='Received from '+(h.sourceLabel||h.source||'another tool')+' ('+(h.sourceDate||'')+'): “'+(p.videoTitle||'Untitled video')+'”'+(p.channel?' — '+p.channel:'')+' — ratio '+ratioTxt+' ('+medTxt+').';
+    banner.style.display='';
+    document.getElementById('handoffAcceptBtn').addEventListener('click',function(){
+      if(!p.videoTitle||typeof p.ratio!=='number'||!isFinite(p.ratio)||typeof p.medianViews!=='number'||!isFinite(p.medianViews)||p.medianViews<=0){
+        showToast('This handoff is missing the video title, ratio or median views, so there is nothing reliable to add. It was left in place — dismiss it or send it again from the Outlier Calculator.');
+        return;
+      }
+      /* Views are derived, not pasted: ratio × median, rounded. The
+       * channel note says so, so the number is auditable. */
+      var views=Math.round(p.ratio*p.medianViews);
+      var chName=String(p.channel||'').trim()||'Outlier channel (unnamed)';
+      var ch=null;
+      state.channels.forEach(function(c){if(c.name&&c.name.trim().toLowerCase()===chName.toLowerCase())ch=c;});
+      if(!ch){
+        ch={id:'c'+Date.now()+Math.floor(Math.random()*1000),name:chName,handle:'',niche:'Outlier from Outlier Ratio Calculator ('+(h.sourceDate||'')+') — video views derived as ratio × median; check the numbers against the channel before relying on them.',subs:'',videos:[]};
+        state.channels.push(ch);
+      }
+      var existing=null;
+      ch.videos.forEach(function(v){if(v.title&&v.title.trim().toLowerCase()===String(p.videoTitle).trim().toLowerCase())existing=v;});
+      if(existing){existing.views=views;existing.date=h.sourceDate||existing.date;}
+      else{ch.videos.push({title:String(p.videoTitle).trim(),views:views,date:h.sourceDate||new Date().toISOString().slice(0,10),durSec:null});}
+      save();renderChannels();renderSnaps();
+      try{window.CULStore.clearHandoff();}catch(e){}
+      banner.style.display='none';
+      showToast('Added “'+p.videoTitle+'” ('+fmt(views)+' views, '+ratioTxt+' vs median) to '+chName+'. Source: '+(h.source||'')+' ('+(h.sourceDate||'')+').');
+    });
+    document.getElementById('handoffDismissBtn').addEventListener('click',function(){
+      try{window.CULStore.clearHandoff();}catch(e){}
+      banner.style.display='none';
+      showToast('Handoff dismissed — nothing was written.');
+    });
+  }
   renderChannels();renderSnaps();
+  showHandoffBanner();
 })();
 </script>
 </body></html>

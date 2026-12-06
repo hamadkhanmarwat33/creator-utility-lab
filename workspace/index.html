@@ -43,6 +43,7 @@
 <button class="btn small secondary" type="button" data-tab="scripts">Scripts</button>
 <button class="btn small secondary" type="button" data-tab="thumbnails">Thumbnails</button>
 <button class="btn small secondary" type="button" data-tab="publishing">Publishing</button>
+<button class="btn small secondary" type="button" data-tab="content-items">Content items</button>
 <button class="btn small secondary" type="button" data-tab="status">Status</button>
 <button class="btn small secondary" type="button" data-tab="backup">Backup</button>
 </p>
@@ -277,6 +278,16 @@
 </div>
 </section>
 
+<!-- ======================= CONTENT ITEMS ======================= -->
+<section id="tab-content-items" aria-label="Content items" hidden>
+<div class="card">
+<h3>Content items (<span id="ciCount">0</span>)</h3>
+<p class="hint">One list of everything sent here from Keyword Lab, the Content Planner, the AI Agent and Transcript Studio. Items are copies — editing one here never changes the source it came from.</p>
+<p><button class="btn secondary" type="button" id="ciRefreshBtn">Refresh list</button></p>
+<div id="ciList" aria-live="polite"></div>
+</div>
+</section>
+
 <!-- ======================= STATUS ======================= -->
 <section id="tab-status" aria-label="Project status tracking" hidden>
 <div class="card">
@@ -383,7 +394,7 @@
   var curMonth = CULStore.todayISO().slice(0, 7);
   var pendingImport = null;
 
-  var TABS = ['channels','calendar','projects','research','competitors','scripts','thumbnails','publishing','status','backup'];
+  var TABS = ['channels','calendar','projects','research','competitors','scripts','thumbnails','publishing','content-items','status','backup'];
 
   /* Per-section form configuration. Element ids are prefix + Capitalised
    * field name (e.g. channels prefix "ch" -> chName, chHandle). */
@@ -431,7 +442,17 @@
     html += '<th>Actions</th></tr></thead><tbody>';
     rows.forEach(function(r){
       html += '<tr>';
-      cols.forEach(function(c){ html += '<td>' + cellVal(name, r, c.key) + '</td>'; });
+      cols.forEach(function(c){
+        var v = cellVal(name, r, c.key);
+        /* Calendar provenance (§4a): show source + sourceDate on a row ONLY
+         * when the row carries them. Rows without them render exactly as
+         * before — nothing extra is added. */
+        if (name === 'calendar' && c.key === 'notes' && (r.source || r.sourceDate)) {
+          var prov = 'Source: ' + esc(r.source || '—') + (r.sourceDate ? ' · ' + esc(CULStore.formatDate(r.sourceDate)) : '');
+          v = (v === '—' ? '' : v + '<br>') + prov;
+        }
+        html += '<td>' + v + '</td>';
+      });
       html += '<td>';
       if (name === 'scripts') html += '<button class="btn small secondary" type="button" data-view="' + esc(r.id) + '">View</button> ';
       html += '<button class="btn small secondary" type="button" data-edit="' + esc(r.id) + '">Edit</button> ';
@@ -523,7 +544,13 @@
       var iso = curMonth + '-' + (d < 10 ? '0' : '') + d;
       var daySlots = slots.filter(function(r){ return r.date === iso; });
       html += '<td><strong>' + d + '</strong>';
-      daySlots.forEach(function(s){ html += '<br>' + esc(s.title) + ' (' + esc(s.status || 'idea') + ')'; });
+      daySlots.forEach(function(s){
+        html += '<br>' + esc(s.title) + ' (' + esc(s.status || 'idea') + ')';
+        /* Provenance (§4a): shown only when the slot carries it. */
+        if (s.source || s.sourceDate) {
+          html += '<br><small>Source: ' + esc(s.source || '—') + (s.sourceDate ? ' · ' + esc(CULStore.formatDate(s.sourceDate)) : '') + '</small>';
+        }
+      });
       html += '</td>';
     }
     var trailing = (dow + daysInMonth) % 7;
@@ -531,6 +558,54 @@
     html += '</tr></tbody></table>';
     $('calGrid').innerHTML = html;
   }
+
+  /* ---------- content items (§4a ledger, read-only here) ---------- */
+  function renderContentItems(){
+    var listEl = $('ciList');
+    if (!listEl) return;
+    var items = [];
+    try {
+      if (typeof CULStore.getContentItems === 'function') items = CULStore.getContentItems();
+    } catch (e) { items = []; }
+    if (!Array.isArray(items)) items = [];
+    items = items.slice().sort(function(a, b){
+      var da = a.date || '9999', db = b.date || '9999';
+      if (da !== db) return da < db ? -1 : 1;
+      return (a.title || '').localeCompare(b.title || '');
+    });
+    $('ciCount').textContent = items.length;
+    if (!items.length) {
+      listEl.innerHTML = '<p>No content items yet — send keywords, planner rows or agent output here to see them in one place.</p>';
+      return;
+    }
+    var html = '<table><thead><tr><th>Title</th><th>Date</th><th>Status</th><th>Kind</th><th>Source</th><th>Continue</th></tr></thead><tbody>';
+    items.forEach(function(it){
+      var dateCell = it.date ? esc(CULStore.formatDate(it.date)) : '—';
+      if (it.time) dateCell += ' · ' + esc(it.time);
+      var titleCell = esc(it.title || '—');
+      if (it.description) titleCell += '<br><small>' + esc(it.description) + '</small>';
+      if (it.tags && it.tags.length) titleCell += '<br><small>Tags: ' + it.tags.map(function(t){ return esc(t); }).join(', ') + '</small>';
+      var sourceCell = esc(it.source || '—') + (it.sourceDate ? '<br><small>' + esc(CULStore.formatDate(it.sourceDate)) + '</small>' : '');
+      /* Continue where the work lives: planner-sourced items go back to
+       * the Planner; items with a script draft go to Script Studio; every
+       * other item opens the Workspace calendar tab. */
+      var cont;
+      if (it.source === 'planner' || (it.source && it.source.indexOf('planner') === 0)) {
+        cont = '<a href="../tools/content-planner.html">Open planner</a>';
+      } else if (it.scriptDraftId) {
+        cont = '<a href="../transcript/script-studio.html">Continue in Script Studio</a>';
+      } else {
+        cont = '<button class="btn small secondary" type="button" data-ci-calendar>Open calendar</button>';
+      }
+      html += '<tr><td>' + titleCell + '</td><td>' + dateCell + '</td><td>' + esc(it.status || 'idea') + '</td><td>' + esc(it.kind || 'video') + '</td><td>' + sourceCell + '</td><td>' + cont + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    listEl.innerHTML = html;
+    listEl.querySelectorAll('[data-ci-calendar]').forEach(function(b){
+      b.addEventListener('click', function(){ showTab('calendar'); });
+    });
+  }
+  $('ciRefreshBtn').addEventListener('click', function(){ renderContentItems(); showToast('Content items refreshed.'); });
 
   /* ---------- status tab ---------- */
   function renderStatus(){
@@ -601,6 +676,7 @@
     Object.keys(CFG).forEach(renderSection);
     renderThumbnails();
     renderCalendarGrid();
+    renderContentItems();
     renderStatus();
     fillSelects();
   }
@@ -769,6 +845,7 @@
     });
     try { CULStore.saveSettings({ activeTab: name }); } catch (e) { /* tab memory is non-essential */ }
     if (name === 'status') renderStatus();
+    if (name === 'content-items') renderContentItems();
   }
   document.querySelectorAll('[data-tab]').forEach(function(b){
     b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); });

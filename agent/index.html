@@ -93,6 +93,34 @@
     <button type="button" class="btn secondary" id="voiceBtn" aria-label="Voice input">🎙 Voice</button>
   </div>
   <p class="hint" id="aiPrivacyNote">Privacy: commands you send here are sent to the site owner's Cloudflare Worker for AI processing by Workers AI (Gemma). Nothing else leaves your browser.</p>
+  <h3>Prompt templates</h3>
+  <p class="hint">Pick a template, fill its slots, and the expanded command appears in the box above — nothing is sent until you press Send. Memory is never sent with a command. Creator context is included only when the checkbox below is ticked, and only for that command's own project.</p>
+  <div id="templateBox">
+    <div class="chat-row">
+      <label class="sr-only" for="templateSelect">Prompt template</label>
+      <select id="templateSelect" aria-label="Prompt template"></select>
+      <button type="button" class="btn secondary" id="fillTemplateBtn">Fill template</button>
+    </div>
+    <div id="templateSlots"></div>
+    <p id="templatePreview" class="hint" aria-live="polite"></p>
+    <p><label><input type="checkbox" id="includeContextChk" checked> Include creator context for this command's project (only fields that are set; listed before sending)</label></p>
+    <p id="contextPreview" class="hint" aria-live="polite"></p>
+    <details>
+      <summary>Manage templates</summary>
+      <div id="templateList"></div>
+      <p class="btnrow"><button type="button" class="btn secondary" id="newTemplateBtn">New template</button>
+      <button type="button" class="btn secondary" id="resetTemplatesBtn">Reset builtins to defaults</button></p>
+      <p class="hint">Reset restores the 3 shipped templates and keeps every template you created. Builtin templates cannot be deleted — duplicate one to edit it as your own copy.</p>
+      <div id="templateEditor" hidden>
+        <div><label for="tplName">Name</label><input type="text" id="tplName"></div>
+        <div><label for="tplBody">Template text (use {topic}, {count}, {project} slots)</label><textarea id="tplBody" rows="3"></textarea></div>
+        <div><label for="tplKind">Kind</label><select id="tplKind"><option value="">Any</option><option value="research_topics">Research topics</option><option value="seo_package">SEO package</option><option value="script">Script</option><option value="facebook_posts">Facebook posts</option><option value="wordpress_article">WordPress article</option><option value="content_calendar">Content calendar</option><option value="general">General</option></select></div>
+        <p class="btnrow"><button type="button" class="btn" id="saveTemplateBtn">Save template</button>
+        <button type="button" class="btn secondary" id="cancelTemplateBtn">Cancel</button></p>
+        <p id="templateMsg" aria-live="polite"></p>
+      </div>
+    </details>
+  </div>
   <p id="voiceStatus" class="hint" role="status"></p>
   <h3>Try an example command</h3>
   <div class="chip-row" id="exampleChips">
@@ -396,6 +424,7 @@
         '<button type="button" class="btn small secondary" data-retry="' + esc(t.id) + '">Retry</button>' +
         '<button type="button" class="btn small secondary" data-delete="' + esc(t.id) + '">Delete</button>' +
         '<button type="button" class="btn small secondary" data-export="' + esc(t.id) + '">Export</button>' +
+        ((t.status === 'completed' && t.result && t.result.text) ? '<button type="button" class="btn small secondary" data-remember="' + esc(t.id) + '">Remember this</button>' : '') +
         '</div></article>';
     }).join('');
     list.querySelectorAll('[data-retry]').forEach(function(b){
@@ -413,6 +442,16 @@
         if (!window.confirm('Delete this task? This cannot be undone.')) { return; }
         try { engine.deleteTask(b.getAttribute('data-delete')); } catch (e) { showToast('Delete failed.'); }
         refresh();
+      });
+    });
+    list.querySelectorAll('[data-remember]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var id = b.getAttribute('data-remember');
+        try {
+          var r = engine.rememberOutput(id);
+          if (r && r.ok) { showToast(r.already ? 'Already remembered from this task.' : 'Remembered — saved as a fact in Memory for this project.'); }
+          else { showToast('Could not remember this: ' + (r && r.error ? r.error : 'unknown error')); }
+        } catch (e) { showToast('Could not remember this: ' + (e && e.message ? e.message : 'unknown error')); }
       });
     });
     list.querySelectorAll('[data-export]').forEach(function(b){
@@ -436,6 +475,145 @@
   if (typeof engine.onChange === 'function') {
     try { engine.onChange(function(){ refresh(); }); } catch (e) { /* live updates unavailable; manual refresh still works */ }
   }
+
+  /* ---------- Prompt templates (hub only) ----------
+   * Subpages do NOT get a template picker: wiring one into each of the
+   * 5 subpages' forms would touch their provenancePill()/showRunning()
+   * logic, so templates live here on the hub and every subpage still
+   * gets a "Remember this" button on its results. */
+  var editingTemplateId = null;
+  function tplEngine(){ return (engine && typeof engine.getTemplates === 'function') ? engine : null; }
+  function renderTemplateSelect(){
+    var eng = tplEngine(); var sel = $('templateSelect'); if (!eng || !sel) return;
+    var list = eng.getTemplates() || [];
+    sel.innerHTML = list.map(function(t){
+      return '<option value="' + esc(t.id) + '">' + esc(t.name) + (t.builtin ? ' (builtin)' : '') + '</option>';
+    }).join('');
+    renderTemplateSlots();
+  }
+  function renderTemplateSlots(){
+    var eng = tplEngine(); var sel = $('templateSelect'); var wrap = $('templateSlots'); if (!eng || !sel || !wrap) return;
+    var list = eng.getTemplates() || [];
+    var tpl = null; list.forEach(function(t){ if (t.id === sel.value) tpl = t; });
+    if (!tpl) { wrap.innerHTML = ''; return; }
+    var slots = (typeof eng.templateSlots === 'function') ? eng.templateSlots(tpl.body) : [];
+    if (!slots.length) { wrap.innerHTML = '<p class="hint">This template has no slots — Fill copies its text into the command box.</p>'; return; }
+    wrap.innerHTML = slots.map(function(s){
+      var def = s === 'count' ? '5' : '';
+      return '<div><label for="tplSlot-' + esc(s) + '">' + esc(s) + '</label>' +
+        '<input type="text" id="tplSlot-' + esc(s) + '" data-slot="' + esc(s) + '" value="' + esc(def) + '" placeholder="' + esc(s) + '"></div>';
+    }).join('');
+  }
+  function updateContextPreview(){
+    var eng = tplEngine(); var el = $('contextPreview'); if (!eng || !el) return;
+    var ticked = $('includeContextChk') && $('includeContextChk').checked;
+    if (!ticked) { el.textContent = 'Creator context is off for this command.'; return; }
+    var parsed = null;
+    try { parsed = eng.parseCommand($('cmdInput').value || ''); } catch (e) { parsed = null; }
+    if (!parsed || !parsed.project) { el.textContent = 'No project detected in the command box yet — no creator context will be included.'; return; }
+    var fields = (typeof eng.contextIncludedFields === 'function') ? eng.contextIncludedFields(parsed.project) : [];
+    el.textContent = fields.length
+      ? 'Creator context for ' + parsed.project + ' that will be included: ' + fields.join(', ') + '.'
+      : 'No creator context is set for ' + parsed.project + ' yet — nothing extra will be included. Set it on the Memory page.';
+  }
+  function fillTemplateIntoBox(){
+    var eng = tplEngine(); if (!eng) return;
+    var sel = $('templateSelect'); if (!sel || !sel.value) { showToast('Pick a template first.'); return; }
+    var values = {};
+    document.querySelectorAll('#templateSlots [data-slot]').forEach(function(inp){ values[inp.getAttribute('data-slot')] = inp.value; });
+    var r = eng.fillTemplate(sel.value, values);
+    if (!r || !r.ok) { showToast('Could not fill that template: ' + (r && r.error ? r.error : 'unknown error')); return; }
+    $('cmdInput').value = r.command;
+    var prev = $('templatePreview');
+    if (prev) {
+      prev.textContent = 'Expanded command (shown before sending — press Send to run it): ' + r.command +
+        (r.unknownSlots && r.unknownSlots.length ? ' Unfilled slots left as-is: ' + r.unknownSlots.join(', ') + '.' : '');
+    }
+    $('cmdInput').focus();
+    updateContextPreview();
+  }
+  function renderTemplateList(){
+    var eng = tplEngine(); var wrap = $('templateList'); if (!eng || !wrap) return;
+    var list = eng.getTemplates() || [];
+    wrap.innerHTML = list.map(function(t){
+      return '<p><strong>' + esc(t.name) + '</strong>' + (t.builtin ? ' <span class="pill">builtin</span>' : '') +
+        '<br><span class="hint">' + esc(t.body || '') + '</span><br>' +
+        '<button type="button" class="btn small secondary" data-tpl-edit="' + esc(t.id) + '">Edit' + (t.builtin ? ' as copy' : '') + '</button> ' +
+        '<button type="button" class="btn small secondary" data-tpl-dup="' + esc(t.id) + '">Duplicate</button> ' +
+        (t.builtin ? '<button type="button" class="btn small secondary" disabled title="Builtin templates cannot be deleted">Delete</button>'
+          : '<button type="button" class="btn small secondary" data-tpl-del="' + esc(t.id) + '">Delete</button>') + '</p>';
+    }).join('');
+    wrap.querySelectorAll('[data-tpl-edit]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var eng2 = tplEngine(); if (!eng2) return;
+        var id = b.getAttribute('data-tpl-edit');
+        var list2 = eng2.getTemplates() || [];
+        var tpl = null; list2.forEach(function(t){ if (t.id === id) tpl = t; });
+        if (!tpl) return;
+        if (tpl.builtin) {
+          var dup = eng2.duplicateTemplate(id);
+          if (!dup || !dup.ok) { showToast('Could not duplicate that template.'); return; }
+          tpl = dup.template;
+          showToast('Builtin templates are edited as a copy — editing "' + tpl.name + '".');
+        }
+        editingTemplateId = tpl.id;
+        $('tplName').value = tpl.name || '';
+        $('tplBody').value = tpl.body || '';
+        $('tplKind').value = tpl.kind || '';
+        $('templateEditor').hidden = false;
+        $('templateMsg').textContent = '';
+      });
+    });
+    wrap.querySelectorAll('[data-tpl-dup]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var eng2 = tplEngine(); if (!eng2) return;
+        var r = eng2.duplicateTemplate(b.getAttribute('data-tpl-dup'));
+        if (r && r.ok) { showToast('Duplicated as "' + r.template.name + '".'); renderTemplateSelect(); renderTemplateList(); }
+        else { showToast('Could not duplicate: ' + (r && r.error ? r.error : 'unknown error')); }
+      });
+    });
+    wrap.querySelectorAll('[data-tpl-del]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var eng2 = tplEngine(); if (!eng2) return;
+        if (!window.confirm('Delete this template? This cannot be undone.')) return;
+        var r = eng2.deleteTemplate(b.getAttribute('data-tpl-del'));
+        if (r && r.ok) { showToast('Template deleted.'); renderTemplateSelect(); renderTemplateList(); }
+        else { showToast('Could not delete: ' + (r && r.error ? r.error : 'unknown error')); }
+      });
+    });
+  }
+  if ($('fillTemplateBtn')) $('fillTemplateBtn').addEventListener('click', fillTemplateIntoBox);
+  if ($('templateSelect')) $('templateSelect').addEventListener('change', renderTemplateSlots);
+  if ($('cmdInput')) $('cmdInput').addEventListener('input', updateContextPreview);
+  if ($('includeContextChk')) $('includeContextChk').addEventListener('change', updateContextPreview);
+  if ($('newTemplateBtn')) $('newTemplateBtn').addEventListener('click', function(){
+    editingTemplateId = null;
+    $('tplName').value = ''; $('tplBody').value = ''; $('tplKind').value = '';
+    $('templateEditor').hidden = false; $('templateMsg').textContent = '';
+  });
+  if ($('cancelTemplateBtn')) $('cancelTemplateBtn').addEventListener('click', function(){
+    editingTemplateId = null; $('templateEditor').hidden = true;
+  });
+  if ($('saveTemplateBtn')) $('saveTemplateBtn').addEventListener('click', function(){
+    var eng = tplEngine(); if (!eng) return;
+    var r = eng.saveTemplate({ id: editingTemplateId || undefined, name: $('tplName').value, body: $('tplBody').value, kind: $('tplKind').value });
+    if (r && r.ok) {
+      $('templateMsg').textContent = 'Template saved.';
+      $('templateEditor').hidden = true; editingTemplateId = null;
+      renderTemplateSelect(); renderTemplateList();
+    } else {
+      $('templateMsg').textContent = 'Could not save: ' + (r && r.error ? r.error : 'unknown error');
+    }
+  });
+  if ($('resetTemplatesBtn')) $('resetTemplatesBtn').addEventListener('click', function(){
+    var eng = tplEngine(); if (!eng) return;
+    if (!window.confirm('Reset the builtin templates to their shipped defaults? Templates you created are kept.')) return;
+    var r = eng.resetTemplates();
+    if (r && r.ok) { showToast('Builtins reset (' + r.restored + ' restored, ' + r.keptUser + ' of your templates kept).'); renderTemplateSelect(); renderTemplateList(); }
+  });
+  renderTemplateSelect();
+  renderTemplateList();
+  updateContextPreview();
 
   /* ---------- Chat ---------- */
   function addChatMsg(kind, text, taskId, taskTitle){
@@ -491,9 +669,31 @@
     }
     var parsed = null;
     try { parsed = (typeof engine.parseCommand === 'function') ? engine.parseCommand(text) : null; } catch (e) { parsed = null; }
+    /* Creator context: included ONLY when the checkbox is ticked, ONLY
+     * for this command's own project, and ONLY the fields that are set.
+     * The included fields are listed in the chat before the task runs;
+     * memory is never included with a command. */
+    var ctxText = '';
+    var ctxFields = [];
+    var ctxProject = parsed && parsed.project ? parsed.project : null;
+    var ctxTicked = false;
+    try { ctxTicked = !!($('includeContextChk') && $('includeContextChk').checked); } catch (e) { ctxTicked = false; }
+    if (ctxTicked && ctxProject && typeof engine.contextIncludedFields === 'function' && typeof engine.contextText === 'function') {
+      ctxFields = engine.contextIncludedFields(ctxProject) || [];
+      if (ctxFields.length) {
+        ctxText = engine.contextText(ctxProject) || '';
+        addChatMsg('agent', 'Included with this command — creator context for ' + ctxProject + ': ' + ctxFields.join(', ') + '. Memory is not included.');
+      } else {
+        addChatMsg('agent', 'Creator context was ticked, but nothing is set for ' + ctxProject + ' yet — nothing extra was included. Set it on the Memory page.');
+      }
+    } else if (ctxTicked && !ctxProject) {
+      addChatMsg('agent', 'Creator context was ticked, but no project was detected in this command — no context was included.');
+    }
     var task = null;
     try {
-      task = engine.createTask(text, parsed || {});
+      var createOpts = parsed || {};
+      if (ctxText) { createOpts.contextText = ctxText; createOpts.contextFields = ctxFields; }
+      task = engine.createTask(text, createOpts);
     } catch (e) {
       addChatMsg('error', 'Could not create a task for that command: ' + (e && e.message ? e.message : 'unknown error'));
       return;

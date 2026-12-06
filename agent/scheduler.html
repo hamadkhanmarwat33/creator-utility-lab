@@ -234,7 +234,7 @@ function fireSchedule(s, reason){
   }
   if (task && task.duplicate){
     var dupNote = 'Duplicate of an existing task created in the last 24 hours (task ' + task.id + '). No new task created.';
-    recordOutcome(s, 'Skipped — duplicate task', {fired:true});
+    recordOutcome(s, 'Skipped — duplicate task', {fired:true, advanceNext:true});
     addLog({type:'schedule', scheduleId:s.id, scheduleName:s.name, result:'skipped', note:dupNote});
     renderSchedules(); renderLog();
     return 'skipped-duplicate';

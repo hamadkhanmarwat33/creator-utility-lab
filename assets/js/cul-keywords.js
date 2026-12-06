@@ -22,7 +22,11 @@
  *   predict future views.
  *
  * STORAGE KEYS (all cul_kw_ prefixed, localStorage, in-memory fallback):
- *   cul_kw_projects, cul_kw_history, cul_kw_settings.
+ *   cul_kw_projects, cul_kw_history, cul_kw_settings, cul_kw_collections.
+ * Collections (cul_kw_collections) store keyword strings + provenance refs
+ * {keyword, sourceRunId, source, addedAt, note} — never full 12-col rows.
+ * Full rows stay in cul_kw_history / cul_kw_current_rows and are
+ * re-resolved by keyword string when a collection is exported.
  * Every keyword row carries source + last_updated. last_updated is set by
  * the caller (opts.last_updated) or stamped with today's date when the
  * caller does not supply one. Scoring is pure/deterministic: no Date.now
@@ -46,7 +50,9 @@
   var KEYS = {
     projects: 'cul_kw_projects',
     history: 'cul_kw_history',
-    settings: 'cul_kw_settings'
+    settings: 'cul_kw_settings',
+    collections: 'cul_kw_collections',
+    currentRows: 'cul_kw_current_rows'
   };
 
   var GENERATED_NOTE = 'Generated variation — not verified search demand';
@@ -461,6 +467,50 @@
     return clone(next);
   }
 
+  /* Canonical active-project field (verified 6 Dec 2026, Prompt 2 W-D).
+   * The engine's defaultSettings()/getSettings() only ever merge the base
+   * keys {activeProject, defaultPlatform, defaultCountry, defaultLanguage},
+   * so `activeProject` is the CANONICAL field for the engine. Several
+   * Keyword Lab pages read/write a second field, `project`, straight from
+   * raw localStorage — getSettings() drops it, so the engine never sees
+   * it. Neither field is renamed here: this helper reads the raw stored
+   * settings and prefers activeProject, falling back to the pages' legacy
+   * `project` field, then to the engine default. Use it whenever a new
+   * feature (e.g. a collection default) needs "the active project". */
+  function getActiveProject() {
+    var raw = storeGet(KEYS.settings, null);
+    if (raw && typeof raw === 'object') {
+      if (raw.activeProject && String(raw.activeProject).trim()) {
+        return String(raw.activeProject).trim();
+      }
+      if (raw.project && String(raw.project).trim()) {
+        return String(raw.project).trim();
+      }
+    }
+    return defaultSettings().activeProject;
+  }
+
+  /* ---- Dedup -------------------------------------------------------------- */
+  /* Dedup rows by lower-cased keyword (first occurrence wins). Used by
+   * generation (expandSeed) and by the volume importer, and exported so a
+   * caller can dedup rows merged across generators — the YouTube and
+   * Shorts generators share the same template-expansion core, so the same
+   * keyword strings come out of both for one seed; merging the two lists
+   * without this step would double-count them. */
+  function dedupRows(rows) {
+    var seen = {};
+    var out = [];
+    var removed = 0;
+    (rows || []).forEach(function (row) {
+      if (!row || !row.keyword) { removed++; return; }
+      var key = String(row.keyword).toLowerCase().trim();
+      if (!key || seen[key]) { removed++; return; }
+      seen[key] = true;
+      out.push(row);
+    });
+    return { rows: out, removed: removed };
+  }
+
   /* ---- Blocklist ---------------------------------------------------------- */
   function findBlockedTerm(text) {
     var lower = ' ' + String(text || '').toLowerCase()
@@ -713,11 +763,12 @@
       ok: true,
       seed: s,
       project: projectId,
-      rows: rows,
+      rows: dedupRows(rows).rows,
       count: rows.length,
       note: GENERATED_NOTE,
       generatedNote: TEMPLATE_LABEL
     };
+    out.count = out.rows.length;
     if (projectId === 'health-files') out.disclaimer = HEALTH_DISCLAIMER;
     if (projectId === 'football-world') out.checklist = FOOTBALL_CHECKLIST;
     return out;
@@ -1198,6 +1249,302 @@
       imported: rows.length, skipped: errors.length,
       totalRows: parsed.length
     };
+  }
+
+  /* ---- Standardised volume importer (Prompt 2, §B.2.6) ------------------ */
+  /* ONE shared importer for every volume-bearing import on the site.
+   * The old per-page importers are gone: they trusted a pasted volume
+   * number with a made-up source label ("Imported") and treated a keyword
+   * CSV as views. This importer is the only place a volume number may
+   * enter a row, and it enforces three gates:
+   *   1. A NAMED source is required (opts.source, e.g. "Keyword Planner").
+   *   2. An import DATE is required (opts.importDate, YYYY-MM-DD).
+   *   3. Every row must carry its own search_volume number. A missing
+   *      volume is NEVER defaulted to a number — the row is rejected
+   *      with an error and the volume stays null ("—" / "Not available").
+   * Accepted rows carry the provenance label on volume_source:
+   *   "Source: <named source>, imported <date>"
+   * so every score, table and export that uses the row shows where its
+   * volume came from. parseKeywordCSV above is UNCHANGED (the harness
+   * asserts its lenient behaviour: untrusted volumes nulled, bad rows
+   * listed); importVolume is the strict gate on top of it.
+   *
+   * Plain keyword paste (one keyword per line, no volume column) is NOT
+   * a volume import and never goes through this function — see
+   * importPastedKeywords / importKeywordText below. Pasted rows keep
+   * search_volume null and source "Pasted". */
+  function splitCSVLine(line, delim) {
+    var out = [], cur = '', inQ = false;
+    var s = String(line === undefined || line === null ? '' : line);
+    for (var i = 0; i < s.length; i++) {
+      var c = s[i];
+      if (inQ) {
+        if (c === '"') {
+          if (s[i + 1] === '"') { cur += '"'; i++; } else { inQ = false; }
+        } else { cur += c; }
+      } else if (c === '"') {
+        if (cur === '') inQ = true; else cur += c;
+      } else if (c === delim) { out.push(cur); cur = ''; }
+      else { cur += c; }
+    }
+    out.push(cur);
+    return out.map(function (f) { return String(f).trim(); });
+  }
+  function detectLineDelim(line) {
+    if (String(line).indexOf('\t') >= 0) return '\t';
+    if (String(line).indexOf(';') >= 0) return ';';
+    return ',';
+  }
+  function splitCSVRows(text) {
+    var rows = [];
+    String(text || '').split(/\r\n|\r|\n/).forEach(function (raw) {
+      if (!String(raw).trim()) return;
+      rows.push(splitCSVLine(raw, detectLineDelim(raw)));
+    });
+    return rows;
+  }
+  function importVolume(text, opts) {
+    var o = isPlainObject(opts) ? opts : {};
+    var source = cleanSpaces(o.source);
+    var importDate = cleanSpaces(o.importDate || o.date || '');
+    var provenance = source && importDate
+      ? 'Source: ' + source + ', imported ' + importDate : '';
+    function fail(reason) {
+      return { ok: false, rows: [], errors: [{ row: 0, reason: reason }],
+        imported: 0, skipped: 0, totalRows: 0,
+        source: source || null, importDate: importDate || null,
+        provenance: provenance || null, removedDuplicates: 0 };
+    }
+    if (!source) {
+      return fail('A named volume source is required — e.g. "Keyword ' +
+        'Planner", "Search Console", "YouTube Studio". The import was ' +
+        'rejected; no rows were added and no volume was invented.');
+    }
+    if (!isValidDate(importDate)) {
+      return fail('A valid import date (YYYY-MM-DD) is required. The ' +
+        'import was rejected; no rows were added.');
+    }
+    var rawRows = splitCSVRows(text);
+    if (!rawRows.length) return fail('No rows found — paste or upload a volume CSV first.');
+    /* Header mode: first row names a keyword column. Positional mode:
+     * [keyword, platform, country, language, search_volume,
+     *  volume_source, trend_index, competition, intent]. */
+    var firstNorm = rawRows[0].map(function (c) { return normaliseHeader(c); });
+    var hasKeywordHeader = firstNorm.indexOf('keyword') !== -1;
+    var colIndex = null;
+    var dataRows = rawRows;
+    if (hasKeywordHeader) {
+      colIndex = {};
+      firstNorm.forEach(function (norm, j) {
+        var canon = KEYWORD_HEADER_MAP[norm];
+        if (canon && colIndex[canon] === undefined) colIndex[canon] = j;
+      });
+      if (colIndex.search_volume === undefined) {
+        return fail('No search_volume column found. This importer only ' +
+          'accepts files with a volume column — a volume is never ' +
+          'invented for a keyword that has none. Plain keyword lists ' +
+          '(no volume column) use the paste box instead.');
+      }
+      dataRows = rawRows.slice(1);
+    } else if (!rawRows.some(function (r) { return r.length >= 5; })) {
+      return fail('No search_volume column found. This importer only ' +
+        'accepts files with a volume column — a volume is never invented ' +
+        'for a keyword that has none. Plain keyword lists (no volume ' +
+        'column) use the paste box instead.');
+    }
+    function field(row, canon, pos) {
+      if (colIndex) {
+        var j = colIndex[canon];
+        return j === undefined ? undefined : row[j];
+      }
+      return row[pos];
+    }
+    var POS = { keyword: 0, platform: 1, country: 2, language: 3,
+      search_volume: 4, volume_source: 5, trend_index: 6, competition: 7,
+      intent: 8 };
+    var rows = [], errors = [];
+    var projectId = o.project || o.projectId || null;
+    dataRows.forEach(function (row, i) {
+      var rowNo = (hasKeywordHeader ? i + 2 : i + 1);
+      var keyword = cleanSpaces(field(row, 'keyword', POS.keyword));
+      if (!keyword) {
+        errors.push({ row: rowNo, reason: 'Missing keyword.' });
+        return;
+      }
+      if (projectId && isBlockedForProject(projectId, keyword)) {
+        errors.push({ row: rowNo, reason: 'Refused by the INSIDE YOU DAILY blocklist.' });
+        return;
+      }
+      var volRaw = field(row, 'search_volume', POS.search_volume);
+      if (volRaw === undefined || String(volRaw).trim() === '') {
+        errors.push({ row: rowNo, reason: 'Missing search volume — no ' +
+          'volume is invented for "' + keyword + '". Add the volume ' +
+          'from your named source, or paste the keyword without a ' +
+          'volume column instead.' });
+        return;
+      }
+      var vol = parseNumber(volRaw);
+      if (typeof vol !== 'number' || !isFinite(vol) || vol < 0) {
+        errors.push({ row: rowNo, reason: 'search_volume must be a number, 0 or more.' });
+        return;
+      }
+      var trendIndex = null;
+      var trRaw = field(row, 'trend_index', POS.trend_index);
+      if (trRaw !== undefined && String(trRaw).trim() !== '') {
+        var t = parseNumber(trRaw);
+        if (typeof t !== 'number' || !isFinite(t) || t < 0 || t > 100) {
+          errors.push({ row: rowNo, reason: 'trend_index must be a number from 0 to 100.' });
+          return;
+        }
+        trendIndex = t;
+      }
+      var competition = null, competitionScore = null;
+      var cRaw = field(row, 'competition', POS.competition);
+      if (cRaw !== undefined && String(cRaw).trim() !== '') {
+        var cStr = String(cRaw).trim();
+        var cNum = parseNumber(cStr);
+        if (typeof cNum === 'number' && isFinite(cNum) && cNum >= 0 && cNum <= 100) {
+          competitionScore = cNum;
+          competition = cNum <= 33 ? 'Low' : cNum <= 66 ? 'Medium' : 'High';
+        } else {
+          var cBand = cStr.charAt(0).toUpperCase() + cStr.slice(1).toLowerCase();
+          if (COMPETITIONS.indexOf(cBand) === -1) {
+            errors.push({ row: rowNo, reason: 'competition must be Low, Medium or High (or a score 0-100).' });
+            return;
+          }
+          competition = cBand;
+        }
+      }
+      var csRaw = field(row, 'competition_score', POS.competition_score);
+      if (csRaw !== undefined && String(csRaw).trim() !== '') {
+        var cs = parseNumber(csRaw);
+        if (typeof cs !== 'number' || !isFinite(cs) || cs < 0 || cs > 100) {
+          errors.push({ row: rowNo, reason: 'competition_score must be a number from 0 to 100.' });
+          return;
+        }
+        competitionScore = cs;
+        if (!competition) {
+          competition = cs <= 33 ? 'Low' : cs <= 66 ? 'Medium' : 'High';
+        }
+      }
+      var intentRaw = cleanSpaces(field(row, 'intent', POS.intent));
+      var intent = INTENTS.indexOf(String(intentRaw || '').toLowerCase()) !== -1
+        ? String(intentRaw).toLowerCase() : classifyIntent(keyword);
+      var platformRaw = cleanSpaces(field(row, 'platform', POS.platform));
+      var platform = PLATFORMS.indexOf(String(platformRaw || '').toLowerCase()) !== -1
+        ? String(platformRaw).toLowerCase()
+        : (PLATFORMS.indexOf(o.platform) !== -1 ? o.platform : 'youtube');
+      rows.push(createRow(keyword, {
+        platform: platform,
+        country: cleanSpaces(field(row, 'country', POS.country)) || o.country || 'US',
+        language: cleanSpaces(field(row, 'language', POS.language)) || o.language || 'en',
+        type: detectType(keyword),
+        intent: intent,
+        source: 'Imported',
+        search_volume: Math.round(vol),
+        volume_source: provenance,
+        trend_index: trendIndex,
+        competition: competition,
+        competition_score: competitionScore,
+        project: projectId,
+        last_updated: importDate
+      }));
+    });
+    var deduped = dedupRows(rows);
+    return {
+      ok: deduped.rows.length > 0,
+      rows: deduped.rows,
+      errors: errors,
+      imported: deduped.rows.length,
+      skipped: errors.length + deduped.removed,
+      totalRows: dataRows.length,
+      source: source,
+      importDate: importDate,
+      provenance: provenance,
+      removedDuplicates: deduped.removed
+    };
+  }
+
+  /* Plain keyword paste — NOT a volume import. One keyword per line (or
+   * the first column of each pasted row). Every row gets search_volume
+   * null and source "Pasted": no volume is claimed, so no source/date is
+   * needed. This is the path the Discovery paste box has always offered
+   * (and the one the export harness pastes bare keywords through). */
+  function importPastedKeywords(text, opts) {
+    var o = isPlainObject(opts) ? opts : {};
+    var projectId = o.project || o.projectId || null;
+    var rawRows = splitCSVRows(text);
+    var rows = [], errors = [];
+    var seen = {};
+    rawRows.forEach(function (row, i) {
+      var firstNorm = normaliseHeader(row[0]);
+      if (i === 0 && firstNorm === 'keyword') return; /* header row */
+      var keyword = cleanSpaces(row[0]);
+      if (!keyword) {
+        errors.push({ row: i + 1, reason: 'Missing keyword.' });
+        return;
+      }
+      if (projectId && isBlockedForProject(projectId, keyword)) {
+        errors.push({ row: i + 1, reason: 'Refused by the INSIDE YOU DAILY blocklist.' });
+        return;
+      }
+      var key = keyword.toLowerCase();
+      if (seen[key]) return; /* duplicate inside this paste: skip silently */
+      seen[key] = true;
+      rows.push(createRow(keyword, {
+        platform: PLATFORMS.indexOf(o.platform) !== -1 ? o.platform : 'youtube',
+        country: o.country || 'US',
+        language: o.language || 'en',
+        type: detectType(keyword),
+        intent: classifyIntent(keyword),
+        source: 'Pasted',
+        search_volume: null,
+        volume_source: 'Not available',
+        project: projectId
+      }));
+    });
+    return {
+      ok: rows.length > 0,
+      rows: rows,
+      errors: errors,
+      imported: rows.length,
+      skipped: errors.length,
+      totalRows: rawRows.length,
+      source: null,
+      importDate: null,
+      provenance: null,
+      removedDuplicates: 0
+    };
+  }
+
+  /* The single per-page import entry point. Routes volume-shaped input
+   * (a header row with a search_volume column, or positional rows whose
+   * 5th field is a number) to the strict importVolume above, and plain
+   * keyword paste to importPastedKeywords. Pages call this and nothing
+   * else — there is no second importer anywhere on the site. */
+  function importKeywordText(text, opts) {
+    var o = isPlainObject(opts) ? opts : {};
+    var rawRows = splitCSVRows(text);
+    if (!rawRows.length) {
+      return { ok: false, rows: [], errors: [{ row: 0, reason: 'Nothing to import — paste some rows first.' }],
+        imported: 0, skipped: 0, totalRows: 0,
+        source: null, importDate: null, provenance: null, removedDuplicates: 0 };
+    }
+    var firstNorm = rawRows[0].map(function (c) { return normaliseHeader(c); });
+    var isVolume = false;
+    if (firstNorm.indexOf('keyword') !== -1) {
+      isVolume = firstNorm.some(function (n) {
+        return KEYWORD_HEADER_MAP[n] === 'search_volume';
+      });
+    } else {
+      isVolume = rawRows.some(function (r) {
+        if (r.length < 5) return false;
+        var v = parseNumber(r[4]);
+        return typeof v === 'number' && isFinite(v) && v >= 0;
+      });
+    }
+    if (isVolume) return importVolume(text, o);
+    return importPastedKeywords(text, o);
   }
 
   var TRENDS_HEADER_MAP = {
@@ -1717,16 +2064,38 @@
   }
   function saveRun(projectId, seed, rows, meta) {
     var history = getHistoryRaw();
-    var run = {
-      id: newId('run'),
-      projectId: projectId || null,
-      seed: cleanSpaces(seed),
-      rowCount: Array.isArray(rows) ? rows.length : 0,
-      rows: Array.isArray(rows) ? clone(rows) : [],
-      meta: isPlainObject(meta) ? clone(meta) : {},
-      createdAt: new Date().toISOString(),
-      savedAt: new Date().toISOString()
-    };
+    /* Pre-existing defect, fixed 6 Dec 2026 (Prompt 2 W-D): every
+     * Keyword Lab page calls saveRun(runObject) — the whole run as the
+     * first argument — while this function expected
+     * (projectId, seed, rows, meta). The object landed in `projectId`,
+     * seed/rows stayed empty, and History showed blank runs with no
+     * keywords. Accepting the object form here fixes all pages at once;
+     * the (projectId, seed, rows, meta) form still works unchanged. */
+    var run;
+    if (isPlainObject(projectId)) {
+      var src = projectId;
+      var srcRows = Array.isArray(src.rows) ? src.rows : [];
+      run = clone(src);
+      run.id = src.id || newId('run');
+      run.projectId = src.projectId || src.project || null;
+      run.seed = cleanSpaces(src.seed);
+      run.rowCount = srcRows.length;
+      run.rows = clone(srcRows);
+      run.meta = isPlainObject(src.meta) ? clone(src.meta) : {};
+      run.createdAt = src.createdAt || new Date().toISOString();
+      run.savedAt = src.savedAt || new Date().toISOString();
+    } else {
+      run = {
+        id: newId('run'),
+        projectId: projectId || null,
+        seed: cleanSpaces(seed),
+        rowCount: Array.isArray(rows) ? rows.length : 0,
+        rows: Array.isArray(rows) ? clone(rows) : [],
+        meta: isPlainObject(meta) ? clone(meta) : {},
+        createdAt: new Date().toISOString(),
+        savedAt: new Date().toISOString()
+      };
+    }
     history.push(run);
     if (history.length > 100) history = history.slice(history.length - 100);
     storeSet(KEYS.history, history);
@@ -1754,6 +2123,308 @@
     return true;
   }
 
+  /* ---- Saved collections (Prompt 2, plan §4d) --------------------------- */
+  /* Storage key cul_kw_collections. A collection stores keyword STRINGS
+   * + provenance refs — never full 12-col rows (rows stay in
+   * cul_kw_history / cul_kw_current_rows; export re-resolves by keyword
+   * string). This key is deliberately separate from cul_kw_projects,
+   * which already holds two record shapes — no third shape is added
+   * there. Dedup within a collection is by lower-cased keyword. */
+  function normaliseCollection(c) {
+    if (!isPlainObject(c)) return null;
+    var keywords = [];
+    (Array.isArray(c.keywords) ? c.keywords : []).forEach(function (e) {
+      var kw = null;
+      if (typeof e === 'string') kw = cleanSpaces(e);
+      else if (isPlainObject(e)) kw = cleanSpaces(e.keyword);
+      if (!kw) return;
+      keywords.push({
+        keyword: kw,
+        sourceRunId: (isPlainObject(e) && e.sourceRunId) ? String(e.sourceRunId) : null,
+        source: (isPlainObject(e) && e.source) ? String(e.source) : 'typed in',
+        addedAt: (isPlainObject(e) && e.addedAt) ? String(e.addedAt) : new Date().toISOString(),
+        note: (isPlainObject(e) && e.note) ? String(e.note) : ''
+      });
+    });
+    /* Normalising also dedups (first occurrence wins). */
+    var deduped = dedupRows(keywords.map(function (e) {
+      return { keyword: e.keyword };
+    }));
+    var byKey = {};
+    keywords.forEach(function (e) { byKey[e.keyword.toLowerCase()] = e; });
+    keywords = deduped.rows.map(function (r) { return byKey[r.keyword.toLowerCase()]; });
+    return {
+      id: c.id ? String(c.id) : newId('col'),
+      name: cleanSpaces(c.name),
+      project: c.project ? String(c.project) : '',
+      notes: c.notes ? String(c.notes) : '',
+      keywords: keywords,
+      createdAt: c.createdAt ? String(c.createdAt) : new Date().toISOString(),
+      updatedAt: c.updatedAt ? String(c.updatedAt) : new Date().toISOString()
+    };
+  }
+  function getCollections() {
+    var saved = storeGet(KEYS.collections, null);
+    if (!Array.isArray(saved)) return [];
+    var out = [];
+    saved.forEach(function (c) {
+      var n = normaliseCollection(c);
+      if (n && n.name) out.push(n);
+    });
+    return out;
+  }
+  function saveCollections(list) {
+    var clean = [];
+    (Array.isArray(list) ? list : []).forEach(function (c) {
+      var n = normaliseCollection(c);
+      if (n && n.name) clean.push(n);
+    });
+    storeSet(KEYS.collections, clean);
+    return clone(clean);
+  }
+  function getCollection(id) {
+    var found = null;
+    getCollections().forEach(function (c) { if (c.id === id) found = c; });
+    return found ? clone(found) : null;
+  }
+  function createCollection(name, project) {
+    var cleanName = cleanSpaces(name);
+    if (!cleanName) {
+      return { ok: false, error: 'A collection needs a name.' };
+    }
+    var list = getCollections();
+    var dup = list.some(function (c) {
+      return c.name.toLowerCase() === cleanName.toLowerCase();
+    });
+    if (dup) {
+      return { ok: false, error: 'A collection named "' + cleanName + '" already exists.' };
+    }
+    var now = new Date().toISOString();
+    var col = {
+      id: newId('col'),
+      name: cleanName,
+      project: project ? String(project) : getActiveProject(),
+      notes: '',
+      keywords: [],
+      createdAt: now,
+      updatedAt: now
+    };
+    list.push(col);
+    saveCollections(list);
+    return { ok: true, collection: clone(col) };
+  }
+  function saveCollection(collection) {
+    var n = normaliseCollection(collection);
+    if (!n) return { ok: false, error: 'Not a collection.' };
+    if (!n.name) return { ok: false, error: 'A collection needs a name.' };
+    var list = getCollections();
+    var dup = list.some(function (c) {
+      return c.id !== n.id && c.name.toLowerCase() === n.name.toLowerCase();
+    });
+    if (dup) {
+      return { ok: false, error: 'Another collection is already named "' + n.name + '".' };
+    }
+    var idx = -1;
+    list.forEach(function (c, i) { if (c.id === n.id) idx = i; });
+    n.updatedAt = new Date().toISOString();
+    if (idx === -1) list.push(n);
+    else list[idx] = n;
+    saveCollections(list);
+    return { ok: true, collection: clone(n) };
+  }
+  function deleteCollection(id) {
+    var list = getCollections();
+    var kept = list.filter(function (c) { return c.id !== id; });
+    if (kept.length === list.length) {
+      return { ok: false, error: 'Unknown collection.' };
+    }
+    saveCollections(kept);
+    return { ok: true, deleted: id };
+  }
+  function addToCollection(keyword, collectionId, provenance) {
+    var kw = cleanSpaces(keyword);
+    if (!kw) return { ok: false, error: 'Nothing to add — the keyword is empty.' };
+    var col = getCollection(collectionId);
+    if (!col) return { ok: false, error: 'Unknown collection — pick a collection first.' };
+    var key = kw.toLowerCase();
+    var exists = col.keywords.some(function (e) {
+      return String(e.keyword).toLowerCase() === key;
+    });
+    if (exists) {
+      return { ok: true, added: false, duplicate: true, collection: clone(col) };
+    }
+    var prov = isPlainObject(provenance) ? provenance : {};
+    col.keywords.push({
+      keyword: kw,
+      sourceRunId: prov.sourceRunId ? String(prov.sourceRunId) : null,
+      source: prov.source ? String(prov.source) : 'typed in',
+      addedAt: new Date().toISOString(),
+      note: prov.note ? String(prov.note) : ''
+    });
+    var saved = saveCollection(col);
+    if (!saved.ok) return saved;
+    return { ok: true, added: true, duplicate: false, collection: saved.collection };
+  }
+  function addKeywordsToCollection(keywords, collectionId, provenance) {
+    var added = 0, duplicates = 0;
+    var errors = [];
+    var col = null;
+    (Array.isArray(keywords) ? keywords : []).forEach(function (kw) {
+      var k = typeof kw === 'string' ? kw : (kw && kw.keyword);
+      var res = addToCollection(k, collectionId, provenance);
+      if (!res.ok) { errors.push(res.error || 'Could not add "' + k + '".'); return; }
+      if (res.added) added++;
+      else if (res.duplicate) duplicates++;
+      col = res.collection;
+    });
+    if (!col) col = getCollection(collectionId);
+    return { ok: errors.length === 0, added: added, duplicates: duplicates,
+      errors: errors, collection: col ? clone(col) : null };
+  }
+  function removeFromCollection(collectionId, keyword) {
+    var col = getCollection(collectionId);
+    if (!col) return { ok: false, error: 'Unknown collection.' };
+    var key = cleanSpaces(keyword).toLowerCase();
+    var before = col.keywords.length;
+    col.keywords = col.keywords.filter(function (e) {
+      return String(e.keyword).toLowerCase() !== key;
+    });
+    if (col.keywords.length === before) {
+      return { ok: false, error: 'That keyword is not in this collection.' };
+    }
+    var saved = saveCollection(col);
+    if (!saved.ok) return saved;
+    return { ok: true, removed: true, collection: saved.collection };
+  }
+  /* Re-resolve a collection's keyword strings to full rows from history
+   * + the current rows. Matched keywords return their stored row (with
+   * its real volume_source, if any). Unmatched keywords get a fresh row
+   * with empty volume fields — exported as empty cells, and shown as
+   * "Insufficient Data" wherever opportunity is displayed, never with
+   * an invented number. */
+  function resolveCollectionRows(collection) {
+    var col = isPlainObject(collection) ? collection : getCollection(collection);
+    if (!col) return { ok: false, error: 'Unknown collection.', rows: [], matched: 0, unmatched: [] };
+    var byKey = {};
+    function indexRows(rows) {
+      (Array.isArray(rows) ? rows : []).forEach(function (r) {
+        if (!r || !r.keyword) return;
+        var key = String(r.keyword).toLowerCase().trim();
+        if (key && !byKey[key]) byKey[key] = clone(r);
+      });
+    }
+    getHistoryRaw().forEach(function (run) { indexRows(run.rows); });
+    var current = storeGet(KEYS.currentRows, null);
+    if (Array.isArray(current)) indexRows(current);
+    var rows = [], unmatched = [];
+    (col.keywords || []).forEach(function (e) {
+      var key = String(e.keyword).toLowerCase().trim();
+      if (byKey[key]) rows.push(byKey[key]);
+      else {
+        unmatched.push(e.keyword);
+        rows.push(createRow(e.keyword, {
+          source: 'Collection',
+          search_volume: null,
+          volume_source: 'Not available',
+          project: col.project || null
+        }));
+      }
+    });
+    return { ok: true, rows: rows, matched: rows.length - unmatched.length,
+      unmatched: unmatched, collection: clone(col) };
+  }
+  function exportCollection(collectionId) {
+    var resolved = resolveCollectionRows(collectionId);
+    if (!resolved.ok) return resolved;
+    return {
+      ok: true,
+      name: resolved.collection.name,
+      csv: exportCSV(resolved.rows),
+      rows: resolved.rows,
+      matched: resolved.matched,
+      unmatched: resolved.unmatched,
+      collection: resolved.collection
+    };
+  }
+
+  /* ---- Keyword-to-content handoffs (Prompt 2, plan §4b) ------------------ */
+  /* Handoff kinds: 'keywords-to-planner' | 'keywords-to-calendar' |
+   * 'keywords-to-script'. The payload carries the ACTUAL rows being
+   * handed off (≤50 — full runs stay in cul_kw_history, referenced by
+   * runId) plus the keyword strings. Pages pass the rows on screen:
+   * generator pages have no per-row tick boxes, so they hand off all
+   * currently filtered rows; the Export Center hands off the ticked rows
+   * when any are ticked, otherwise all rows in the run; History hands
+   * off the viewed run's rows. That choice is documented on each page
+   * next to its handoff buttons. Storage + navigation use W-F's
+   * CULStore.setHandoff when present (same §4b object, same
+   * 'cul_handoff' key); a direct-localStorage fallback keeps the call
+   * working if cul-store.js failed to load. */
+  var HANDOFF_KINDS_KW = ['keywords-to-planner', 'keywords-to-calendar', 'keywords-to-script'];
+  function buildKeywordHandoff(rows, opts) {
+    var o = isPlainObject(opts) ? opts : {};
+    var list = (Array.isArray(rows) ? rows : []).slice(0, 50);
+    var keywords = [];
+    list.forEach(function (r) {
+      var kw = r ? cleanSpaces(typeof r === 'string' ? r : r.keyword) : '';
+      if (kw && keywords.indexOf(kw) === -1) keywords.push(kw);
+    });
+    return {
+      keywords: keywords,
+      seed: o.seed ? String(o.seed) : '',
+      runId: o.runId ? String(o.runId) : null,
+      project: o.project ? String(o.project) : getActiveProject(),
+      rows: clone(list)
+    };
+  }
+  function sendKeywordHandoff(kind, target, rows, opts) {
+    var o = isPlainObject(opts) ? opts : {};
+    if (HANDOFF_KINDS_KW.indexOf(kind) === -1) {
+      return { ok: false, error: 'Unknown handoff kind: ' + kind };
+    }
+    if (!target || !String(target).trim()) {
+      return { ok: false, error: 'No handoff destination given.' };
+    }
+    var payload = buildKeywordHandoff(rows, o);
+    if (!payload.keywords.length) {
+      return { ok: false, error: 'Nothing to send — generate or load keywords first.' };
+    }
+    var label = 'Keyword Lab run "' + (payload.seed || 'current research') + '"';
+    if (o.sourceLabel) label = String(o.sourceLabel);
+    var handoff = null;
+    var store = (global.CULStore && typeof global.CULStore === 'object')
+      ? global.CULStore : null;
+    if (store && typeof store.setHandoff === 'function') {
+      try { handoff = store.setHandoff(kind, payload, label, String(target)); } catch (e) { handoff = null; }
+    }
+    if (!handoff) {
+      /* Direct fallback: same §4b object shape, same key. */
+      handoff = {
+        kind: kind,
+        payload: payload,
+        source: '',
+        sourceLabel: label,
+        sourceDate: todayISO(),
+        createdAt: new Date().toISOString(),
+        target: String(target)
+      };
+      try {
+        if (typeof global.location !== 'undefined' && global.location.pathname) {
+          handoff.source = String(global.location.pathname);
+        }
+      } catch (e) { /* source stays '' */ }
+      storeSet('cul_handoff', handoff);
+    }
+    if (o.navigate !== false) {
+      try {
+        if (typeof global.location !== 'undefined') {
+          global.location.href = String(target) + '?handoff=1';
+        }
+      } catch (e) { /* navigation is best-effort in non-browser contexts */ }
+    }
+    return { ok: true, handoff: handoff, sent: payload.keywords.length };
+  }
+
   /* ---- Public API ------------------------------------------------------------ */
   global.CULKeywords = {
     VERSION: VERSION,
@@ -1774,6 +2445,8 @@
     deleteProject: deleteProject,
     getSettings: getSettings,
     saveSettings: saveSettings,
+    getActiveProject: getActiveProject,
+    dedupRows: dedupRows,
     findBlockedTerm: findBlockedTerm,
     isBlockedForProject: isBlockedForProject,
     createRow: createRow,
@@ -1787,6 +2460,9 @@
     clusterKeywords: clusterKeywords,
     buildSEOPackage: buildSEOPackage,
     parseKeywordCSV: parseKeywordCSV,
+    importVolume: importVolume,
+    importPastedKeywords: importPastedKeywords,
+    importKeywordText: importKeywordText,
     parseTrendsCSV: parseTrendsCSV,
     parseVideoCSV: parseVideoCSV,
     filterRows: filterRows,
@@ -1799,6 +2475,18 @@
     saveRun: saveRun,
     getHistory: getHistory,
     deleteRun: deleteRun,
-    clearHistory: clearHistory
+    clearHistory: clearHistory,
+    getCollections: getCollections,
+    createCollection: createCollection,
+    getCollection: getCollection,
+    saveCollection: saveCollection,
+    deleteCollection: deleteCollection,
+    addToCollection: addToCollection,
+    addKeywordsToCollection: addKeywordsToCollection,
+    removeFromCollection: removeFromCollection,
+    resolveCollectionRows: resolveCollectionRows,
+    exportCollection: exportCollection,
+    buildKeywordHandoff: buildKeywordHandoff,
+    sendKeywordHandoff: sendKeywordHandoff
   };
 })(typeof window !== 'undefined' ? window : globalThis);

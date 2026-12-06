@@ -58,10 +58,15 @@ button{min-height:44px}
 <div class="card"><h2>Cloudflare Workers AI</h2>
 <p id="aiStatusLine"><span class="pill mut">Checking…</span></p>
 <dl class="kv"><dt>Free allocation (verified 28 Nov 2026)</dt><dd>10,000 Neurons/day, reset 00:00 UTC, on Workers Free and Paid</dd>
-<dt>Verified default model</dt><dd><code>@cf/google/gemma-4-26b-a4b-it</code> — about 306 calls/day at realistic token sizes (~1,200 input / ~800 output tokens per call, ~33 Neurons each). That is an estimate, not a measured count; the hard limit is the 10,000 Neurons/day allocation.</dd>
+<dt>Verified default model</dt><dd><code>@cf/google/gemma-4-26b-a4b-it</code></dd>
 <dt>Above the free allocation</dt><dd>$0.011 per 1,000 Neurons, Workers Paid only — on Free, calls simply fail, nothing is billed</dd></dl>
 <p class="small">Verified from official Cloudflare documentation (28 Nov 2026). The model is configurable in Settings. The Worker is deployed and the agent uses it by default — the status above reflects the last real AI call from this browser (Connected after a success, an honest error state after a failure). See <a href="accounts.html">Connected Accounts</a>.</p>
 <p class="small"><strong>At the limit:</strong> further calls fail with error 3036 (HTTP 429) until 00:00 UTC. Nothing is charged, because no payment method is connected.</p></div>
+
+<div class="card"><h2>AI usage meter — this browser only</h2>
+<p class="small">Counts only what this browser has recorded. <strong>This browser only — the account-wide Neuron total is not visible here.</strong> No Neuron or token total is shown, because the browser cannot measure it.</p>
+<dl class="kv"><dt>AI calls used today</dt><dd id="meterUsed">—</dd><dt>Daily execution limit</dt><dd id="meterLimit">—</dd><dt>Remaining today</dt><dd id="meterLeft">—</dd><dt>Last Worker error</dt><dd id="meterError">—</dd></dl>
+<p class="small">“Used today” is read from this browser’s stored usage record (<code>cul_agent_usage</code>), which the agent engine maintains; this page never writes it, and a record dated before today counts as 0 used today. The limit resets at midnight in this browser’s local time. The last Worker error is shown exactly as the agent stored it — if none is recorded, the page says so instead of inventing one.</p></div>
 
 <div class="card"><h2>Browser storage</h2>
 <p class="small">All agent data (tasks, memory, schedules, settings) lives in this browser’s localStorage, with IndexedDB used by the Workspace. There is no server copy — clearing browser data deletes it.</p>
@@ -156,6 +161,32 @@ applyTheme();
   set('limLimit', String(limit) + ' executions/day');
   set('limUsed', String(used));
   set('limLeft', String(Math.max(0, limit-used)));
+  /* Honest AI usage meter (Prompt 2): READ-ONLY. cul_agent_usage
+   * ({date, count}) is maintained by the engine; this page never writes
+   * it and never invents Neuron/token counts. A record dated before
+   * today counts as 0 used today. */
+  var todayISO = function(){ var d=new Date(); var p=function(n){ return (n<10?'0':'')+n; }; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); };
+  var usageRaw = lsGet('cul_agent_usage', null);
+  var meterUsed = (usageRaw && usageRaw.date === todayISO() && typeof usageRaw.count === 'number') ? usageRaw.count : 0;
+  var meterLimit = (typeof s.dailyLimit === 'number') ? Math.max(10, Math.min(200, Math.round(s.dailyLimit))) : 50;
+  set('meterUsed', String(meterUsed) + ' calls today (this browser)');
+  set('meterLimit', String(meterLimit) + ' executions/day');
+  set('meterLeft', String(Math.max(0, meterLimit - meterUsed)));
+  /* Last Worker error, verbatim from the stored connection status the
+   * engine writes on a real aiCall() outcome — never invented here.
+   * Only the two error states carry an error: for any other status the
+   * stored detail is engine default prose, not an error, so it is NOT
+   * shown as one. textContent (not innerHTML) so a stored error string
+   * is shown exactly as stored. */
+  var wai = conns.workers_ai || {status:'not_configured'};
+  var errEl = document.getElementById('meterError');
+  if (errEl){
+    if (wai.status === 'quota_exhausted' || wai.status === 'temporarily_unavailable'){
+      errEl.textContent = (wai.detail ? wai.detail : wai.status) + (wai.updatedAt ? ' (recorded ' + fmtDT(wai.updatedAt) + ')' : '');
+    } else {
+      errEl.textContent = 'None recorded — no Worker error has been stored in this browser.';
+    }
+  }
   var se = document.getElementById('storageEst');
   if (se){
     if (navigator.storage && navigator.storage.estimate){

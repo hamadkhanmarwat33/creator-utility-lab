@@ -27,7 +27,9 @@
     connections: 'cul_agent_connections',
     outputs: 'cul_agent_outputs',
     stopped: 'cul_agent_stopped',
-    usage: 'cul_agent_usage'
+    usage: 'cul_agent_usage',
+    templates: 'cul_agent_templates',
+    context: 'cul_agent_context'
   };
 
   /* ---- Projects (defaults, user-editable in Memory; never hard-code one
@@ -593,6 +595,248 @@
     storeSet(KEYS.memory, mem);
     return mem;
   }
+  /* A memory entry is either a plain string (hand-typed, the historical
+   * shape) or a write-back object {text, fromTaskId, addedAt,
+   * kind:'accepted-output'}. Every renderer must handle BOTH types;
+   * memoryEntryText() is the single normaliser — never read .text or
+   * assume a string directly. */
+  function memoryEntryText(entry) {
+    if (typeof entry === 'string') return entry;
+    if (entry && typeof entry === 'object' && typeof entry.text === 'string') return entry.text;
+    return '';
+  }
+  function memoryEntryKind(entry) {
+    if (entry && typeof entry === 'object' && entry.kind) return entry.kind;
+    return 'hand-typed';
+  }
+  /* Write-back (Prompt 2, plan §4e): store a verbatim excerpt of an
+   * accepted task output as a fact on the task's own project, with
+   * provenance. Never paraphrases, never cross-project, never automatic
+   * — the caller is always an explicit user click ("Remember this").
+   * Returns {ok:true, entry} or {ok:false, error}. A second click for
+   * the same task returns the existing entry instead of duplicating. */
+  function rememberOutput(taskId, text, opts) {
+    var options = opts || {};
+    var tasks = getTasks();
+    var task = null;
+    tasks.forEach(function (t) { if (t.id === taskId) task = t; });
+    if (!task) return { ok: false, error: 'Task not found: ' + taskId };
+    var sourceText = (text !== undefined && text !== null) ? String(text)
+      : (task.result && task.result.text ? String(task.result.text) : '');
+    if (!sourceText.trim()) return { ok: false, error: 'Nothing to remember — this task has no output text.' };
+    var excerpt = sourceText.length > 500 ? sourceText.slice(0, 499).trim() + '…' : sourceText;
+    var project = task.project || options.project || null;
+    if (!project || !PROJECTS[project]) {
+      return { ok: false, error: 'This task has no project, so there is nowhere to remember it. Pick a project first.' };
+    }
+    var mem = getMemory();
+    if (!mem[project] || typeof mem[project] !== 'object') mem[project] = { notes: [], facts: [], rules: PROJECTS[project].rules.slice() };
+    if (!Array.isArray(mem[project].facts)) mem[project].facts = [];
+    var existing = null;
+    mem[project].facts.forEach(function (e) {
+      if (e && typeof e === 'object' && e.fromTaskId === taskId) existing = e;
+    });
+    if (existing) return { ok: true, already: true, entry: clone(existing) };
+    var entry = { text: excerpt, fromTaskId: taskId, addedAt: nowISO(), kind: 'accepted-output' };
+    mem[project].facts.push(entry);
+    storeSet(KEYS.memory, mem);
+    addLog('memory_writeback', 'Remembered output from task ' + taskId + ' as a fact for ' + projectLabel(project) + '.');
+    return { ok: true, entry: clone(entry) };
+  }
+  /* Forget one memory entry (write-back or hand-typed) by index within
+   * one project's facts/notes array. Deleting the whole project memory
+   * stays the memory page's own explicit action. */
+  function removeMemoryEntry(project, field, index) {
+    if (!PROJECTS[project]) return { ok: false, error: 'Unknown project: ' + project };
+    if (field !== 'facts' && field !== 'notes') return { ok: false, error: 'Unknown memory field: ' + field };
+    var mem = getMemory();
+    if (!mem[project] || !Array.isArray(mem[project][field])) return { ok: false, error: 'No saved ' + field + ' for this project.' };
+    if (index < 0 || index >= mem[project][field].length) return { ok: false, error: 'No memory entry at that position.' };
+    var removed = mem[project][field].splice(index, 1)[0];
+    storeSet(KEYS.memory, mem);
+    return { ok: true, entry: removed };
+  }
+
+  /* ---- Prompt templates (Prompt 2, plan §4e) ---------------------------- */
+  function defaultTemplates() {
+    var now = nowISO();
+    return [
+      { id: 'tpl_builtin_research', name: 'Research topics', project: '', kind: 'research_topics', body: 'Research {count} video topics for {project} about {topic}', createdAt: now, updatedAt: now, builtin: true },
+      { id: 'tpl_builtin_seo', name: 'SEO package', project: '', kind: 'seo_package', body: 'Create an SEO package for a video about {topic}', createdAt: now, updatedAt: now, builtin: true },
+      { id: 'tpl_builtin_script', name: 'Script outline', project: '', kind: 'script', body: 'Write a script outline about {topic}', createdAt: now, updatedAt: now, builtin: true }
+    ];
+  }
+  function getTemplates() {
+    var saved = storeGet(KEYS.templates, null);
+    if (saved === null || saved === undefined) {
+      var seeded = defaultTemplates();
+      storeSet(KEYS.templates, seeded);
+      return clone(seeded);
+    }
+    if (!Array.isArray(saved)) return clone(defaultTemplates());
+    return clone(saved);
+  }
+  function saveTemplates(list) { storeSet(KEYS.templates, list); return clone(list); }
+  function templateSlots(body) {
+    var slots = [];
+    String(body || '').replace(/\{([a-zA-Z0-9_]+)\}/g, function (m, name) {
+      if (slots.indexOf(name) === -1) slots.push(name);
+      return m;
+    });
+    return slots;
+  }
+  /* Literal slot replacement: {topic}/{count}/{project} (or any
+   * {slot} the caller supplies) are replaced; unknown slots are left
+   * exactly as-is in the returned text so the user sees them. */
+  function fillTemplate(id, values) {
+    var list = getTemplates();
+    var tpl = null;
+    list.forEach(function (t) { if (t.id === id) tpl = t; });
+    if (!tpl) return { ok: false, error: 'Template not found: ' + id, command: '' };
+    var vals = values || {};
+    var command = String(tpl.body || '');
+    Object.keys(vals).forEach(function (k) {
+      command = command.split('{' + k + '}').join(String(vals[k] === undefined || vals[k] === null ? '' : vals[k]));
+    });
+    var unknown = templateSlots(command);
+    return { ok: true, command: command, template: clone(tpl), unknownSlots: unknown };
+  }
+  function saveTemplate(tpl) {
+    if (!tpl || typeof tpl !== 'object') return { ok: false, error: 'No template given.' };
+    var name = String(tpl.name || '').trim();
+    var body = String(tpl.body || '').trim();
+    if (!name) return { ok: false, error: 'A template needs a name.' };
+    if (!body) return { ok: false, error: 'A template needs text.' };
+    var list = getTemplates();
+    var clash = null;
+    list.forEach(function (t) {
+      if (t.name && t.name.toLowerCase() === name.toLowerCase() && t.id !== tpl.id) clash = t;
+    });
+    if (clash) return { ok: false, error: 'A template named "' + name + '" already exists.' };
+    var now = nowISO();
+    var record;
+    if (tpl.id) {
+      var found = false;
+      list = list.map(function (t) {
+        if (t.id === tpl.id) {
+          found = true;
+          /* A builtin template is edited in place here only when the
+           * caller explicitly passes its own id; the UI edits builtins
+           * as a copy (duplicateTemplate) instead, so a builtin is
+           * never silently overwritten by an edit form. */
+          record = { id: t.id, name: name, project: tpl.project || '', kind: tpl.kind || '', body: body, createdAt: t.createdAt || now, updatedAt: now, builtin: !!t.builtin };
+          return record;
+        }
+        return t;
+      });
+      if (!found) {
+        record = { id: tpl.id, name: name, project: tpl.project || '', kind: tpl.kind || '', body: body, createdAt: tpl.createdAt || now, updatedAt: now, builtin: !!tpl.builtin };
+        list.push(record);
+      }
+    } else {
+      record = { id: newId('tpl'), name: name, project: tpl.project || '', kind: tpl.kind || '', body: body, createdAt: now, updatedAt: now, builtin: false };
+      list.push(record);
+    }
+    saveTemplates(list);
+    return { ok: true, template: clone(record) };
+  }
+  function deleteTemplate(id) {
+    var list = getTemplates();
+    var tpl = null;
+    list.forEach(function (t) { if (t.id === id) tpl = t; });
+    if (!tpl) return { ok: false, error: 'Template not found: ' + id };
+    if (tpl.builtin) return { ok: false, error: 'Builtin templates cannot be deleted. Duplicate one to edit it as your own copy.' };
+    saveTemplates(list.filter(function (t) { return t.id !== id; }));
+    return { ok: true };
+  }
+  function duplicateTemplate(id) {
+    var list = getTemplates();
+    var tpl = null;
+    list.forEach(function (t) { if (t.id === id) tpl = t; });
+    if (!tpl) return { ok: false, error: 'Template not found: ' + id };
+    var base = tpl.name + ' (copy)';
+    var name = base, n = 2;
+    while (list.some(function (t) { return t.name.toLowerCase() === name.toLowerCase(); })) { name = base + ' ' + n; n++; }
+    var now = nowISO();
+    var copy = { id: newId('tpl'), name: name, project: tpl.project || '', kind: tpl.kind || '', body: tpl.body, createdAt: now, updatedAt: now, builtin: false };
+    list.push(copy);
+    saveTemplates(list);
+    return { ok: true, template: clone(copy) };
+  }
+  /* Reset restores the shipped builtin defaults and PRESERVES every
+   * user-created template (builtin:false). It never deletes user work. */
+  function resetTemplates() {
+    var list = getTemplates().filter(function (t) { return !t.builtin; });
+    var restored = defaultTemplates();
+    var next = restored.concat(list);
+    saveTemplates(next);
+    return { ok: true, templates: clone(next), restored: restored.length, keptUser: list.length };
+  }
+
+  /* ---- Creator context (Prompt 2, plan §4e) ------------------------------ */
+  function defaultContext() {
+    return { channelName: '', niche: '', audience: '', tone: '', pastTitles: [], rejectedAngles: [], updatedAt: '' };
+  }
+  function normaliseContextList(v) {
+    if (Array.isArray(v)) return v.map(function (x) { return String(x || '').trim(); }).filter(function (x) { return x; });
+    if (typeof v === 'string') return v.split(/\r?\n|,/).map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+    return [];
+  }
+  function getContext(projectId) {
+    var all = storeGet(KEYS.context, null);
+    var ctx = (all && typeof all === 'object' && all[projectId] && typeof all[projectId] === 'object') ? all[projectId] : null;
+    var base = defaultContext();
+    if (!ctx) return base;
+    Object.keys(base).forEach(function (k) { if (ctx[k] !== undefined) base[k] = ctx[k]; });
+    base.pastTitles = normaliseContextList(base.pastTitles);
+    base.rejectedAngles = normaliseContextList(base.rejectedAngles);
+    return base;
+  }
+  function getAllContexts() {
+    var out = {};
+    PROJECT_IDS.forEach(function (id) { out[id] = getContext(id); });
+    return out;
+  }
+  /* patch is merged over the project's own stored context only; another
+   * project's context is never read or written here. */
+  function saveContext(projectId, patch) {
+    if (!PROJECTS[projectId]) return { ok: false, error: 'Unknown project: ' + projectId };
+    var all = storeGet(KEYS.context, null);
+    if (!all || typeof all !== 'object') all = {};
+    var next = getContext(projectId);
+    Object.keys(patch || {}).forEach(function (k) {
+      if (k === 'pastTitles' || k === 'rejectedAngles') next[k] = normaliseContextList(patch[k]);
+      else if (k === 'channelName' || k === 'niche' || k === 'audience' || k === 'tone') next[k] = String(patch[k] || '').trim();
+    });
+    next.updatedAt = nowISO();
+    all[projectId] = next;
+    storeSet(KEYS.context, all);
+    return { ok: true, context: clone(next) };
+  }
+  /* Human-readable labels of the context fields that are actually set,
+   * so the UI can list exactly what will be included before sending. */
+  function contextIncludedFields(projectId) {
+    var ctx = getContext(projectId);
+    var fields = [];
+    if (ctx.channelName) fields.push('channel name');
+    if (ctx.niche) fields.push('niche');
+    if (ctx.audience) fields.push('audience');
+    if (ctx.tone) fields.push('tone');
+    if (ctx.pastTitles.length) fields.push('past titles (' + ctx.pastTitles.length + ')');
+    if (ctx.rejectedAngles.length) fields.push('rejected angles (' + ctx.rejectedAngles.length + ')');
+    return fields;
+  }
+  function contextText(projectId) {
+    var ctx = getContext(projectId);
+    var parts = [];
+    if (ctx.channelName) parts.push('Channel: ' + ctx.channelName);
+    if (ctx.niche) parts.push('Niche: ' + ctx.niche);
+    if (ctx.audience) parts.push('Audience: ' + ctx.audience);
+    if (ctx.tone) parts.push('Tone: ' + ctx.tone);
+    if (ctx.pastTitles.length) parts.push('Past titles that worked: ' + ctx.pastTitles.join('; '));
+    if (ctx.rejectedAngles.length) parts.push('Rejected angles (do not use): ' + ctx.rejectedAngles.join('; '));
+    return parts.join('\n');
+  }
   function getSchedules() { return storeGet(KEYS.schedules, []); }
   function getOutputs() { return storeGet(KEYS.outputs, []); }
   function isStopped() {
@@ -1068,6 +1312,11 @@
       intent: parsed.intent,
       topic: parsed.topic,
       count: parsed.count,
+      /* Creator context, only when the caller explicitly included it
+       * (hub checkbox). Stored on the task so the run is auditable;
+       * never read from another project's context. */
+      contextText: options.contextText ? String(options.contextText) : '',
+      contextFields: Array.isArray(options.contextFields) ? options.contextFields.slice() : [],
       status: 'pending',
       createdAt: nowISO(),
       updatedAt: nowISO(),
@@ -1123,6 +1372,12 @@
    * runTask already awaits it inside its 30s per-subtask timeout. */
   function executeSubtask(task, parsed, subtask) {
     var prompt = aiPromptFor(subtask.kind, parsed);
+    if (prompt && parsed.contextText) {
+      /* Context reaches the AI prompt ONLY when the user ticked it for
+       * this task's own project; template output never gets it, and the
+       * included fields are listed on screen before sending. */
+      prompt += '\n\nCreator context for this project only (included because the user ticked "include creator context"):\n' + parsed.contextText;
+    }
     if (prompt) {
       var cfg = effectiveAiConfig();
       if (cfg.endpoint && cfg.model) {
@@ -1229,6 +1484,8 @@
     parsed.project = task.project;
     if (task.topic) parsed.topic = task.topic;
     if (task.count) parsed.count = task.count;
+    parsed.contextText = task.contextText || '';
+    parsed.contextFields = task.contextFields || [];
     /* Blocked INSIDE YOU DAILY topic: fail with a clear error, no output. */
     var blocked = isBlockedTopic(parsed.project, parsed.topic);
     if (blocked) {
@@ -1499,6 +1756,8 @@
       storeSet(KEYS.connections, defaultConnections());
     }
     if (storeGet(KEYS.outputs, null) === null) storeSet(KEYS.outputs, []);
+    if (storeGet(KEYS.templates, null) === null) getTemplates();
+    if (storeGet(KEYS.context, null) === null) storeSet(KEYS.context, {});
     resetDailyUsageIfNeeded();
     syncAiStatus();
     return true;
@@ -1536,6 +1795,22 @@
     getLogs: getLogs,
     getOutputs: getOutputs,
     getMemory: getMemory,
+    memoryEntryText: memoryEntryText,
+    memoryEntryKind: memoryEntryKind,
+    rememberOutput: rememberOutput,
+    removeMemoryEntry: removeMemoryEntry,
+    getTemplates: getTemplates,
+    saveTemplate: saveTemplate,
+    deleteTemplate: deleteTemplate,
+    duplicateTemplate: duplicateTemplate,
+    resetTemplates: resetTemplates,
+    fillTemplate: fillTemplate,
+    templateSlots: templateSlots,
+    getContext: getContext,
+    getAllContexts: getAllContexts,
+    saveContext: saveContext,
+    contextText: contextText,
+    contextIncludedFields: contextIncludedFields,
     getSchedules: getSchedules,
     getConnections: getConnections,
     setConnection: setConnection,

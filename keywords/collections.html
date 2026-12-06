@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saved Keyword Collections — Creator Utility Lab</title>
+<meta name="description" content="Keep named collections of keywords drawn from any Keyword Lab run, with a note per keyword and the run each keyword came from. Export a collection as CSV or send it to the Content Planner, Calendar or Script Studio.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/collections.html">
+<meta property="og:title" content="Saved Keyword Collections — Creator Utility Lab">
+<meta property="og:description" content="Keep named collections of keywords drawn from any Keyword Lab run, with a note per keyword and the run each keyword came from.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/keywords/collections.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../agent/">AI Agent</a><a href="index.html">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Keyword Lab</a> › Saved Keyword Collections</nav>
+<h1>Saved Keyword Collections</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device.</p>
+<h2>What it does</h2>
+<p>Keep <strong>named collections of keywords</strong> drawn from any Keyword Lab run — or typed in by hand. Each keyword keeps its <strong>provenance</strong>: the run it came from and the date it was added, plus a note of your own. A collection stores keyword strings and provenance only, <strong>not</strong> full research rows: when you export, each keyword is re-matched against your saved runs, and keywords with no matching run export with <strong>empty volume fields</strong> — shown as “Insufficient Data”, never with an invented number.</p>
+<h2>Who needs it</h2>
+<p>Creators building a shortlist for a series — one collection per video series or per project — who want to pull keywords from several different research sessions into one place without losing track of where each keyword came from.</p>
+<h2>How to use</h2>
+<ol><li><strong>Create a collection</strong> below, with a name and a project.</li><li><strong>Add keywords</strong> — one at a time, a whole saved run at once, or the current research rows. The same keyword (same spelling, any case) can only appear once in a collection.</li><li><strong>Export</strong> the collection as a 12-column CSV or JSON, or <strong>send it</strong> to the Content Planner, the Calendar, or Script Studio. The destination asks you to accept the copy before saving it.</li></ol>
+
+<div class="card">
+<h3>1. Your collections</h3>
+<p class="hint" id="engineNote" aria-live="polite"></p>
+<label for="projectSelect">Project</label>
+<select id="projectSelect">
+<option value="health-files">The Health Files</option>
+<option value="inside-you-daily">INSIDE YOU DAILY</option>
+<option value="football-world">Football World</option>
+</select>
+<p class="hint" id="projectNote" aria-live="polite"></p>
+<div id="disclaimerBox" aria-live="polite"></div>
+<div id="collectionsBox" aria-live="polite"><p class="hint">Loading collections…</p></div>
+<label for="newCollectionName">New collection name</label>
+<input type="text" id="newCollectionName" placeholder="e.g. Tomato series — spring 2027">
+<p><button class="btn" type="button" id="createCollectionBtn">Create collection</button></p>
+<p class="hint">Collection names are unique (same spelling, any case). Collections live in this browser only, under localStorage key <code>cul_kw_collections</code> — export a CSV for a durable copy.</p>
+</div>
+
+<div class="card">
+<h3>2. Collection detail</h3>
+<label for="collectionSelect">Collection</label>
+<select id="collectionSelect"><option value="">Choose a collection…</option></select>
+<div id="detailBox" aria-live="polite"><p class="hint">Pick a collection above to see its keywords, notes and provenance here.</p></div>
+<label for="addKeywordInput">Add a keyword to this collection</label>
+<input type="text" id="addKeywordInput" placeholder="e.g. how to grow tomatoes in pots">
+<label for="addKeywordNote">Note for this keyword (optional)</label>
+<input type="text" id="addKeywordNote" placeholder="e.g. pillar video for the tomato series">
+<p><button class="btn" type="button" id="addKeywordBtn">Add keyword</button></p>
+<label for="runSelect">Or add a whole saved run at once</label>
+<select id="runSelect"><option value="">Choose a run…</option></select>
+<p><button class="btn secondary" type="button" id="addRunBtn">Add all keywords from this run</button>
+<button class="btn secondary" type="button" id="addCurrentBtn">Add the current research rows</button></p>
+<div class="result" id="addSummary" aria-live="polite"></div>
+</div>
+
+<div class="card">
+<h3>3. Export &amp; send</h3>
+<p><button class="btn" type="button" id="exportCsvBtn">Export collection CSV (12 columns)</button>
+<button class="btn secondary" type="button" id="exportJsonBtn">Export collection JSON</button></p>
+<p>
+<button class="btn secondary" type="button" id="colToPlannerBtn">Send to Content Planner</button>
+<button class="btn secondary" type="button" id="colToCalendarBtn">Send to Calendar</button>
+<button class="btn secondary" type="button" id="colToScriptBtn">Send to Script Studio</button>
+</p>
+<p class="hint">Export re-matches each keyword against your saved runs. Keywords with no matching run export with empty volume fields and “Insufficient Data” — nothing is invented. Handoffs send up to 50 rows as a copy, with the collection name as the source; the destination asks you to accept before saving.</p>
+<div class="result" id="exportSummary" aria-live="polite"></div>
+</div>
+
+<h2>Limitations</h2><ul><li><strong>Collections store keywords + provenance, not rows.</strong> Full research rows stay in Keyword History; a keyword added by hand has no run to re-match, so it exports with empty volume fields.</li><li><strong>This browser only.</strong> Collections live in localStorage; clearing browser data clears them. Export a CSV for a durable copy.</li><li><strong>One spelling, once.</strong> Dedup is by lower-cased keyword within a collection — “Vitamin D” and “vitamin d” are the same keyword here.</li></ul>
+<h2>FAQs</h2><h3>Where did a keyword in my collection come from?</h3><p>The detail table shows the source run (seed + date) for every keyword added from a run, and “typed in” for keywords you added by hand.</p><h3>Why does a keyword export with no volume?</h3><p>Because no saved run holds that keyword with imported volume. Volume is only shown when it was imported from a named source — it is never guessed for a collection keyword.</p><h3>Can I add the same keyword to two collections?</h3><p>Yes. Dedup applies within one collection, not across collections.</p>
+<h2>Related tools</h2>
+<p><a href="history.html">Keyword History</a> · <a href="export.html">Export Center</a> · <a href="clustering.html">Keyword Clustering</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>&copy; <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
+<script src="../assets/js/cul-keywords.js"></script>
+<script>
+(function(){
+
+/* ---- Keyword Lab shared kernel (per-page copy; no network calls) ---- */
+function $(id){return document.getElementById(id);}
+function KW(){return (typeof window!=='undefined'&&window.CULKeywords)?window.CULKeywords:null;}
+function fmtN(n){return (n===null||n===undefined||!isFinite(n))?'—':Math.round(n).toLocaleString('en-US');}
+function fmtVol(n){return (n===null||n===undefined||n===''||!isFinite(Number(n)))?'—':Math.round(Number(n)).toLocaleString('en-US');}
+function todayISO(){var d=new Date();function p(x){return (x<10?'0':'')+x;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function medianOf(a){var s=a.slice().sort(function(x,y){return x-y;});if(!s.length)return null;var m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+function meanOf(a){if(!a.length)return null;var t=0;a.forEach(function(v){t+=v;});return t/a.length;}
+var BLOCKLIST=['sex','sexual','porn','erectile','viagra','penis','vagina','vaginal','orgasm','masturbat','libido','condom','herpes','gonorrhea','gonorrhoea','chlamydia','syphilis','ejaculat','arousal','kamasutra'];
+function getProject(){try{var s=JSON.parse(localStorage.getItem('cul_kw_settings')||'{}');return s.project||'football-world';}catch(e){return 'football-world';}}
+function setProject(p){try{var s=JSON.parse(localStorage.getItem('cul_kw_settings')||'{}');s.project=p;localStorage.setItem('cul_kw_settings',JSON.stringify(s));}catch(e){}}
+function projectLabel(p){return p==='health-files'?'The Health Files':p==='inside-you-daily'?'INSIDE YOU DAILY':'Football World';}
+function isBlocked(kw){if(getProject()!=='inside-you-daily')return false;var t=' '+String(kw||'').toLowerCase().replace(/[^a-z ]/g,' ')+' ';for(var i=0;i<BLOCKLIST.length;i++){if(t.indexOf(' '+BLOCKLIST[i])>=0||t.indexOf(BLOCKLIST[i]+' ')>=0)return true;}return false;}
+function refusalText(kw){return 'Refused: "'+kw+'" is on the INSIDE YOU DAILY blocklist (sexual-health terms are not covered by this project). Try a different keyword.';}
+function disclaimerHTML(){if(getProject()==='health-files')return '<p class="hint"><strong>Medical disclaimer:</strong> Outputs for The Health Files are general information only and are not medical advice, diagnosis or treatment. Always consult a qualified health professional, and verify health claims against reputable sources before publishing.</p>';return '';}
+function renderProjectUI(){var sel=$('projectSelect');if(sel){sel.value=getProject();}var n=$('projectNote');if(n){n.textContent='Active project: '+projectLabel(getProject())+(getProject()==='inside-you-daily'?' — sexual-health terms are refused on this project.':'');}var d=$('disclaimerBox');if(d){d.innerHTML=disclaimerHTML();}}
+function engineStatus(id){var el=id?$(id):null;var k=KW();var msg=k?'Keyword engine loaded (cul-keywords.js).':'Engine loading… The keyword engine (cul-keywords.js) is not loaded yet — this page is using its built-in fallback calculations, labelled on screen. Nothing is invented: volumes still show "—" unless imported.';if(el)el.textContent=msg;return !!k;}
+function getHistory(){try{var h=JSON.parse(localStorage.getItem('cul_kw_history')||'[]');return Array.isArray(h)?h:[];}catch(e){return [];}}
+function saveHistoryRuns(h){try{localStorage.setItem('cul_kw_history',JSON.stringify(h));}catch(e){showToast('Could not save — browser storage may be full or blocked.');}}
+function saveRun(run){var k=KW();if(k&&typeof k.saveRun==='function'){try{k.saveRun(run);return true;}catch(e){}}var h=getHistory();run.id=run.id||('run_'+Date.now());run.savedAt=run.savedAt||new Date().toISOString();h.push(run);saveHistoryRuns(h);return true;}
+function loadCurrentRows(){try{var r=JSON.parse(localStorage.getItem('cul_kw_current_rows')||'null');if(Array.isArray(r)&&r.length)return r.map(normRow);}catch(e){}var h=getHistory();for(var i=h.length-1;i>=0;i--){if(h[i]&&Array.isArray(h[i].rows)&&h[i].rows.length)return h[i].rows.map(normRow);}return [];}
+function saveCurrentRows(rows){try{localStorage.setItem('cul_kw_current_rows',JSON.stringify(rows));}catch(e){showToast('Could not save rows — browser storage may be full or blocked.');}}
+function normRow(r){r=r||{};function num(v){if(v===null||v===undefined||v==='')return null;var n=Number(v);return isFinite(n)?n:null;}return {keyword:String(r.keyword||'').trim(),platform:r.platform||'YouTube',country:r.country||'',language:r.language||'en',type:r.type||'',intent:r.intent||'',source:r.source||'Generated',search_volume:num(r.search_volume),volume_source:r.volume_source||'',trend_index:num(r.trend_index),competition:num(r.competition),opportunity_score:num(r.opportunity_score),factors:r.factors||null,project:r.project||getProject(),last_updated:r.last_updated||todayISO()};}
+var CSV12=['keyword','platform','country','language','search_volume','volume_source','trend_index','competition','opportunity_score','intent','source','last_updated'];
+function rowsToCSV12(rows){function q(v){var s=(v===null||v===undefined)?'':String(v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}var lines=[CSV12.join(',')];(rows||[]).forEach(function(r){r=normRow(r);lines.push(CSV12.map(function(c){return q(r[c]);}).join(','));});return lines.join('\n');}
+function splitLine(line,delim){var out=[],cur='',inQ=false;for(var i=0;i<line.length;i++){var c=line[i];if(c==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(c===delim&&!inQ){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out.map(function(f){return f.trim();});}
+function detectDelim(line){if(line.indexOf('\t')>=0)return '\t';if(line.indexOf(';')>=0)return ';';return ',';}
+function parseRowsText(text){var rows=[];var lines=String(text||'').split(/\r\n|\r|\n/);var started=false;lines.forEach(function(raw){var line=raw.trim();if(!line)return;var f=splitLine(line,detectDelim(line));if(!started){started=true;var low=f.join(' ').toLowerCase();if(low.indexOf('keyword')>=0||low.indexOf('title')>=0)return;}rows.push(f);});return rows;}
+function parsePastedKeywords(text,source){var k=KW();if(k&&typeof k.parseKeywordCSV==='function'){try{var parsed=k.parseKeywordCSV(text);if(Array.isArray(parsed)&&parsed.length)return {rows:parsed.map(normRow),refused:[]};}catch(e){}}var out=[],refused=[];parseRowsText(text).forEach(function(f){var kw=(f[0]||'').trim();if(!kw)return;if(isBlocked(kw)){refused.push(kw);return;}function num(v){if(v===undefined||v==='')return null;var n=Number(String(v).replace(/,/g,''));return isFinite(n)?n:null;}out.push(normRow({keyword:kw,platform:f[1]||'YouTube',country:f[2]||'',language:f[3]||'en',search_volume:num(f[4]),volume_source:num(f[4])!==null?'Imported':'',trend_index:num(f[5]),competition:num(f[6]),intent:f[7]||'',source:source||'Pasted'}));});return {rows:out,refused:refused};}
+var STOPWORDS={a:1,an:1,the:1,and:1,or:1,of:1,to:1,in:1,on:1,for:1,how:1,why:1,what:1,when:1,my:1,your:1,with:1,by:1,at:1,is:1,are:1,do:1,does:1,can:1,should:1,best:1,top:1,new:1,more:1,than:1,from:1,it:1,its:1,this:1,that:1,you:1,we:1,our:1,not:1,no:1,so:1,if:1,up:1,out:1,into:1,over:1,after:1,before:1,first:1,make:1,makes:1,made:1,get:1,gets:1,vs:1};
+function stemOf(kw){var words=String(kw||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w.length>2&&!STOPWORDS[w];});return words.slice(0,2).join(' ')||String(kw||'').toLowerCase().trim();}
+function localClassify(kw){var t=' '+String(kw||'').toLowerCase()+' ';if(/\b(buy|price|pricing|cost|cheap|discount|deal|coupon|order|shop|purchase)\b/.test(t))return 'transactional';if(/\b(best|top|review|vs|versus|compare|alternative|worth it)\b/.test(t))return 'commercial';if(/\b(how to|tutorial|guide|learn|lesson|course|explained|what is|what are|why|meaning|tips|steps)\b/.test(t))return 'educational';if(/\b(login|official|website|channel|download|sign in|app)\b/.test(t))return 'navigational';return 'informational';}
+function classifyKw(kw){var k=KW();if(k&&typeof k.classifyIntent==='function'){try{var v=k.classifyIntent(kw);if(v)return v;}catch(e){}}return localClassify(kw);}
+function localCluster(rows){var map={};rows.forEach(function(r){var intent=r.intent||classifyKw(r.keyword);var stem=stemOf(r.keyword);var key=intent+' | '+stem;if(!map[key])map[key]={key:key,intent:intent,stem:stem,keywords:[],rows:[]};map[key].keywords.push(r.keyword);map[key].rows.push(r);});return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return b.keywords.length-a.keywords.length;});}
+function clusterRows(rows){var k=KW();if(k&&typeof k.clusterKeywords==='function'){try{var c=k.clusterKeywords(rows);if(Array.isArray(c)&&c.length)return c;}catch(e){}}return localCluster(rows);}
+function bindProjectSelect(){var sel=$('projectSelect');if(sel){sel.addEventListener('change',function(){setProject(sel.value);renderProjectUI();if(typeof onProjectChange==='function')onProjectChange();});}renderProjectUI();}
+
+
+var collections=[];
+var activeId=null;
+function refreshCollections(){var k=KW();collections=(k&&typeof k.getCollections==='function')?k.getCollections():[];}
+function historyRuns(){var k=KW();return (k&&typeof k.getHistory==='function')?k.getHistory():[];}
+function activeCollection(){
+  var found=null;
+  collections.forEach(function(c){if(c.id===activeId)found=c;});
+  return found;
+}
+function renderCollectionSelect(){
+  var sel=$('collectionSelect');if(!sel)return;
+  var cur=sel.value;
+  sel.innerHTML='<option value="">Choose a collection…</option>';
+  collections.forEach(function(c){var o=document.createElement('option');o.value=c.id;o.textContent=c.name+' ('+c.keywords.length+')';sel.appendChild(o);});
+  if(cur)sel.value=cur;
+}
+function renderRunSelect(){
+  var sel=$('runSelect');if(!sel)return;
+  var cur=sel.value;
+  var hist=historyRuns();
+  sel.innerHTML='<option value="">Choose a run…</option>';
+  hist.forEach(function(r){
+    var o=document.createElement('option');o.value=r.id||'';
+    o.textContent=((r.savedAt||'').slice(0,10)||'undated')+' — '+(r.seed||r.type||'run')+' ('+((r.rows||[]).length)+' keywords)';
+    sel.appendChild(o);
+  });
+  if(cur)sel.value=cur;
+}
+function renderList(){
+  var box=$('collectionsBox');
+  if(!collections.length){box.innerHTML='<p class="hint">No collections yet. Create one below — then add keywords from any run.</p>';renderRunSelect();renderCollectionSelect();return;}
+  var html='<table><thead><tr><th>Collection</th><th>Project</th><th>Keywords</th><th>Updated</th><th></th></tr></thead><tbody>';
+  collections.forEach(function(c){
+    html+='<tr><td>'+esc(c.name)+'</td><td>'+esc(c.project||'—')+'</td><td>'+c.keywords.length+'</td><td>'+esc(String(c.updatedAt||'').slice(0,10))+'</td><td><button class="btn secondary" type="button" data-open="'+esc(c.id)+'">Open</button> <button class="btn secondary" type="button" data-del="'+esc(c.id)+'">Delete</button></td></tr>';
+  });
+  html+='</tbody></table>';
+  box.innerHTML=html;
+  box.querySelectorAll('[data-open]').forEach(function(b){b.addEventListener('click',function(){selectCollection(b.getAttribute('data-open'));});});
+  box.querySelectorAll('[data-del]').forEach(function(b){b.addEventListener('click',function(){deleteCollection(b.getAttribute('data-del'));});});
+  renderRunSelect();renderCollectionSelect();
+}
+function selectCollection(id){
+  activeId=id;
+  var sel=$('collectionSelect');if(sel)sel.value=id;
+  renderDetail();
+}
+function renderDetail(){
+  var box=$('detailBox');
+  var c=activeCollection();
+  if(!c){box.innerHTML='<p class="hint">Pick a collection above to see its keywords, notes and provenance here.</p>';return;}
+  var hist=historyRuns();
+  var html='<h3>'+esc(c.name)+'</h3>';
+  html+='<p>Project: '+esc(c.project||'—')+' · '+c.keywords.length+' keyword(s) · Created '+esc(String(c.createdAt||'').slice(0,10))+' · Updated '+esc(String(c.updatedAt||'').slice(0,10))+'</p>';
+  html+='<p><label for="renameInput">Rename collection</label> <input type="text" id="renameInput" value="'+esc(c.name)+'"> <button class="btn secondary" type="button" id="renameBtn">Rename</button></p>';
+  html+='<p><label for="colNotes">Collection notes</label><textarea id="colNotes" rows="2">'+esc(c.notes||'')+'</textarea></p><p><button class="btn secondary" type="button" id="saveNotesBtn">Save notes</button></p>';
+  if(!c.keywords.length){html+='<p class="hint">No keywords in this collection yet. Add one below, or add a whole run.</p>';}
+  else{
+    html+='<table><thead><tr><th>Keyword</th><th>Source</th><th>Source run</th><th>Added</th><th>Note</th><th></th></tr></thead><tbody>';
+    c.keywords.forEach(function(e){
+      var runLabel='—';
+      if(e.sourceRunId){
+        var run=null;hist.forEach(function(r){if(r.id===e.sourceRunId)run=r;});
+        runLabel=run?esc(run.seed||run.type||run.id):esc(e.sourceRunId);
+      }
+      html+='<tr><td>'+esc(e.keyword)+'</td><td>'+esc(e.source||'—')+'</td><td>'+runLabel+'</td><td>'+esc(String(e.addedAt||'').slice(0,10))+'</td><td>'+esc(e.note||'—')+'</td><td><button class="btn secondary" type="button" data-rm="'+esc(e.keyword)+'">Remove</button></td></tr>';
+    });
+    html+='</tbody></table>';
+  }
+  box.innerHTML=html;
+  box.querySelectorAll('[data-rm]').forEach(function(b){b.addEventListener('click',function(){removeKeyword(b.getAttribute('data-rm'));});});
+  $('renameBtn').addEventListener('click',renameCollection);
+  $('saveNotesBtn').addEventListener('click',saveNotes);
+}
+function refreshAll(){refreshCollections();renderList();renderDetail();}
+function deleteCollection(id){
+  var k=KW();
+  if(!k||typeof k.deleteCollection!=='function'){showToast('Keyword engine not loaded.');return;}
+  var c=null;collections.forEach(function(x){if(x.id===id)c=x;});
+  if(c&&!window.confirm('Delete collection "'+c.name+'"? This cannot be undone. Export a CSV first if you want a copy.'))return;
+  var out=k.deleteCollection(id);
+  if(!out.ok){showToast(out.error||'Could not delete the collection.');return;}
+  if(activeId===id)activeId=null;
+  refreshAll();showToast('Collection deleted.');
+}
+function renameCollection(){
+  var k=KW();var c=activeCollection();
+  if(!k||!c)return;
+  var name=$('renameInput').value.trim();
+  if(!name){showToast('Enter a name first.');return;}
+  var next={id:c.id,name:name,project:c.project,notes:c.notes,keywords:c.keywords,createdAt:c.createdAt,updatedAt:c.updatedAt};
+  var out=k.saveCollection(next);
+  if(!out.ok){showToast(out.error||'Could not rename the collection.');return;}
+  refreshAll();showToast('Collection renamed.');
+}
+function saveNotes(){
+  var k=KW();var c=activeCollection();
+  if(!k||!c)return;
+  var next={id:c.id,name:c.name,project:c.project,notes:$('colNotes').value,keywords:c.keywords,createdAt:c.createdAt,updatedAt:c.updatedAt};
+  var out=k.saveCollection(next);
+  if(!out.ok){showToast(out.error||'Could not save the notes.');return;}
+  refreshAll();showToast('Notes saved.');
+}
+function removeKeyword(keyword){
+  var k=KW();var c=activeCollection();
+  if(!k||!c)return;
+  var out=k.removeFromCollection(c.id,keyword);
+  if(!out.ok){showToast(out.error||'Could not remove the keyword.');return;}
+  refreshAll();showToast('Keyword removed from the collection.');
+}
+function addKeyword(){
+  var k=KW();var c=activeCollection();
+  if(!k||typeof k.addToCollection!=='function'){showToast('Keyword engine not loaded.');return;}
+  if(!c){showToast('Pick a collection first.');return;}
+  var kw=$('addKeywordInput').value.trim();
+  if(!kw){showToast('Type a keyword first.');return;}
+  var out=k.addToCollection(kw,c.id,{source:'typed in',note:$('addKeywordNote').value.trim()});
+  if(!out.ok){showToast(out.error||'Could not add the keyword.');return;}
+  $('addKeywordInput').value='';$('addKeywordNote').value='';
+  refreshAll();
+  setResult('addSummary',esc(out.added?('Added "'+kw+'" to "'+c.name+'".'):'"'+kw+'" is already in "'+c.name+'" — not added twice.'));
+}
+function addFromRun(){
+  var k=KW();var c=activeCollection();
+  if(!k||typeof k.addKeywordsToCollection!=='function'){showToast('Keyword engine not loaded.');return;}
+  if(!c){showToast('Pick a collection first.');return;}
+  var runId=$('runSelect').value;
+  if(!runId){showToast('Choose a run first.');return;}
+  var run=null;historyRuns().forEach(function(r){if(r.id===runId)run=r;});
+  if(!run||!Array.isArray(run.rows)||!run.rows.length){showToast('That run has no keywords to add.');return;}
+  var out=k.addKeywordsToCollection(run.rows.map(function(x){return x.keyword;}),c.id,{sourceRunId:run.id,source:'Keyword Lab run "'+(run.seed||run.type||'run')+'"'});
+  refreshAll();
+  setResult('addSummary',esc(out.added+' keyword(s) added from run "'+(run.seed||run.type||'run')+'"'+(out.duplicates?' ('+out.duplicates+' already in the collection)':'')+'.'));
+}
+function addCurrentRows(){
+  var k=KW();var c=activeCollection();
+  if(!k||typeof k.addKeywordsToCollection!=='function'){showToast('Keyword engine not loaded.');return;}
+  if(!c){showToast('Pick a collection first.');return;}
+  var rows=loadCurrentRows();
+  if(!rows.length){showToast('No current research rows to add.');return;}
+  var out=k.addKeywordsToCollection(rows.map(function(x){return x.keyword;}),c.id,{source:'Current research rows'});
+  refreshAll();
+  setResult('addSummary',esc(out.added+' keyword(s) added from the current research rows'+(out.duplicates?' ('+out.duplicates+' already in the collection)':'')+'.'));
+}
+function exportCurrent(){
+  var k=KW();var c=activeCollection();
+  if(!c){showToast('Pick a collection first.');return;}
+  if(!k||typeof k.exportCollection!=='function'){showToast('Keyword engine not loaded.');return;}
+  var out=k.exportCollection(c.id);
+  if(!out.ok){showToast(out.error||'Could not export the collection.');return;}
+  return out;
+}
+$('createCollectionBtn').addEventListener('click',function(){
+  var k=KW();
+  if(!k||typeof k.createCollection!=='function'){showToast('Keyword engine not loaded.');return;}
+  var name=$('newCollectionName').value.trim();
+  var out=k.createCollection(name,getProject());
+  if(!out.ok){showToast(out.error||'Could not create the collection.');return;}
+  $('newCollectionName').value='';
+  refreshAll();selectCollection(out.collection.id);
+  showToast('Collection "'+out.collection.name+'" created.');
+});
+$('collectionSelect').addEventListener('change',function(){selectCollection($('collectionSelect').value||null);});
+$('addKeywordBtn').addEventListener('click',addKeyword);
+$('addKeywordInput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addKeyword();}});
+$('addRunBtn').addEventListener('click',addFromRun);
+$('addCurrentBtn').addEventListener('click',addCurrentRows);
+$('exportCsvBtn').addEventListener('click',function(){
+  var out=exportCurrent();if(!out)return;
+  downloadText('keyword-collection.csv',out.csv,'text/csv;charset=utf-8');
+  setResult('exportSummary',esc('Exported '+out.rows.length+' keyword(s) as CSV (exact 12 columns). '+out.matched+' matched a saved run; '+out.unmatched.length+' had no matching run and export with empty volume fields.'));
+  showToast('Exported '+out.rows.length+' rows as CSV.');
+});
+$('exportJsonBtn').addEventListener('click',function(){
+  var out=exportCurrent();if(!out)return;
+  downloadText('keyword-collection.json',JSON.stringify({app:'creator-utility-lab-keywords',type:'collection',exportedAt:new Date().toISOString(),collection:out.collection,rows:out.rows,unmatched:out.unmatched},null,2),'application/json;charset=utf-8');
+  setResult('exportSummary',esc('Exported '+out.rows.length+' keyword(s) as JSON. '+out.unmatched.length+' had no matching run.'));
+  showToast('Exported collection as JSON.');
+});
+function colSendHandoff(kind,target){
+  var k=KW();var c=activeCollection();
+  if(!c){showToast('Pick a collection first.');return;}
+  if(!k||typeof k.sendKeywordHandoff!=='function'){showToast('Keyword engine not loaded.');return;}
+  var resolved=k.resolveCollectionRows(c.id);
+  var out=k.sendKeywordHandoff(kind,target,resolved.rows||[],{seed:c.name,project:c.project||getProject(),sourceLabel:'Keyword collection "'+c.name+'"'});
+  if(!out.ok)showToast(out.error||'Could not send the handoff.');
+}
+$('colToPlannerBtn').addEventListener('click',function(){colSendHandoff('keywords-to-planner','../tools/content-planner.html');});
+$('colToCalendarBtn').addEventListener('click',function(){colSendHandoff('keywords-to-calendar','../workspace/index.html');});
+$('colToScriptBtn').addEventListener('click',function(){colSendHandoff('keywords-to-script','../transcript/script-studio.html');});
+refreshAll();
+engineStatus('engineNote');bindProjectSelect();
+
+})();
+</script>
+</body></html>

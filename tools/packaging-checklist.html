@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packaging Checklist — Creator Utility Lab</title>
+<meta name="description" content="Check a video's title, description, tags, chapters and thumbnail together against YouTube's published limits before you upload. Free, no sign-up, runs in your browser.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/tools/packaging-checklist.html">
+<meta property="og:title" content="Packaging Checklist — Creator Utility Lab">
+<meta property="og:description" content="One report for title, description, tags, chapters and thumbnail — checked against YouTube's published limits.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/tools/packaging-checklist.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/" aria-current="page">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../agent/">AI Agent</a>
+<a href="../keywords/">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Packaging Checklist</nav>
+<h1>Packaging Checklist</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device.</p>
+
+<p>Check the whole package together before you upload: title, description, tags, chapters and thumbnail, each against the rule YouTube publishes. Every row in the report cites the exact rule it passed or failed.</p>
+<p><strong>Honest limitation: this checks what you enter here — it cannot verify what is actually set in YouTube Studio.</strong> After uploading, confirm the title, description, tags, chapters and thumbnail in Studio itself.</p>
+
+<div class="card">
+<h2>Your package</h2>
+<p>
+<label for="title">Video title</label>
+<input type="text" id="title" maxlength="10000" placeholder="Paste the exact title you plan to publish">
+</p>
+<p>
+<label for="description">Description</label>
+<textarea id="description" rows="6" maxlength="10000" placeholder="Paste the full description, including chapters if you put them there"></textarea>
+</p>
+<p>
+<label for="tags">Tags — comma-separated</label>
+<textarea id="tags" rows="3" maxlength="10000" placeholder="football documentary, best goals, world cup history"></textarea>
+</p>
+<p>
+<label for="chapters">Chapters — one per line: timestamp + title (00:00 Intro)</label>
+<textarea id="chapters" rows="5" maxlength="10000" placeholder="00:00 Intro&#10;0:45 The story begins&#10;2:10 The turning point"></textarea>
+</p>
+<p>
+<label for="thumbFile">Thumbnail file (for this check only — not stored or shared)</label>
+<input type="file" id="thumbFile" accept="image/*">
+<span id="thumbSource" class="hint"></span>
+</p>
+<div id="thumbPreview"></div>
+<p>
+<button class="btn" type="button" id="checkBtn">Check the package</button>
+<button class="btn secondary" type="button" id="exampleBtn">Load example</button>
+<button class="btn secondary" type="button" id="copyBtn">Copy report</button>
+<button class="btn secondary" type="button" id="clearBtn">Clear</button>
+</p>
+<div class="result" id="result" aria-live="polite">Enter your title, description, tags, chapters and thumbnail, then press Check the package.</div>
+</div>
+
+<h2>What it checks</h2>
+<ul>
+<li>Title: at most <strong>100 characters</strong>; <code>&lt;</code> and <code>&gt;</code> are not allowed (same rule as the <a href="title-length-checker.html">Title Length Checker</a>).</li>
+<li>Description: at most <strong>5,000 characters</strong>, with a note on the first <strong>150 characters</strong> — the part viewers see before “...more” (same rule as the <a href="description-builder.html">Description Builder</a>).</li>
+<li>Tags: at most <strong>500 characters</strong> in total, including the commas between tags and the quote marks around multi-word tags (same rule as the <a href="tag-character-counter.html">Tag Counter</a>).</li>
+<li>Chapters: first chapter starts at <strong>00:00</strong>, at least <strong>3 chapters</strong>, each at least <strong>10 seconds</strong> long (same rule as the <a href="chapter-formatter.html">Chapter Formatter</a>).</li>
+<li>Thumbnail: <strong>3840×2160 recommended</strong>, minimum <strong>640 px wide</strong>, <strong>JPG or PNG</strong>, up to <strong>50 MB on desktop / 2 MB on mobile</strong> (same rule as the <a href="thumbnail-size-checker.html">Thumbnail Size Checker</a>).</li>
+</ul>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>As entered here — cannot verify what is actually set in YouTube Studio.</strong> A pass here means the text you pasted fits the rules; it does not mean Studio holds the same text.</li>
+<li>The thumbnail checks need the file you choose here (or the shared thumbnail from the thumbnail tools, if one is set). Dimensions and file size come from that file's metadata; the image itself is never uploaded.</li>
+<li>This page checks size, dimensions and format only — it cannot judge whether a thumbnail is readable, has good contrast, or will get clicks. Use the Thumbnail Preview and Readability tools for that.</li>
+<li>The manual <a href="upload-checklist.html">Upload Checklist</a> is a separate tick list and is untouched by this page — results are not copied into it, because ticking a box there is your own confirmation, not something this page can verify.</li>
+<li>YouTube's rules change; re-check the limits against YouTube Help when in doubt.</li>
+</ul>
+
+<h2>Related tools</h2>
+<p><a href="title-length-checker.html">Title Length Checker</a> · <a href="description-builder.html">Description Builder</a> · <a href="tag-character-counter.html">Tag Counter</a> · <a href="chapter-formatter.html">Chapter Formatter</a> · <a href="thumbnail-size-checker.html">Thumbnail Size Checker</a> · <a href="upload-checklist.html">Upload Checklist</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script>
+(function(){
+  /* Rule constants copied from the existing checker pages (not shared):
+   * title-length-checker.html LIMIT=100; description-builder.html LIMIT=5000;
+   * tag-character-counter.html LIMIT=500; chapter-formatter.html 00:00 / 3+ / 10 s;
+   * thumbnail-size-checker.html 3840x2160 / 640 px / 50 MB desktop / 2 MB mobile. */
+  var TITLE_LIMIT=100, DESC_LIMIT=5000, TAG_LIMIT=500;
+  var MIN_CHAPTERS=3, MIN_CHAPTER_SECS=10;
+  var THUMB_REC_W=3840, THUMB_REC_H=2160, THUMB_MIN_W=640;
+  var THUMB_DESKTOP_MB=50, THUMB_MOBILE_MB=2;
+  var MAX_PREVIEW_BYTES=10*1024*1024;
+  var lastReport='';
+  var thumb=null; /* {name, width, height, bytes, format, dataUrl|null, fromShared:boolean} */
+
+  function fmtSize(bytes){
+    if(bytes<1024)return bytes+' B';
+    if(bytes<1024*1024)return (bytes/1024).toFixed(1)+' KB';
+    return (bytes/(1024*1024)).toFixed(2)+' MB';
+  }
+  function extOf(name){var m=(name||'').match(/\.([A-Za-z0-9]+)$/);return m?m[1].toUpperCase():'unknown';}
+  function parseChapters(text){
+    var out=[],bad=[];
+    String(text||'').split(/\r?\n/).forEach(function(line){
+      line=line.trim();
+      if(!line)return;
+      var m=line.match(/^(\d+):(\d{2})(?::(\d{2}))?\s+(.+)$/);
+      if(!m){bad.push(line);return;}
+      var secs;
+      if(m[3]!==undefined)secs=parseInt(m[1],10)*3600+parseInt(m[2],10)*60+parseInt(m[3],10);
+      else secs=parseInt(m[1],10)*60+parseInt(m[2],10);
+      out.push({secs:secs,title:m[4].trim(),line:line});
+    });
+    out.sort(function(a,b){return a.secs-b.secs;});
+    return {chapters:out,bad:bad};
+  }
+  function tagTotal(tags){
+    /* Tag Counter rule: 500 characters across all tags, including the commas
+     * between them and the quote marks around multi-word tags (+2 each). */
+    var total=0;
+    tags.forEach(function(t,i){
+      total+=t.length;
+      if(/\s/.test(t))total+=2; /* quoted multi-word tag */
+      if(i>0)total+=1; /* comma between tags */
+    });
+    return total;
+  }
+  function checkRow(label,status,detail,cls){
+    return '<tr><td>'+esc(label)+'</td><td class="'+cls+'">'+esc(status)+'</td><td>'+esc(detail)+'</td></tr>';
+  }
+  function thumbRows(){
+    if(!thumb)return [checkRow('Thumbnail','NOT CHECKED','No thumbnail chosen and no shared thumbnail found. Choose a file above, or set one in the thumbnail tools first.','warn')];
+    var rows=[];
+    var w=thumb.width,h=thumb.height,mb=thumb.bytes/(1024*1024);
+    var ratio=(h?w/h:0).toFixed(2);
+    rows.push(checkRow('Thumbnail — recommended size 3840×2160',
+      w>=THUMB_REC_W&&h>=THUMB_REC_H?'PASS':(w>=1280&&h>=720?'WARN':'FAIL'),
+      w>=THUMB_REC_W&&h>=THUMB_REC_H?'Matches the recommended size.':(w>=1280&&h>=720?'Usable, but below the recommended 3840×2160.':'Below the recommended size — export larger.'),
+      w>=THUMB_REC_W&&h>=THUMB_REC_H?'ok':(w>=1280&&h>=720?'warn':'error')));
+    rows.push(checkRow('Thumbnail — minimum width 640 px',
+      w>=THUMB_MIN_W?'PASS':'FAIL',
+      w>=THUMB_MIN_W?'Width '+w+' px meets the minimum.':'Width '+w+' px is below the 640 px minimum — YouTube will reject it.',
+      w>=THUMB_MIN_W?'ok':'error'));
+    rows.push(checkRow('Thumbnail — aspect ratio 16:9',
+      Math.abs(w/h-16/9)<0.01?'PASS':'WARN',
+      Math.abs(w/h-16/9)<0.01?'16:9 — correct for video thumbnails.':'Ratio is '+ratio+':1, not 16:9 — YouTube may crop or stretch it.',
+      Math.abs(w/h-16/9)<0.01?'ok':'warn'));
+    rows.push(checkRow('Thumbnail — format JPG / PNG',
+      /^(JPG|JPEG|PNG)$/i.test(thumb.format)?'PASS':'WARN',
+      /^(JPG|JPEG|PNG)$/i.test(thumb.format)?thumb.format+' is an accepted format.':thumb.format+' is not the recommended format — use JPG or PNG.',
+      /^(JPG|JPEG|PNG)$/i.test(thumb.format)?'ok':'warn'));
+    rows.push(checkRow('Thumbnail — file size, desktop (max 50 MB)',
+      mb<=THUMB_DESKTOP_MB?'PASS':'FAIL',
+      fmtSize(thumb.bytes)+(mb<=THUMB_DESKTOP_MB?' — within the 50 MB desktop limit.':' — over the 50 MB desktop limit.'),
+      mb<=THUMB_DESKTOP_MB?'ok':'error'));
+    rows.push(checkRow('Thumbnail — file size, mobile (max 2 MB)',
+      mb<=THUMB_MOBILE_MB?'PASS':'WARN',
+      fmtSize(thumb.bytes)+(mb<=THUMB_MOBILE_MB?' — fine to upload from the mobile app.':' — too large for mobile upload; use a desktop, or compress below 2 MB.'),
+      mb<=THUMB_MOBILE_MB?'ok':'warn'));
+    rows.push(checkRow('Thumbnail — Shorts size 2160×3840',
+      w===2160&&h===3840?'PASS':(w===1080&&h===1920?'WARN':'INFO'),
+      w===2160&&h===3840?'Matches the Shorts thumbnail size.':(w===1080&&h===1920?'1080×1920 is a valid 9:16 Shorts size, below the 2160×3840 recommended size.':'Not a Shorts (9:16) size — this check only applies to Shorts thumbnails.'),
+      w===2160&&h===3840?'ok':'warn'));
+    return rows;
+  }
+  function runCheck(){
+    var title=document.getElementById('title').value;
+    var desc=document.getElementById('description').value;
+    var tagsRaw=document.getElementById('tags').value;
+    var chaptersRaw=document.getElementById('chapters').value;
+    var rows=[],text=[];
+    var pass=0,fail=0,warn=0;
+    function add(label,status,detail,cls){
+      rows.push(checkRow(label,status,detail,cls));
+      text.push(label+': '+status+' — '+detail);
+      if(status==='PASS')pass++;else if(status==='FAIL')fail++;else warn++;
+    }
+    /* Title — 100 chars; < and > are not allowed. */
+    if(title.indexOf('<')!==-1||title.indexOf('>')!==-1){
+      add('Title — at most 100 characters','FAIL','Title contains < or > — YouTube rejects those characters. Remove them first.','error');
+    }else if(title.length>TITLE_LIMIT){
+      add('Title — at most 100 characters','FAIL',title.length+' characters — '+(title.length-TITLE_LIMIT)+' over the 100-character limit. Trim before publishing.','error');
+    }else if(title.length===TITLE_LIMIT){
+      add('Title — at most 100 characters','WARN','Exactly 100 characters — at the limit.','warn');
+    }else if(!title.trim()){
+      add('Title — at most 100 characters','FAIL','No title entered.','error');
+    }else{
+      add('Title — at most 100 characters','PASS',title.length+' / 100 characters — '+(TITLE_LIMIT-title.length)+' left.','ok');
+    }
+    /* Description — 5,000 chars + first-150 note. */
+    var first150=desc.slice(0,150);
+    if(desc.length>DESC_LIMIT){
+      add('Description — at most 5,000 characters','FAIL',desc.length.toLocaleString('en-US')+' characters — '+(desc.length-DESC_LIMIT).toLocaleString('en-US')+' over the 5,000-character limit.','error');
+    }else if(!desc.trim()){
+      add('Description — at most 5,000 characters','FAIL','No description entered.','error');
+    }else{
+      add('Description — at most 5,000 characters','PASS',desc.length.toLocaleString('en-US')+' / 5,000 characters — '+(DESC_LIMIT-desc.length).toLocaleString('en-US')+' left.','ok');
+    }
+    add('Description — first 150 characters','INFO',
+      'Only the first ~100–150 characters show before “...more”. Yours: “'+first150+'”'+(desc.length>150?' (continues after 150 characters)':''),
+      'ok');
+    /* Tags — 500 chars total incl. commas and quotes. */
+    var tags=tagsRaw.split(',').map(function(t){return t.trim();}).filter(Boolean);
+    var total=tagTotal(tags);
+    var dups=[];
+    var seen={};
+    tags.forEach(function(t){var k=t.toLowerCase();if(seen[k])dups.push(t);seen[k]=1;});
+    if(!tags.length){
+      add('Tags — at most 500 characters total','FAIL','No tags entered.','error');
+    }else if(total>TAG_LIMIT){
+      add('Tags — at most 500 characters total','FAIL',total+' / 500 characters — '+(total-TAG_LIMIT)+' over. Tags at the end will be cut off by YouTube.','error');
+    }else{
+      add('Tags — at most 500 characters total','PASS',total+' / 500 characters across '+tags.length+' tag'+(tags.length===1?'':'s')+' — '+(TAG_LIMIT-total)+' left.'+(dups.length?' Duplicate tag(s): '+dups.join(', ')+'.':''),'ok');
+    }
+    /* Chapters — 00:00 start, 3+, 10 s each. */
+    var parsed=parseChapters(chaptersRaw);
+    var ch=parsed.chapters;
+    if(parsed.bad.length){
+      add('Chapters — one per line (timestamp + title)','FAIL','Could not read these lines as chapters: '+parsed.bad.join(' | ')+'. Use the format 00:00 Title.','error');
+    }
+    if(!ch.length){
+      add('Chapters — start 00:00, at least 3, each 10+ seconds','FAIL','No chapters entered.','error');
+    }else{
+      if(ch[0].secs!==0){
+        add('Chapters — first chapter starts at 00:00','FAIL','First chapter starts at '+ch[0].secs+' seconds, not 00:00 — YouTube will ignore the chapters.','error');
+      }else{
+        add('Chapters — first chapter starts at 00:00','PASS','First chapter starts at 00:00.','ok');
+      }
+      if(ch.length<MIN_CHAPTERS){
+        add('Chapters — at least 3 chapters','FAIL','Only '+ch.length+' chapter'+(ch.length===1?'':'s')+' — YouTube needs at least 3.','error');
+      }else{
+        add('Chapters — at least 3 chapters','PASS',ch.length+' chapters.','ok');
+      }
+      var short=[];
+      for(var j=1;j<ch.length;j++){if(ch[j].secs-ch[j-1].secs<MIN_CHAPTER_SECS)short.push('“'+ch[j].title+'” is '+(ch[j].secs-ch[j-1].secs)+' seconds after the previous chapter');}
+      if(short.length){
+        add('Chapters — each at least 10 seconds long','FAIL',short.join('; ')+'.','error');
+      }else if(ch.length>1){
+        add('Chapters — each at least 10 seconds long','PASS','Every chapter is at least 10 seconds after the previous one.','ok');
+      }
+    }
+    /* Thumbnail rows (PASS/WARN/FAIL/INFO/NOT CHECKED — counted the same way). */
+    var trows=thumbRows();
+    trows.forEach(function(r){rows.push(r);});
+    var ttext=thumb?('Thumbnail: '+thumb.name+' — '+thumb.width+'×'+thumb.height+' px, '+fmtSize(thumb.bytes)+', '+thumb.format+(thumb.fromShared?' (shared thumbnail from the thumbnail tools)':' (file chosen for this check only)')):'Thumbnail: not checked — no file chosen and no shared thumbnail found.';
+    text.push(ttext);
+    lastReport='Packaging checklist — as entered here (cannot verify what is actually set in YouTube Studio)\n'+
+      'Summary: '+pass+' passed, '+fail+' failed, '+warn+' warnings / info.\n\n'+text.join('\n');
+    var summary='<p><strong>'+pass+' passed · '+fail+' failed · '+warn+' warnings / info.</strong></p>'+
+      '<p class="hint">Checked as entered here — this cannot verify what is actually set in YouTube Studio.</p>'+
+      '<table><thead><tr><th>Check (rule)</th><th>Result</th><th>Detail</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+    setResult('result',summary);
+  }
+  function loadSharedThumb(){
+    try{
+      var raw=localStorage.getItem('cul_thumb_current');
+      if(!raw)return;
+      var v=JSON.parse(raw);
+      if(!v||typeof v.width!=='number'||typeof v.height!=='number')return;
+      thumb={
+        name:v.name||'shared thumbnail',
+        width:v.width,height:v.height,
+        bytes:typeof v.size==='number'?v.size:0,
+        format:extOf(v.name||''),
+        dataUrl:v.dataUrl||v.thumbUrl||null,
+        fromShared:true
+      };
+      document.getElementById('thumbSource').textContent='Using the shared thumbnail from '+(v.source||'the thumbnail tools')+' ('+v.name+', '+v.width+'×'+v.height+'). Choose a file above to check a different image instead.';
+      showThumbPreview();
+    }catch(e){/* no shared thumbnail — the file input still works */}
+  }
+  function showThumbPreview(){
+    var wrap=document.getElementById('thumbPreview');
+    wrap.innerHTML='';
+    if(!thumb||!thumb.dataUrl)return;
+    var im=document.createElement('img');
+    im.src=thumb.dataUrl;
+    im.alt='Thumbnail preview: '+thumb.name;
+    im.style.cssText='width:360px;max-width:100%;display:block;';
+    wrap.appendChild(im);
+  }
+  document.getElementById('thumbFile').addEventListener('change',function(e){
+    var file=e.target.files&&e.target.files[0];
+    if(!file)return;
+    if(file.type.indexOf('image/')!==0&&!/^(jpg|jpeg|png|webp|gif)$/i.test(extOf(file.name))){
+      setResult('result','<span class="error">That file is not an image. Choose a JPG, PNG, WebP or GIF file.</span>');
+      e.target.value='';return;
+    }
+    if(file.size>MAX_PREVIEW_BYTES){
+      setResult('result','<span class="error">That file is '+fmtSize(file.size)+' — over the 10 MB preview limit for this tool. Compress it below 10 MB and try again. (YouTube itself allows up to 50 MB on desktop.)</span>');
+      e.target.value='';return;
+    }
+    var url=URL.createObjectURL(file);
+    var img=new Image();
+    img.onload=function(){
+      thumb={name:file.name,width:img.naturalWidth,height:img.naturalHeight,bytes:file.size,format:extOf(file.name),dataUrl:url,fromShared:false};
+      document.getElementById('thumbSource').textContent='Using '+file.name+' for this check only — it is not stored or shared with the other thumbnail tools.';
+      showThumbPreview();
+      runCheck();
+    };
+    img.onerror=function(){setResult('result','<span class="error">Could not read that image file.</span>');};
+    img.src=url;
+  });
+  document.getElementById('checkBtn').addEventListener('click',runCheck);
+  document.getElementById('copyBtn').addEventListener('click',function(){copyText(lastReport);});
+  document.getElementById('clearBtn').addEventListener('click',function(){
+    ['title','description','tags','chapters'].forEach(function(id){document.getElementById(id).value='';});
+    document.getElementById('thumbFile').value='';
+    thumb=null;
+    document.getElementById('thumbSource').textContent='';
+    document.getElementById('thumbPreview').innerHTML='';
+    lastReport='';
+    setResult('result','Enter your title, description, tags, chapters and thumbnail, then press Check the package.');
+  });
+  document.getElementById('exampleBtn').addEventListener('click',function(){
+    document.getElementById('title').value='The Goalkeeper Who Changed the World Cup';
+    document.getElementById('description').value='One save changed football forever. In this video we break down the goalkeeper whose reflexes rewrote a World Cup final, and what modern keepers copied from him.\n\nChapters:\n00:00 Intro\n0:45 The save\n2:10 What changed\n3:30 What keepers copied';
+    document.getElementById('tags').value='football documentary, goalkeeper, world cup history, best saves';
+    document.getElementById('chapters').value='00:00 Intro\n0:45 The save\n2:10 What changed\n3:30 What keepers copied';
+    runCheck();
+  });
+  loadSharedThumb();
+})();
+</script>
+</body></html>

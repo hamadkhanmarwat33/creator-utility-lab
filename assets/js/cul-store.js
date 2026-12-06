@@ -34,6 +34,11 @@
  *     cul_ws_thumbnails    — Thumbnail asset records (array; see note)
  *     cul_ws_publishing    — Publishing records (array)
  *     cul_ws_settings      — Workspace settings object (active tab, month)
+ *   New Prompt 2 (Phase 1) keys — localStorage only, never IndexedDB:
+ *     cul_content_items    — Unified content-item records (§4a + amendments:
+ *                            description, tags, time); see addContentItem
+ *     cul_handoff          — Latest cross-tool handoff object (§4b); see
+ *                            setHandoff / getHandoff / clearHandoff
  *   Thumbnail note: records store the local FILE NAME + notes only, by
  *   default. Image bytes are NEVER uploaded or stored, except a small
  *   data-URL preview (<= 200 KB) the user explicitly opts into per asset.
@@ -91,6 +96,21 @@
  *   CULStore.wordCount(text)          — number of whitespace-separated
  *                              words (scripts/transcripts)
  *   CULStore.VERSION                  — backup-format version (1)
+ *   CULStore.addContentItem(item)    — sync; validates/normalises into the
+ *                              §4a content-item model (+ description, tags,
+ *                              time), dedups by title (case-insensitive,
+ *                              trimmed) + date, returns the stored item or
+ *                              null on bad input (never throws)
+ *   CULStore.getContentItems()       — sync; array ([] if absent/corrupt)
+ *   CULStore.updateContentItem(id, patch) — sync; merged item or null
+ *   CULStore.setHandoff(kind, payload, sourceLabel, target[, source])
+ *                              — sync; writes the §4b cul_handoff object,
+ *                              returns it or null (never throws)
+ *   CULStore.getHandoff()            — sync; handoff object or null
+ *   CULStore.clearHandoff()          — sync; removes the cul_handoff key
+ *   CULStore.HANDOFF_KINDS           — supported handoff kinds (§4b plus
+ *                              'keywords-to-script'); unknown kinds are
+ *                              still stored (with a warning)
  *
  * ERROR POLICY: storage failures never throw out of the public async API
  * (except importJSON on malformed JSON, which rejects with a plain Error
@@ -192,6 +212,236 @@
   };
   var SECTION_NAMES = Object.keys(SECTIONS);
   var SETTINGS_KEY = 'cul_ws_settings';
+
+  /* ---- Prompt 2 (§4a/§4b): content items + handoff (localStorage only) --
+   * These two keys are deliberately NOT IndexedDB-backed: they are small,
+   * cross-page handoff records, and every other Prompt 2 page reads them
+   * synchronously from localStorage with the same in-memory fallback used
+   * elsewhere in this file. Nothing here changes any existing key/shape. */
+  var CONTENT_ITEMS_KEY = 'cul_content_items';
+  var HANDOFF_KEY = 'cul_handoff';
+  var HANDOFF_KINDS = [
+    'keywords-to-planner', 'keywords-to-calendar', 'keywords-to-script',
+    'chapters-to-script', 'chapters-to-formatter', 'clips-to-script',
+    'outlier-to-radar', 'agent-to-workspace', 'transcript-to-description'
+  ];
+  var CONTENT_ITEM_STATUSES = ['idea', 'planned', 'scripted', 'filmed', 'edited', 'scheduled', 'published'];
+  var CONTENT_ITEM_KINDS = ['video', 'short', 'post', 'article', 'script'];
+
+  function asString(v, fallback) {
+    if (v === undefined || v === null) return fallback;
+    return String(v);
+  }
+  function asStringArray(v) {
+    if (!Array.isArray(v)) return [];
+    var out = [];
+    v.forEach(function (x) {
+      if (x === undefined || x === null) return;
+      var s = String(x).trim();
+      if (s) out.push(s);
+    });
+    return out;
+  }
+  function asTime(v) {
+    if (typeof v !== 'string') return null;
+    var t = v.trim();
+    if (!t) return null;
+    return /^([01]\d|2[0-3]):[0-5]\d$/.test(t) ? t : null;
+  }
+  /* localStorage read/write for the Prompt 2 keys with the in-memory
+   * fallback (memoryStore, keyed by the localStorage key — same map the
+   * section fallback uses). Corrupt JSON falls back to the default and
+   * never throws. */
+  function lsRawGet(key) {
+    if (lsAvailable()) {
+      try {
+        var raw = global.localStorage.getItem(key);
+        if (raw === null) return { found: false, value: null };
+        return { found: true, value: JSON.parse(raw) };
+      } catch (e) { return { found: true, value: null, corrupt: true }; }
+    }
+    if (Object.prototype.hasOwnProperty.call(memoryStore, key)) {
+      return { found: true, value: memoryStore[key] };
+    }
+    return { found: false, value: null };
+  }
+  function lsRawSet(key, value) {
+    if (lsAvailable()) {
+      try { lsSet(key, value); return; }
+      catch (e) { /* fall through to the in-memory copy */ }
+    }
+    memoryStore[key] = value;
+  }
+  function lsRawRemove(key) {
+    if (lsAvailable()) {
+      try { global.localStorage.removeItem(key); } catch (e) { /* ignore */ }
+    }
+    if (Object.prototype.hasOwnProperty.call(memoryStore, key)) delete memoryStore[key];
+  }
+  /* Normalise a raw object into the §4a content-item model (+ the three
+   * amended fields: description, tags, time). Returns null when the input
+   * has no usable title. `now` is the ISO timestamp to stamp with. */
+  function normalizeContentItem(item, now) {
+    if (!isPlainObject(item)) return null;
+    var title = asString(item.title, '').trim();
+    if (!title) return null;
+    var date = null;
+    if (item.date !== undefined && item.date !== null && String(item.date).trim() !== '') {
+      date = isValidDate(String(item.date).trim()) ? String(item.date).trim() : null;
+    }
+    var status = asString(item.status, 'idea').trim();
+    if (CONTENT_ITEM_STATUSES.indexOf(status) === -1) status = 'idea';
+    var kind = asString(item.kind, 'video').trim();
+    if (CONTENT_ITEM_KINDS.indexOf(kind) === -1) kind = 'video';
+    return {
+      id: (typeof item.id === 'string' && item.id.trim() !== '')
+        ? item.id.trim()
+        : 'ci_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+      title: title,
+      date: date,
+      channel: asString(item.channel, '').trim(),
+      status: status,
+      kind: kind,
+      project: asString(item.project, '').trim(),
+      keywords: asStringArray(item.keywords),
+      scriptDraftId: (typeof item.scriptDraftId === 'string' && item.scriptDraftId.trim() !== '')
+        ? item.scriptDraftId.trim() : null,
+      thumbnailRef: (typeof item.thumbnailRef === 'string' && item.thumbnailRef.trim() !== '')
+        ? item.thumbnailRef.trim() : null,
+      source: asString(item.source, 'manual').trim() || 'manual',
+      sourceDate: (typeof item.sourceDate === 'string' && isValidDate(item.sourceDate.trim()))
+        ? item.sourceDate.trim() : todayISO(),
+      notes: asString(item.notes, ''),
+      description: asString(item.description, ''),
+      tags: asStringArray(item.tags),
+      time: asTime(item.time),
+      createdAt: (typeof item.createdAt === 'string' && item.createdAt.trim() !== '') ? item.createdAt : now,
+      updatedAt: (typeof item.updatedAt === 'string' && item.updatedAt.trim() !== '') ? item.updatedAt : now
+    };
+  }
+  function readContentItems() {
+    try {
+      var res = lsRawGet(CONTENT_ITEMS_KEY);
+      return Array.isArray(res.value) ? res.value.slice() : [];
+    } catch (e) { return []; }
+  }
+  function writeContentItems(list) {
+    try { lsRawSet(CONTENT_ITEMS_KEY, list); } catch (e) { /* never throw */ }
+  }
+  function addContentItem(item) {
+    try {
+      var now = new Date().toISOString();
+      var normalized = normalizeContentItem(item, now);
+      if (!normalized) {
+        if (typeof console !== 'undefined' && console.warn) console.warn('CULStore.addContentItem: item needs a non-empty title — ignored.');
+        return null;
+      }
+      var list = readContentItems();
+      var dedupKey = normalized.title.toLowerCase();
+      var existingIdx = -1;
+      list.forEach(function (r, i) {
+        if (r && typeof r.title === 'string' && r.title.trim().toLowerCase() === dedupKey && (r.date || null) === (normalized.date || null)) existingIdx = i;
+      });
+      if (existingIdx !== -1) {
+        /* Dedup (§4a): same title (case-insensitive, trimmed) + same date
+         * → update the existing item instead of duplicating. Only fields
+         * present on the caller's object are merged in, so a partial
+         * re-add cannot blank out fields the caller did not send; id and
+         * createdAt are always preserved. */
+        var existing = list[existingIdx];
+        var merged = {};
+        Object.keys(existing).forEach(function (k) { merged[k] = existing[k]; });
+        Object.keys(item).forEach(function (k) {
+          if (k === 'id' || k === 'createdAt' || k === 'updatedAt') return;
+          if (k in normalized) merged[k] = normalized[k];
+        });
+        merged.updatedAt = now;
+        list[existingIdx] = merged;
+        writeContentItems(list);
+        return merged;
+      }
+      normalized.createdAt = now;
+      normalized.updatedAt = now;
+      list.push(normalized);
+      writeContentItems(list);
+      return normalized;
+    } catch (e) {
+      if (typeof console !== 'undefined' && console.warn) console.warn('CULStore.addContentItem failed: ' + (e && e.message));
+      return null;
+    }
+  }
+  function getContentItems() {
+    try { return readContentItems(); }
+    catch (e) { return []; }
+  }
+  function updateContentItem(id, patch) {
+    try {
+      if (typeof id !== 'string' || !id) return null;
+      if (!isPlainObject(patch)) return null;
+      var list = readContentItems();
+      var idx = -1;
+      list.forEach(function (r, i) { if (r && r.id === id) idx = i; });
+      if (idx === -1) return null;
+      var candidate = {};
+      Object.keys(list[idx]).forEach(function (k) { candidate[k] = list[idx][k]; });
+      Object.keys(patch).forEach(function (k) { candidate[k] = patch[k]; });
+      var now = new Date().toISOString();
+      var normalized = normalizeContentItem(candidate, list[idx].createdAt || now);
+      if (!normalized) return null;
+      normalized.id = list[idx].id;
+      normalized.createdAt = list[idx].createdAt || now;
+      normalized.updatedAt = now;
+      list[idx] = normalized;
+      writeContentItems(list);
+      return normalized;
+    } catch (e) {
+      if (typeof console !== 'undefined' && console.warn) console.warn('CULStore.updateContentItem failed: ' + (e && e.message));
+      return null;
+    }
+  }
+  /* Handoff (§4b). `source` is an optional 5th argument (a page path);
+   * when omitted it is derived from location.pathname when available. */
+  function setHandoff(kind, payload, sourceLabel, target, source) {
+    try {
+      if (typeof kind !== 'string' || !kind.trim()) {
+        if (typeof console !== 'undefined' && console.warn) console.warn('CULStore.setHandoff: a non-empty kind is required — handoff not stored.');
+        return null;
+      }
+      if (HANDOFF_KINDS.indexOf(kind) === -1) {
+        if (typeof console !== 'undefined' && console.warn) console.warn('CULStore.setHandoff: unknown handoff kind "' + kind + '" — storing it anyway (forward-compatible).');
+      }
+      var derivedSource = '';
+      if (typeof source === 'string' && source.trim() !== '') derivedSource = source.trim();
+      else {
+        try {
+          if (global.location && global.location.pathname) derivedSource = String(global.location.pathname);
+        } catch (e) { derivedSource = ''; }
+      }
+      var handoff = {
+        kind: kind,
+        payload: isPlainObject(payload) ? payload : {},
+        source: derivedSource,
+        sourceLabel: asString(sourceLabel, ''),
+        sourceDate: todayISO(),
+        createdAt: new Date().toISOString(),
+        target: asString(target, '')
+      };
+      lsRawSet(HANDOFF_KEY, handoff);
+      return handoff;
+    } catch (e) {
+      if (typeof console !== 'undefined' && console.warn) console.warn('CULStore.setHandoff failed: ' + (e && e.message));
+      return null;
+    }
+  }
+  function getHandoff() {
+    try {
+      var res = lsRawGet(HANDOFF_KEY);
+      return isPlainObject(res.value) ? res.value : null;
+    } catch (e) { return null; }
+  }
+  function clearHandoff() {
+    try { lsRawRemove(HANDOFF_KEY); } catch (e) { /* never throw */ }
+  }
 
   /* ---- Backend state --------------------------------------------------- */
   var backend = 'unknown';           /* 'indexeddb' | 'localstorage' | 'memory' */
@@ -631,6 +881,11 @@
     formatDate: formatDate, monthKey: monthKey,
     storageEstimate: storageEstimate, requestPersistence: requestPersistence,
     wordCount: wordCount,
-    getSettings: getSettings, saveSettings: saveSettings
+    getSettings: getSettings, saveSettings: saveSettings,
+    CONTENT_ITEMS_KEY: CONTENT_ITEMS_KEY, HANDOFF_KEY: HANDOFF_KEY,
+    HANDOFF_KINDS: HANDOFF_KINDS,
+    addContentItem: addContentItem, getContentItems: getContentItems,
+    updateContentItem: updateContentItem,
+    setHandoff: setHandoff, getHandoff: getHandoff, clearHandoff: clearHandoff
   };
 })(typeof window !== 'undefined' ? window : globalThis);

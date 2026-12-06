@@ -84,7 +84,10 @@
 <h3>Chapters</h3>
 <div id="chaptersOut"><p class="hint">Analyse a transcript to see chapter suggestions here.</p></div>
 <p><button class="btn small secondary" type="button" id="copyChapters">Copy chapters</button>
-<button class="btn small secondary" type="button" id="dlChapters">Download chapters .txt</button></p>
+<button class="btn small secondary" type="button" id="dlChapters">Download chapters .txt</button>
+<button class="btn small secondary" type="button" id="sendChaptersScriptBtn">Send chapters to Script Studio</button>
+<button class="btn small secondary" type="button" id="sendChaptersFormatterBtn">Send chapters to Chapter Formatter</button></p>
+<p class="hint">Sending copies the chapters (with source and date) to the other tool — it does not change this transcript, and editing the copy there never changes the original here.</p>
 </div>
 
 <div class="card">
@@ -97,6 +100,8 @@
 <h3>Shorts clip candidates (15–60 seconds)</h3>
 <p class="hint">Only windows passing all three checks — complete thought, hook in the first line, payoff — are listed. Every candidate cites its source timestamps. These are suggestions to check against your video, not automatic cuts: this tool cannot cut video.</p>
 <div id="clipsOut"><p class="hint">Analyse a transcript to see clip candidates here.</p></div>
+<p><button class="btn small secondary" type="button" id="sendClipsScriptBtn">Send clips to Script Studio</button></p>
+<p class="hint">Sending copies the clip candidates (with source and date) to Script Studio — it does not change this transcript.</p>
 </div>
 
 <div class="card">
@@ -119,7 +124,9 @@
 <div class="card">
 <h3>Video summary (extractive — your sentences, selected by keyword frequency)</h3>
 <div id="summaryOut"><p class="hint">Analyse a transcript to see the extractive summary here.</p></div>
-<p><button class="btn small secondary" type="button" id="copySummary">Copy summary</button></p>
+<p><button class="btn small secondary" type="button" id="copySummary">Copy summary</button>
+<button class="btn small secondary" type="button" id="sendDescriptionBtn">Send to Description Builder</button></p>
+<p class="hint">Sending copies the title, chapters and summary (with source and date) to the Description Builder — it does not change this transcript.</p>
 </div>
 
 <div class="card">
@@ -226,6 +233,7 @@
 <div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
 </div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
 <script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
 <script>
 (function(){
 'use strict';
@@ -625,6 +633,38 @@ $('addNoteBtn').addEventListener('click',function(){
   $('noteTime').value='';$('noteText').value='';showToast('Note saved in this browser.');
 });
 $('clearNotesBtn').addEventListener('click',function(){saveNotes([]);renderNotes();showToast('Notes deleted.');});
+/* ---- Prompt 2 handoffs out (§4b): copies with source + date ---- */
+function handoffTitle(){return $('videoTitle').value.trim();}
+function chapterPayload(){
+  return state.chapters.map(function(c){return {time:c.start!=null?fmt(c.start):'',title:c.title};});
+}
+function sendHandoff(kind,payload,label,target){
+  if(!window.CULStore){showToast('Handoff storage (CULStore) is not available in this browser.');return;}
+  var h=null;
+  try{h=window.CULStore.setHandoff(kind,payload,label,target,'transcript/transcript-studio.html');}catch(e){h=null;}
+  if(!h){showToast('Could not save the handoff — try again.');return;}
+  window.location.href=target+'?handoff=1';
+}
+$('sendChaptersScriptBtn').addEventListener('click',function(){
+  if(!state.chapters.length){showToast('Analyse a transcript first — there are no chapters to send yet.');return;}
+  sendHandoff('chapters-to-script',{title:handoffTitle(),chapters:chapterPayload(),sourceText:state.raw.slice(0,2000)},'Transcript Studio','transcript/script-studio.html');
+});
+$('sendChaptersFormatterBtn').addEventListener('click',function(){
+  if(!state.chapters.length){showToast('Analyse a transcript first — there are no chapters to send yet.');return;}
+  sendHandoff('chapters-to-formatter',{title:handoffTitle(),chapters:chapterPayload()},'Transcript Studio','tools/chapter-formatter.html');
+});
+$('sendClipsScriptBtn').addEventListener('click',function(){
+  if(!state.clips.length){showToast('Analyse a transcript first — there are no clip candidates to send yet.');return;}
+  var clips=state.clips.map(function(c){
+    var sents=sentencesOf(c.text);
+    return {start:c.start!=null?fmt(c.start):'',end:c.end!=null?fmt(c.end):'',hook:sents.length?sents[0]:'',payoff:sents.length?sents[sents.length-1]:''};
+  });
+  sendHandoff('clips-to-script',{title:handoffTitle(),clips:clips},'Transcript Studio','transcript/script-studio.html');
+});
+$('sendDescriptionBtn').addEventListener('click',function(){
+  if(!state.segments.length){showToast('Analyse a transcript first — there is nothing to send yet.');return;}
+  sendHandoff('transcript-to-description',{title:handoffTitle(),chapters:chapterPayload(),summary:state.summary.join(' ')},'Transcript Studio','tools/description-builder.html');
+});
 renderNotes();initPlan();
 // Test hooks (pure functions, no DOM) — used by automated checks only.
 if(typeof window!=='undefined'){window.CULTranscript={parseTranscript:parseTranscript,fmt:fmt,fmtSrt:fmtSrt,buildChapters:buildChapters,scoreMoment:scoreMoment,findClips:findClips,findQuotes:findQuotes,topKeywords:topKeywords,extractSummary:extractSummary,parseTime:parseTime,wordsOf:wordsOf};}

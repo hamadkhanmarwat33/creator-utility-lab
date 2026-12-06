@@ -27,6 +27,13 @@
 <h1>30-Day Content Planner</h1>
 <p class="hint">Free · No sign-up · Runs in your browser · Your plan is saved on your device only. List view — a calendar-grid view is planned for phase 2.</p>
 
+<div id="handoffBanner" class="card" style="display:none" role="status">
+<p id="handoffBannerText"></p>
+<p><button class="btn small" type="button" id="handoffAcceptBtn">Accept</button>
+<button class="btn small secondary" type="button" id="handoffDismissBtn">Dismiss</button></p>
+<p class="hint">Accept copies it into this page — the original is not changed. Dismiss discards it without writing anything.</p>
+</div>
+
 <h2>What it does</h2>
 <p>Plan your next 30 days of videos in a simple list: day/date, title idea, status (idea → scripted → filmed → edited → scheduled → published) and publish date. Deadlines are counted <strong>backwards from the publish date</strong> — script-by, film-by and edit-by — using lead days you can change. Export the plan as CSV or copy it tab-separated straight into Google Sheets.</p>
 
@@ -67,6 +74,8 @@
 <button class="btn" type="button" id="addBtn">Add video</button>
 <button class="btn secondary" type="button" id="cancelEditBtn" style="display:none">Cancel edit</button>
 </p>
+<p id="thumbAttachWrap" style="display:none"><label><input type="checkbox" id="attachThumb"> Attach the shared thumbnail (<span id="thumbAttachLabel"></span>) to this video</label>
+<span class="hint">The shared thumbnail is stored under the key <code>cul_thumb_current</code>; only the reference is saved here, never the image itself.</span></p>
 <p class="error" id="formError" aria-live="polite"></p>
 </div>
 
@@ -77,6 +86,11 @@
 <button class="btn secondary" type="button" id="copyBtn">Copy for Sheets</button>
 <button class="btn secondary" type="button" id="clearBtn">Clear all</button>
 </p>
+<p>
+<button class="btn secondary" type="button" id="sendWsBtn">Send to Workspace calendar</button>
+<button class="btn secondary" type="button" id="importWsBtn">Import existing plan into Workspace calendar…</button>
+</p>
+<p class="hint" id="wsStatus" aria-live="polite">Sending writes each row to the Workspace calendar (<code>cul_ws_calendar</code>) and to the unified content-item list (<code>cul_content_items</code>), with provenance. Rows already there are counted, not duplicated. Your planner list itself is never changed by sending. Import does the same merge for the rows already in your plan — it first downloads a JSON backup of the plan, asks you to confirm, and never deletes the planner list.</p>
 <div id="planWrap" aria-live="polite"></div>
 </div>
 
@@ -111,6 +125,7 @@
 <div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
 </div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
 <script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
 <script>
 (function(){
   var KEY='cul_planner';
@@ -182,6 +197,7 @@
     document.getElementById('vTitle').value=r.title;
     document.getElementById('vDate').value=r.date||'';
     document.getElementById('vStatus').value=r.status;
+    document.getElementById('attachThumb').checked=(r.thumbnailRef==='cul_thumb_current');
     document.getElementById('formTitle').textContent='Edit video';
     document.getElementById('addBtn').textContent='Save changes';
     document.getElementById('cancelEditBtn').style.display='inline-block';
@@ -193,6 +209,7 @@
     document.getElementById('vDate').value='';
     document.getElementById('vStatus').value='idea';
     document.getElementById('formError').textContent='';
+    document.getElementById('attachThumb').checked=false;
     document.getElementById('formTitle').textContent='Add a video';
     document.getElementById('addBtn').textContent='Add video';
     document.getElementById('cancelEditBtn').style.display='none';
@@ -207,12 +224,13 @@
     if(!date){err.textContent='Pick a publish date.';return;}
     if(!STATUSES.includes(status))status='idea';
     var id=document.getElementById('editId').value;
+    var attachThumb=document.getElementById('attachThumb').checked;
     if(id){
       var r=rows.find(function(x){return x.id===id;});
-      if(r){r.title=title;r.date=date;r.status=status;}
+      if(r){r.title=title;r.date=date;r.status=status;r.thumbnailRef=attachThumb?'cul_thumb_current':null;}
       showToast('Video updated.');
     }else{
-      rows.push({id:'v'+Date.now(),title:title,date:date,status:status});
+      rows.push({id:'v'+Date.now(),title:title,date:date,status:status,thumbnailRef:attachThumb?'cul_thumb_current':null});
       showToast('Video added to the plan.');
     }
     save();resetForm();render();
@@ -245,6 +263,170 @@
     if(!window.confirm('Clear the whole plan? This deletes all '+rows.length+' videos. Export a CSV first if you want a backup.'))return;
     rows=[];save();resetForm();render();showToast('Plan cleared.');
   });
+  /* ---- Prompt 2: unified calendar + handoffs (planner side) ---- */
+  function todayISO(){return new Date().toISOString().slice(0,10);}
+  function wsStatus(msg){var el=document.getElementById('wsStatus');if(el)el.textContent=msg;}
+  /* Shared thumbnail (key cul_thumb_current, owned by the thumbnail tools).
+   * Read directly with a safe JSON parse; never load cul-thumb.js here. */
+  function sharedThumb(){
+    try{
+      var raw=localStorage.getItem('cul_thumb_current');
+      if(!raw)return null;
+      var t=JSON.parse(raw);
+      if(!t||typeof t!=='object'||!t.name)return null;
+      return t;
+    }catch(e){return null;}
+  }
+  function refreshThumbOffer(){
+    var t=sharedThumb();
+    var wrap=document.getElementById('thumbAttachWrap');
+    if(!wrap)return;
+    if(t){
+      wrap.style.display='';
+      document.getElementById('thumbAttachLabel').textContent=t.name+(t.width&&t.height?' ('+t.width+'×'+t.height+')':'')+(t.source?' — from '+t.source:'');
+    }else{wrap.style.display='none';}
+  }
+  /* Workspace calendar status enum has no 'scripted': map it to 'planned'
+   * and keep the original planner status in the notes field. */
+  function wsStatusFor(plannerStatus){
+    return plannerStatus==='scripted'?'planned':plannerStatus;
+  }
+  function wsNotesFor(r){
+    var note='From Content Planner (cul_planner), '+todayISO()+'.';
+    if(r.status==='scripted')note+=' Planner status: scripted.';
+    if(r.thumbnailRef)note+=' Shared thumbnail: '+r.thumbnailRef+'.';
+    return note;
+  }
+  function calKey(r){return (r.date||'')+'\u0000'+String(r.title||'').trim().toLowerCase();}
+  /* Merge every planner row into cul_ws_calendar (via CULStore.addItem,
+   * dedup by date+title) AND into cul_content_items (via
+   * CULStore.addContentItem, dedup by title+date). Returns counts.
+   * Never deletes or changes cul_planner. */
+  function sendRowsToWorkspace(){
+    if(!window.CULStore){wsStatus('Workspace (CULStore) is not available in this browser — nothing was sent.');return Promise.resolve(null);}
+    if(!rows.length){wsStatus('Nothing to send — add a video first.');showToast('Nothing to send — add a video first.');return Promise.resolve(null);}
+    var existingItems=[];
+    try{existingItems=window.CULStore.getContentItems()||[];}catch(e){existingItems=[];}
+    var itemKeys={};
+    existingItems.forEach(function(it){if(it&&it.title)itemKeys[String(it.title).trim().toLowerCase()+'\u0000'+(it.date||'')]='1';});
+    return window.CULStore.init().then(function(){
+      return window.CULStore.getSection('calendar');
+    }).then(function(calRows){
+      var calKeys={};
+      (calRows||[]).forEach(function(c){if(c&&c.title)calKeys[calKey(c)]='1';});
+      var sent=0,already=0,failed=0;
+      var chain=Promise.resolve();
+      rows.forEach(function(r){
+        chain=chain.then(function(){
+          var isNewItem=!itemKeys[String(r.title).trim().toLowerCase()+'\u0000'+(r.date||'')];
+          var isNewCal=!calKeys[calKey(r)];
+          if(!isNewItem&&!isNewCal){already++;return;}
+          var item=null;
+          try{
+            item=window.CULStore.addContentItem({title:r.title,date:r.date||null,status:r.status,channel:'',kind:'video',source:'planner',sourceDate:todayISO(),notes:wsNotesFor(r),thumbnailRef:r.thumbnailRef||null});
+          }catch(e){item=null;}
+          if(!item){failed++;return;}
+          if(isNewItem){itemKeys[String(r.title).trim().toLowerCase()+'\u0000'+(r.date||'')]='1';}
+          if(!isNewCal)return;
+          return window.CULStore.addItem('calendar',{date:r.date,title:r.title,channel:'',status:wsStatusFor(r.status),notes:wsNotesFor(r)}).then(function(){
+            calKeys[calKey(r)]='1';sent++;
+          }).catch(function(){failed++;});
+        });
+      });
+      return chain.then(function(){return {sent:sent,already:already,failed:failed};});
+    }).catch(function(err){
+      wsStatus('Could not send to the Workspace ('+String(err&&err.message||err)+'). Nothing was changed in your plan.');
+      return null;
+    });
+  }
+  function reportSend(counts,verb){
+    if(!counts)return;
+    var msg=counts.sent+' sent to the Workspace calendar, '+counts.already+' already present'+(counts.failed?' — '+counts.failed+' failed to save':'')+'.';
+    wsStatus(msg+' Your planner list is unchanged.');
+    showToast(msg);
+  }
+  document.getElementById('sendWsBtn').addEventListener('click',function(){
+    sendRowsToWorkspace().then(function(c){reportSend(c,'sent');});
+  });
+  /* One-time, user-confirmed import: export-first (JSON backup download),
+   * explicit confirmation, same deduped merge as Send, never deletes
+   * cul_planner. */
+  document.getElementById('importWsBtn').addEventListener('click',function(){
+    if(!rows.length){wsStatus('Nothing to import — your plan is empty.');showToast('Nothing to import — your plan is empty.');return;}
+    downloadText('content-plan-backup.json',JSON.stringify({rows:rows,leads:leads(),exportedAt:new Date().toISOString()},null,2),'application/json;charset=utf-8');
+    if(!window.confirm('A JSON backup of your plan has just been downloaded. Import all '+rows.length+' planner row(s) into the Workspace calendar now? Rows already in the calendar are skipped, not duplicated. Your planner list itself is NOT deleted.'))return;
+    sendRowsToWorkspace().then(function(c){
+      if(!c)return;
+      wsStatus(c.sent+' imported, '+c.already+' already present'+(c.failed?' — '+c.failed+' failed to save':'')+'. Your planner list is unchanged.');
+      showToast(c.sent+' imported, '+c.already+' already present.');
+    });
+  });
+  /* ---- Receiving handoff banner (§4b, mandatory behaviour) ----
+   * Shown only when a handoff exists and its target is this page (or
+   * ?handoff=1 is present). Nothing is written until Accept is pressed. */
+  function handoffSummary(h){
+    var p=h.payload||{};
+    if(h.kind==='keywords-to-planner'||h.kind==='keywords-to-calendar'){
+      var kws=Array.isArray(p.keywords)?p.keywords:[];
+      return kws.length+' keyword(s)'+(p.seed?' about “'+p.seed+'”':'')+': '+kws.slice(0,5).join(', ')+(kws.length>5?'…':'');
+    }
+    if(p.title)return '“'+p.title+'”';
+    return h.kind;
+  }
+  function showHandoffBanner(){
+    if(!window.CULStore)return;
+    var h=null;
+    try{h=window.CULStore.getHandoff();}catch(e){h=null;}
+    if(!h)return;
+    var isTarget=(h.target||'').indexOf('content-planner')!==-1;
+    var wantsHandoff=false;
+    try{wantsHandoff=new URLSearchParams(window.location.search).get('handoff')==='1';}catch(e){}
+    if(!isTarget&&!wantsHandoff)return;
+    var banner=document.getElementById('handoffBanner');
+    document.getElementById('handoffBannerText').textContent='Received from '+(h.sourceLabel||h.source||'another tool')+' ('+(h.sourceDate||'')+'): '+handoffSummary(h)+'.';
+    banner.style.display='';
+    document.getElementById('handoffAcceptBtn').addEventListener('click',function(){
+      acceptHandoff(h);
+    });
+    document.getElementById('handoffDismissBtn').addEventListener('click',function(){
+      try{window.CULStore.clearHandoff();}catch(e){}
+      banner.style.display='none';
+      showToast('Handoff dismissed — nothing was written.');
+    });
+  }
+  function acceptHandoff(h){
+    var p=h.payload||{};
+    var written=0,skipped=0;
+    if(h.kind==='keywords-to-planner'||h.kind==='keywords-to-calendar'){
+      /* Keywords carry no publish date, so they land as undated content
+       * items (date null) with provenance — never dated by invention.
+       * Give each one a date in the Planner from the Planner itself. */
+      var kws=Array.isArray(p.keywords)?p.keywords:[];
+      kws.forEach(function(kw){
+        var kw2=String(kw||'').trim();if(!kw2){skipped++;return;}
+        var item=null;
+        try{item=window.CULStore.addContentItem({title:kw2,date:null,status:'idea',kind:'video',project:p.project||'',keywords:[kw2],source:h.source||'keywords',sourceDate:h.sourceDate||todayISO(),notes:'From '+(h.sourceLabel||'Keyword Lab')+' ('+(h.sourceDate||'')+'). Add a publish date in the Planner to put it on the calendar.'});}catch(e){item=null;}
+        if(item)written++;else skipped++;
+      });
+      try{window.CULStore.clearHandoff();}catch(e){}
+      document.getElementById('handoffBanner').style.display='none';
+      wsStatus(written+' keyword(s) accepted as undated content items'+(skipped?' — '+skipped+' skipped':'')+'. Open the Workspace to see them; add a publish date in the Planner to put one on the calendar.');
+      showToast(written+' keyword(s) accepted.');
+      return;
+    }
+    if(p.title&&p.date){
+      var r={id:'v'+Date.now(),title:String(p.title).trim(),date:String(p.date),status:'idea',thumbnailRef:null};
+      rows.push(r);save();render();
+      try{window.CULStore.addContentItem({title:r.title,date:r.date,status:'idea',kind:'video',source:h.source||'handoff',sourceDate:h.sourceDate||todayISO(),notes:'From '+(h.sourceLabel||'another tool')+' ('+(h.sourceDate||'')+').'});}catch(e){}
+      written=1;
+    }
+    try{window.CULStore.clearHandoff();}catch(e){}
+    document.getElementById('handoffBanner').style.display='none';
+    if(written){wsStatus('Accepted “'+(p.title||'')+'” into your plan.');showToast('Handoff accepted.');}
+    else{wsStatus('This handoff has nothing this page can accept (no title and date, and no keywords) — it was dismissed without writing.');showToast('Nothing to accept in this handoff.');}
+  }
+  refreshThumbOffer();
+  showHandoffBanner();
   render();
 })();
 </script>

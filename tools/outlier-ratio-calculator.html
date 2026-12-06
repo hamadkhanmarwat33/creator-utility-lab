@@ -85,6 +85,12 @@
 <button class="btn secondary" type="button" id="wsClearBtn">Clear worksheet</button></p>
 <p class="error" id="wsError" aria-live="polite"></p>
 <div id="wsWrap"></div>
+<div class="two-col">
+<div><label for="radarChannel">Channel name (optional — for the Radar handoff)</label><input type="text" id="radarChannel" maxlength="120" placeholder="e.g. Example Fitness"></div>
+<div><label for="radarUrl">Video URL (optional — for the Radar handoff)</label><input type="text" id="radarUrl" maxlength="300" placeholder="e.g. https://www.youtube.com/watch?v=…"></div>
+</div>
+<p><button class="btn secondary" type="button" id="sendRadarBtn">Send top video to Radar</button></p>
+<p class="hint">Sends the worksheet row with the highest ratio (views ÷ the median above) to the Competitor Radar, with source and date. Only the numbers you entered are sent — no channel data is fetched. The Radar asks you to accept it before anything is written there.</p>
 </div>
 
 <h2>Example</h2>
@@ -118,6 +124,7 @@
 <div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
 </div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
 <script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
 <script>
 (function(){
   var KEY='cul_outliers';
@@ -220,6 +227,28 @@
     if(!ws.rows.length){showToast('The worksheet is already empty.');return;}
     if(!window.confirm('Clear the whole worksheet?'))return;
     ws.rows=[];saveWs();renderWs();showToast('Worksheet cleared.');
+  });
+  /* ---- Prompt 2 handoff out (§4b): top worksheet video → Radar ----
+   * "Top" is the worksheet row with the highest ratio against the
+   * worksheet median — both already computed on this page. Nothing is
+   * invented: if there are no rows or no usable median, nothing is sent. */
+  document.getElementById('sendRadarBtn').addEventListener('click',function(){
+    if(!window.CULStore){showToast('Handoff storage (CULStore) is not available in this browser.');return;}
+    var med=Number(ws.median);
+    if(!ws.rows.length){showToast('Add a video to the worksheet first — there is no top video to send yet.');return;}
+    if(!isFinite(med)||med<=0){showToast('Enter a median above 0 first — without it no ratio (and no top video) can be computed.');return;}
+    var top=null,topRatio=-1;
+    ws.rows.forEach(function(r){
+      var ratio=r.views/med;
+      if(ratio>topRatio){topRatio=ratio;top=r;}
+    });
+    if(!top){showToast('No top video could be found.');return;}
+    var h=null;
+    try{
+      h=window.CULStore.setHandoff('outlier-to-radar',{channel:document.getElementById('radarChannel').value.trim(),videoTitle:top.title,url:document.getElementById('radarUrl').value.trim(),ratio:topRatio,medianViews:med},'Outlier Ratio Calculator','research/competitor-radar.html','tools/outlier-ratio-calculator.html');
+    }catch(e){h=null;}
+    if(!h){showToast('Could not save the handoff — try again.');return;}
+    window.location.href='../research/competitor-radar.html?handoff=1';
   });
   renderWs();
 })();

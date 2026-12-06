@@ -348,11 +348,14 @@ function showResult(outId,task,info){
     html+='<p><button class="btn small" type="button" data-copy="'+outId+'">Copy result</button> '
       +'<button class="btn small secondary" type="button" data-exp="txt" data-out="'+outId+'">Export TXT</button> '
       +'<button class="btn small secondary" type="button" data-exp="md" data-out="'+outId+'">Export Markdown</button> '
-      +'<button class="btn small secondary" type="button" data-exp="json" data-out="'+outId+'">Export JSON</button></p>';
+      +'<button class="btn small secondary" type="button" data-exp="json" data-out="'+outId+'">Export JSON</button> '
+      +'<button class="btn small secondary" type="button" data-remember="'+outId+'">Remember this</button></p>';
   }
   el.innerHTML=html;
 }
 document.addEventListener('click',function(e){
+  var rm=e.target.closest?e.target.closest('[data-remember]'):null;
+  if(rm){var rt=lastTaskByOut[rm.getAttribute('data-remember')];if(rt&&window.CULAgent&&typeof window.CULAgent.rememberOutput==='function'){var rr=window.CULAgent.rememberOutput(rt.id);showToast(rr&&rr.ok?(rr.already?'Already remembered from this task.':'Remembered — saved as a fact in Memory for this project.'):'Could not remember this: '+(rr&&rr.error?rr.error:'unknown error'));}return;}
   var c=e.target.closest?e.target.closest('[data-copy]'):null;
   if(c){var t=lastTaskByOut[c.getAttribute('data-copy')];if(t&&t.result)copyText(t.result.text);return;}
   var x=e.target.closest?e.target.closest('[data-exp]'):null;

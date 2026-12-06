@@ -30,7 +30,7 @@
 <h2>Who needs it</h2>
 <p>Creators with a pile of keyword ideas who need to organise them into a content plan — one pillar video per cluster, supporting videos underneath — without accidentally planning two videos on the same thing.</p>
 <h2>How to use</h2>
-<ol><li><strong>Load keywords.</strong> Load the current research rows, paste rows, or load the example.</li><li><strong>Run clustering.</strong> Clusters are grouped by intent + topic stem; the engine is used when loaded, otherwise the on-page fallback (same grouping, labelled on screen).</li><li><strong>Read the plan.</strong> Each cluster shows its angle, formats, pillar vs supporting split, and any cannibalisation warning.</li><li><strong>Export</strong> clusters as CSV or JSON, or save the run.</li></ol>
+<ol><li><strong>Load keywords.</strong> Load the current research rows, paste rows, or load the example.</li><li><strong>Run clustering.</strong> Clusters are grouped by intent + topic stem; the engine is used when loaded, otherwise the on-page fallback (same grouping, labelled on screen).</li><li><strong>Read the plan.</strong> Each cluster shows its angle, formats, pillar vs supporting split, and any cannibalisation warning.</li><li><strong>Export</strong> clusters as CSV or JSON, or save the run.</li><li><strong>Try AI clustering</strong> (optional, section 4) for angle suggestions from Workers AI — always labelled as AI suggestions, never as measured demand.</li></ol>
 
 <div class="card">
 <h3>1. Keywords to cluster</h3>
@@ -68,7 +68,16 @@
 <div id="planBox" aria-live="polite"><p class="hint">Run clustering to see the plan here.</p></div>
 </div>
 
-<h2>Limitations</h2><ul><li><strong>Grouping is words + intent only.</strong> No volume, ranking or traffic claim is made by a cluster.</li><li><strong>Small clusters are a small list, not a small opportunity.</strong> Cluster size reflects how many keywords you entered.</li><li><strong>Angles are suggestions.</strong> The suggested angle and formats are starting points, not prescriptions.</li></ul>
+<div class="card">
+<h3>4. AI clustering (optional)</h3>
+<p class="hint">Ask Workers AI (Gemma) to group these same keywords into clusters with a suggested content angle per cluster. Every AI result is labelled “AI suggestion — not verified search-volume or ranking data”: the AI sees only the keyword words you send it, never real search volume, and it cannot verify demand. If the AI is unavailable (or its answer cannot be read), this page falls back to the local rule-based grouping from section 2 and says so plainly — a fallback is never presented as AI output.</p>
+<p><button class="btn" type="button" id="aiClusterBtn">Cluster with AI (Workers AI)</button>
+<button class="btn secondary" type="button" id="localClusterBtn">Use local grouping instead</button></p>
+<div class="result" id="aiClusterStatus" aria-live="polite">AI clustering not run yet.</div>
+<div id="aiClusterBox" aria-live="polite"></div>
+</div>
+
+<h2>Limitations</h2><ul><li><strong>Grouping is words + intent only.</strong> No volume, ranking or traffic claim is made by a cluster.</li><li><strong>Small clusters are a small list, not a small opportunity.</strong> Cluster size reflects how many keywords you entered.</li><li><strong>Angles are suggestions.</strong> The suggested angle and formats are starting points, not prescriptions.</li><li><strong>AI clusters are suggestions, not measured demand.</strong> The AI groups the words you send it; it has no search-volume or ranking data, and its angles must be checked before you plan a video around them.</li></ul>
 <h2>FAQs</h2><h3>How are clusters formed?</h3><p>By intent + topic stem: the keyword's classified intent, and the first two significant words of the keyword (stop-words removed). Two keywords with the same intent and stem land in one cluster.</p><h3>What is a cannibalisation warning?</h3><p>Two clusters sharing the same intent and stem mean two planned videos competing for the same search. Merge them, or give each a clearly different angle.</p><h3>Does clustering use search volume?</h3><p>No. Clustering groups by words and intent only. Volume is shown in the tables as "—" unless you imported it.</p>
 <h2>Related tools</h2>
 <p><a href="intent.html">Search Intent Analysis</a> · <a href="opportunity.html">Keyword Opportunity Scoring</a> · <a href="gap.html">Content Gap Finder</a></p>
@@ -154,6 +163,137 @@ $('saveClBtn').addEventListener('click',function(){if(!clusters.length){showToas
 function clustersCSV(){var lines=['cluster,intent,topic_stem,keyword,role,search_volume,trend_index,competition'];clusters.forEach(function(c,i){c.keywords.forEach(function(kw){var r=c.rows.filter(function(x){return x.keyword===kw;})[0]||{};function q(v){var s=(v===null||v===undefined)?'':String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}lines.push([i+1,c.intent,c.stem,kw,kw===c.pillar?'pillar':'supporting',r.search_volume===null||r.search_volume===undefined?'':r.search_volume,r.trend_index===null||r.trend_index===undefined?'':r.trend_index,r.competition===null||r.competition===undefined?'':r.competition].map(q).join(','));});});return lines.join('\n');}
 $('exportCsvBtn').addEventListener('click',function(){if(!clusters.length){showToast('Run clustering first.');return;}downloadText('keyword-clusters.csv',clustersCSV(),'text/csv;charset=utf-8');showToast('Exported '+clusters.length+' cluster(s) as CSV.');});
 $('exportJsonBtn').addEventListener('click',function(){if(!clusters.length){showToast('Run clustering first.');return;}var k=KW();if(k&&typeof k.exportJSON==='function'){try{downloadText('keyword-clusters.json',k.exportJSON({type:'clusters',project:getProject(),clusters:clusters,exportedAt:new Date().toISOString()}),'application/json;charset=utf-8');showToast('Exported clusters as JSON.');return;}catch(e){}}downloadText('keyword-clusters.json',JSON.stringify({app:'creator-utility-lab-keywords',type:'clusters',project:getProject(),exportedAt:new Date().toISOString(),clusters:clusters},null,2),'application/json;charset=utf-8');showToast('Exported '+clusters.length+' cluster(s) as JSON.');});
+
+/* ---- 4. AI clustering (Prompt 2, W-D) ---------------------------------- */
+/* Same Worker, same contract as cul-agent.js aiCall(): POST to the
+ * Workers AI endpoint with {model, messages:[{role,content}]} — the
+ * Worker (files/workers-ai/worker.js) accepts {messages} as well as
+ * {model, prompt}. No key is sent (the Worker needs none). The
+ * endpoint resolves exactly like cul-agent.js effectiveAiConfig():
+ * saved aiEndpoint > saved workers.endpoint > the deployed default.
+ * On ANY failure — no fetch, HTTP error, Worker {ok:false}, unparsable
+ * answer — the page shows the honest error and renders the LOCAL
+ * grouping instead, labelled as local grouping, never as AI output. */
+var AI_ENDPOINT_DEFAULT='https://creator-lab-ai.hamadkhanmarwat33.workers.dev';
+var AI_MODEL_DEFAULT='@cf/google/gemma-4-26b-a4b-it';
+var AI_LABEL='AI suggestion — not verified search-volume or ranking data';
+var LOCAL_LABEL='Local grouping (rule-based) — not AI output';
+function aiConfig(){
+  var endpoint=AI_ENDPOINT_DEFAULT, model=AI_MODEL_DEFAULT;
+  try{
+    var s=JSON.parse(localStorage.getItem('cul_agent_settings')||'{}');
+    if(s.aiEndpoint)endpoint=s.aiEndpoint;
+    else if(s.workers&&s.workers.endpoint)endpoint=s.workers.endpoint;
+    if(s.aiModel)model=s.aiModel;
+    else if(s.workers&&s.workers.model)model=s.workers.model;
+  }catch(e){}
+  return {endpoint:endpoint,model:model};
+}
+function aiClusterPrompt(keywords){
+  return 'Group the following YouTube keywords into 3 to 8 topic clusters. ' +
+    'Return ONLY a JSON array, no other text, no markdown fences: ' +
+    '[{"name": "cluster name", "keywords": ["keyword", ...], "angle": "suggested content angle in one sentence", "mainKeyword": "the one keyword to build the main video around", "supporting": ["other keywords in this cluster", ...]}]. ' +
+    'Every keyword below must appear in exactly one cluster. Do not invent search volume, difficulty, rankings, view counts or statistics — if you do not know a number, say so in the angle instead of making one up.\n\nKeywords:\n' +
+    keywords.join('\n');
+}
+function extractAiText(data){
+  if(!data||typeof data!=='object')return null;
+  if(typeof data.response==='string')return data.response;
+  if(typeof data.result==='string')return data.result;
+  if(typeof data.text==='string')return data.text;
+  if(data.choices&&data.choices[0]&&data.choices[0].message&&typeof data.choices[0].message.content==='string')return data.choices[0].message.content;
+  if(typeof data.output==='string')return data.output;
+  return null;
+}
+function parseAiClusters(text){
+  if(typeof text!=='string')return null;
+  var t=text.replace(/```json/gi,'').replace(/```/g,'').trim();
+  var start=t.indexOf('['), end=t.lastIndexOf(']');
+  if(start<0||end<=start)return null;
+  var parsed;
+  try{parsed=JSON.parse(t.slice(start,end+1));}catch(e){return null;}
+  if(!Array.isArray(parsed)||!parsed.length)return null;
+  var out=[];
+  for(var i=0;i<parsed.length;i++){
+    var c=parsed[i];
+    if(!c||typeof c!=='object'||!c.name||!Array.isArray(c.keywords)||!c.keywords.length)continue;
+    out.push({
+      name:String(c.name),
+      keywords:c.keywords.map(function(k){return String(k);}),
+      angle:typeof c.angle==='string'?c.angle:'',
+      mainKeyword:typeof c.mainKeyword==='string'?c.mainKeyword:(c.keywords[0]?String(c.keywords[0]):''),
+      supporting:Array.isArray(c.supporting)?c.supporting.map(function(k){return String(k);}):c.keywords.slice(1).map(function(k){return String(k);})
+    });
+  }
+  return out.length?out:null;
+}
+function renderAiClusters(clusters,provenance){
+  var box=$('aiClusterBox');
+  var isAi=provenance==='ai';
+  var label=isAi?AI_LABEL:LOCAL_LABEL;
+  var html='<p><strong>'+clusters.length+' cluster(s)</strong> — '+esc(label)+'.</p>';
+  clusters.forEach(function(c,i){
+    html+='<h3>Cluster '+(i+1)+': '+esc(c.name)+'</h3>';
+    html+='<p><strong>Suggested content angle:</strong> '+esc(c.angle||'—')+'</p>';
+    html+='<p><strong>Possible main keyword:</strong> '+esc(c.mainKeyword||'—')+'</p>';
+    html+='<p><strong>Related keywords:</strong> '+c.keywords.map(esc).join(', ')+'</p>';
+    html+='<p><strong>Supporting keywords:</strong> '+(c.supporting&&c.supporting.length?c.supporting.map(esc).join(', '):'— none; single-keyword cluster')+'</p>';
+    html+='<p class="hint">'+esc(label)+'. Cluster sizes come from your keyword list only — a small cluster is not a small opportunity, it is a small list.</p>';
+  });
+  box.innerHTML=html;
+}
+function localClustersForAi(){
+  /* Local rule-based grouping (intent + topic stem), reshaped into the
+   * same fields the AI answer uses — so the fallback renders identically
+   * except for its honest label. */
+  if(!clusters.length)runClustering();
+  if(!clusters.length)return [];
+  return clusters.map(function(c){
+    return {name:c.stem+' ('+c.intent+')',keywords:c.keywords.slice(),angle:c.angle,mainKeyword:c.pillar,supporting:c.keywords.filter(function(k){return k!==c.pillar;})};
+  });
+}
+function runAiClustering(){
+  var box=$('aiClusterStatus');
+  if(rows.length<2){box.innerHTML='<p class="error">Need at least 2 keywords to cluster. Load keywords first.</p>';return;}
+  var kws=rows.slice(0,40).map(function(r){return r.keyword;});
+  var cfg=aiConfig();
+  box.textContent='Asking Workers AI (Gemma) to cluster '+kws.length+' keyword(s)…';
+  $('aiClusterBox').innerHTML='';
+  if(typeof fetch!=='function'){
+    box.innerHTML='<p class="error">AI clustering unavailable: this browser has no fetch, so the Worker cannot be reached. Showing the local grouping instead — '+esc(LOCAL_LABEL)+'.</p>';
+    renderAiClusters(localClustersForAi(),'local');
+    return;
+  }
+  fetch(cfg.endpoint,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:cfg.model,messages:[{role:'user',content:aiClusterPrompt(kws)}]})
+  }).then(function(res){
+    return res.json().catch(function(){return {};}).then(function(data){
+      if(data&&typeof data==='object'&&data.ok===false){
+        throw new Error('Worker error'+(data.code?' '+data.code:'')+': '+(data.error||'Workers AI request failed'));
+      }
+      if(!res.ok)throw new Error('AI engine request failed: HTTP '+res.status);
+      var text=extractAiText(data);
+      var parsed=parseAiClusters(text);
+      if(!parsed)throw new Error('The AI answer could not be read as a cluster list — no clusters were invented from it.');
+      return parsed;
+    });
+  }).then(function(parsed){
+    box.innerHTML='<p><strong>AI clustering done.</strong> '+esc(AI_LABEL)+'. The AI grouped '+kws.length+' keyword(s) into '+parsed.length+' cluster(s) from the words alone — no volume, difficulty or ranking data was used or produced.</p>';
+    renderAiClusters(parsed,'ai');
+  }).catch(function(err){
+    var msg=(err&&err.message)?err.message:'Workers AI request failed';
+    box.innerHTML='<p class="error">AI clustering unavailable: '+esc(msg)+' Showing the local grouping instead — '+esc(LOCAL_LABEL)+'.</p>';
+    renderAiClusters(localClustersForAi(),'local');
+  });
+}
+$('aiClusterBtn').addEventListener('click',runAiClustering);
+$('localClusterBtn').addEventListener('click',function(){
+  if(rows.length<2){$('aiClusterStatus').innerHTML='<p class="error">Need at least 2 keywords to cluster. Load keywords first.</p>';return;}
+  $('aiClusterStatus').innerHTML='<p>'+esc(LOCAL_LABEL)+'. Grouping: intent + topic stem (first two significant words of the keyword). No AI was used for this grouping.</p>';
+  renderAiClusters(localClustersForAi(),'local');
+});
 engineStatus('engineNote');bindProjectSelect();
 
 })();

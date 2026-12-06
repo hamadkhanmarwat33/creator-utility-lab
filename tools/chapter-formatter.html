@@ -40,6 +40,13 @@
 <li>Fix any errors listed, then <strong>Copy clean list</strong> or <strong>Download .txt</strong> and paste it into your description.</li>
 </ol>
 
+<div class="card" id="handoffBanner" style="display:none" role="status">
+<p id="handoffBannerText"></p>
+<p><button class="btn small" type="button" id="handoffAcceptBtn">Accept</button>
+<button class="btn small secondary" type="button" id="handoffDismissBtn">Dismiss</button></p>
+<p class="hint">Accept copies the chapters into the box below and validates them. The original is not changed. Dismiss discards them without writing anything.</p>
+</div>
+
 <div class="card">
 <label for="chapters">Your chapters (one per line: timestamp + title)</label>
 <textarea id="chapters" rows="8" maxlength="10000" placeholder="00:00 Intro&#10;0:45 The story begins&#10;2:10 The turning point&#10;3:30 The ending"></textarea>
@@ -96,6 +103,7 @@
 <div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
 </div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
 <script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
 <script>
 (function(){
   var input=document.getElementById('chapters'), out=document.getElementById('cleanOut'), statusEl=document.getElementById('statusOut');
@@ -160,6 +168,42 @@
   document.getElementById('dlBtn').addEventListener('click',function(){if(!out.value){showToast('Format your chapters first.');return;}downloadText('chapters.txt',out.value);});
   document.getElementById('clearBtn').addEventListener('click',function(){input.value='';out.value='';statusEl.innerHTML='';input.focus();});
   document.getElementById('sortAsc').addEventListener('change',function(){if(input.value.trim())format();});
+})();
+</script>
+<script>
+/* Prompt 2 receiving handoff banner (§4b): shown only when a handoff
+ * exists and its target is this page (or ?handoff=1 is present). Nothing
+ * is written until Accept is pressed. */
+(function(){
+  if(!window.CULStore)return;
+  var h=null;
+  try{h=window.CULStore.getHandoff();}catch(e){h=null;}
+  if(!h)return;
+  var isTarget=(h.target||'').indexOf('chapter-formatter')!==-1;
+  var wantsHandoff=false;
+  try{wantsHandoff=new URLSearchParams(window.location.search).get('handoff')==='1';}catch(e){}
+  if(!isTarget&&!wantsHandoff)return;
+  if(h.kind!=='chapters-to-formatter')return;
+  var p=h.payload||{};
+  var chapters=Array.isArray(p.chapters)?p.chapters:[];
+  var banner=document.getElementById('handoffBanner');
+  document.getElementById('handoffBannerText').textContent='Received from '+(h.sourceLabel||h.source||'another tool')+' ('+(h.sourceDate||'')+'): '+chapters.length+' chapter(s)'+(p.title?' for “'+p.title+'”':'')+'.';
+  banner.style.display='';
+  document.getElementById('handoffAcceptBtn').addEventListener('click',function(){
+    var input=document.getElementById('chapters');
+    var lines=chapters.map(function(c){return ((c.time||'').trim()+' '+c.title).trim();}).join('\n');
+    if(input.value.trim()&&!window.confirm('Replace the chapters already typed here with the '+chapters.length+' received chapter(s)?'))return;
+    input.value=lines;
+    document.getElementById('formatBtn').click();
+    try{window.CULStore.clearHandoff();}catch(e){}
+    banner.style.display='none';
+    showToast(chapters.length+' chapter(s) accepted from '+(h.sourceLabel||'Transcript Studio')+' ('+(h.sourceDate||'')+'). Source: '+(h.source||'')+'.');
+  });
+  document.getElementById('handoffDismissBtn').addEventListener('click',function(){
+    try{window.CULStore.clearHandoff();}catch(e){}
+    banner.style.display='none';
+    showToast('Handoff dismissed — nothing was written.');
+  });
 })();
 </script>
 </body></html>

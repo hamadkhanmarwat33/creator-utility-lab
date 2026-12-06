@@ -142,7 +142,50 @@ function render(){var list=filtered();setResult('historySummary',esc(list.length
 box.querySelectorAll('[data-view]').forEach(function(b){b.addEventListener('click',function(){viewRun(Number(b.getAttribute('data-view')));});});
 box.querySelectorAll('[data-reopen]').forEach(function(b){b.addEventListener('click',function(){reopenRun(Number(b.getAttribute('data-reopen')));});});
 box.querySelectorAll('[data-del]').forEach(function(b){b.addEventListener('click',function(){deleteRun(Number(b.getAttribute('data-del')));});});}
-function viewRun(idx){var r=runs[idx];if(!r)return;var box=$('detailBox');var html='<h3>Run: '+esc(r.seed||'(no seed)')+' — '+esc(r.type||'research')+' — '+esc(fmtDate(r.savedAt))+'</h3><p>Project: '+esc(projectLabel(r.project||''))+' · Note: '+esc(r.note||'—')+'</p>';if(Array.isArray(r.rows)&&r.rows.length){html+='<table><thead><tr><th>Keyword</th><th>Search volume</th><th>Trend</th><th>Competition</th><th>Opportunity</th><th>Intent</th><th>Source</th></tr></thead><tbody>';r.rows.forEach(function(row){var n=normRow(row);html+='<tr><td>'+esc(n.keyword)+'</td><td>'+fmtVol(n.search_volume)+'</td><td>'+(n.trend_index===null?'—':n.trend_index)+'</td><td>'+(n.competition===null?'—':n.competition)+'</td><td>'+(n.opportunity_score===null?'—':n.opportunity_score)+'</td><td>'+esc(n.intent||'—')+'</td><td>'+esc(n.source)+'</td></tr>';});html+='</tbody></table>';}else html+='<p class="hint">This run has no keyword rows stored.</p>';if(r.clusters&&r.clusters.length){html+='<p>Clusters: '+r.clusters.length+' — '+(r.clusters.map(function(c){return esc(c.stem||c.key||'');}).join(', '))+'</p>';}if(r.gaps){html+='<p>Gaps: '+(r.gaps.compOnly?r.gaps.compOnly.length:0)+' competitor-only topics, '+(r.gaps.ownOnly?r.gaps.ownOnly.length:0)+' own-only, '+(r.gaps.uncovered?r.gaps.uncovered.length:0)+' uncovered.</p>';}html+='<p><button class="btn" type="button" id="detailReopenBtn">Re-open this run in Discovery</button></p>';box.innerHTML=html;$('detailReopenBtn').addEventListener('click',function(){reopenRun(idx);});}
+function viewRun(idx){var r=runs[idx];if(!r)return;var box=$('detailBox');var html='<h3>Run: '+esc(r.seed||'(no seed)')+' — '+esc(r.type||'research')+' — '+esc(fmtDate(r.savedAt))+'</h3><p>Project: '+esc(projectLabel(r.project||''))+' · Note: '+esc(r.note||'—')+'</p>';if(Array.isArray(r.rows)&&r.rows.length){html+='<table><thead><tr><th>Keyword</th><th>Search volume</th><th>Trend</th><th>Competition</th><th>Opportunity</th><th>Intent</th><th>Source</th></tr></thead><tbody>';r.rows.forEach(function(row){var n=normRow(row);html+='<tr><td>'+esc(n.keyword)+'</td><td>'+fmtVol(n.search_volume)+'</td><td>'+(n.trend_index===null?'—':n.trend_index)+'</td><td>'+(n.competition===null?'—':n.competition)+'</td><td>'+(n.opportunity_score===null?'—':n.opportunity_score)+'</td><td>'+esc(n.intent||'—')+'</td><td>'+esc(n.source)+'</td></tr>';});html+='</tbody></table>';}else html+='<p class="hint">This run has no keyword rows stored.</p>';if(r.clusters&&r.clusters.length){html+='<p>Clusters: '+r.clusters.length+' — '+(r.clusters.map(function(c){return esc(c.stem||c.key||'');}).join(', '))+'</p>';}if(r.gaps){html+='<p>Gaps: '+(r.gaps.compOnly?r.gaps.compOnly.length:0)+' competitor-only topics, '+(r.gaps.ownOnly?r.gaps.ownOnly.length:0)+' own-only, '+(r.gaps.uncovered?r.gaps.uncovered.length:0)+' uncovered.</p>';}html+='<p><button class="btn" type="button" id="detailReopenBtn">Re-open this run in Discovery</button></p>';
+html+='<p><label for="detailCollectionSelect">Add this run to a saved collection</label> <select id="detailCollectionSelect"><option value="">Choose a collection…</option><option value="__new__">+ New collection (named after this run)</option></select> <button class="btn secondary" type="button" id="detailAddToCollectionBtn">Add run to collection</button></p>';
+html+='<p><button class="btn secondary" type="button" id="detailToPlannerBtn">Send to Content Planner</button> <button class="btn secondary" type="button" id="detailToCalendarBtn">Send to Calendar</button> <button class="btn secondary" type="button" id="detailToScriptBtn">Send to Script Studio</button></p>';
+html+='<p class="hint">The whole run is sent (up to 50 rows in the handoff); the full run stays in History, referenced by its run ID. The destination page asks you to accept the copy before saving it.</p>';box.innerHTML=html;$('detailReopenBtn').addEventListener('click',function(){reopenRun(idx);});
+/* Prompt 2 (W-D): collections + handoffs for the viewed run. */
+(function(){
+  var k=KW();
+  function refreshSel(){
+    var sel=$('detailCollectionSelect');if(!sel)return;
+    var cols=(k&&typeof k.getCollections==='function')?k.getCollections():[];
+    var cur=sel.value;
+    sel.innerHTML='<option value="">Choose a collection…</option><option value="__new__">+ New collection (named after this run)</option>';
+    cols.forEach(function(c){var o=document.createElement('option');o.value=c.id;o.textContent=c.name+' ('+c.keywords.length+')';sel.appendChild(o);});
+    if(cur)sel.value=cur;
+  }
+  refreshSel();
+  var addBtn=$('detailAddToCollectionBtn');
+  if(addBtn)addBtn.addEventListener('click',function(){
+    if(!k||typeof k.addKeywordsToCollection!=='function'){showToast('Keyword engine not loaded.');return;}
+    var runRows=Array.isArray(r.rows)?r.rows:[];
+    if(!runRows.length){showToast('This run has no keywords to add.');return;}
+    var sel=$('detailCollectionSelect');var choice=sel?sel.value:'';
+    var colId=choice;
+    if(choice==='__new__'){
+      var created=k.createCollection(r.seed||r.type||'Untitled run',r.project||getProject());
+      if(!created.ok){showToast(created.error||'Could not create a collection.');return;}
+      colId=created.collection.id;
+    }
+    if(!colId){showToast('Choose a collection first (or “+ New collection”).');return;}
+    var out=k.addKeywordsToCollection(runRows.map(function(x){return x.keyword;}),colId,{sourceRunId:r.id,source:'Keyword Lab run "'+(r.seed||r.type||'run')+'"'});
+    refreshSel();
+    showToast(out.added+' keyword(s) added to the collection'+(out.duplicates?' ('+out.duplicates+' already in it)':'')+'.');
+  });
+  var selEl=$('detailCollectionSelect');
+  if(selEl)selEl.addEventListener('focus',refreshSel);
+  function sendHandoff(kind,target){
+    if(!k||typeof k.sendKeywordHandoff!=='function'){showToast('Keyword engine not loaded.');return;}
+    var out=k.sendKeywordHandoff(kind,target,Array.isArray(r.rows)?r.rows:[],{seed:r.seed||r.type||'',runId:r.id,project:r.project||getProject()});
+    if(!out.ok)showToast(out.error||'Could not send the handoff.');
+  }
+  var pb=$('detailToPlannerBtn');if(pb)pb.addEventListener('click',function(){sendHandoff('keywords-to-planner','../tools/content-planner.html');});
+  var cb=$('detailToCalendarBtn');if(cb)cb.addEventListener('click',function(){sendHandoff('keywords-to-calendar','../workspace/index.html');});
+  var sb=$('detailToScriptBtn');if(sb)sb.addEventListener('click',function(){sendHandoff('keywords-to-script','../transcript/script-studio.html');});
+})();}
 function reopenRun(idx){var r=runs[idx];if(!r||!Array.isArray(r.rows)||!r.rows.length){showToast('That run has no keyword rows to re-open.');return;}var rows=r.rows.map(normRow);saveCurrentRows(rows);try{var s=JSON.parse(localStorage.getItem('cul_kw_settings')||'{}');if(r.project){s.project=r.project;localStorage.setItem('cul_kw_settings',JSON.stringify(s));}}catch(e){}showToast('Run re-opened: '+rows.length+' keyword(s) loaded as the current research rows.');setResult('historySummary',esc('Re-opened run "'+(r.seed||'')+'" — '+rows.length+' keyword(s) are now the current research rows. Continue in Discovery (keywords/discovery.html) or any Keyword Lab page that loads current rows.'));renderProjectUI();}
 function deleteRun(idx){var r=runs[idx];if(!r)return;if(!window.confirm('Delete this run ("'+(r.seed||r.type||'run')+'")? This cannot be undone. Export history JSON first if you want a copy.'))return;var k=KW();if(k&&typeof k.deleteRun==='function'){try{k.deleteRun(r.id);}catch(e){}}runs.splice(idx,1);saveHistoryRuns(runs);$('detailBox').innerHTML='<p class="hint">Click "View" on a run to see its keywords here.</p>';render();showToast('Run deleted.');}
 $('applyFilterBtn').addEventListener('click',render);

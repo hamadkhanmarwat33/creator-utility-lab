@@ -18,7 +18,7 @@
 .preview-row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
 .preview-row figure{margin:0}
 .preview-row figcaption{font-size:.85rem;color:var(--muted);margin-top:4px}
-.w360{width:360px;max-width:100%}.w168{width:168px}
+.w360{width:360px;max-width:100%}.w168{width:168px;max-width:100%}
 .mobile-feed{width:360px;max-width:100%;border:1px solid var(--border);border-radius:8px;overflow:hidden}
 .mobile-feed .meta{padding:8px 10px;display:flex;gap:8px;align-items:flex-start}
 .avatar{width:36px;height:36px;border-radius:50%;background:#1d4ed8;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
@@ -54,6 +54,19 @@
 <li>Type your video title, channel name and duration.</li>
 <li>Switch between dark and light mode and compare the four sizes. If the main words are unreadable at 168px, simplify the thumbnail.</li>
 </ol>
+
+<div class="card" id="sharedThumbCard">
+<h3>Shared thumbnail — one upload, three checks</h3>
+<p class="hint">Upload once here and the same image is offered in the Readability Checker and the Size Checker — no need to upload it three times. Only a small downscaled copy (max 640 px, ≤200 KB) is kept in this browser; the full-resolution file is never stored.</p>
+<p id="sharedThumbOffer" class="hint" hidden></p>
+<p>
+<button class="btn small" type="button" id="useSharedBtn" hidden>Use shared image</button>
+<button class="btn small secondary" type="button" id="sendToLabBtn">Send current image to Lab</button>
+<button class="btn small secondary" type="button" id="useInPlannerBtn">Use in Content Planner</button>
+<button class="btn small secondary" type="button" id="clearSharedBtn">Clear shared image</button>
+</p>
+<p class="hint">Other checks: <a href="thumbnail-readability-checker.html">Readability Checker</a> · <a href="thumbnail-size-checker.html">Size Checker</a> · <a href="../lab/thumbnail-experiment-lab.html">Experiment Lab</a></p>
+</div>
 
 <div class="card">
 <label for="file">Thumbnail image (JPG or PNG, max 10 MB — processed locally, never uploaded)</label>
@@ -126,9 +139,10 @@
 <div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
 </div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
 <script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-thumb.js"></script>
 <script>
 (function(){
-  var MAX=10*1024*1024, currentUrl=null, dark=false;
+  var MAX=10*1024*1024, currentUrl=null, dark=false, lastFile=null, sharedUrl=null;
   var fileMsg=document.getElementById('fileMsg');
   function setImage(url,note){
     ['imgHome','imgSearch','imgSide','imgMobile'].forEach(function(id){document.getElementById(id).src=url;});
@@ -151,9 +165,48 @@
     if(f.size>MAX){fileMsg.innerHTML='<span class="error">File is '+(f.size/1048576).toFixed(1)+' MB — over the 10 MB preview limit. (YouTube itself accepts up to 50 MB on desktop / 2 MB on mobile.) Choose a smaller file.</span>';e.target.value='';return;}
     if(currentUrl)URL.revokeObjectURL(currentUrl);
     currentUrl=URL.createObjectURL(f);
+    lastFile=f;
+    // Share a downscaled copy with the other thumbnail tools (never the full file).
+    if(window.CULThumb)CULThumb.setCurrent(f,{source:'tools/thumbnail-preview.html'}).then(function(){refreshShared();});
     var note='Loaded locally: '+f.name+' ('+(f.size/1024).toFixed(0)+' KB). Never uploaded.';
     if(f.size>2*1024*1024)note+=' Note: over 2 MB, so it would exceed YouTube\u2019s mobile upload limit even though desktop allows 50 MB.';
     setImage(currentUrl,note);
+  });
+  // ---- Shared thumbnail (cul_thumb_current) ----
+  function refreshShared(){
+    var offer=document.getElementById('sharedThumbOffer');
+    var btn=document.getElementById('useSharedBtn');
+    if(!window.CULThumb){offer.hidden=true;btn.hidden=true;return;}
+    var cur=CULThumb.getCurrent();
+    if(!cur){offer.hidden=true;btn.hidden=true;return;}
+    offer.hidden=false;
+    offer.textContent='A shared image is available from '+(cur.source||'another thumbnail tool')+' ('+cur.name+', '+cur.width+'×'+cur.height+', saved '+(cur.updatedAt||'').slice(0,10)+').';
+    btn.hidden=false;
+    btn.textContent=CULThumb.offerLabel(cur);
+  }
+  document.getElementById('useSharedBtn').addEventListener('click',function(){
+    var cur=window.CULThumb&&CULThumb.getCurrent();
+    if(!cur)return;
+    if(!cur.dataUrl){fileMsg.textContent='The shared image ('+cur.name+') was stored as metadata only — re-upload the image to preview it here.';return;}
+    if(sharedUrl)URL.revokeObjectURL(sharedUrl);sharedUrl=null;
+    if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=null;
+    lastFile=null;
+    setImage(cur.dataUrl,'Shared image from '+(cur.source||'another thumbnail tool')+': '+cur.name+' ('+cur.width+'×'+cur.height+'). Downscaled copy — re-upload the original file for a full-size check.');
+    updateText();
+  });
+  document.getElementById('clearSharedBtn').addEventListener('click',function(){
+    if(window.CULThumb)CULThumb.clearCurrent();
+    refreshShared();showToast('Shared image cleared.');
+  });
+  document.getElementById('useInPlannerBtn').addEventListener('click',function(){
+    window.location.href='content-planner.html';
+  });
+  document.getElementById('sendToLabBtn').addEventListener('click',function(){
+    // The Lab reads cul_thumb_current on load (?handoff=1).
+    function go(){window.location.href='../lab/thumbnail-experiment-lab.html?handoff=1';}
+    if(lastFile&&window.CULThumb){CULThumb.setCurrent(lastFile,{source:'tools/thumbnail-preview.html'}).then(go);}
+    else if(window.CULThumb&&CULThumb.getCurrent()){go();}
+    else{showToast('Upload an image first, then send it to the Lab.');}
   });
   document.getElementById('sampleBtn').addEventListener('click',function(){
     var cv=document.createElement('canvas');cv.width=1280;cv.height=720;
@@ -182,6 +235,7 @@
     fileMsg.textContent='';updateText();
   });
   ['vtitle','channel','duration'].forEach(function(id){document.getElementById(id).addEventListener('input',updateText);});
+  refreshShared();
   updateText();
 })();
 </script>

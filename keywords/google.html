@@ -144,6 +144,17 @@
 <button class="btn secondary" type="button" id="gJsonBtn">Export JSON</button>
 
 </p>
+<p>
+<label for="gCollectionSelect">Add the filtered keywords to a saved collection</label>
+<select id="gCollectionSelect"><option value="">Choose a collection…</option><option value="__new__">+ New collection (named after this seed)</option></select>
+<button class="btn secondary" type="button" id="gAddToCollectionBtn">Add filtered to collection</button>
+</p>
+<p>
+<button class="btn secondary" type="button" id="gToPlannerBtn">Send to Content Planner</button>
+<button class="btn secondary" type="button" id="gToCalendarBtn">Send to Calendar</button>
+<button class="btn secondary" type="button" id="gToScriptBtn">Send to Script Studio</button>
+</p>
+<p class="hint">Handoffs send the filtered keywords on screen (up to 50 rows) as a copy, with their source run and date. The destination page asks you to accept the copy before saving it. This page has no per-row tick boxes, so every filtered row is sent. Save the run first if you want the handoff to carry its run ID; otherwise the filtered rows travel in the handoff itself. Full runs stay in Keyword History.</p>
 </div>
 <div class="card">
 <h3>2. Google Trends CSV import &amp; chart</h3>
@@ -433,25 +444,26 @@ function wireResults(cfg){
 function splitLine(line,delim){var out=[],cur='',inQ=false;for(var i=0;i<line.length;i++){var c=line[i];if(c==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(c===delim&&!inQ){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out.map(function(f){return f.trim();});}
 function detectDelim(line){if(line.indexOf('\t')>=0)return '\t';if(line.indexOf(';')>=0)return ';';return ',';}
 function parseNum(v){if(v===null||v===undefined||String(v).trim()==='')return null;var n=Number(String(v).replace(/,/g,''));return isFinite(n)?n:null;}
-function importKeywordText(text,defaultPlatform){
+function importKeywordText(text,defaultPlatform,opts){
+  /* Prompt 2 (W-D): the old per-page ad-hoc importer is gone. This is
+   * now only a call site for the ONE shared importer in cul-keywords.js
+   * (CULKeywords.importKeywordText): volume-shaped input goes through
+   * the strict importVolume (named source + import date required, a
+   * missing volume is never defaulted to a number); plain keyword paste
+   * becomes Pasted rows with no volume claimed. opts.source /
+   * opts.importDate come from the Discovery import box; pages without
+   * an import box pass none, so a volume file there is refused with a
+   * clear error instead of being trusted. */
   var eng=KW.engine();
-  if(eng&&typeof eng.parseKeywordCSV==='function'){
-    try{var r=eng.parseKeywordCSV(text);if(Array.isArray(r)&&r.length)return {rows:r,errors:[]};}catch(e){return {rows:[],errors:[e.message]};}
+  if(eng&&typeof eng.importKeywordText==='function'){
+    try{
+      var o=opts||{};
+      o.platform=o.platform||defaultPlatform;
+      o.project=o.project||KW.currentProject();
+      return eng.importKeywordText(text,o);
+    }catch(e){return {ok:false,rows:[],errors:[{row:0,reason:e.message}]};}
   }
-  var rows=[],errors=[];
-  var lines=String(text||'').split(/\r\n|\r|\n/);
-  var started=false;
-  lines.forEach(function(raw,idx){
-    var line=raw.trim();if(!line)return;
-    var f=splitLine(line,detectDelim(line));
-    if(!started){started=true;var low=f.join(' ').toLowerCase();if(low.indexOf('keyword')>=0)return;}
-    var kw=(f[0]||'').trim();
-    if(!kw){errors.push('Row '+(idx+1)+': missing keyword.');return;}
-    if(KW.blocked(kw)){errors.push('Row '+(idx+1)+': refused by the INSIDE YOU DAILY blocklist.');return;}
-    var vol=parseNum(f[4]);
-    rows.push(KW.makeRow(kw,{platform:f[1]||defaultPlatform||'YouTube',country:f[2]||'',language:f[3]||'English',search_volume:vol,volume_source:vol!==null?'Imported':'',trend_index:parseNum(f[5]),competition:(f[6]||'Unknown'),intent:f[7]||undefined,source:vol!==null?'Imported':'Pasted'}));
-  });
-  return {rows:rows,errors:errors};
+  return {ok:false,rows:[],errors:[{row:0,reason:'Keyword engine not loaded — the shared volume importer is unavailable.'}]};
 }
 
 (function(){
@@ -461,6 +473,7 @@ function importKeywordText(text,defaultPlatform){
   var $=KW.$;
   var res=wireResults({filter:'gFilter',typeFilter:'gType',intentFilter:'gIntent',sort:'gSort',perPage:'gPerPage',wrap:'gWrap',pager:'gPager',idPrefix:'g',generateLabel:'Generate Google keywords'});
   var lastSeed='';
+  var lastRunId=null;
   function generate(seed){
     var s=(seed===undefined?$('seedInput').value:seed).trim();
     $('genError').textContent='';
@@ -486,9 +499,51 @@ function importKeywordText(text,defaultPlatform){
     var rows=res.getRows();
     if(!rows.length){showToast('Nothing to save — generate keywords first.');return;}
     KW.saveRun({page:'google',seed:lastSeed||$('seedInput').value.trim(),project:KW.currentProject(),platform:'Google',rows:rows});
+    var _h=KW.getHistory();lastRunId=(_h&&_h.length&&_h[0].id)||null;
   });
   $('gCsvBtn').addEventListener('click',function(){KW.exportRowsCSV(res.getFiltered(),'google-keywords.csv');});
   $('gJsonBtn').addEventListener('click',function(){KW.exportRowsJSON({page:'google',seed:lastSeed,project:KW.currentProject(),rows:res.getFiltered()},'google-keywords.json');});
+  /* Prompt 2 (W-D): saved collections + keyword handoffs. This page
+   * has no per-row tick boxes, so "filtered" is the filtered list on
+   * screen (res.getFiltered()). lastRunId is set when the run is saved. */
+  function refreshCollectionSelect(){
+    var sel=$('gCollectionSelect');if(!sel)return;
+    var eng=KW.engine();var cols=(eng&&typeof eng.getCollections==='function')?eng.getCollections():[];
+    var cur=sel.value;
+    sel.innerHTML='<option value="">Choose a collection…</option><option value="__new__">+ New collection (named after this seed)</option>';
+    cols.forEach(function(c){var o=document.createElement('option');o.value=c.id;o.textContent=c.name+' ('+c.keywords.length+')';sel.appendChild(o);});
+    if(cur)sel.value=cur;
+  }
+  function currentFilteredRows(){return res.getFiltered();}
+  function addFilteredToCollection(){
+    var eng=KW.engine();
+    if(!eng||typeof eng.addKeywordsToCollection!=='function'){showToast('Keyword engine not loaded.');return;}
+    var rows=currentFilteredRows();
+    if(!rows.length){showToast('Nothing to add — generate keywords first.');return;}
+    var sel=$('gCollectionSelect');var choice=sel?sel.value:'';
+    var colId=choice;
+    if(choice==='__new__'){
+      var created=eng.createCollection((lastSeed||$('seedInput').value.trim()||'Untitled run'),KW.currentProject());
+      if(!created.ok){showToast(created.error||'Could not create a collection.');return;}
+      colId=created.collection.id;
+    }
+    if(!colId){showToast('Choose a collection first (or “+ New collection”).');return;}
+    var out=eng.addKeywordsToCollection(rows.map(function(r){return r.keyword;}),colId,{sourceRunId:lastRunId,source:'Keyword Lab run "'+(lastSeed||$('seedInput').value.trim())+'"'});
+    refreshCollectionSelect();
+    showToast(out.added+' keyword(s) added to the collection'+(out.duplicates?' ('+out.duplicates+' already in it)':'')+'.');
+  }
+  function sendHandoff(kind,target){
+    var eng=KW.engine();
+    if(!eng||typeof eng.sendKeywordHandoff!=='function'){showToast('Keyword engine not loaded.');return;}
+    var out=eng.sendKeywordHandoff(kind,target,currentFilteredRows(),{seed:lastSeed||$('seedInput').value.trim(),runId:lastRunId,project:KW.currentProject()});
+    if(!out.ok)showToast(out.error||'Could not send the handoff.');
+  }
+  $('gAddToCollectionBtn').addEventListener('click',addFilteredToCollection);
+  $('gCollectionSelect').addEventListener('focus',refreshCollectionSelect);
+  $('gToPlannerBtn').addEventListener('click',function(){sendHandoff('keywords-to-planner','../tools/content-planner.html');});
+  $('gToCalendarBtn').addEventListener('click',function(){sendHandoff('keywords-to-calendar','../workspace/index.html');});
+  $('gToScriptBtn').addEventListener('click',function(){sendHandoff('keywords-to-script','../transcript/script-studio.html');});
+  refreshCollectionSelect();
   var trends=[];
   function parseTrends(text){
     var eng=KW.engine();

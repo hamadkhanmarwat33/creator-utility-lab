@@ -115,7 +115,54 @@ applyTheme();
 var MEM_DEFAULTS = {"health": {"instructions": "Write for a general audience. Use reputable sources only. Never invent citations, statistics or study results. Add a medical disclaimer to every health output.", "audience": "General public interested in science-based health, nutrition and wellness", "language": "English", "rules": "Reputable sources only. No invented citations or statistics. Medical disclaimer on every health output. No diagnosis or treatment advice for individuals.", "publishing": "WordPress (thehealthfilesofficial.wordpress.com) and Facebook Page 'Health Files'. Publishing needs a connected account AND publishing permission \u2014 both off by default.", "workflows": ""}, "inside": {"instructions": "Short, surprising human-body facts for YouTube Shorts. One fact per video, plain language, verifiable.", "audience": "Curious general viewers on YouTube Shorts", "language": "English", "rules": "BLOCKED topic: sexual health \u2014 refuse with an explanation. No diagnosis or treatment claims. Every fact must be verifiable; never invent a statistic.", "publishing": "YouTube Shorts. Publishing needs a connected account AND publishing permission \u2014 both off by default.", "workflows": ""}, "football": {"instructions": "Documentary storytelling in a fast, explanatory style. Verified facts only \u2014 dates, scores, names, key events.", "audience": "Football fans on YouTube ('Football stories') and Facebook ('Football World')", "language": "English", "rules": "Verified facts only. No fabricated stats, quotes or events. Every output carries a 'verify before publishing' checklist. Thumbnails are made only in the existing ChatGPT 'Thumbnail Design' chat.", "publishing": "YouTube daily 7:00 AM PKT and Facebook. Publishing needs a connected account AND publishing permission \u2014 both off by default.", "workflows": ""}};
 function getMemory(){ var m = lsGet('cul_agent_memory', null) || {}; return m; }
 function storedMem(project){ var m = getMemory(); return m[project] || null; }
-function effectiveMem(project){ var s = storedMem(project); if (s) return s; return MEM_DEFAULTS[project] || {instructions:'',audience:'',language:'English',rules:'',publishing:'',workflows:''}; }
+function effectiveMem(project){ var s = storedMem(project); if (s) return Object.assign({}, MEM_DEFAULTS[project] || {instructions:'',audience:'',language:'English',rules:'',publishing:'',workflows:''}, s); return MEM_DEFAULTS[project] || {instructions:'',audience:'',language:'',rules:'',publishing:'',workflows:''}; }
+/* Memory entries are EITHER plain strings (hand-typed, the historical
+ * shape) OR write-back objects {text, fromTaskId, addedAt,
+ * kind:'accepted-output'} stored in the SAME facts/notes arrays.
+ * memory.html never rendered facts/notes at all before Prompt 2 (it
+ * only edited the flat instruction/audience/rules fields), and the
+ * engine only seeds facts/notes as EMPTY arrays — so no pre-existing
+ * entry type could be observed in data; both types are handled here. */
+function memEntryText(e){ var a = agent(); if (a && typeof a.memoryEntryText==='function'){ try{ return a.memoryEntryText(e); }catch(err){} } if (typeof e==='string') return e; if (e && typeof e==='object' && typeof e.text==='string') return e.text; return ''; }
+function memEntryKind(e){ var a = agent(); if (a && typeof a.memoryEntryKind==='function'){ try{ return a.memoryEntryKind(e); }catch(err){} } return (e && typeof e==='object' && e.kind) ? e.kind : 'hand-typed'; }
+function getContextFor(project){ var a = agent(); if (a && typeof a.getContext==='function'){ try{ return a.getContext(project) || {}; }catch(e){} } return lsGet('cul_agent_context', {})[project] || {}; }
+function renderContextEditor(key){
+  var ctx = getContextFor(key);
+  var list = function(v){ return Array.isArray(v) ? v.join('\n') : (v||''); };
+  return '<div class="card" style="margin-top:12px"><h3>Creator context — what the agent knows about ' + escFn(PROJECTS[key].name) + '</h3>'
+    + '<p class="hint">Structured profile used ONLY when you tick “include creator context” for this project’s own commands. It is never applied to another project, and the fields included are listed on screen before sending.</p>'
+    + '<div data-ctx="' + key + '">'
+    + '<div class="two-col"><div><label for="ctx-chan-' + key + '">Channel name</label><input type="text" id="ctx-chan-' + key + '" data-ctx-field="channelName" value="' + escFn(ctx.channelName||'').replace(/"/g,'&quot;') + '"></div>'
+    + '<div><label for="ctx-niche-' + key + '">Niche</label><input type="text" id="ctx-niche-' + key + '" data-ctx-field="niche" value="' + escFn(ctx.niche||'').replace(/"/g,'&quot;') + '"></div></div>'
+    + '<div class="two-col"><div><label for="ctx-aud-' + key + '">Audience</label><input type="text" id="ctx-aud-' + key + '" data-ctx-field="audience" value="' + escFn(ctx.audience||'').replace(/"/g,'&quot;') + '"></div>'
+    + '<div><label for="ctx-tone-' + key + '">Tone</label><input type="text" id="ctx-tone-' + key + '" data-ctx-field="tone" value="' + escFn(ctx.tone||'').replace(/"/g,'&quot;') + '"></div></div>'
+    + '<div><label for="ctx-titles-' + key + '">Past titles that worked (one per line)</label><textarea id="ctx-titles-' + key + '" data-ctx-field="pastTitles" placeholder="One title per line">' + escFn(list(ctx.pastTitles)) + '</textarea></div>'
+    + '<div><label for="ctx-rej-' + key + '">Rejected angles (one per line)</label><textarea id="ctx-rej-' + key + '" data-ctx-field="rejectedAngles" placeholder="One angle per line">' + escFn(list(ctx.rejectedAngles)) + '</textarea></div>'
+    + '<p class="btnrow"><button class="btn" type="button" data-save-ctx="' + key + '">Save creator context</button>'
+    + (ctx.updatedAt ? '<span class="hint">Last saved: ' + escFn(fmtDT(ctx.updatedAt)) + '</span>' : '') + '</p>'
+    + '</div></div>';
+}
+function renderSavedEntries(key){
+  var stored = storedMem(key);
+  var facts = (stored && Array.isArray(stored.facts)) ? stored.facts : [];
+  var notes = (stored && Array.isArray(stored.notes)) ? stored.notes : [];
+  if (!facts.length && !notes.length) return '<p class="hint">No saved facts or notes for this project yet. Use “Remember this” on a completed task result to save an accepted output here.</p>';
+  var out = '<h3>Saved facts &amp; notes</h3>';
+  [['facts', facts], ['notes', notes]].forEach(function(pair){
+    var field = pair[0], list = pair[1];
+    if (!list.length) return;
+    out += '<h4>' + field + '</h4><ul>';
+    list.forEach(function(e, i){
+      var kind = memEntryKind(e);
+      var prov = (e && typeof e==='object' && e.fromTaskId)
+        ? ' <span class="hint">(accepted output, from task ' + escFn(String(e.fromTaskId)) + (e.addedAt ? ', ' + escFn(fmtDT(e.addedAt)) : '') + ')</span>' : '';
+      out += '<li>' + escFn(memEntryText(e)) + (kind === 'accepted-output' ? ' <span class="pill ok">accepted output</span>' : '') + prov
+        + ' <button class="btn small secondary" type="button" data-forget-field="' + field + '" data-forget-idx="' + i + '" data-project="' + key + '">Forget this</button></li>';
+    });
+    out += '</ul>';
+  });
+  return out;
+}
 function renderMemory(){
   var wrap = document.getElementById('memCards'); if(!wrap) return;
   var html = '';
@@ -133,6 +180,8 @@ function renderMemory(){
       + '<p class="btnrow"><button class="btn" type="submit">Save ' + escFn(p.name) + ' memory</button>'
       + '<button class="btn secondary" type="button" data-del="' + key + '">Delete this project’s memory</button></p>'
       + '</form>'
+      + renderContextEditor(key)
+      + renderSavedEntries(key)
       + '<details class="log"><summary>What is actually stored for ' + escFn(p.name) + '</summary>'
       + (stored ? '<pre class="mono">' + escFn(JSON.stringify(stored, null, 2)) + '</pre>' : '<p>Nothing stored yet for this project. The values above are built-in defaults, not saved data.</p>')
       + '</details></div>';
@@ -142,7 +191,11 @@ function renderMemory(){
     f.addEventListener('submit', function(ev){
       ev.preventDefault();
       var key = f.getAttribute('data-project');
-      var entry = {updatedAt: Date.now()};
+      /* Preserve write-back arrays (facts/notes) and rules already stored
+       * for this project: the old code rebuilt the entry from the form
+       * fields only, which would have wiped every "Remember this" entry. */
+      var prev = getMemory()[key] || {};
+      var entry = Object.assign({}, prev, {updatedAt: Date.now()});
       f.querySelectorAll('[data-field]').forEach(function(inp){ entry[inp.getAttribute('data-field')] = inp.value; });
       var m = getMemory(); m[key] = entry; lsSet('cul_agent_memory', m);
       document.getElementById('memMsg').textContent = PROJECTS[key].name + ' memory saved in this browser.';
@@ -153,10 +206,51 @@ function renderMemory(){
   wrap.querySelectorAll('button[data-del]').forEach(function(b){
     b.addEventListener('click', function(){
       var key = b.getAttribute('data-del');
-      if (!confirm('Delete the saved memory for ' + PROJECTS[key].name + '? The form will show the built-in defaults again.')) return;
+      if (!confirm('Delete the saved memory for ' + PROJECTS[key].name + '? This also deletes any saved facts/notes (including “Remember this” entries) for this project. The form will show the built-in defaults again.')) return;
       var m = getMemory(); delete m[key]; lsSet('cul_agent_memory', m);
       document.getElementById('memMsg').textContent = PROJECTS[key].name + ' memory deleted. Defaults are shown, not saved.';
       toastFn('Memory deleted for ' + PROJECTS[key].name + '.');
+      renderMemory();
+    });
+  });
+  wrap.querySelectorAll('button[data-forget-idx]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var key = b.getAttribute('data-project');
+      var field = b.getAttribute('data-forget-field');
+      var idx = parseInt(b.getAttribute('data-forget-idx'), 10);
+      var a = agent();
+      if (a && typeof a.removeMemoryEntry==='function'){
+        var r = a.removeMemoryEntry(key, field, idx);
+        if (!r.ok){ toastFn('Could not forget that entry: ' + (r.error || 'unknown error')); return; }
+      } else {
+        var m = getMemory(); if (!m[key] || !Array.isArray(m[key][field])) return;
+        m[key][field].splice(idx, 1); lsSet('cul_agent_memory', m);
+      }
+      document.getElementById('memMsg').textContent = 'Entry forgotten for ' + PROJECTS[key].name + '.';
+      toastFn('Entry forgotten.');
+      renderMemory();
+    });
+  });
+  wrap.querySelectorAll('button[data-save-ctx]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var key = b.getAttribute('data-save-ctx');
+      var box = wrap.querySelector('[data-ctx="' + key + '"]');
+      var patch = {};
+      box.querySelectorAll('[data-ctx-field]').forEach(function(inp){ patch[inp.getAttribute('data-ctx-field')] = inp.value; });
+      var a = agent();
+      if (a && typeof a.saveContext==='function'){
+        var r = a.saveContext(key, patch);
+        if (!r.ok){ toastFn('Could not save creator context: ' + (r.error || 'unknown error')); return; }
+      } else {
+        var all = lsGet('cul_agent_context', {}) || {};
+        var next = Object.assign({channelName:'',niche:'',audience:'',tone:'',pastTitles:[],rejectedAngles:[]}, all[key] || {}, patch);
+        next.pastTitles = String(next.pastTitles || '').split(/\r?\n|,/).map(function(x){return x.trim();}).filter(function(x){return x;});
+        next.rejectedAngles = String(next.rejectedAngles || '').split(/\r?\n|,/).map(function(x){return x.trim();}).filter(function(x){return x;});
+        next.updatedAt = new Date().toISOString();
+        all[key] = next; lsSet('cul_agent_context', all);
+      }
+      document.getElementById('memMsg').textContent = 'Creator context saved for ' + PROJECTS[key].name + '.';
+      toastFn('Creator context saved for ' + PROJECTS[key].name + '.');
       renderMemory();
     });
   });
