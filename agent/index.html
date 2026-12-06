@@ -457,7 +457,10 @@
       });
     });
   }
-  addChatMsg('agent', 'Hello — I am the Creator Utility Lab agent, running in template mode (no AI connected yet). Give me a command, for example “Research 10 video topics for The Health Files”, and I will turn it into a task and run it from templates and rules. I draft only — I never publish anything.');
+  var aiOn = !!(engine && engine.ai && engine.ai.status && engine.ai.status !== 'not_configured');
+  addChatMsg('agent', aiOn
+    ? 'Hello — I am the Creator Utility Lab agent, running on real AI (Workers AI, Gemma). Give me a command, for example “Research 10 video topics for The Health Files”, and I will turn it into a task and run it. I draft only — I never publish anything.'
+    : 'Hello — I am the Creator Utility Lab agent, running in template mode (no AI connected yet). Give me a command, for example “Research 10 video topics for The Health Files”, and I will turn it into a task and run it from templates and rules. I draft only — I never publish anything.');
   function reportTaskOutcome(taskId, title){
     /* Reads the task's final state and posts the result into the chat log.
        Best-effort: the Task Manager always shows the true state. */
