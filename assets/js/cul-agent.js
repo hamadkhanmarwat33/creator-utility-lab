@@ -412,6 +412,29 @@
     }
     ai.endpoint = cfg.endpoint;
     ai.model = cfg.model;
+    /* Keep the Command Center banner honest: it is static HTML that says
+     * "Template mode" until this runs, so rewrite its first line from the
+     * real status on every load. (Found by the live browser test 6 Dec 2026:
+     * the banner still claimed template mode after the Worker was live.) */
+    try {
+      if (typeof document !== 'undefined' && document.getElementById) {
+        var note = document.getElementById('engineNote');
+        if (note) {
+          var first = note.querySelector('strong');
+          if (first) {
+            if (ai.status === 'connected' || ai.status === 'awaiting_authorization') {
+              first.textContent = 'AI connected — Workers AI (Gemma) is on.';
+            } else if (ai.status === 'quota_exhausted') {
+              first.textContent = 'AI paused — the daily free Workers AI allocation is used up (resets 00:00 UTC).';
+            } else if (ai.status === 'temporarily_unavailable') {
+              first.textContent = 'AI temporarily unavailable — the Worker answered with an error.';
+            } else {
+              first.textContent = 'Template mode — no AI connected.';
+            }
+          }
+        }
+      }
+    } catch (e) { /* banner is cosmetic; never break init for it */ }
   }
   function aiCall(prompt) {
     var cfg = effectiveAiConfig();
