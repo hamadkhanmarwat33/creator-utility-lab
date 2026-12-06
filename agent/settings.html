@@ -68,11 +68,18 @@ button{min-height:44px}
 
 <div class="card"><h2>Workers AI settings</h2>
 <p>Optional — never required. A key is stored only in this browser and sent only to the endpoint you enter. Leave blank to stay in template mode.</p>
+<!-- Workers AI CSP — apply once the Worker URL is known; do NOT edit site/_headers yet.
+     In site/_headers, change ONLY the connect-src directive in the
+     Content-Security-Policy line, from `connect-src 'none'` to
+     `connect-src 'self' https://creator-lab-ai.<subdomain>.workers.dev`
+     (Worker origin only, with the real deployed subdomain). Everything else
+     in the CSP stays unchanged — keep 'unsafe-inline' in script-src (bug #6).
+     Until then connect-src stays 'none' and Worker calls are blocked by CSP. -->
 <form id="aiForm">
-<div><label for="aiEndpoint">Worker endpoint URL</label><input type="text" id="aiEndpoint" placeholder="https://your-worker.your-subdomain.workers.dev" autocomplete="off"></div>
-<div><label for="aiModel">Model</label><input type="text" id="aiModel" placeholder="e.g. (verified model id only)" autocomplete="off"></div>
+<div><label for="aiEndpoint">Worker endpoint URL</label><input type="text" id="aiEndpoint" placeholder="https://creator-lab-ai.<your-subdomain>.workers.dev" autocomplete="off"></div>
+<div><label for="aiModel">Model</label><input type="text" id="aiModel" placeholder="@cf/google/gemma-4-26b-a4b-it" autocomplete="off"></div>
 <div><label for="aiKey">API key (optional)</label><input type="password" id="aiKey" placeholder="Leave blank — never required" autocomplete="off"></div>
-<p class="hint">No free model is confirmed yet (see <a href="limits.html">Usage &amp; Free Limits</a>). Do not enter a model id until it has been verified from official documentation.</p>
+<p class="hint">Verified default model (28 Nov 2026): <code>@cf/google/gemma-4-26b-a4b-it</code> — 10,000 Neurons/day free, reset 00:00 UTC (see <a href="limits.html">Usage &amp; Free Limits</a>). The Worker uses its own fixed model and ignores the model sent here, but the agent still needs a model set before it will call the Worker. No Worker exists yet, so the agent stays in template mode until the owner deploys one — see <a href="accounts.html">Connected Accounts</a>.</p>
 <p class="btnrow"><button class="btn" type="submit">Save Workers AI settings</button>
 <button class="btn secondary" type="button" id="aiClearBtn">Clear</button>
 <button class="btn secondary" type="button" id="aiTestBtn">Test</button></p>
@@ -217,10 +224,15 @@ document.getElementById('aiClearBtn').addEventListener('click', function(){
 document.getElementById('aiTestBtn').addEventListener('click', function(){
   var msg = document.getElementById('aiTestMsg');
   var s = getSettings();
-  if (!s.workers.endpoint){ msg.textContent = 'Not configured — no endpoint is set. Enter a Worker endpoint URL above first.'; return; }
-  var url = s.workers.endpoint;
+  /* The site-wide default endpoint (cul-agent.js DEFAULT_AI_ENDPOINT, empty
+   * until the Worker is deployed) is the fallback when nothing is saved;
+   * a saved endpoint always wins. */
+  var a = agent();
+  var defaultEndpoint = (a && a.ai && a.ai.defaultEndpoint) ? a.ai.defaultEndpoint : '';
+  var url = s.workers.endpoint || defaultEndpoint;
+  if (!url){ msg.textContent = 'Not configured — no endpoint is set. Enter a Worker endpoint URL above first.'; return; }
   if (!/^https?:\/\//i.test(url)){ msg.textContent = 'Not configured — the endpoint must be a full https:// URL.'; return; }
-  msg.textContent = 'Testing — sending one small request to the endpoint you entered…';
+  msg.textContent = 'Testing — sending one small request to the Worker endpoint…';
   var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
   var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 15000);
   var headers = {'Content-Type':'application/json'};
@@ -231,8 +243,26 @@ document.getElementById('aiTestBtn').addEventListener('click', function(){
       return res.text().then(function(tx){ return {status:res.status, ok:res.ok, text:tx}; });
     })
     .then(function(r){
-      if (r.ok){ msg.textContent = 'Endpoint answered (HTTP ' + r.status + '). Response: ' + r.text.slice(0,300) + ' — treat as connected only if the reply is a genuine model answer, not an error page.'; }
-      else { msg.textContent = 'Endpoint answered with HTTP ' + r.status + ' — not a working AI endpoint. Response: ' + r.text.slice(0,300); }
+      /* Worker contract (files/workers-ai/worker.js): {ok:true, text, model}
+       * on success, {ok:false, error, code} on failure. Only an {ok:true}
+       * reply counts as a working AI endpoint; an {ok:false} reply is shown
+       * verbatim as the Worker's error — never reported as if it worked. */
+      var parsed = null;
+      try { parsed = JSON.parse(r.text); } catch (e) { parsed = null; }
+      if (parsed && parsed.ok === true){
+        var reply = (typeof parsed.text === 'string') ? parsed.text : (typeof parsed.response === 'string' ? parsed.response : '');
+        msg.textContent = 'Test succeeded — the Worker answered with real AI text' + (parsed.model ? ' (model: ' + parsed.model + ')' : '') + ': ' + reply.slice(0, 300);
+      } else if (parsed && parsed.ok === false){
+        var errText = parsed.error || 'The Worker returned an error with no message.';
+        var quota = parsed.code === 3036 || parsed.code === '3036';
+        msg.textContent = quota
+          ? 'Worker error 3036: daily free allocation used up, resets 00:00 UTC. ' + errText
+          : 'Worker error' + (parsed.code !== undefined && parsed.code !== null && parsed.code !== '' ? ' ' + parsed.code : '') + ': ' + errText;
+      } else if (r.ok){
+        msg.textContent = 'Endpoint answered (HTTP ' + r.status + ') but did not return the expected {ok:true, text} Worker reply. Response: ' + r.text.slice(0, 300) + ' — not treated as a working AI endpoint.';
+      } else {
+        msg.textContent = 'Endpoint answered with HTTP ' + r.status + ' — not a working AI endpoint. Response: ' + r.text.slice(0, 300);
+      }
     })
     .catch(function(e){ clearTimeout(timer);
       msg.textContent = 'Test failed: ' + (e && e.name==='AbortError' ? 'request timed out after 15 seconds.' : (e && e.message ? e.message : 'network error.')) + ' The endpoint did not answer. Status stays Not configured.';

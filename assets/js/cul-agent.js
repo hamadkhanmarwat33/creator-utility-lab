@@ -219,6 +219,10 @@
       timezone: 'Asia/Karachi',
       aiEndpoint: '',
       aiModel: '',
+      /* workers.* is what the Settings / Connected Accounts pages save
+       * (endpoint, model, key). The engine reads it via effectiveAiConfig()
+       * so a saved endpoint actually reaches ai.call(). */
+      workers: { endpoint: '', model: '', key: '' },
       publishing: { health: false, inside: false, football: false },
       automation: { health: true, inside: true, football: true }
     };
@@ -234,6 +238,16 @@
       base.dailyLimit = DEFAULT_DAILY_LIMIT;
     }
     base.dailyLimit = Math.max(10, Math.min(200, Math.round(base.dailyLimit)));
+    /* Keep a saved workers.* object intact (field by field, so a partial
+     * save never drops the stored key): saveSettings() rebuilds from here,
+     * so dropping it would silently wipe the Settings-page endpoint. */
+    if (saved.workers && typeof saved.workers === 'object') {
+      base.workers = {
+        endpoint: typeof saved.workers.endpoint === 'string' ? saved.workers.endpoint : '',
+        model: typeof saved.workers.model === 'string' ? saved.workers.model : '',
+        key: typeof saved.workers.key === 'string' ? saved.workers.key : ''
+      };
+    }
     return base;
   }
   function saveSettings(patch) {
@@ -322,25 +336,76 @@
 
   /* ---- AI engine ----------------------------------------------------------
    * status is 'not_configured' until the owner sets BOTH an endpoint and a
-   * model in settings; then 'awaiting_authorization' (no test has ever
-   * succeeded). A successful call() moves it to 'connected'; a failed
-   * request moves it to 'temporarily_unavailable'. call() throws a plain
-   * Error 'AI engine not configured' unless endpoint + model are set, and
-   * NEVER falls back silently to fake generation. */
-  function syncAiStatus() {
+   * model in settings (or the DEFAULT_AI_ENDPOINT below is filled in);
+   * then 'awaiting_authorization' (no test has ever succeeded). A
+   * successful call() moves it to 'connected'; a failed request moves it
+   * to 'temporarily_unavailable'; a Worker quota reply (code 3036) moves
+   * it to 'quota_exhausted'. call() throws a plain Error 'AI engine not
+   * configured' unless endpoint + model are set, and NEVER falls back
+   * silently to fake generation — including on a Worker {ok:false} reply,
+   * whose error text is thrown verbatim. */
+  /* ---- Workers AI default endpoint ---------------------------------------
+   * DEFAULT_AI_ENDPOINT is the site-wide default Worker URL, filled in
+   * once the owner deploys the Worker (files/workers-ai/worker.js) and its
+   * deployed URL is known. It is EMPTY until then: empty = template mode,
+   * and nothing changes. A saved user endpoint always wins over this
+   * default (saved aiEndpoint first, then the workers.endpoint value saved
+   * by Settings / Connected Accounts). No secret is ever stored here: the
+   * Worker needs no key (it calls Workers AI through its AI binding).
+   * The deployed URL is account-specific and cannot be guessed — do not
+   * invent one. */
+  var DEFAULT_AI_ENDPOINT = 'https://creator-lab-ai.hamadkhanmarwat33.workers.dev'; // deployed Worker URL (confirmed live 6 Dec 2026, returns Hello World until worker.js is pasted); empty = template mode
+
+  /* Resolve the effective Workers AI config. Precedence for the endpoint:
+   * saved aiEndpoint > saved workers.endpoint (Settings / Accounts pages)
+   * > DEFAULT_AI_ENDPOINT above. The model always comes from a saved
+   * setting (aiModel, then workers.model); no model id is hard-coded here.
+   * This also bridges the Settings pages, which store the endpoint under
+   * workers.endpoint, to ai.call(), which previously only read aiEndpoint
+   * — without this bridge a saved endpoint never reached the engine. */
+  function effectiveAiConfig() {
     var settings = getSettings();
-    if (settings.aiEndpoint && settings.aiModel) {
+    var w = (settings.workers && typeof settings.workers === 'object') ? settings.workers : {};
+    return {
+      endpoint: settings.aiEndpoint || w.endpoint || DEFAULT_AI_ENDPOINT || '',
+      model: settings.aiModel || w.model || ''
+    };
+  }
+
+  /* Turn a Worker {ok:false, error, code} reply into an honest Error.
+   * Quota errors (code 3036 / HTTP 429) get the plain-language prefix the
+   * UI shows ("daily free allocation used up, resets 00:00 UTC") and set
+   * ai.status to 'quota_exhausted'. Every other Worker error sets
+   * 'temporarily_unavailable'. The Worker's own error text is always
+   * carried in the message; nothing is invented and there is NEVER a
+   * fallback to template output on a Worker error. */
+  function workerError(data) {
+    var code = data.code;
+    var errText = (typeof data.error === 'string' && data.error) ? data.error : 'Workers AI request failed';
+    var isQuota = code === 3036 || code === '3036' || /3036/.test(errText) ||
+      /daily free allocation|neurons.*used up|allocation.*used up/i.test(errText);
+    if (isQuota) {
+      ai.status = 'quota_exhausted';
+      return new Error('Workers AI daily free allocation used up (resets 00:00 UTC): ' + errText);
+    }
+    ai.status = 'temporarily_unavailable';
+    return new Error('Workers AI error' + (code !== undefined && code !== null && code !== '' ? ' ' + code : '') + ': ' + errText);
+  }
+
+  function syncAiStatus() {
+    var cfg = effectiveAiConfig();
+    if (cfg.endpoint && cfg.model) {
       if (ai.status === 'not_configured') ai.status = 'awaiting_authorization';
     } else {
       ai.status = 'not_configured';
     }
-    ai.endpoint = settings.aiEndpoint || '';
-    ai.model = settings.aiModel || '';
+    ai.endpoint = cfg.endpoint;
+    ai.model = cfg.model;
   }
   function aiCall(prompt) {
-    var settings = getSettings();
-    var endpoint = settings.aiEndpoint || '';
-    var model = settings.aiModel || '';
+    var cfg = effectiveAiConfig();
+    var endpoint = cfg.endpoint;
+    var model = cfg.model;
     if (!endpoint || !model) {
       return Promise.reject(new Error('AI engine not configured'));
     }
@@ -352,25 +417,34 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: model, prompt: String(prompt || '') })
     }).then(function (res) {
-      if (!res.ok) {
-        ai.status = 'temporarily_unavailable';
-        throw new Error('AI engine request failed: HTTP ' + res.status);
-      }
-      return res.json().catch(function () { return {}; });
-    }).then(function (data) {
-      ai.status = 'connected';
-      if (data && typeof data === 'object') {
-        if (typeof data.response === 'string') return data.response;
-        if (typeof data.result === 'string') return data.result;
-        if (typeof data.text === 'string') return data.text;
-        if (data.choices && data.choices[0] &&
-          data.choices[0].message &&
-          typeof data.choices[0].message.content === 'string') {
-          return data.choices[0].message.content;
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        /* Worker contract (files/workers-ai/worker.js): {ok:true, text,
+         * model} on success, {ok:false, error, code} on failure. An
+         * {ok:false} reply is a genuine Worker error: surface it via
+         * workerError() and never fall back to template output. The HTTP
+         * status is checked after it, so a 429 carrying {ok:false,
+         * code 3036} reports the quota message, not a bare HTTP error. */
+        if (data && typeof data === 'object' && data.ok === false) {
+          throw workerError(data);
         }
-        if (typeof data.output === 'string') return data.output;
-      }
-      return JSON.stringify(data);
+        if (!res.ok) {
+          ai.status = 'temporarily_unavailable';
+          throw new Error('AI engine request failed: HTTP ' + res.status);
+        }
+        ai.status = 'connected';
+        if (data && typeof data === 'object') {
+          if (typeof data.response === 'string') return data.response;
+          if (typeof data.result === 'string') return data.result;
+          if (typeof data.text === 'string') return data.text;
+          if (data.choices && data.choices[0] &&
+            data.choices[0].message &&
+            typeof data.choices[0].message.content === 'string') {
+            return data.choices[0].message.content;
+          }
+          if (typeof data.output === 'string') return data.output;
+        }
+        return JSON.stringify(data);
+      });
     }).catch(function (err) {
       if (ai.status === 'connected') ai.status = 'temporarily_unavailable';
       throw err;
@@ -380,6 +454,7 @@
     status: 'not_configured',
     endpoint: '',
     model: '',
+    defaultEndpoint: DEFAULT_AI_ENDPOINT,
     call: aiCall
   };
 
