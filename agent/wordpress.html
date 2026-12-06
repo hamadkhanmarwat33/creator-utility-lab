@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WordPress Agent — Creator Utility Lab</title>
-<meta name="description" content="WordPress Agent: draft articles for The Health Files with your own categories, duplicate-title protection, and honest publish status. Template-based until AI is connected — free, no sign-up, runs in your browser.">
+<meta name="description" content="WordPress Agent: draft articles for The Health Files with your own categories, duplicate-title protection, and honest publish status. Real AI via Workers AI (Gemma) by default — free, no sign-up, runs in your browser.">
 <link rel="canonical" href="https://creator-utility-lab.pages.dev/agent/wordpress.html">
 <meta property="og:title" content="WordPress Agent — Creator Utility Lab">
-<meta property="og:description" content="Draft WordPress articles for The Health Files with your own categories and duplicate-title protection. Template-based until AI is connected.">
+<meta property="og:description" content="Draft WordPress articles for The Health Files with your own categories and duplicate-title protection. Real AI via Workers AI (Gemma) by default.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://creator-utility-lab.pages.dev/agent/wordpress.html">
 <link rel="stylesheet" href="../assets/css/main.css">
@@ -25,10 +25,10 @@
 <main id="main" class="container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">AI Agent</a> › WordPress Agent</nav>
 <h1>WordPress Agent</h1>
-<p class="hint">Draft articles for The Health Files on WordPress. Free · No sign-up · Runs in your browser · Nothing you type leaves your device.</p>
+<p class="hint">Draft articles for The Health Files on WordPress. Free · No sign-up · Runs in your browser · Commands are sent to the owner’s Cloudflare Worker for AI processing.</p>
 
 <div class="card" role="note">
-<p><strong>Template mode — no AI connected.</strong> Everything this page generates is template- and rule-based until Workers AI is connected by the site owner. No output here is AI-written, and no fact, statistic or quote in a template has been verified — check every claim against a reputable source before publishing. No network calls are made by this page.</p>
+<p><strong>AI connected — Workers AI (Gemma) is on.</strong> This page runs commands through the agent engine: when AI is available the output is labelled “AI-generated — Workers AI (Gemma)”; if the AI call fails it falls back to labelled templates instead. No fact, statistic or quote in a template has been verified — check every claim against a reputable source before publishing. Prompts are sent to the owner’s Cloudflare Worker for AI processing.</p>
 <p><strong>Draft only — not published.</strong> Nothing on this page publishes to WordPress. Drafts are saved in your browser and must be copied into WordPress yourself until the REST API setup in §5 is completed by the site owner.</p>
 </div>
 
@@ -96,7 +96,7 @@
 
 <h2>Limitations</h2>
 <ul>
-<li><strong>Template mode:</strong> until Workers AI is connected, all drafts are template-based. Verify every fact, date, name and statistic before publishing.</li>
+<li><strong>How outputs are labelled:</strong> AI-generated output carries an “AI-generated — Workers AI (Gemma)” header; template output is labelled “Template mode — no AI connected”. Templates contain no verified facts — verify dates, scores, names, statistics and quotes before publishing.</li>
 <li><strong>Categories are yours to confirm:</strong> the starter set is not your site’s real categories. Confirm these against your WordPress categories — the agent cannot read them until connected.</li>
 <li><strong>Duplicate titles are refused:</strong> a second draft with the same title will not be created — edit or delete the existing draft first.</li>
 <li><strong>Publishing is Not configured</strong> — see §5. Drafts must be copied into WordPress manually.</li>
@@ -189,6 +189,12 @@ function exportTask(task,fmt){
 }
 function createAndRun(command,opts,cb){
   opts=opts||{};
+  /* STOP is sticky until Resume: never start (or fake-start) a task while
+   * the agent is stopped. The engine’s runTask() refuses too; this guard
+   * gives the user the reason immediately instead of a silent no-result. */
+  var engStopped=engine();
+  if(engStopped&&typeof engStopped.isStopped==='function'&&engStopped.isStopped()){cb(null,{error:'The agent is stopped. Press “Resume agent” in the Command Center, then try again.'});return;}
+
   var eng=engine();var task;
   /* Tasks the engine cannot represent honestly use the local fallback
    * (same cul_agent_* store, same task shape, so the Command Center
@@ -281,6 +287,15 @@ function duplicateTitle(title){
   for(var j=0;j<tasks.length;j++){if(tasks[j].meta&&norm(tasks[j].meta.title)===n)return 'an earlier article task';}
   return null;
 }
+/* Provenance comes from the result itself, not a substring guess: the
+ * engine’s AI header starts with the AI label and its template header
+ * (and the local template fallback) starts with the template label.
+ * Never add a Template pill to AI output. */
+function provenancePill(txt){
+  if(txt.indexOf('AI-generated — Workers AI (Gemma)')===0)return '<p><span class="tag">AI-generated — Workers AI (Gemma)</span></p>';
+  if(txt.indexOf('Template mode — no AI connected')===0)return '<p><span class="tag">Template mode — no AI connected</span></p>';
+  return '';
+}
 var lastTask=null;
 document.getElementById('articleForm').addEventListener('submit',function(e){
   e.preventDefault();
@@ -306,9 +321,9 @@ document.getElementById('articleForm').addEventListener('submit',function(e){
     var html='<p>Status: '+statusBadge(t.status);
     if(info&&info.duplicate)html+=' · <span class="warn">Duplicate — showing the existing task from the last 24 hours, not a new one.</span>';
     html+='</p><p><span class="tag">Draft only — not published</span></p>';
-    if(!txt)html+='<p class="hint">Task is '+esc(t.status)+' — the result will appear here when it finishes.</p>';
+    if(!txt){if(window.CULAgent&&typeof window.CULAgent.isStopped==='function'&&window.CULAgent.isStopped())html+='<p class="error">The agent is stopped — this task did not run. Press “Resume agent” in the <a href="index.html">Command Center</a>, then try again.</p>';else html+='<p class="hint">Task is '+esc(t.status)+' — the result will appear here when it finishes.</p>';}
     else{
-      if(txt.indexOf('Template mode')===-1)html+='<p><span class="tag">Template mode — no AI connected</span></p>';
+      html+=provenancePill(txt);
       html+='<div class="result">'+esc(txt)+'</div>';
       html+='<p><button class="btn small" type="button" id="copyDraftBtn">Copy draft</button> '
         +'<button class="btn small secondary" type="button" data-exp="txt">Export TXT</button> '

@@ -297,7 +297,7 @@ var KW=(function(){
     return {score:sc,band:sc>=70?'High opportunity':sc>=40?'Medium opportunity':'Low opportunity',factors:['Scored from imported volume, trend and competition.'],methodology:'Score from imported search volume, trend index and competition band.',status:'Scored'};
   }
   var CSV_COLS=['keyword','platform','country','language','search_volume','volume_source','trend_index','competition','opportunity_score','intent','source','last_updated'];
-  function csvEscape(v){var s=v===null||v===undefined?'':String(v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+  function csvEscape(v){if(typeof v==='number'&&isFinite(v))return String(v);var s=v===null||v===undefined?'':String(v);if(/^[ \t\r]*[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
   function rowsToCSV(rows){
     var eng=engine();
     if(eng&&typeof eng.exportCSV==='function'){try{return eng.exportCSV(rows);}catch(e){}}
@@ -311,12 +311,14 @@ var KW=(function(){
     showToast('Exported '+rows.length+' rows as CSV.');
   }
   function exportRowsJSON(data,filename){
+    var rows=data&&Array.isArray(data.rows)?data.rows:(Array.isArray(data)?data:null);
+    if(rows&&!rows.length){showToast('Nothing to export yet.');return;}
     var eng=engine();
     var text=null;
     if(eng&&typeof eng.exportJSON==='function'){try{text=eng.exportJSON(data);}catch(e){text=null;}}
     if(!text)text=JSON.stringify(data,null,2);
     downloadText(filename||'keyword-lab-export.json',text,'application/json;charset=utf-8');
-    showToast('Exported JSON.');
+    showToast(rows?('Exported '+rows.length+' rows as JSON.'):'Exported JSON.');
   }
   function saveRun(run){
     var eng=engine();
@@ -396,13 +398,18 @@ var KW=(function(){
 function wireResults(cfg){
   var state={rows:[],page:1};
   var $=KW.$;
-  function current(){
+  /* Filter + sort WITHOUT pagination: the full filtered set. Rendering
+   * paginates this (see current()); exports use it whole, so an export
+   * never silently drops rows that sit on another page. */
+  function filteredAll(){
     var f={text:($(cfg.filter)||{value:''}).value||'',type:($(cfg.typeFilter)||{value:'all'}).value||'all',intent:($(cfg.intentFilter)||{value:'all'}).value||'all',minWords:cfg.minWords?Number(($(cfg.minWords)||{value:''}).value||0)||0:0,maxWords:cfg.maxWords?Number(($(cfg.maxWords)||{value:''}).value||0)||0:0};
     var rows=KW.filterLocal(state.rows,f);
     var sortKey=($(cfg.sort)||{value:'default'}).value||'default';
-    rows=KW.sortLocal(rows,sortKey);
+    return KW.sortLocal(rows,sortKey);
+  }
+  function current(){
     var per=Number(($(cfg.perPage)||{value:'10'}).value||10);
-    return KW.paginateLocal(rows,state.page,per);
+    return KW.paginateLocal(filteredAll(),state.page,per);
   }
   function render(){
     var wrap=$(cfg.wrap);
@@ -421,7 +428,7 @@ function wireResults(cfg){
     var el=cfg[k]?$(cfg[k]):null;
     if(el){el.addEventListener('input',function(){state.page=1;render();});el.addEventListener('change',function(){state.page=1;render();});}
   });
-  return {setRows:function(r){state.rows=r||[];state.page=1;render();},getRows:function(){return state.rows;},render:render,getFiltered:function(){return current().rows;}};
+  return {setRows:function(r){state.rows=r||[];state.page=1;render();},getRows:function(){return state.rows;},render:render,getFiltered:function(){return filteredAll();},getFilteredAll:function(){return filteredAll();}};
 }
 function splitLine(line,delim){var out=[],cur='',inQ=false;for(var i=0;i<line.length;i++){var c=line[i];if(c==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(c===delim&&!inQ){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out.map(function(f){return f.trim();});}
 function detectDelim(line){if(line.indexOf('\t')>=0)return '\t';if(line.indexOf(';')>=0)return ';';return ',';}

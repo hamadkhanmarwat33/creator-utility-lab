@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YouTube Agent — Creator Utility Lab</title>
-<meta name="description" content="YouTube Agent: topic research, SEO packages, scripts and thumbnail briefs for your projects, plus honest upload scheduling status. Template-based until AI is connected — free, no sign-up, runs in your browser.">
+<meta name="description" content="YouTube Agent: topic research, SEO packages, scripts and thumbnail briefs for your projects, plus honest upload scheduling status. Real AI via Workers AI (Gemma) by default — free, no sign-up, runs in your browser.">
 <link rel="canonical" href="https://creator-utility-lab.pages.dev/agent/youtube.html">
 <meta property="og:title" content="YouTube Agent — Creator Utility Lab">
-<meta property="og:description" content="Topic research, SEO packages, scripts and thumbnail briefs for The Health Files, INSIDE YOU DAILY and Football World. Template-based until AI is connected.">
+<meta property="og:description" content="Topic research, SEO packages, scripts and thumbnail briefs for The Health Files, INSIDE YOU DAILY and Football World. Real AI via Workers AI (Gemma) by default.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://creator-utility-lab.pages.dev/agent/youtube.html">
 <link rel="stylesheet" href="../assets/css/main.css">
@@ -25,10 +25,10 @@
 <main id="main" class="container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">AI Agent</a> › YouTube Agent</nav>
 <h1>YouTube Agent</h1>
-<p class="hint">Topic research, SEO packages, scripts and thumbnail briefs for your YouTube projects. Free · No sign-up · Runs in your browser · Nothing you type leaves your device.</p>
+<p class="hint">Topic research, SEO packages, scripts and thumbnail briefs for your YouTube projects. Free · No sign-up · Runs in your browser · Commands are sent to the owner’s Cloudflare Worker for AI processing.</p>
 
 <div class="card" role="note">
-<p><strong>Template mode — no AI connected.</strong> Everything this page generates is template- and rule-based until Workers AI is connected by the site owner. No output here is AI-written, and no fact, statistic or quote in a template has been verified — check every claim against a reputable source before publishing. No network calls are made by this page.</p>
+<p><strong>AI connected — Workers AI (Gemma) is on.</strong> This page runs commands through the agent engine: when AI is available the output is labelled “AI-generated — Workers AI (Gemma)”; if the AI call fails it falls back to labelled templates instead. No fact, statistic or quote in a template has been verified — check every claim against a reputable source before publishing. Prompts are sent to the owner’s Cloudflare Worker for AI processing.</p>
 </div>
 
 <h2>1. Choose a project</h2>
@@ -140,7 +140,7 @@
 
 <h2>Limitations</h2>
 <ul>
-<li><strong>Template mode:</strong> until Workers AI is connected, all generation is template-based. Templates contain no verified facts — verify dates, scores, names, statistics and quotes before publishing.</li>
+<li><strong>How outputs are labelled:</strong> AI-generated output carries an “AI-generated — Workers AI (Gemma)” header; template output is labelled “Template mode — no AI connected”. Templates contain no verified facts — verify dates, scores, names, statistics and quotes before publishing.</li>
 <li><strong>Uploads/scheduling are blocked</strong> until the YouTube Data API + OAuth owner setup is complete (see the upload task result for the exact steps). Publishing also needs the per-project publishing permission switched on in Settings — it is off by default.</li>
 <li><strong>INSIDE YOU DAILY</strong> refuses sexual-health topics and never makes diagnosis or treatment claims.</li>
 <li><strong>The Health Files</strong> outputs always carry a medical disclaimer and never invent citations or statistics.</li>
@@ -260,6 +260,12 @@ function exportTask(task,fmt){
 }
 function createAndRun(command,opts,cb){
   opts=opts||{};
+  /* STOP is sticky until Resume: never start (or fake-start) a task while
+   * the agent is stopped. The engine’s runTask() refuses too; this guard
+   * gives the user the reason immediately instead of a silent no-result. */
+  var engStopped=engine();
+  if(engStopped&&typeof engStopped.isStopped==='function'&&engStopped.isStopped()){cb(null,{error:'The agent is stopped. Press “Resume agent” in the Command Center, then try again.'});return;}
+
   if(opts.project==='inside'){var b=blockedTerm(command);if(b){cb(null,{refused:true,reason:b});return;}}
   var eng=engine();var task;
   /* Tasks the engine cannot represent honestly use the local fallback
@@ -312,6 +318,16 @@ function statusBadge(st){
   return '<span class="'+cls+'">'+(map[st]||st)+'</span>';
 }
 var lastTaskByOut={};
+/* Provenance comes from the result itself, not a substring guess: the
+ * engine’s AI header starts with the AI label and its template header
+ * (and the local template fallback) starts with the template label.
+ * Never add a Template pill to AI output. */
+function provenancePill(txt){
+  if(txt.indexOf('AI-generated — Workers AI (Gemma)')===0)return '<p><span class="tag">AI-generated — Workers AI (Gemma)</span></p>';
+  if(txt.indexOf('Template mode — no AI connected')===0)return '<p><span class="tag">Template mode — no AI connected</span></p>';
+  return '';
+}
+function showRunning(outId){var el=document.getElementById(outId);if(el)el.innerHTML='<p class="hint">Running — the agent is working on this now; the result appears here when it finishes.</p>';}
 function showResult(outId,task,info){
   var el=document.getElementById(outId);if(!el)return;
   if(info&&info.refused){
@@ -325,9 +341,9 @@ function showResult(outId,task,info){
   var html='<p>Status: '+statusBadge(task.status);
   if(info&&info.duplicate)html+=' · <span class="warn">Duplicate — showing the existing task from the last 24 hours, not a new one.</span>';
   html+='</p>';
-  if(!txt)html+='<p class="hint">Task is '+esc(task.status)+' — the result will appear here when it finishes.</p>';
+  if(!txt){if(window.CULAgent&&typeof window.CULAgent.isStopped==='function'&&window.CULAgent.isStopped())html+='<p class="error">The agent is stopped — this task did not run. Press “Resume agent” in the <a href="index.html">Command Center</a>, then try again.</p>';else html+='<p class="hint">Task is '+esc(task.status)+' — the result will appear here when it finishes.</p>';}
   else{
-    if(txt.indexOf('Template mode')===-1)html+='<p><span class="tag">Template mode — no AI connected</span></p>';
+    html+=provenancePill(txt);
     html+='<div class="result">'+esc(txt)+'</div>';
     html+='<p><button class="btn small" type="button" data-copy="'+outId+'">Copy result</button> '
       +'<button class="btn small secondary" type="button" data-exp="txt" data-out="'+outId+'">Export TXT</button> '
@@ -366,30 +382,35 @@ document.getElementById('saveSettingsBtn').addEventListener('click',function(){
 var UPLOAD_STEPS='Status: Waiting for integration\n\nThis upload was NOT published or scheduled. Nothing was sent to YouTube.\n\nTo enable YouTube uploads, the site owner must complete these steps:\n1. Create a Google Cloud project and enable the YouTube Data API v3.\n2. Create OAuth 2.0 credentials in Google Cloud Console and authorise the channel owner account with the youtube.upload scope.\n3. Add the authorised credentials to the Creator Utility Lab Cloudflare Worker (owner setup — no keys are stored in this site).\n4. Connect the account in AI Agent > Connected Accounts and switch on the per-project publishing permission for this project.\n\nUntil then, every upload request ends here as “Waiting for integration”. Quota note: the YouTube Data API allows 10,000 units per day per project (reset midnight Pacific Time); an upload costs about 1,600 units.';
 document.getElementById('researchForm').addEventListener('submit',function(e){
   e.preventDefault();
+  showRunning('researchOut');
   var topic=document.getElementById('researchTopic').value.trim();if(!topic)return;
   var count=parseInt(document.getElementById('researchCount').value,10)||5;
   window.CULPage.createAndRun('Research topics: '+topic,{project:currentProject(),intent:'research_topics',meta:{topic:topic,count:count}},function(t,info){showResult('researchOut',t,info);});
 });
 document.getElementById('seoForm').addEventListener('submit',function(e){
   e.preventDefault();
+  showRunning('seoOut');
   var topic=document.getElementById('seoTopic').value.trim();if(!topic)return;
   var kw=document.getElementById('seoKeyword').value.trim();
   window.CULPage.createAndRun('Create SEO package: '+topic,{project:currentProject(),intent:'seo_package',meta:{topic:topic,keyword:kw}},function(t,info){showResult('seoOut',t,info);});
 });
 document.getElementById('scriptForm').addEventListener('submit',function(e){
   e.preventDefault();
+  showRunning('scriptOut');
   var topic=document.getElementById('scriptTopic').value.trim();if(!topic)return;
   var len=document.getElementById('scriptLength').value;var tone=document.getElementById('scriptTone').value;
   window.CULPage.createAndRun('Write script: '+topic,{project:currentProject(),intent:'script',meta:{topic:topic,length:len,tone:tone}},function(t,info){showResult('scriptOut',t,info);});
 });
 document.getElementById('thumbForm').addEventListener('submit',function(e){
   e.preventDefault();
+  showRunning('thumbOut');
   var topic=document.getElementById('thumbTopic').value.trim();if(!topic)return;
   var style=document.getElementById('thumbStyle').value;
   window.CULPage.createAndRun('Create thumbnail brief: '+topic,{project:currentProject(),intent:'thumbnail_brief',meta:{topic:topic,style:style}},function(t,info){showResult('thumbOut',t,info);});
 });
 document.getElementById('uploadForm').addEventListener('submit',function(e){
   e.preventDefault();
+  showRunning('uploadOut');
   var title=document.getElementById('uploadTitle').value.trim();if(!title)return;
   var date=document.getElementById('uploadDate').value;var time=document.getElementById('uploadTime').value||'07:00';
   var priv=document.getElementById('uploadPrivacy').value;

@@ -46,7 +46,7 @@ button{min-height:44px}
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">AI Agent</a> › Automation Scheduler</nav>
 <h1>Automation Scheduler</h1>
 <div class="notice"><strong>Important:</strong> Schedules run only while a Command Center page is open in your browser. This site has no background server, so nothing runs while the site is closed. Keep this page (or any Command Center page) open and the timer below will fire due schedules every 30 seconds.</div>
-<p class="hint">Create a schedule and the agent will run your command automatically at the set time. A schedule never creates a second task while its previous run is still running, and the same command + project + time cannot be scheduled twice.</p>
+<p class="hint">Create a schedule and the agent will run your command automatically at the set time — but only while this page (or any Command Center page) is open in your browser. A schedule never creates a second task while its previous run is still running, and the same command + project + time cannot be scheduled twice.</p>
 <p class="small">Timer status: <span id="timerStatus" aria-live="polite">Starting…</span> <button class="btn small secondary" type="button" id="checkNowBtn">Check now</button></p>
 
 <div class="card">
@@ -106,7 +106,7 @@ var PROJECTS = {
 var DEFAULT_SETTINGS = {theme:'light', timezone:'Asia/Karachi', dailyLimit:50,
   automation:{health:true, inside:true, football:true},
   publishing:{health:false, inside:false, football:false},
-  workers:{endpoint:'', model:'', key:''}};
+  workers:{endpoint:'', model:''}};
 function getSettings(){ var s = lsGet('cul_agent_settings', null) || {}; var out = {};
   for (var k in DEFAULT_SETTINGS){ out[k] = (k in s) ? s[k] : DEFAULT_SETTINGS[k]; }
   out.automation = Object.assign({}, DEFAULT_SETTINGS.automation, s.automation||{});
@@ -174,16 +174,42 @@ function nextRunAfter(fromTs, s){
   }
   return null;
 }
+/* Run-history persistence (P2 fix): every firing attempt — ran, skipped or
+ * failed — is written to the schedule record itself (lastRun / lastResult /
+ * lastFiredAt) so the table and the activity log agree. The write always
+ * re-reads the store first and matches by id, so no stale in-memory copy can
+ * ever overwrite a newer record. lastRun/lastResult describe the most recent
+ * attempt; lastFiredAt marks the last real fireSchedule() attempt and drives
+ * the 60-second duplicate guard in tick(). Guard hits update the display
+ * fields only, never lastFiredAt, so the guard window still expires. */
+function recordOutcome(s, resultText, opts){
+  opts = opts || {};
+  var now = Date.now();
+  var list = getSchedules();
+  list.forEach(function(x){ if (x.id===s.id){
+    x.lastRun = now;
+    x.lastResult = resultText;
+    if (opts.fired) x.lastFiredAt = now;
+    if (opts.advanceNext) x.nextRun = nextRunAfter(now, x);
+  } });
+  saveSchedules(list);
+}
 function fireSchedule(s, reason){
   var settings = getSettings();
   if (settings.automation && settings.automation[s.project] === false){
-    addLog({type:'schedule', scheduleId:s.id, scheduleName:s.name, result:'skipped', note:'Automation is switched off for ' + (PROJECTS[s.project]?PROJECTS[s.project].name:s.project) + ' in Settings.'});
+    var offNote = 'Automation is switched off for ' + (PROJECTS[s.project]?PROJECTS[s.project].name:s.project) + ' in Settings.';
+    recordOutcome(s, 'Skipped — automation off', {fired:true});
+    addLog({type:'schedule', scheduleId:s.id, scheduleName:s.name, result:'skipped', note:offNote});
+    renderSchedules(); renderLog();
     return 'skipped-automation-off';
   }
   var tasks = getTasks();
   var running = tasks.filter(function(t){ return t.scheduleId===s.id && (t.status==='running'||t.status==='planning'); });
   if (running.length){
-    addLog({type:'schedule', scheduleId:s.id, scheduleName:s.name, result:'skipped', note:'Previous run is still running (task ' + running[0].id + '). No second task created.'});
+    var runNote = 'Previous run is still running (task ' + running[0].id + '). No second task created.';
+    recordOutcome(s, 'Skipped — previous run still running', {fired:true});
+    addLog({type:'schedule', scheduleId:s.id, scheduleName:s.name, result:'skipped', note:runNote});
+    renderSchedules(); renderLog();
     return 'skipped-still-running';
   }
   var task = null, note = '';
@@ -194,38 +220,76 @@ function fireSchedule(s, reason){
   }
   if (!task){
     if (!note) note = 'Agent engine (cul-agent.js) is not loaded yet — task saved as pending. Open the Command Center hub to run it.';
-    var all = getTasks();
-    task = {id:uid('task'), title:s.command.slice(0,80), command:s.command, project:s.project, intent:'general', status:'pending', scheduleId:s.id, createdAt:Date.now(), updatedAt:Date.now(), history:[{t:Date.now(), status:'pending', note:note}], subtasks:[], result:null, error:null, retries:0, runCount:0};
-    all.push(task); lsSet('cul_agent_tasks', all);
+    try{
+      var all = getTasks();
+      task = {id:uid('task'), title:s.command.slice(0,80), command:s.command, project:s.project, intent:'general', status:'pending', scheduleId:s.id, createdAt:Date.now(), updatedAt:Date.now(), history:[{t:Date.now(), status:'pending', note:note}], subtasks:[], result:null, error:null, retries:0, runCount:0};
+      all.push(task); lsSet('cul_agent_tasks', all);
+    }catch(e){
+      var failMsg = 'Failed — could not save task: ' + (e && e.message ? e.message : e);
+      recordOutcome(s, failMsg, {fired:true});
+      addLog({type:'schedule', scheduleId:s.id, scheduleName:s.name, result:'failed', note:failMsg});
+      renderSchedules(); renderLog();
+      return 'failed';
+    }
   }
   if (task && task.duplicate){
-    addLog({type:'schedule', scheduleId:s.id, scheduleName:s.name, result:'skipped', note:'Duplicate of an existing task created in the last 24 hours (task ' + task.id + '). No new task created.'});
+    var dupNote = 'Duplicate of an existing task created in the last 24 hours (task ' + task.id + '). No new task created.';
+    recordOutcome(s, 'Skipped — duplicate task', {fired:true});
+    addLog({type:'schedule', scheduleId:s.id, scheduleName:s.name, result:'skipped', note:dupNote});
+    renderSchedules(); renderLog();
     return 'skipped-duplicate';
   }
-  var list = getSchedules();
-  list.forEach(function(x){ if (x.id===s.id){ x.lastRun = Date.now(); x.lastResult = 'Task ' + (task?task.id:'?') + ' created'; x.lastFiredAt = Date.now(); x.nextRun = nextRunAfter(Date.now(), x); } });
-  saveSchedules(list);
-  addLog({type:'schedule', scheduleId:s.id, scheduleName:s.name, result:'ran', note:'Created task ' + (task?task.id:'?') + ' for project ' + (PROJECTS[s.project]?PROJECTS[s.project].name:s.project) + '.'});
+  var resultText = 'Ran — task ' + (task?task.id:'?') + ' created';
+  if (note) resultText += ' (' + note + ')';
+  recordOutcome(s, resultText, {fired:true, advanceNext:true});
+  addLog({type:'schedule', scheduleId:s.id, scheduleName:s.name, result:'ran', note:'Created task ' + (task?task.id:'?') + ' for project ' + (PROJECTS[s.project]?PROJECTS[s.project].name:s.project) + '.' + (note ? ' Note: ' + note : '')});
   renderSchedules(); renderLog();
   return 'ran';
 }
 function tick(manual){
-  var now = Date.now(); var fired = 0, skipped = 0;
+  var now = Date.now(); var fired = 0, skipped = 0, failed = 0;
   var list = getSchedules();
   list.forEach(function(s){
     if (!s.enabled) return;
     var due = s.nextRun ? (now >= s.nextRun) : false;
-    if (!due && s.lastFiredAt == null && s.nextRun == null){ s.nextRun = nextRunAfter(now, s); }
+    if (!due && s.lastFiredAt == null && s.nextRun == null){
+      /* Backfill a missing next run with a fresh read-modify-write, never by
+       * saving this tick's pre-fire list (that stale save used to overwrite
+       * fireSchedule()'s run-history update). */
+      var fresh = getSchedules();
+      fresh.forEach(function(x){ if (x.id===s.id){ x.nextRun = nextRunAfter(now, x); s.nextRun = x.nextRun; } });
+      saveSchedules(fresh);
+    }
     if (!due) return;
-    if (s.lastFiredAt && s.nextRun && (now - s.lastFiredAt) < 60000 && s.nextRun <= s.lastFiredAt) return;
+    if (s.lastFiredAt && s.nextRun && (now - s.lastFiredAt) < 60000 && s.nextRun <= s.lastFiredAt){
+      /* Duplicate guard: leave a visible trace in the table as well as the
+       * log. recordOutcome() here updates lastRun/lastResult only — it must
+       * NOT touch lastFiredAt, or the guard window would extend forever. */
+      recordOutcome(s, 'Skipped — duplicate check (fired < 60 s ago)', {fired:false});
+      addLog({type:'schedule', scheduleId:s.id, scheduleName:s.name, result:'skipped', note:'Duplicate check: this schedule fired less than 60 seconds ago. No second task created.'});
+      skipped++;
+      return;
+    }
     var r = fireSchedule(s, manual?'manual':'timer');
-    if (r==='ran') fired++; else skipped++;
+    if (r==='ran') fired++; else if (r==='failed') failed++; else skipped++;
   });
-  saveSchedules(list);
+  /* NOTE: no saveSchedules(list) here. fireSchedule() already persists each
+   * outcome via a fresh read-modify-write; saving tick()'s pre-fire copy
+   * would overwrite those updates (the original L1.9 bug). */
   var el = document.getElementById('timerStatus');
-  if (el) el.textContent = 'Timer active — checking every 30 seconds while this page is open. Last check ' + new Date().toLocaleTimeString() + (manual ? ' (manual check: ' + fired + ' ran, ' + skipped + ' skipped).' : '.');
-  if (manual && fired===0 && skipped===0) toastFn('Checked — no schedules are due right now.');
+  if (el) el.textContent = 'Timer active — checking every 30 seconds while this page is open. Last check ' + new Date().toLocaleTimeString() + (manual ? ' (manual check: ' + fired + ' ran, ' + skipped + ' skipped' + (failed ? ', ' + failed + ' failed' : '') + ').' : '.');
+  if (manual && fired===0 && skipped===0 && failed===0) toastFn('Checked — no schedules are due right now.');
   renderSchedules(); renderLog();
+}
+function resultPill(r){
+  /* Legacy schedules may carry the old 'Task <id> created' wording or no
+   * lastResult at all; both render sensibly. */
+  var t = r || 'Not run yet';
+  var cls = 'mut';
+  if (/^Ran/.test(t) || /^Task .* created/.test(t)) cls = 'ok';
+  else if (/^Skipped/.test(t)) cls = 'warn';
+  else if (/^Failed/.test(t)) cls = 'bad';
+  return '<span class="pill ' + cls + '">' + escFn(t) + '</span>';
 }
 function renderSchedules(){
   var list = getSchedules(); var el = document.getElementById('schedList'); if(!el) return;
@@ -239,7 +303,7 @@ function renderSchedules(){
       + '<td>' + when + '</td>'
       + '<td>' + fmtDT(s.lastRun) + '</td>'
       + '<td>' + fmtDT(s.nextRun) + '</td>'
-      + '<td>' + escFn(s.lastResult||'—') + '</td>'
+      + '<td>' + resultPill(s.lastResult) + '</td>'
       + '<td><div class="btnrow">'
       + '<button class="btn small secondary" type="button" data-act="toggle" data-id="' + escFn(s.id) + '">' + (s.enabled?'Pause':'Resume') + '</button>'
       + '<button class="btn small secondary" type="button" data-act="edit" data-id="' + escFn(s.id) + '">Edit</button>'
@@ -270,7 +334,7 @@ function renderSchedules(){
         document.getElementById('cancelEditBtn').hidden = false;
         document.getElementById('schedForm').scrollIntoView();
       }
-      if (act==='run'){ fireSchedule(s, 'manual'); toastFn('Schedule fired — see the execution log.'); }
+      if (act==='run'){ var rr = fireSchedule(s, 'manual'); toastFn(rr==='ran' ? 'Schedule fired — see the execution log.' : 'Schedule attempt recorded (' + rr + ') — see the table and execution log.'); }
     });
   });
 }

@@ -537,7 +537,7 @@
   ].join('\n');
 
   // ---------- exports ----------
-  function csvCell(v){ var s=String(v==null?'':v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+  function csvCell(v){ if(typeof v==='number'&&isFinite(v))return String(v); var s=String(v==null?'':v); if(/^[ \t\r]*[=+\-@\t\r]/.test(s))s="'"+s; return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
   function exportCSV(){
     if(!audit){ showToast('Analyse a CSV first.'); return; }
     var s=buildAudit(audit);

@@ -466,8 +466,16 @@
   }
 
   /* ---- CSV helpers (RFC 4180: quote when a field holds , " or newline) --- */
+  /* CSV formula-injection defence (OWASP): a field starting with =, +, -,
+   * @, a tab or a carriage return — or whitespace followed by one of those —
+   * would run as a formula when the CSV is opened in Excel/Sheets. Prefixing
+   * a single quote forces spreadsheet apps to treat it as text (the quote is
+   * a text marker, not shown as part of the value). Numeric values pass
+   * through unchanged: a negative number is data, not a formula. */
   function csvEscape(value) {
+    if (typeof value === 'number' && isFinite(value)) return String(value);
     var s = value === undefined || value === null ? '' : String(value);
+    if (/^[ \t\r]*[=+\-@\t\r]/.test(s)) s = "'" + s;
     if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
     return s;
   }

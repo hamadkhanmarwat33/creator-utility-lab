@@ -56,11 +56,11 @@ button{min-height:44px}
 <p class="small">Not connected yet? See <a href="accounts.html">Connected Accounts</a> for the owner setup steps.</p></div>
 
 <div class="card"><h2>Cloudflare Workers AI</h2>
-<p><span class="pill mut">Not configured — Worker not created yet</span></p>
+<p id="aiStatusLine"><span class="pill mut">Checking…</span></p>
 <dl class="kv"><dt>Free allocation (verified 28 Nov 2026)</dt><dd>10,000 Neurons/day, reset 00:00 UTC, on Workers Free and Paid</dd>
-<dt>Verified default model</dt><dd><code>@cf/google/gemma-4-26b-a4b-it</code> — about 785 calls/day inside the free allocation (800 in / 200 out tokens per call)</dd>
+<dt>Verified default model</dt><dd><code>@cf/google/gemma-4-26b-a4b-it</code> — about 306 calls/day at realistic token sizes (~1,200 input / ~800 output tokens per call, ~33 Neurons each). That is an estimate, not a measured count; the hard limit is the 10,000 Neurons/day allocation.</dd>
 <dt>Above the free allocation</dt><dd>$0.011 per 1,000 Neurons, Workers Paid only — on Free, calls simply fail, nothing is billed</dd></dl>
-<p class="small">Verified from official Cloudflare documentation (28 Nov 2026). The model is configurable in Settings. No Worker exists yet, so the agent stays in template mode and Workers AI stays Not configured until the owner creates the Worker — see <a href="accounts.html">Connected Accounts</a>.</p>
+<p class="small">Verified from official Cloudflare documentation (28 Nov 2026). The model is configurable in Settings. The Worker is deployed and the agent uses it by default — the status above reflects the last real AI call from this browser (Connected after a success, an honest error state after a failure). See <a href="accounts.html">Connected Accounts</a>.</p>
 <p class="small"><strong>At the limit:</strong> further calls fail with error 3036 (HTTP 429) until 00:00 UTC. Nothing is charged, because no payment method is connected.</p></div>
 
 <div class="card"><h2>Browser storage</h2>
@@ -103,12 +103,15 @@ var PROJECTS = {
 var DEFAULT_SETTINGS = {theme:'light', timezone:'Asia/Karachi', dailyLimit:50,
   automation:{health:true, inside:true, football:true},
   publishing:{health:false, inside:false, football:false},
-  workers:{endpoint:'', model:'', key:''}};
+  workers:{endpoint:'', model:''}};
 function getSettings(){ var s = lsGet('cul_agent_settings', null) || {}; var out = {};
   for (var k in DEFAULT_SETTINGS){ out[k] = (k in s) ? s[k] : DEFAULT_SETTINGS[k]; }
   out.automation = Object.assign({}, DEFAULT_SETTINGS.automation, s.automation||{});
   out.publishing = Object.assign({}, DEFAULT_SETTINGS.publishing, s.publishing||{});
   out.workers = Object.assign({}, DEFAULT_SETTINGS.workers, s.workers||{});
+  /* A workers.key saved by an older version is dropped here, so it is
+   * purged from storage on the next save (no API key is used anymore). */
+  delete out.workers.key;
   return out; }
 function saveSettings(s){ lsSet('cul_agent_settings', s); applyTheme(); }
 function applyTheme(){ var s = getSettings(); document.documentElement.setAttribute('data-theme', s.theme || 'light'); }
@@ -117,7 +120,7 @@ function getSchedules(){ return lsGet('cul_agent_schedules', []) || []; }
 function saveSchedules(list){ lsSet('cul_agent_schedules', list); }
 function getLogs(){ var l = lsGet('cul_agent_logs', []) || []; return l; }
 function addLog(entry){ var l = getLogs(); entry.t = entry.t || Date.now(); entry.id = 'log_' + Date.now() + '_' + Math.floor(Math.random()*1e6); l.push(entry); if (l.length > 500) l = l.slice(-500); lsSet('cul_agent_logs', l); return entry; }
-function getConnections(){ var a = agent(); if (a && a.connections) return a.connections;
+function getConnections(){ var a = agent(); if (a && typeof a.getConnections==='function'){ try{ return a.getConnections(); }catch(e){} }
   var c = lsGet('cul_agent_connections', null);
   if (!c){ c = {youtube:{status:'not_configured',detail:'',updatedAt:null}, facebook:{status:'not_configured',detail:'',updatedAt:null}, wordpress:{status:'not_configured',detail:'',updatedAt:null}, workers_ai:{status:'not_configured',detail:'',updatedAt:null}}; }
   return c; }
@@ -142,6 +145,11 @@ applyTheme();
   var yt = conns.youtube || {status:'not_configured'};
   var el = document.getElementById('ytStatus');
   if (el) el.innerHTML = 'Status: ' + connPill(yt.status) + (yt.status==='not_configured' ? ' — connect it from <a href="accounts.html">Connected Accounts</a> before any quota is used.' : '');
+  /* Workers AI status is read from the same stored value the engine
+   * writes on a real aiCall() outcome — never a hard-coded pill. */
+  var ai = conns.workers_ai || {status:'not_configured'};
+  var aiEl = document.getElementById('aiStatusLine');
+  if (aiEl) aiEl.innerHTML = 'Status: ' + connPill(ai.status) + (ai.detail ? ' — ' + escFn(ai.detail) : '') + (ai.updatedAt ? ' <span class="hint">Last checked ' + fmtDT(ai.updatedAt) + '</span>' : '');
   var s = getSettings();
   var used = getUsageToday(); var limit = s.dailyLimit || 50;
   var set = function(id, v){ var e=document.getElementById(id); if(e) e.textContent=v; };

@@ -67,7 +67,7 @@ button{min-height:44px}
 <form id="pubForm"><div id="pubBoxes"></div><p><button class="btn" type="submit">Save publishing permissions</button></p></form></div>
 
 <div class="card"><h2>Workers AI settings</h2>
-<p>Optional — never required. A key is stored only in this browser and sent only to the endpoint you enter. Leave blank — no key is needed; the Worker calls Workers AI through its own AI binding.</p>
+<p>No key is needed or accepted. The Worker calls Workers AI through its own AI binding; no secret is stored here or sent anywhere.</p>
 <!-- Workers AI CSP — apply once the Worker URL is known; do NOT edit site/_headers yet.
      In site/_headers, change ONLY the connect-src directive in the
      Content-Security-Policy line, from `connect-src 'none'` to
@@ -78,7 +78,6 @@ button{min-height:44px}
 <form id="aiForm">
 <div><label for="aiEndpoint">Worker endpoint URL</label><input type="text" id="aiEndpoint" placeholder="https://creator-lab-ai.<your-subdomain>.workers.dev" autocomplete="off"></div>
 <div><label for="aiModel">Model</label><input type="text" id="aiModel" placeholder="@cf/google/gemma-4-26b-a4b-it" autocomplete="off"></div>
-<div><label for="aiKey">API key (optional)</label><input type="password" id="aiKey" placeholder="Leave blank — never required" autocomplete="off"></div>
 <p class="hint">Verified default model (28 Nov 2026, confirmed live 6 Dec 2026): <code>@cf/google/gemma-4-26b-a4b-it</code> — 10,000 Neurons/day free, reset 00:00 UTC (see <a href="limits.html">Usage &amp; Free Limits</a>). The Worker is already deployed and the site uses it by default, so the agent calls real AI with nothing saved here — the endpoint and model fields below are only overrides. The Worker uses its own fixed model and ignores the model sent here. See <a href="accounts.html">Connected Accounts</a>.</p>
 <p class="btnrow"><button class="btn" type="submit">Save Workers AI settings</button>
 <button class="btn secondary" type="button" id="aiClearBtn">Clear</button>
@@ -94,7 +93,7 @@ button{min-height:44px}
 <div class="card"><h2>Security notes</h2>
 <ul>
 <li>No passwords are stored by the agent. Never type a password or a one-time code into any agent page — account setup happens on the platform’s own site.</li>
-<li>No secrets are written into the site’s code or repository. Optional keys live only in this browser.</li>
+<li>No secrets are written into the site’s code or repository. No API key is used or stored by the agent — the Worker calls Workers AI through its own AI binding, so there is no key to leak.</li>
 <li>The site is served over HTTPS. Agent data never leaves your device except to an endpoint you enter yourself (Workers AI test above).</li>
 <li>Every integration can be disconnected from the <a href="accounts.html">Connected Accounts</a> page, which deletes its stored settings.</li>
 <li>Publishing needs both a connected account and a per-project permission. Destructive actions, spending money and security/ownership changes are never autonomous.</li>
@@ -127,12 +126,15 @@ var PROJECTS = {
 var DEFAULT_SETTINGS = {theme:'light', timezone:'Asia/Karachi', dailyLimit:50,
   automation:{health:true, inside:true, football:true},
   publishing:{health:false, inside:false, football:false},
-  workers:{endpoint:'', model:'', key:''}};
+  workers:{endpoint:'', model:''}};
 function getSettings(){ var s = lsGet('cul_agent_settings', null) || {}; var out = {};
   for (var k in DEFAULT_SETTINGS){ out[k] = (k in s) ? s[k] : DEFAULT_SETTINGS[k]; }
   out.automation = Object.assign({}, DEFAULT_SETTINGS.automation, s.automation||{});
   out.publishing = Object.assign({}, DEFAULT_SETTINGS.publishing, s.publishing||{});
   out.workers = Object.assign({}, DEFAULT_SETTINGS.workers, s.workers||{});
+  /* A workers.key saved by an older version is dropped here, so it is
+   * purged from storage on the next save (no API key is used anymore). */
+  delete out.workers.key;
   return out; }
 function saveSettings(s){ lsSet('cul_agent_settings', s); applyTheme(); }
 function applyTheme(){ var s = getSettings(); document.documentElement.setAttribute('data-theme', s.theme || 'light'); }
@@ -141,7 +143,7 @@ function getSchedules(){ return lsGet('cul_agent_schedules', []) || []; }
 function saveSchedules(list){ lsSet('cul_agent_schedules', list); }
 function getLogs(){ var l = lsGet('cul_agent_logs', []) || []; return l; }
 function addLog(entry){ var l = getLogs(); entry.t = entry.t || Date.now(); entry.id = 'log_' + Date.now() + '_' + Math.floor(Math.random()*1e6); l.push(entry); if (l.length > 500) l = l.slice(-500); lsSet('cul_agent_logs', l); return entry; }
-function getConnections(){ var a = agent(); if (a && a.connections) return a.connections;
+function getConnections(){ var a = agent(); if (a && typeof a.getConnections==='function'){ try{ return a.getConnections(); }catch(e){} }
   var c = lsGet('cul_agent_connections', null);
   if (!c){ c = {youtube:{status:'not_configured',detail:'',updatedAt:null}, facebook:{status:'not_configured',detail:'',updatedAt:null}, wordpress:{status:'not_configured',detail:'',updatedAt:null}, workers_ai:{status:'not_configured',detail:'',updatedAt:null}}; }
   return c; }
@@ -178,7 +180,6 @@ function fillSettings(){
   });
   document.getElementById('aiEndpoint').value = s.workers.endpoint || '';
   document.getElementById('aiModel').value = s.workers.model || '';
-  document.getElementById('aiKey').value = s.workers.key || '';
 }
 document.getElementById('genForm').addEventListener('submit', function(ev){
   ev.preventDefault();
@@ -208,7 +209,7 @@ document.getElementById('pubForm').addEventListener('submit', function(ev){
 document.getElementById('aiForm').addEventListener('submit', function(ev){
   ev.preventDefault();
   var s = getSettings();
-  s.workers = {endpoint: document.getElementById('aiEndpoint').value.trim(), model: document.getElementById('aiModel').value.trim(), key: document.getElementById('aiKey').value};
+  s.workers = {endpoint: document.getElementById('aiEndpoint').value.trim(), model: document.getElementById('aiModel').value.trim()};
   saveSettings(s);
   var conns = getConnections();
   conns.workers_ai = {status: s.workers.endpoint ? 'awaiting_authorization' : 'not_configured', detail: s.workers.endpoint ? 'Endpoint saved. Not tested yet — use the Test button.' : 'No endpoint set.', updatedAt: Date.now(), settings:{endpoint: s.workers.endpoint}};
@@ -216,11 +217,24 @@ document.getElementById('aiForm').addEventListener('submit', function(ev){
   toastFn('Workers AI settings saved (this browser only).');
 });
 document.getElementById('aiClearBtn').addEventListener('click', function(){
-  var s = getSettings(); s.workers = {endpoint:'', model:'', key:''}; saveSettings(s);
+  var s = getSettings(); s.workers = {endpoint:'', model:''}; saveSettings(s);
   var conns = getConnections(); conns.workers_ai = {status:'not_configured', detail:'Cleared by the owner.', updatedAt:Date.now()}; saveConnections(conns);
-  fillSettings(); document.getElementById('aiTestMsg').textContent = 'Workers AI settings cleared. Template mode.';
+  fillSettings(); document.getElementById('aiTestMsg').textContent = 'Workers AI settings cleared.';
   toastFn('Workers AI settings cleared.');
 });
+/* Write the Workers AI connection status through the engine when it is
+ * available (the engine is the single writer of cul_agent_connections),
+ * falling back to the local copy. Only a real AI response flips the
+ * status to Connected; failures set honest distinct statuses. */
+function setWorkersAiStatus(status, detail){
+  var a = agent();
+  if (a && typeof a.setConnection === 'function'){
+    try { a.setConnection('workers_ai', status, detail); return; } catch (e) { /* fall through to the local copy */ }
+  }
+  var conns = getConnections();
+  conns.workers_ai = {status: status, detail: detail, updatedAt: Date.now()};
+  saveConnections(conns);
+}
 document.getElementById('aiTestBtn').addEventListener('click', function(){
   var msg = document.getElementById('aiTestMsg');
   var s = getSettings();
@@ -230,13 +244,14 @@ document.getElementById('aiTestBtn').addEventListener('click', function(){
   var a = agent();
   var defaultEndpoint = (a && a.ai && a.ai.defaultEndpoint) ? a.ai.defaultEndpoint : '';
   var url = s.workers.endpoint || defaultEndpoint;
-  if (!url){ msg.textContent = 'Not configured — no endpoint is set. Enter a Worker endpoint URL above first.'; return; }
-  if (!/^https?:\/\//i.test(url)){ msg.textContent = 'Not configured — the endpoint must be a full https:// URL.'; return; }
+  if (!url){ msg.textContent = 'Not configured — no endpoint is set. Enter a Worker endpoint URL above first.'; setWorkersAiStatus('not_configured', 'No Worker endpoint is set.'); return; }
+  if (!/^https?:\/\//i.test(url)){ msg.textContent = 'Not configured — the endpoint must be a full https:// URL.'; setWorkersAiStatus('not_configured', 'The saved endpoint is not a full https:// URL.'); return; }
   msg.textContent = 'Testing — sending one small request to the Worker endpoint…';
   var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
   var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 15000);
+  /* No Authorization header: the Worker ignores it and uses its own AI
+   * binding, and no API key is stored anywhere on this site. */
   var headers = {'Content-Type':'application/json'};
-  if (s.workers.key) headers['Authorization'] = 'Bearer ' + s.workers.key;
   var body = JSON.stringify({prompt:'Connection test from Creator Utility Lab. Reply with the single word OK.', model: s.workers.model || undefined});
   fetch(url, {method:'POST', headers:headers, body:body, signal: ctrl ? ctrl.signal : undefined})
     .then(function(res){ clearTimeout(timer);
@@ -252,20 +267,28 @@ document.getElementById('aiTestBtn').addEventListener('click', function(){
       if (parsed && parsed.ok === true){
         var reply = (typeof parsed.text === 'string') ? parsed.text : (typeof parsed.response === 'string' ? parsed.response : '');
         msg.textContent = 'Test succeeded — the Worker answered with real AI text' + (parsed.model ? ' (model: ' + parsed.model + ')' : '') + ': ' + reply.slice(0, 300);
+        /* A real AI response is the only thing that flips the stored
+         * status to Connected — the Test button alone never does. */
+        setWorkersAiStatus('connected', 'Connected — the Worker answered a real AI test call' + (parsed.model ? ' (model: ' + parsed.model + ')' : '') + '. Last successful call ' + new Date().toISOString() + '.');
       } else if (parsed && parsed.ok === false){
         var errText = parsed.error || 'The Worker returned an error with no message.';
         var quota = parsed.code === 3036 || parsed.code === '3036';
         msg.textContent = quota
           ? 'Worker error 3036: daily free allocation used up, resets 00:00 UTC. ' + errText
           : 'Worker error' + (parsed.code !== undefined && parsed.code !== null && parsed.code !== '' ? ' ' + parsed.code : '') + ': ' + errText;
+        setWorkersAiStatus(quota ? 'quota_exhausted' : 'temporarily_unavailable',
+          quota ? 'Workers AI daily free allocation used up (resets 00:00 UTC).' : 'The Worker answered with an error: ' + errText);
       } else if (r.ok){
         msg.textContent = 'Endpoint answered (HTTP ' + r.status + ') but did not return the expected {ok:true, text} Worker reply. Response: ' + r.text.slice(0, 300) + ' — not treated as a working AI endpoint.';
+        setWorkersAiStatus('temporarily_unavailable', 'The endpoint answered but did not return the expected {ok:true, text} Worker reply.');
       } else {
         msg.textContent = 'Endpoint answered with HTTP ' + r.status + ' — not a working AI endpoint. Response: ' + r.text.slice(0, 300);
+        setWorkersAiStatus('temporarily_unavailable', 'The endpoint answered with HTTP ' + r.status + ' — not a working AI endpoint.');
       }
     })
     .catch(function(e){ clearTimeout(timer);
-      msg.textContent = 'Test failed: ' + (e && e.name==='AbortError' ? 'request timed out after 15 seconds.' : (e && e.message ? e.message : 'network error.')) + ' The endpoint did not answer. Status stays Not configured.';
+      msg.textContent = 'Test failed: ' + (e && e.name==='AbortError' ? 'request timed out after 15 seconds.' : (e && e.message ? e.message : 'network error.')) + ' The endpoint did not answer.';
+      setWorkersAiStatus('temporarily_unavailable', 'The endpoint did not answer the test call' + (e && e.name==='AbortError' ? ' (timed out after 15 seconds).' : '.'));
     });
 });
 document.getElementById('exportAllBtn').addEventListener('click', function(){

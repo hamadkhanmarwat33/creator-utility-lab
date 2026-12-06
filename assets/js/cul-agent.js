@@ -5,10 +5,12 @@
  * Storage: localStorage keys cul_agent_* (tasks, memory, settings,
  * schedules, logs, connections, outputs, stopped, usage); in-memory
  * fallback when localStorage throws. No IndexedDB here (jsdom must run it).
- * No network call anywhere except a fetch to a user-configured Worker URL
- * inside ai.call(), only when endpoint + model are set in settings.
- * Generation is template + rule-based only, always labelled
- * "Template mode — no AI connected". Nothing is faked as AI output, a live
+ * No network call anywhere except a fetch to the Worker URL
+ * inside ai.call() (the site default, or an endpoint + model saved in
+ * settings). Generation is AI-first: generative subtasks call the Worker
+ * and are labelled "AI-generated — Workers AI (Gemma)"; when the AI call
+ * fails the engine falls back to template output and says so in the
+ * header and the task log. Nothing is faked as AI output, a live
  * trend, a published post, or a connected account. */
 (function (global) {
   'use strict';
@@ -221,9 +223,11 @@
       aiEndpoint: '',
       aiModel: '',
       /* workers.* is what the Settings / Connected Accounts pages save
-       * (endpoint, model, key). The engine reads it via effectiveAiConfig()
-       * so a saved endpoint actually reaches ai.call(). */
-      workers: { endpoint: '', model: '', key: '' },
+       * (endpoint, model). The engine reads it via effectiveAiConfig()
+       * so a saved endpoint actually reaches ai.call(). No API key is
+       * stored anywhere: the Worker needs no key (it calls Workers AI
+       * through its AI binding). */
+      workers: { endpoint: '', model: '' },
       publishing: { health: false, inside: false, football: false },
       automation: { health: true, inside: true, football: true }
     };
@@ -240,13 +244,14 @@
     }
     base.dailyLimit = Math.max(10, Math.min(200, Math.round(base.dailyLimit)));
     /* Keep a saved workers.* object intact (field by field, so a partial
-     * save never drops the stored key): saveSettings() rebuilds from here,
-     * so dropping it would silently wipe the Settings-page endpoint. */
+     * save never drops the stored endpoint): saveSettings() rebuilds from here,
+     * so dropping it would silently wipe the Settings-page endpoint.
+     * A workers.key saved by an older version is deliberately NOT copied
+     * back here, so it is purged from storage on the next save. */
     if (saved.workers && typeof saved.workers === 'object') {
       base.workers = {
         endpoint: typeof saved.workers.endpoint === 'string' ? saved.workers.endpoint : '',
-        model: typeof saved.workers.model === 'string' ? saved.workers.model : '',
-        key: typeof saved.workers.key === 'string' ? saved.workers.key : ''
+        model: typeof saved.workers.model === 'string' ? saved.workers.model : ''
       };
     }
     return base;
@@ -319,6 +324,12 @@
   }
   function saveConnections(connections) {
     storeSet(KEYS.connections, connections);
+    /* Keep the publicly exposed snapshot in sync: pages that read
+     * CULAgent.connections must see the same stored value the engine
+     * just wrote, not a load-time copy. */
+    if (global.CULAgent) {
+      try { global.CULAgent.connections = clone(connections); } catch (e) { /* snapshot is best-effort */ }
+    }
   }
   function setConnection(name, status, detail) {
     if (!defaultConnections()[name]) throw new Error('Unknown connection: ' + name);
@@ -335,6 +346,15 @@
     return clone(connections[name]);
   }
 
+  /* Persist the Workers AI connection status. The engine is the single
+   * writer of cul_agent_connections.workers_ai: it is written here on a
+   * real aiCall() outcome (and from the Settings Test via setConnection),
+   * never from a guess. A storage failure must never break the AI call
+   * that just succeeded or failed, so errors are swallowed. */
+  function setStoredAiConnection(status, detail) {
+    try { setConnection('workers_ai', status, detail); } catch (e) { /* stored status is best-effort */ }
+  }
+
   /* ---- AI engine ----------------------------------------------------------
    * status is 'not_configured' until an endpoint + a model are resolved
    * (site defaults below, or saved settings); then 'awaiting_authorization'
@@ -346,16 +366,13 @@
    * including on a Worker {ok:false} reply, whose error text is thrown
    * verbatim. */
   /* ---- Workers AI default endpoint ---------------------------------------
-   * DEFAULT_AI_ENDPOINT is the site-wide default Worker URL, filled in
-   * once the owner deploys the Worker (files/workers-ai/worker.js) and its
-   * deployed URL is known. It is EMPTY until then: empty = template mode,
-   * and nothing changes. A saved user endpoint always wins over this
+   * DEFAULT_AI_ENDPOINT is the site-wide default Worker URL (live since
+   * 6 Dec 2026, runs files/workers-ai/worker.js with the AI binding).
+   * A saved user endpoint always wins over this
    * default (saved aiEndpoint first, then the workers.endpoint value saved
    * by Settings / Connected Accounts). No secret is ever stored here: the
-   * Worker needs no key (it calls Workers AI through its AI binding).
-   * The deployed URL is account-specific and cannot be guessed — do not
-   * invent one. */
-  var DEFAULT_AI_ENDPOINT = 'https://creator-lab-ai.hamadkhanmarwat33.workers.dev'; // deployed Worker URL (live 6 Dec 2026, runs the real worker.js with the AI binding); empty = template mode
+   * Worker needs no key (it calls Workers AI through its AI binding). */
+  var DEFAULT_AI_ENDPOINT = 'https://creator-lab-ai.hamadkhanmarwat33.workers.dev'; // deployed Worker URL (live 6 Dec 2026, runs the real worker.js with the AI binding)
   // Default model id, verified live 6 Dec 2026: the Worker smoke test and
   // the Settings Test both returned real text from this model. The Worker
   // ignores the caller-supplied model and always runs its own fixed MODEL,
@@ -398,25 +415,45 @@
       /daily free allocation|neurons.*used up|allocation.*used up/i.test(errText);
     if (isQuota) {
       ai.status = 'quota_exhausted';
+      setStoredAiConnection('quota_exhausted',
+        'Workers AI daily free allocation used up (resets 00:00 UTC).');
       return new Error('Workers AI daily free allocation used up (resets 00:00 UTC): ' + errText);
     }
     ai.status = 'temporarily_unavailable';
+    setStoredAiConnection('temporarily_unavailable',
+      'The Worker answered with an error: ' + errText);
     return new Error('Workers AI error' + (code !== undefined && code !== null && code !== '' ? ' ' + code : '') + ': ' + errText);
   }
 
   function syncAiStatus() {
     var cfg = effectiveAiConfig();
+    /* The STORED workers_ai status is the source of truth across reloads:
+     * a previous real call already proved the Worker works, so in-memory
+     * ai.status must reflect it instead of always restarting at
+     * 'awaiting_authorization'. A stored 'not_configured' is promoted to
+     * 'awaiting_authorization' once an endpoint + model resolve (the
+     * Worker is configured but no real call has succeeded yet). A stored
+     * connected/quota/temporarily_unavailable state is never demoted here
+     * — only a real aiCall() outcome changes it. */
+    var stored = null;
+    try { stored = getConnections().workers_ai || null; } catch (e) { stored = null; }
     if (cfg.endpoint && cfg.model) {
-      if (ai.status === 'not_configured') ai.status = 'awaiting_authorization';
+      if (stored && stored.status === 'connected') ai.status = 'connected';
+      else if (stored && stored.status === 'quota_exhausted') ai.status = 'quota_exhausted';
+      else if (stored && stored.status === 'temporarily_unavailable') ai.status = 'temporarily_unavailable';
+      else if (ai.status === 'not_configured') ai.status = 'awaiting_authorization';
+      /* The stored status is NOT promoted here: it stays 'not_configured'
+       * until a real AI call succeeds (aiCall) or an endpoint is saved
+       * (Settings) — that is what makes Connected honest. */
     } else {
       ai.status = 'not_configured';
     }
     ai.endpoint = cfg.endpoint;
     ai.model = cfg.model;
-    /* Keep the Command Center banner honest: it is static HTML that says
-     * "Template mode" until this runs, so rewrite its first line from the
-     * real status on every load. (Found by the live browser test 6 Dec 2026:
-     * the banner still claimed template mode after the Worker was live.) */
+    /* Keep the Command Center banner honest: it is static HTML, so rewrite
+     * its first line from the real status on every load. (Found by the live
+     * browser test 6 Dec 2026: the banner still claimed template mode
+     * after the Worker was live.) */
     try {
       if (typeof document !== 'undefined' && document.getElementById) {
         var note = document.getElementById('engineNote');
@@ -437,6 +474,18 @@
       }
     } catch (e) { /* banner is cosmetic; never break init for it */ }
   }
+  /* The AbortController for the in-flight aiCall(), if any. stopAll()
+   * aborts it, and a subtask timeout aborts it too, so a STOP actually
+   * cancels the Worker fetch instead of leaving it running in the
+   * background. Only one task runs at a time, so a single controller is
+   * enough; it is cleared as soon as its call settles. */
+  var aiAbort = null;
+  function abortAiCall() {
+    if (aiAbort) {
+      try { aiAbort.abort(); } catch (e) { /* already settled */ }
+      aiAbort = null;
+    }
+  }
   function aiCall(prompt) {
     var cfg = effectiveAiConfig();
     var endpoint = cfg.endpoint;
@@ -447,10 +496,21 @@
     if (typeof global.fetch !== 'function') {
       return Promise.reject(new Error('AI engine not configured'));
     }
+    /* A stopped engine never starts a new AI call. (Checked after the
+     * config checks so a stopped engine still reports 'not configured'
+     * when nothing is configured at all.) */
+    if (isStopped()) {
+      return Promise.reject(new Error('Stopped by user'));
+    }
+    var controller = null;
+    if (typeof AbortController !== 'undefined') {
+      try { controller = new AbortController(); aiAbort = controller; } catch (e) { controller = null; }
+    }
     return global.fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: model, prompt: String(prompt || '') })
+      body: JSON.stringify({ model: model, prompt: String(prompt || '') }),
+      signal: controller ? controller.signal : undefined
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
         /* Worker contract (files/workers-ai/worker.js): {ok:true, text,
@@ -464,9 +524,19 @@
         }
         if (!res.ok) {
           ai.status = 'temporarily_unavailable';
+          setStoredAiConnection('temporarily_unavailable',
+            'The Worker answered with HTTP ' + res.status + ' — not a working AI endpoint.');
           throw new Error('AI engine request failed: HTTP ' + res.status);
         }
         ai.status = 'connected';
+        /* A real success flips the STORED status too — not just the
+         * in-memory one. This is the write that makes Connected Accounts
+         * and Limits show Connected. */
+        setStoredAiConnection('connected',
+          'Connected — the Worker answered with real AI text' +
+          (data && typeof data.model === 'string' && data.model ? ' (model: ' + data.model + ')' : '') +
+          '. Last successful call ' + nowISO() + '.');
+        if (aiAbort === controller) aiAbort = null;
         if (data && typeof data === 'object') {
           if (typeof data.response === 'string') return data.response;
           if (typeof data.result === 'string') return data.result;
@@ -481,7 +551,26 @@
         return JSON.stringify(data);
       });
     }).catch(function (err) {
-      if (ai.status === 'connected') ai.status = 'temporarily_unavailable';
+      if (aiAbort === controller) aiAbort = null;
+      /* An abort is a user STOP (or a subtask timeout), not an outage:
+       * never let it flip the AI status to 'temporarily_unavailable',
+       * and never let it overwrite a quota state workerError() set. */
+      if (err && err.name === 'AbortError') throw err;
+      if (isStopped()) throw err;
+      /* Errors workerError() (or the HTTP branch above) already classified
+       * keep the status and detail they set; only a transport failure
+       * (fetch rejecting) flips the status here. */
+      if (err && typeof err.message === 'string' &&
+        (/^Workers AI daily free allocation/.test(err.message) ||
+         /^Workers AI error/.test(err.message) ||
+         /^AI engine request failed/.test(err.message))) {
+        throw err;
+      }
+      if (ai.status !== 'quota_exhausted') {
+        ai.status = 'temporarily_unavailable';
+        setStoredAiConnection('temporarily_unavailable',
+          'The Worker did not answer (' + (err && err.message ? err.message : 'network error') + ').');
+      }
       throw err;
     });
   }
@@ -506,7 +595,15 @@
   }
   function getSchedules() { return storeGet(KEYS.schedules, []); }
   function getOutputs() { return storeGet(KEYS.outputs, []); }
-  function isStopped() { return storeGet(KEYS.stopped, false) === true; }
+  function isStopped() {
+    var v = storeGet(KEYS.stopped, false);
+    if (v === true) return true;
+    /* Legacy defence: the old hub STOP button wrote a raw '1' (not JSON),
+     * which parses back as the number 1. Treat it as stopped too, so a
+     * stop made before this fix still holds after it. The hub's own
+     * isStopped() accepts '1' or 'true' for the same reason. */
+    return v === 1 || v === '1';
+  }
 
   /* ---- parseCommand ------------------------------------------------------
    * Returns {intent, project, topic, count, raw}. project is null when no
@@ -895,11 +992,26 @@
     getTasks().forEach(function (t) { if (t.id === id) found = t; });
     return found ? clone(found) : null;
   }
-  function updateTask(task) {
+  function updateTask(task, force) {
     var tasks = getTasks();
     var done = false;
     for (var i = 0; i < tasks.length; i++) {
-      if (tasks[i].id === task.id) { tasks[i] = clone(task); done = true; break; }
+      if (tasks[i].id === task.id) {
+        /* A task STOP already failed must never be resurrected: stopAll()
+         * saved status 'failed' / error 'Stopped by user', but runTask()
+         * still holds an in-memory copy saying 'running' and would write
+         * it back over the stopped record at the next subtask boundary.
+         * Skip every write to a stopped record unless the caller forces
+         * it (retryTask, after Resume — the only path allowed to revive
+         * a stopped task). */
+        if (!force && tasks[i].status === 'failed' &&
+          tasks[i].error === 'Stopped by user' &&
+          !(task.status === 'failed' && task.error === 'Stopped by user')) {
+          notify(tasks[i]);
+          return clone(tasks[i]);
+        }
+        tasks[i] = clone(task); done = true; break;
+      }
     }
     if (!done) tasks.push(clone(task));
     saveTasks(tasks);
@@ -1056,13 +1168,18 @@
     }
   }
   /* Genuine 30s per-subtask timeout: the executor races a setTimeout, so a
-   * subtask that never settles fails with a real timeout error. */
-  function withTimeout(promise, ms, label) {
+   * subtask that never settles fails with a real timeout error. onTimeout,
+   * when given, runs first — runTask passes abortAiCall so a timed-out AI
+   * subtask also cancels its in-flight Worker fetch. */
+  function withTimeout(promise, ms, label, onTimeout) {
     return new Promise(function (resolve, reject) {
       var settled = false;
       var timer = setTimeout(function () {
         if (!settled) {
           settled = true;
+          if (typeof onTimeout === 'function') {
+            try { onTimeout(); } catch (e) { /* abort is best-effort */ }
+          }
           reject(new Error('Timed out after ' + (ms / 1000) +
             's: ' + label));
         }
@@ -1085,8 +1202,17 @@
   function runTask(id) {
     var stored = getTask(id);
     if (!stored) return Promise.reject(new Error('Task not found: ' + id));
-    /* An explicit run clears a previous STOP: the user asked for this task. */
-    storeSet(KEYS.stopped, false);
+    /* A STOP is sticky until Resume: an explicit run must NOT silently
+     * clear it. (The old code did storeSet(KEYS.stopped, false) here, so
+     * a stopped task restarted behind the user's back.) Refuse to run and
+     * return the stored task unchanged — the caller tells the user to
+     * press Resume first. Starting a new task after Resume works
+     * normally: Resume clears the flag, so no stale stop is inherited. */
+    if (isStopped()) {
+      addLog('run_refused_stopped', stored.title +
+        ' — not run: the agent is stopped. Press Resume first.');
+      return Promise.resolve(clone(stored));
+    }
     var task = stored;
     resetDailyUsageIfNeeded();
     var usage = getUsage();
@@ -1137,7 +1263,7 @@
         } catch (err) {
           work = Promise.reject(err);
         }
-        return withTimeout(work, SUBTASK_TIMEOUT_MS, subtask.title)
+        return withTimeout(work, SUBTASK_TIMEOUT_MS, subtask.title, abortAiCall)
           .then(function (out) {
             if (out && typeof out === 'object' && out.waiting) {
               subtask.status = 'waiting_for_integration';
@@ -1162,6 +1288,18 @@
     });
     return chain.then(function () {
       runningTaskId = null;
+      /* A STOP that landed after the last subtask finished must still win:
+       * never complete this task (and never save output for it) when
+       * stopAll() already failed it. The updateTask() guard below is the
+       * second line of defence; this check stops the completion itself. */
+      var stoppedNow = getTask(task.id);
+      if (stoppedNow && stoppedNow.status === 'failed' &&
+        stoppedNow.error === 'Stopped by user') {
+        return clone(stoppedNow);
+      }
+      if (isStopped()) {
+        return failTask(task, 'Stopped by user');
+      }
       /* Honest header: AI when any step used it (noting partial fallback),
        * template only when nothing did. */
       var header;
@@ -1223,6 +1361,9 @@
 
   function stopAll() {
     storeSet(KEYS.stopped, true);
+    /* Cancel the in-flight Worker fetch as well: without this the AI call
+     * keeps running after STOP and its .then resurrects the task. */
+    abortAiCall();
     addLog('stopped', 'Queue stopped by user.');
     var tasks = getTasks();
     var changed = false;
@@ -1246,9 +1387,23 @@
     return true;
   }
 
+  /* Resume after a STOP: clears the sticky stop flag only. Stopped tasks
+   * stay failed — Resume never restarts them; pending tasks run again
+   * from runQueue(), and a stopped task can be retried explicitly (which
+   * needs Resume first). A stopped task therefore never restarts on its
+   * own, including after a page refresh. */
+  function resume() {
+    storeSet(KEYS.stopped, false);
+    addLog('resumed', 'Agent resumed by user.');
+    return true;
+  }
+
   function retryTask(id) {
     var task = getTask(id);
     if (!task) return Promise.reject(new Error('Task not found: ' + id));
+    if (isStopped()) {
+      return Promise.reject(new Error('Agent is stopped — press Resume first.'));
+    }
     if ((task.retries || 0) >= MAX_RETRIES) {
       return Promise.reject(new Error('Maximum retries reached (2)'));
     }
@@ -1263,7 +1418,10 @@
     });
     setTaskStatus(task, 'retry_scheduled',
       'Retry ' + task.retries + ' of ' + MAX_RETRIES + ' scheduled.');
-    updateTask(task);
+    /* Forced write: a stopped task's stored record is frozen by the
+     * updateTask() guard, and a retry after Resume is the one path
+     * allowed to revive it. */
+    updateTask(task, true);
     addLog('task_retry', task.title + ' — retry ' + task.retries);
     return runTask(task.id);
   }
@@ -1362,6 +1520,7 @@
     runTask: runTask,
     runQueue: runQueue,
     stopAll: stopAll,
+    resume: resume,
     retryTask: retryTask,
     getTasks: getTasks,
     getTask: getTask,

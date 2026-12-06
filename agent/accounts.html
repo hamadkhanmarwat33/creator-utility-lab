@@ -45,7 +45,7 @@ button{min-height:44px}
 <main id="main" class="container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">AI Agent</a> › Connected Accounts</nav>
 <h1>Connected Accounts</h1>
-<p><strong>All four integrations are currently Not configured.</strong> That is the honest state: no account has ever been authorised from this browser, no credentials are stored, and nothing has been sent to any platform. A card will only ever show “Connected” after a real authorisation test succeeds — none can succeed until the owner completes the setup steps below. Nothing on this page asks you for a password or a one-time code.</p>
+<p>Each card below shows its real, stored state. YouTube, Facebook and WordPress are <strong>Not configured</strong> until the owner completes the setup steps below — but Workers AI connects automatically: its card flips to <strong>Connected</strong> after a real AI call succeeds (from a task or the Test button in Settings), and to an honest error state if the Worker answers with one. A card only ever shows “Connected” after a real authorisation or a real AI response succeeds. Nothing on this page asks you for a password or a one-time code.</p>
 <p class="hint">Credentials you save here (for example an app or client ID) are stored only in this browser, under <code>cul_agent_connections</code>. They are never sent anywhere by this site. “Disconnect / Revoke” deletes them and returns the card to Not configured.</p>
 <div id="acctCards"></div>
 <div class="card"><h2>Why nothing is connected yet</h2>
@@ -82,12 +82,15 @@ var PROJECTS = {
 var DEFAULT_SETTINGS = {theme:'light', timezone:'Asia/Karachi', dailyLimit:50,
   automation:{health:true, inside:true, football:true},
   publishing:{health:false, inside:false, football:false},
-  workers:{endpoint:'', model:'', key:''}};
+  workers:{endpoint:'', model:''}};
 function getSettings(){ var s = lsGet('cul_agent_settings', null) || {}; var out = {};
   for (var k in DEFAULT_SETTINGS){ out[k] = (k in s) ? s[k] : DEFAULT_SETTINGS[k]; }
   out.automation = Object.assign({}, DEFAULT_SETTINGS.automation, s.automation||{});
   out.publishing = Object.assign({}, DEFAULT_SETTINGS.publishing, s.publishing||{});
   out.workers = Object.assign({}, DEFAULT_SETTINGS.workers, s.workers||{});
+  /* A workers.key saved by an older version is dropped here, so it is
+   * purged from storage on the next save (no API key is used anymore). */
+  delete out.workers.key;
   return out; }
 function saveSettings(s){ lsSet('cul_agent_settings', s); applyTheme(); }
 function applyTheme(){ var s = getSettings(); document.documentElement.setAttribute('data-theme', s.theme || 'light'); }
@@ -96,7 +99,7 @@ function getSchedules(){ return lsGet('cul_agent_schedules', []) || []; }
 function saveSchedules(list){ lsSet('cul_agent_schedules', list); }
 function getLogs(){ var l = lsGet('cul_agent_logs', []) || []; return l; }
 function addLog(entry){ var l = getLogs(); entry.t = entry.t || Date.now(); entry.id = 'log_' + Date.now() + '_' + Math.floor(Math.random()*1e6); l.push(entry); if (l.length > 500) l = l.slice(-500); lsSet('cul_agent_logs', l); return entry; }
-function getConnections(){ var a = agent(); if (a && a.connections) return a.connections;
+function getConnections(){ var a = agent(); if (a && typeof a.getConnections==='function'){ try{ return a.getConnections(); }catch(e){} }
   var c = lsGet('cul_agent_connections', null);
   if (!c){ c = {youtube:{status:'not_configured',detail:'',updatedAt:null}, facebook:{status:'not_configured',detail:'',updatedAt:null}, wordpress:{status:'not_configured',detail:'',updatedAt:null}, workers_ai:{status:'not_configured',detail:'',updatedAt:null}}; }
   return c; }
@@ -129,9 +132,9 @@ var INTEGRATIONS = {
     steps:['Sign in to thehealthfilesofficial.wordpress.com as hamadkhanmarwat33.','Create an Application Password: Users → Profile → Application Passwords (WordPress 5.6+). Give it a name such as “Creator Utility Lab”.','Save the site URL below (or keep the default). The application password itself is never typed into this site.','Publishing still needs the per-project publishing permission in Settings.'],
     scopes:'WordPress REST API: create/edit posts and pages on your own site. Application Passwords grant the same rights as the user who created them — keep them private.',
     fieldLabel:'WordPress site URL (editable)', fieldKey:'siteUrl', placeholder:'thehealthfilesofficial.wordpress.com'},
-  workers_ai: {name:'Cloudflare Workers AI', enable:'What it would enable: real AI generation (instead of template mode) for research, scripts and SEO packages, through a Worker you own.',
+  workers_ai: {name:'Cloudflare Workers AI', enable:'What it would enable: real AI generation for research, scripts and SEO packages, through a Worker you own. The Worker is already deployed and the agent uses it by default — this card shows Connected once a real AI call has succeeded.',
     steps:['The Worker code is ready in the repo: files/workers-ai/worker.js. Create a free Cloudflare account and a Worker (Workers & Pages → Create Worker).','Paste the contents of files/workers-ai/worker.js into the Worker, replacing the starter code.','In the Worker, add the Workers AI binding (Settings → Bindings → Add → Workers AI, variable name AI).','Deploy the Worker and copy its deployed URL (https://creator-lab-ai.<your-subdomain>.workers.dev).','Paste the Worker endpoint URL and model in Settings → Workers AI settings. Until a real call succeeds, this card stays Not configured.','Verified default model (28 Nov 2026): @cf/google/gemma-4-26b-a4b-it — 10,000 Neurons/day free, reset 00:00 UTC. See the Limits page.'],
-    scopes:'No OAuth scopes. The Worker URL and (optional) key are stored only in this browser and sent only to the endpoint you enter.',
+    scopes:'No OAuth scopes and no API key. The Worker URL is stored only in this browser; the Worker calls Workers AI through its own AI binding.',
     fieldLabel:'Worker endpoint URL (also editable in Settings)', fieldKey:'endpoint', placeholder:'https://your-worker.your-subdomain.workers.dev'}
 };
 function renderAccounts(){
@@ -176,6 +179,7 @@ function renderAccounts(){
       if (key==='workers_ai'){
         var s = getSettings();
         if (!s.workers.endpoint){ msg = 'Not configured — no Worker endpoint is set. Add one in Settings → Workers AI settings first.'; }
+        else if (c.status === 'connected'){ msg = 'Connected — the Worker has already answered a real AI call. To run a fresh check, use the Test button in Settings → Workers AI settings.'; }
         else { msg = 'Endpoint is set (' + s.workers.endpoint + '), but no live verification has been run from this page. Use the Test button in Settings to attempt a real call and see its genuine result.'; }
       } else if (!saved){
         msg = 'Not configured — no ' + it.fieldLabel.split(' (')[0] + ' is saved. Complete the setup steps above first. No test was attempted.';
@@ -193,7 +197,7 @@ function renderAccounts(){
       var conns2 = getConnections();
       conns2[key] = {status:'not_configured', detail:'Disconnected by the owner. No settings stored.', updatedAt:Date.now()};
       saveConnections(conns2);
-      if (key==='workers_ai'){ var s = getSettings(); s.workers = {endpoint:'', model:'', key:''}; saveSettings(s); }
+      if (key==='workers_ai'){ var s = getSettings(); s.workers = {endpoint:'', model:''}; saveSettings(s); }
       renderAccounts();
       toastFn(INTEGRATIONS[key].name + ' disconnected — settings cleared.');
     });

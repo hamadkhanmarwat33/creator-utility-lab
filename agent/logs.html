@@ -90,7 +90,7 @@ var PROJECTS = {
 var DEFAULT_SETTINGS = {theme:'light', timezone:'Asia/Karachi', dailyLimit:50,
   automation:{health:true, inside:true, football:true},
   publishing:{health:false, inside:false, football:false},
-  workers:{endpoint:'', model:'', key:''}};
+  workers:{endpoint:'', model:''}};
 function getSettings(){ var s = lsGet('cul_agent_settings', null) || {}; var out = {};
   for (var k in DEFAULT_SETTINGS){ out[k] = (k in s) ? s[k] : DEFAULT_SETTINGS[k]; }
   out.automation = Object.assign({}, DEFAULT_SETTINGS.automation, s.automation||{});

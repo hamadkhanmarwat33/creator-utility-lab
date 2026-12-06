@@ -413,7 +413,7 @@
   });
   document.getElementById('exportBtn').addEventListener('click',function(){
     if(!lastDiagnosis||!lastDiagnosis.rows.length){showToast('Nothing to export — diagnose videos first.');return;}
-    function q(x){return '"'+String(x==null?'':x).replace(/"/g,'""')+'"';}
+    function q(x){var v=String(x==null?'':x); if(/^[ \t\r]*[=+\-@\t\r]/.test(v))v="'"+v; return '"'+v.replace(/"/g,'""')+'"';}
     var lines=['Video title,Views,CTR %,Average % viewed,Watch time (minutes),Flags,Categories,Recommendations'];
     lastDiagnosis.rows.forEach(function(r){
       lines.push([q(r.title),r.views,(r.ctr===null?'':r.ctr),(r.pct===null?'':r.pct),(r.watch===null?'':r.watch),q(r.flags.join('; ')),q(r.categories.join('; ')),q(r.recommendations.join(' '))].join(','));

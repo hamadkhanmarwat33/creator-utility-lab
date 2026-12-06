@@ -7,7 +7,7 @@
 <meta name="description" content="The Creator Utility Lab AI Command Center: give the agent a command in plain language, watch autonomous tasks run, and stop everything with one button. Real AI via Workers AI by default — no fake AI, no uploads, everything runs in your browser.">
 <link rel="canonical" href="https://creator-utility-lab.pages.dev/agent/">
 <meta property="og:title" content="AI Agent — Creator Command Center — Creator Utility Lab">
-<meta property="og:description" content="Command the Creator Utility Lab agent in plain language, track autonomous tasks, and stop everything with one button. Runs in your browser; template mode until AI is connected.">
+<meta property="og:description" content="Command the Creator Utility Lab agent in plain language, track autonomous tasks, and stop everything with one button. Runs in your browser; real AI via Workers AI (Gemma) by default.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://creator-utility-lab.pages.dev/agent/">
 <link rel="stylesheet" href="../assets/css/main.css">
@@ -25,7 +25,7 @@
 <main id="main" class="container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › AI Agent — Command Center</nav>
 <h1>AI Agent — Creator Command Center</h1>
-<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type leaves your device.</p>
+<p class="hint">Free · No sign-up · Runs in your browser · Commands are sent to the owner's Cloudflare Worker for AI processing (see the note by the chat input).</p>
 
 <div class="agent-stopbar" role="region" aria-label="Emergency stop">
   <p>Agent status: <span id="agentStatus" class="agent-status active">Running</span><br>
@@ -84,7 +84,7 @@
 
 <section class="agent-panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" tabindex="0" hidden>
   <h2>AI Chat / Command Interface</h2>
-  <p class="hint">Type a command in plain language. The agent parses it into a task, runs it from templates and rules, and reports back here. Nothing is sent to any server.</p>
+  <p class="hint">Type a command in plain language. The agent parses it into a task, runs it with real AI (Workers AI, Gemma) — falling back to labelled templates if the AI call fails — and reports back here.</p>
   <div class="chat-log" id="chatLog" aria-live="polite" aria-label="Command history"></div>
   <div class="chat-row">
     <label class="sr-only" for="cmdInput">Command for the agent</label>
@@ -92,6 +92,7 @@
     <button type="button" class="btn" id="sendCmdBtn">Send</button>
     <button type="button" class="btn secondary" id="voiceBtn" aria-label="Voice input">🎙 Voice</button>
   </div>
+  <p class="hint" id="aiPrivacyNote">Privacy: commands you send here are sent to the site owner's Cloudflare Worker for AI processing by Workers AI (Gemma). Nothing else leaves your browser.</p>
   <p id="voiceStatus" class="hint" role="status"></p>
   <h3>Try an example command</h3>
   <div class="chip-row" id="exampleChips">
@@ -303,7 +304,9 @@
   function isStopped(){
     try {
       var v = localStorage.getItem('cul_agent_stopped');
-      return v === '1' || v === 'true'; /* engine may store JSON true; hub stores '1' */
+      /* The engine stores JSON true; accept a legacy raw '1' too, so an
+       * old stop flag written before the fix still counts as stopped. */
+      return v === '1' || v === 'true';
     } catch (e) { return false; }
   }
   function setStoppedUI(stopped){
@@ -507,7 +510,12 @@
       refresh();
       return;
     }
-    addChatMsg('agent', 'Task created: ' + title + '. Running it now (template mode).', task.id, title);
+    /* Send-flow label matches the greeting above: AI when the engine is
+       * on, template mode only when it really is not configured. */
+    var aiOnNow = !!(engine && engine.ai && engine.ai.status &&
+      (engine.ai.status === 'connected' || engine.ai.status === 'awaiting_authorization'));
+    addChatMsg('agent', 'Task created: ' + title + '. Running it now' +
+      (aiOnNow ? ' with real AI (Workers AI, Gemma).' : ' (template mode).'), task.id, title);
     refresh();
     try {
       /* runTask() is async (returns a Promise): report the outcome when it
@@ -542,13 +550,19 @@
     try {
       if (typeof engine.stopAll === 'function') { engine.stopAll(); ok = true; }
     } catch (e) { ok = false; }
-    try { localStorage.setItem('cul_agent_stopped', '1'); } catch (e) { /* flag not persisted; in-memory stop still applies below */ }
+    /* The stop flag lives in the engine (JSON true in cul_agent_stopped):
+       do NOT write a raw '1' here — the engine's isStopped() checks
+       === true, and a raw '1' parses back as the number 1, which made
+       this button clobber the engine's own stop flag. */
     setStoppedUI(true);
     showToast(ok ? 'All agent activity stopped.' : 'Stop requested — the engine did not confirm, so check the Task Manager.');
     addChatMsg('agent', 'Emergency stop: all agent activity is halted. No tasks will run until you press “Resume agent”.');
   });
   $('resumeBtn').addEventListener('click', function(){
-    try { localStorage.removeItem('cul_agent_stopped'); } catch (e) { /* nothing to clear */ }
+    try {
+      if (engine && typeof engine.resume === 'function') { engine.resume(); }
+      else { localStorage.removeItem('cul_agent_stopped'); }
+    } catch (e) { /* nothing to clear */ }
     setStoppedUI(false);
     showToast('Agent resumed.');
     try { if (typeof engine.runQueue === 'function') { engine.runQueue(); } } catch (e) { /* queue restart is best-effort */ }

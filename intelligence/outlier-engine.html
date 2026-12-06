@@ -643,7 +643,7 @@
     var base=baseline();
     var list=filteredVideos();
     var lines=['Title,Views,Publish date,Age (days),Duration (s),Format,Likes,Comments,Median of last 10,Mean of last 10,Ratio vs median,Band,Views per day (approx)'];
-    function q(s){return '"'+String(s==null?'':s).replace(/"/g,'""')+'"';}
+    function q(s){var v=String(s==null?'':s); if(/^[ \t\r]*[=+\-@\t\r]/.test(v))v="'"+v; return '"'+v.replace(/"/g,'""')+'"';}
     list.forEach(function(v){
       var r=base&&base.median>0?v.views/base.median:null;
       var age=ageDays(v.date);

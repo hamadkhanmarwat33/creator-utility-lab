@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Content Production Agent — Creator Utility Lab</title>
-<meta name="description" content="Content Production Agent: long-form scripts, Shorts scripts, documentary outlines, SEO packages, thumbnail briefs, Facebook content and WordPress articles in one workspace. Template-based until AI is connected — free, no sign-up, runs in your browser.">
+<meta name="description" content="Content Production Agent: long-form scripts, Shorts scripts, documentary outlines, SEO packages, thumbnail briefs, Facebook content and WordPress articles in one workspace. Real AI via Workers AI (Gemma) by default — free, no sign-up, runs in your browser.">
 <link rel="canonical" href="https://creator-utility-lab.pages.dev/agent/production.html">
 <meta property="og:title" content="Content Production Agent — Creator Utility Lab">
-<meta property="og:description" content="Long-form and Shorts scripts, documentary outlines, SEO packages, thumbnail briefs, Facebook content and WordPress articles in one workspace. Template-based until AI is connected.">
+<meta property="og:description" content="Long-form and Shorts scripts, documentary outlines, SEO packages, thumbnail briefs, Facebook content and WordPress articles in one workspace. Real AI via Workers AI (Gemma) by default.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://creator-utility-lab.pages.dev/agent/production.html">
 <link rel="stylesheet" href="../assets/css/main.css">
@@ -25,10 +25,10 @@
 <main id="main" class="container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">AI Agent</a> › Content Production Agent</nav>
 <h1>Content Production Agent</h1>
-<p class="hint">One workspace for scripts, outlines, SEO packages, thumbnail briefs, Facebook content and WordPress articles. Free · No sign-up · Runs in your browser · Nothing you type leaves your device.</p>
+<p class="hint">One workspace for scripts, outlines, SEO packages, thumbnail briefs, Facebook content and WordPress articles. Free · No sign-up · Runs in your browser · Commands are sent to the owner’s Cloudflare Worker for AI processing.</p>
 
 <div class="card" role="note">
-<p><strong>Template mode — no AI connected.</strong> Everything this page generates is template- and rule-based until Workers AI is connected by the site owner. No output here is AI-written, and no fact, statistic or quote in a template has been verified — check every claim against a reputable source before publishing. No network calls are made by this page.</p>
+<p><strong>AI connected — Workers AI (Gemma) is on.</strong> This page runs commands through the agent engine: when AI is available the output is labelled “AI-generated — Workers AI (Gemma)”; if the AI call fails it falls back to labelled templates instead. No fact, statistic or quote in a template has been verified — check every claim against a reputable source before publishing. Prompts are sent to the owner’s Cloudflare Worker for AI processing.</p>
 <p>Outputs can be saved to the <a href="../workspace/">Workspace</a> (Scripts &amp; transcripts section) with the “Save to Workspace” button, or exported as TXT, Markdown or JSON.</p>
 </div>
 
@@ -78,7 +78,7 @@
 
 <h2>Limitations</h2>
 <ul>
-<li><strong>Template mode:</strong> until Workers AI is connected, all generation is template-based. Templates contain no verified facts — verify dates, scores, names, statistics and quotes before publishing.</li>
+<li><strong>How outputs are labelled:</strong> AI-generated output carries an “AI-generated — Workers AI (Gemma)” header; template output is labelled “Template mode — no AI connected”. Templates contain no verified facts — verify dates, scores, names, statistics and quotes before publishing.</li>
 <li><strong>WordPress articles are drafts only — not published.</strong> Copy them into WordPress yourself; publishing is Not configured (see the WordPress Agent).</li>
 <li><strong>Facebook content is a draft only.</strong> Publishing to Facebook is Not configured; copy and post it yourself (see the Facebook Agent).</li>
 <li><strong>Thumbnails</strong> are made in the existing ChatGPT “Thumbnail Design” chat — this page produces the brief, not the image.</li>
@@ -206,6 +206,12 @@ function exportTask(task,fmt){
 }
 function createAndRun(command,opts,cb){
   opts=opts||{};
+  /* STOP is sticky until Resume: never start (or fake-start) a task while
+   * the agent is stopped. The engine’s runTask() refuses too; this guard
+   * gives the user the reason immediately instead of a silent no-result. */
+  var engStopped=engine();
+  if(engStopped&&typeof engStopped.isStopped==='function'&&engStopped.isStopped()){cb(null,{error:'The agent is stopped. Press “Resume agent” in the Command Center, then try again.'});return;}
+
   if(opts.project==='inside'){var b=blockedTerm(command);if(b){cb(null,{refused:true,reason:b});return;}}
   var eng=engine();var task;
   /* Tasks the engine cannot represent honestly use the local fallback
@@ -256,6 +262,15 @@ function statusBadge(st){
 }
 function loadRules(){document.getElementById('projectRules').textContent=window.CULPage.projectRules(currentProject());}
 document.querySelectorAll('input[name="project"]').forEach(function(r){r.addEventListener('change',loadRules);});
+/* Provenance comes from the result itself, not a substring guess: the
+ * engine’s AI header starts with the AI label and its template header
+ * (and the local template fallback) starts with the template label.
+ * Never add a Template pill to AI output. */
+function provenancePill(txt){
+  if(txt.indexOf('AI-generated — Workers AI (Gemma)')===0)return '<p><span class="tag">AI-generated — Workers AI (Gemma)</span></p>';
+  if(txt.indexOf('Template mode — no AI connected')===0)return '<p><span class="tag">Template mode — no AI connected</span></p>';
+  return '';
+}
 var lastTask=null,lastKind='';
 function saveToWorkspace(task){
   var status=document.getElementById('workspaceStatus');
@@ -269,7 +284,7 @@ function saveToWorkspace(task){
   }
   var kind=(lastKind==='long_script'||lastKind==='shorts_script'||lastKind==='doc_outline')?'script':'notes';
   window.CULStore.init().then(function(backend){
-    return window.CULStore.addItem('scripts',{title:title,project:window.CULPage.projectName(task.project),kind:kind,text:text,notes:'Created by the Content Production Agent ('+(KIND_LABELS[lastKind]||lastKind)+'). Template mode — no AI connected.'});
+    return window.CULStore.addItem('scripts',{title:title,project:window.CULPage.projectName(task.project),kind:kind,text:text,notes:'Created by the Content Production Agent ('+(KIND_LABELS[lastKind]||lastKind)+'). '+(text.indexOf('AI-generated — Workers AI (Gemma)')===0?'AI-generated — Workers AI (Gemma)':'Template mode — no AI connected')+'.'});
   }).then(function(){
     status.textContent='Saved to Workspace → Scripts & transcripts ('+window.CULStore.getBackend()+'). Open the Workspace to see it.';
     showToast('Saved to Workspace.');
@@ -302,9 +317,9 @@ document.getElementById('genForm').addEventListener('submit',function(e){
     if(info&&info.duplicate)html+=' · <span class="warn">Duplicate — showing the existing task from the last 24 hours, not a new one.</span>';
     html+='</p>';
     if(kind==='wordpress_article')html+='<p><span class="tag">Draft only — not published</span></p>';
-    if(!txt)html+='<p class="hint">Task is '+esc(t.status)+' — the result will appear here when it finishes.</p>';
+    if(!txt){if(window.CULAgent&&typeof window.CULAgent.isStopped==='function'&&window.CULAgent.isStopped())html+='<p class="error">The agent is stopped — this task did not run. Press “Resume agent” in the <a href="index.html">Command Center</a>, then try again.</p>';else html+='<p class="hint">Task is '+esc(t.status)+' — the result will appear here when it finishes.</p>';}
     else{
-      if(txt.indexOf('Template mode')===-1)html+='<p><span class="tag">Template mode — no AI connected</span></p>';
+      html+=provenancePill(txt);
       html+='<div class="result">'+esc(txt)+'</div>';
       html+='<p><button class="btn small" type="button" id="copyOutBtn">Copy output</button> '
         +'<button class="btn small secondary" type="button" data-exp="txt">Export TXT</button> '
