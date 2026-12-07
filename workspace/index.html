@@ -345,6 +345,12 @@
 <p><button class="btn secondary" type="button" id="ciRefreshBtn">Refresh list</button></p>
 <div id="ciList" aria-live="polite"></div>
 </div>
+<div class="card">
+<h3>Remove test records</h3>
+<p class="hint">Only for records created while testing the site. This looks for content items and planning-engine plans whose title contains “verification test” — the marker used by the live verification runs — and lists exactly what it would remove before anything is deleted. <strong>It never touches anything else: no bulk wipe, no other titles, no other stores.</strong> To remove a single record of any kind, use the per-item Delete button in the list above. Planning-engine plans can also be deleted one by one from the <a href="../strategy/planning-engine.html">Planning Engine</a> (Delete this plan button).</p>
+<p><button class="btn secondary" type="button" id="ciTestScanBtn">Find test records</button></p>
+<div id="ciTestBox" aria-live="polite"></div>
+</div>
 </section>
 
 <!-- ======================= STATUS ======================= -->
@@ -619,7 +625,11 @@
     $('calGrid').innerHTML = html;
   }
 
-  /* ---------- content items (§4a ledger, read-only here) ---------- */
+  /* ---------- content items (§4a ledger) ----------
+   * Final completion Q3: per-item Delete (two-step confirm) lives here.
+   * Deleting removes only that row via CULStore.deleteContentItem and
+   * re-renders; the Overview counts refresh from the same store. */
+  var ciDeleteArmed = null; /* id of the row whose Delete button is armed for its confirm click, or null */
   function renderContentItems(){
     var listEl = $('ciList');
     if (!listEl) return;
@@ -662,7 +672,12 @@
        * scriptDraftId, so the copy is a genuinely new item and a later
        * re-send of the draft still updates the original, not the copy. */
       var dupBtn = '<button class="btn small secondary" type="button" data-ci-dup="' + esc(it.id) + '">Duplicate</button>';
-      html += '<tr><td>' + titleCell + '</td><td>' + dateCell + '</td><td>' + esc(it.status || 'idea') + '</td><td>' + esc(it.kind || 'video') + '</td><td>' + sourceCell + '</td><td>' + cont + ' ' + dupBtn + '</td></tr>';
+      /* Final completion Q3: per-item delete. First click arms the
+       * button ("Confirm delete?"); only the second click on the same
+       * armed button deletes — a single stray click can never remove a
+       * row, and deleting one row never touches the others. */
+      var delBtn = '<button class="btn small secondary" type="button" data-ci-del="' + esc(it.id) + '">' + (ciDeleteArmed === it.id ? 'Confirm delete?' : 'Delete') + '</button>';
+      html += '<tr><td>' + titleCell + '</td><td>' + dateCell + '</td><td>' + esc(it.status || 'idea') + '</td><td>' + esc(it.kind || 'video') + '</td><td>' + sourceCell + '</td><td>' + cont + ' ' + dupBtn + ' ' + delBtn + '</td></tr>';
     });
     html += '</tbody></table>';
     listEl.innerHTML = html;
@@ -686,8 +701,98 @@
         else showToast('Could not duplicate that item.');
       });
     });
+    listEl.querySelectorAll('[data-ci-del]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var id = b.getAttribute('data-ci-del');
+        if (ciDeleteArmed !== id) { ciDeleteArmed = id; renderContentItems(); return; }
+        var ok = false;
+        try { ok = CULStore.deleteContentItem(id); } catch (e) { ok = false; }
+        ciDeleteArmed = null;
+        renderContentItems();
+        if (typeof renderOverview === 'function') renderOverview();
+        showToast(ok ? 'Content item deleted.' : 'Could not delete that item — it may already be gone.');
+      });
+    });
   }
-  $('ciRefreshBtn').addEventListener('click', function(){ renderContentItems(); showToast('Content items refreshed.'); });
+  $('ciRefreshBtn').addEventListener('click', function(){ ciDeleteArmed = null; renderContentItems(); showToast('Content items refreshed.'); });
+
+  /* ---------- test-record cleanup (Final completion Q3) ----------
+   * The live-verification runs left test records in the test browser
+   * ("verification test — reflex drills for goalkeepers" plan + its
+   * content item). There is no user data in the repo to delete and
+   * nothing here may ever delete genuine user content, so the match is
+   * deliberately narrow: a record counts as a test record ONLY when its
+   * title (plans: title or topic) contains "verification test" — the
+   * exact marker the verification runs used. The scan lists exactly
+   * what it found, the delete needs a second confirm click, and only
+   * the listed records are removed; every other record, in every
+   * store, is left alone. Records that merely look like tests (e.g.
+   * the "goalkeeper reflex training" plan, which carries no marker)
+   * are NOT matched — remove those one by one with the Delete button
+   * above if they are unwanted. */
+  var TEST_MARKER = 'verification test';
+  var testScan = null;   /* last scan result (array of {kind,id,title,detail}), or null before any scan */
+  var testArmed = false; /* second click on the delete button confirms */
+  var testMsg = '';      /* result line shown after a delete, until the next scan */
+  function isTestRecordTitle(t){ return typeof t === 'string' && t.toLowerCase().indexOf(TEST_MARKER) !== -1; }
+  function findTestRecords(){
+    var found = [];
+    try {
+      (CULStore.getContentItems() || []).forEach(function(it){
+        if (it && isTestRecordTitle(it.title)) found.push({ kind: 'Content item', id: it.id, title: it.title, detail: (it.source || '') + (it.date ? ' · ' + it.date : '') });
+      });
+    } catch (e) { /* plans are independent of the content-items store */ }
+    var plans = [];
+    try { plans = JSON.parse(localStorage.getItem('cul_plans') || '[]'); } catch (e) { plans = []; }
+    if (!Array.isArray(plans)) plans = [];
+    plans.forEach(function(p){
+      if (p && (isTestRecordTitle(p.title) || isTestRecordTitle(p.topic))) found.push({ kind: 'Planning-engine plan', id: p.id, title: p.title || p.topic || 'Untitled plan', detail: (p.updatedAt || '').slice(0, 10) });
+    });
+    return found;
+  }
+  function renderTestBox(){
+    var box = $('ciTestBox');
+    if (!box) return;
+    if (testMsg && !testScan) { box.innerHTML = '<p>' + esc(testMsg) + '</p>'; return; }
+    if (!testScan) { box.innerHTML = ''; return; }
+    if (!testScan.length) {
+      box.innerHTML = '<p>No test records found — nothing to remove. Only records whose title contains “verification test” are ever listed here.</p>';
+      return;
+    }
+    var html = '<p><strong>' + testScan.length + ' test record(s) found.</strong> Only these will be removed — everything else stays:</p><ul>';
+    testScan.forEach(function(r){ html += '<li>' + esc(r.kind) + ': ' + esc(r.title) + (r.detail ? ' <small>(' + esc(r.detail) + ')</small>' : '') + '</li>'; });
+    html += '</ul>';
+    html += '<p><button class="btn secondary" type="button" id="ciTestDeleteBtn">' + (testArmed ? 'Confirm — delete these ' + testScan.length + ' test record(s)' : 'Delete these ' + testScan.length + ' test record(s)') + '</button> <span class="hint">This cannot be undone. Use the per-item Delete button above to remove one record at a time instead.</span></p>';
+    box.innerHTML = html;
+    var del = $('ciTestDeleteBtn');
+    if (del) del.addEventListener('click', function(){
+      if (!testArmed) { testArmed = true; renderTestBox(); return; }
+      var removed = [];
+      testScan.forEach(function(r){
+        var ok = false;
+        try {
+          if (r.kind === 'Content item') { ok = CULStore.deleteContentItem(r.id); }
+          else {
+            var plans = JSON.parse(localStorage.getItem('cul_plans') || '[]');
+            var kept = (Array.isArray(plans) ? plans : []).filter(function(p){ return !(p && p.id === r.id); });
+            if (kept.length !== (plans || []).length) { localStorage.setItem('cul_plans', JSON.stringify(kept)); ok = true; }
+          }
+        } catch (e) { ok = false; }
+        if (ok) removed.push(r.title);
+      });
+      testScan = null; testArmed = false;
+      testMsg = 'Removed ' + removed.length + ' test record(s)' + (removed.length ? ': ' + removed.join('; ') : '') + '. All other records were kept.';
+      renderTestBox();
+      renderContentItems();
+      if (typeof renderOverview === 'function') renderOverview();
+      showToast(testMsg);
+    });
+  }
+  $('ciTestScanBtn').addEventListener('click', function(){
+    testArmed = false; testMsg = '';
+    testScan = findTestRecords();
+    renderTestBox();
+  });
   /* Prompt 3 (Q5): one-tap date entry for the calendar form. */
   var calTodayBtn=$('calTodayBtn');
   if(calTodayBtn)calTodayBtn.addEventListener('click',function(){
@@ -928,7 +1033,10 @@
     });
     document.querySelectorAll('[data-tab]').forEach(function(b){
       var active = b.getAttribute('data-tab') === name;
-      b.classList.toggle('btn', active);
+      /* PROMPT 4 FIX (mobile retest 7 Dec 2026): do NOT toggle 'btn' off
+       * inactive tabs — that stripped all .btn styling (incl. the 44px
+       * min-height touch-target rule) and left 21px default buttons.
+       * Active/inactive is expressed by 'secondary' alone. */
       b.classList.toggle('secondary', !active);
       b.classList.toggle('small', true);
     });

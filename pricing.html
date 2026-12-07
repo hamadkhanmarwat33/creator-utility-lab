@@ -45,7 +45,7 @@
 <h2>Free-tier limits</h2>
 <p>Free does not mean unlimited. The tools on this site run inside other services' free tiers, and those tiers have real limits. Everything in this table was verified against the official documentation on the date shown — nothing here is guessed.</p>
 <div style="overflow-x:auto">
-<table>
+<table class="limits-table">
 <thead><tr><th>Service</th><th>Free limit</th><th>What happens at the limit</th><th>Verified</th></tr></thead>
 <tbody>
 <tr><td>YouTube Data API</td><td>100 <code>search.list</code> calls/day in its own bucket, plus 10,000 units/day per Google Cloud project for other endpoints; resets at midnight Pacific Time (PT)</td><td>Further calls fail with a quota error until the midnight-PT reset; there is no charge and no way to pay to unblock it</td><td>Official YouTube Data API quota documentation, 27 Nov 2026</td></tr>

@@ -526,11 +526,11 @@
   function setNav(open){
     if(!nav||!burger) return;
     if(open){ nav.hidden=false; burger.setAttribute('aria-expanded','true'); burger.setAttribute('aria-label','Close menu'); }
-    else { if(window.innerWidth<=900){ nav.hidden=true; } burger.setAttribute('aria-expanded','false'); burger.setAttribute('aria-label','Open menu'); }
+    else { if(window.innerWidth<=1024){ nav.hidden=true; } burger.setAttribute('aria-expanded','false'); burger.setAttribute('aria-label','Open menu'); }
   }
   function syncNav(){
     if(!nav) return;
-    if(window.innerWidth>900){ nav.hidden=false; } else if(burger && burger.getAttribute('aria-expanded')!=='true'){ nav.hidden=true; }
+    if(window.innerWidth>1024){ nav.hidden=false; } else if(burger && burger.getAttribute('aria-expanded')!=='true'){ nav.hidden=true; }
   }
   if(burger&&nav){
     burger.addEventListener('click',function(ev){ ev.stopPropagation(); setNav(nav.hidden); });

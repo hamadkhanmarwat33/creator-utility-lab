@@ -12,7 +12,7 @@ header.site{background:#fff;border-bottom:1px solid var(--border);position:stick
 .nav-links{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}
 .nav-links a{color:var(--muted);text-decoration:none;font-weight:600;font-size:.95rem}
 .nav-links a:hover,.nav-links a[aria-current="page"]{color:var(--text)}
-.menu-btn{display:none;margin-left:auto;background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:1rem;cursor:pointer}
+.menu-btn{display:none;margin-left:auto;background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:1rem;cursor:pointer;min-height:44px}
 @media(max-width:720px){.menu-btn{display:block}.nav-links{display:none;width:100%;flex-direction:column;gap:8px;padding:8px 0}.nav-links.open{display:flex}}
 .hero{background:linear-gradient(135deg,#0f172a,#1d4ed8 55%,#dc2626);color:#fff;padding:48px 0}
 .hero h1{font-size:2.2rem;margin:0 0 .4em}.hero p{max-width:640px;opacity:.95}
@@ -58,3 +58,21 @@ footer.site a{color:#e2e8f0}footer.site .cols{display:grid;grid-template-columns
  * links must be at least ~44px tall (WCAG 2.5.8 / Android + iOS guidance).
  * Mirrors the agent.css mobile rule; desktop sizes are unchanged. */
 @media(max-width:720px){.btn,.btn.small{min-height:44px}.nav-links a{min-height:44px;display:flex;align-items:center}}
+/* PROMPT 4 FIX (mobile retest 7 Dec 2026, real Chromium render):
+ * - inner-page footer links were 22px rows (homepage footer already had
+ *   the 44px rule in home.css); mirror it here for consistency.
+ * - breadcrumb links were 19px; 24px is the WCAG 2.5.8 AA minimum.
+ * - wide tables were squeezed until words broke mid-word ("YouTub e",
+ *   "Workspac e") because table-layout:auto shrinks to the wrapper
+ *   instead of using its overflow-x:auto scroll. Give the two proven
+ *   cases a min-width so the wrapper scrolls instead of crushing text. */
+@media(max-width:720px){
+  footer.site .cols a{min-height:44px;display:inline-flex;align-items:center}
+  .breadcrumbs a{min-height:24px;display:inline-flex;align-items:center}
+  #ovStats table{min-width:560px}
+  .limits-table{min-width:620px}
+  /* With the min-width above, the wrapper scrolls, so cells no longer
+   * need break-anywhere: break-word only splits a word that on its own
+   * exceeds its column (e.g. a long token), never a word that fits. */
+  #ovStats td,.limits-table td{overflow-wrap:break-word}
+}

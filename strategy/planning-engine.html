@@ -402,21 +402,54 @@ function saveNow(skipCollect){
   var ok=storePlans(list);
   var now=new Date();function p(n){return (n<10?'0':'')+n;}
   $('saveState').textContent=ok?'Saved '+p(now.getHours())+':'+p(now.getMinutes())+':'+p(now.getSeconds()):'Save failed — browser storage is full or unavailable. Nothing was discarded; the plan is still on screen — try again.';
+  /* Final completion Q2: a manual "Saved ✓ HH:MM:SS" button label goes
+   * stale the moment any other save runs (autosave, mark-done, an AI
+   * result) — the label would claim an older time than the saveState
+   * next to it. Reset it here; savePlanNow sets its own label after
+   * this returns, so a manual save still ends on "Saved ✓ …". */
+  var sb=$('savePlanBtn');
+  if(sb&&/^Saved/.test(sb.textContent))sb.textContent='Save plan';
   refreshPlanList();
   return ok;
 }
+var savingPlan=false;
 function savePlanNow(btn){
-  /* Prompt 4 F5: explicit manual save. Autosave stays (scheduleSave on
-   * every keystroke); this button saves immediately and reports the real
-   * outcome — saving / saved with time / failed — instead of leaving the
-   * user to trust the autosave timestamp. Idempotent: saving twice
-   * writes the same plan id, never a second plan. */
-  if(btn)btn.disabled=true;
+  /* Prompt 4 F5 + final completion Q2: explicit manual save. Autosave
+   * stays (scheduleSave on every keystroke); this button saves
+   * immediately and reports the real outcome. Two changes vs Prompt 4:
+   * (1) the button itself shows the state — "Saving…" while the save
+   * runs, "Saved ✓ HH:MM:SS" only after the write actually persisted,
+   * "Save plan" again on failure with the real error in saveState and
+   * the plan kept on screen (nothing is discarded); (2) the save is
+   * deferred one macrotask (30 ms) so the browser gets a chance to
+   * paint "Saving…" — a synchronous localStorage write in the same
+   * task never paints the intermediate state, which is why the live
+   * verification saw it jump straight to saved. While a save is in
+   * flight the button is disabled AND the savingPlan flag ignores
+   * re-entry, so double-clicks can only ever produce one save.
+   * Idempotent: saving twice writes the same plan id, never a second
+   * plan (saveNow upserts by id). */
+  if(savingPlan)return;
+  savingPlan=true;
+  var b=btn||$('savePlanBtn');
+  if(b){b.disabled=true;b.textContent='Saving…';}
   $('saveState').textContent='Saving…';
-  var ok=false;
-  try{ok=saveNow();}catch(e){ok=false;$('saveState').textContent='Save failed: '+String(e&&e.message||e)+'. Nothing was discarded — try again.';}
-  if(ok)showToast('Plan saved.');
-  if(btn)btn.disabled=false;
+  setTimeout(function(){
+    var ok=false,err='';
+    try{ok=saveNow();}catch(e){ok=false;err=String(e&&e.message||e);}
+    savingPlan=false;
+    if(b)b.disabled=false;
+    if(ok){
+      var now=new Date();function p(n){return (n<10?'0':'')+n;}
+      var t=p(now.getHours())+':'+p(now.getMinutes())+':'+p(now.getSeconds());
+      if(b)b.textContent='Saved ✓ '+t;
+      showToast('Plan saved.');
+    }else{
+      if(b)b.textContent='Save plan';
+      if(err)$('saveState').textContent='Save failed: '+err+'. Nothing was discarded — the plan is still on screen; try again.';
+      showToast('Save failed — nothing was discarded.');
+    }
+  },30);
 }
 function scheduleSave(){if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,800);}
 function refreshPlanList(){
@@ -612,7 +645,16 @@ function exportPlan(){
 function newPlan(){
   saveNow();
   current=blankPlan();
-  saveNow();
+  /* Final completion Q1: saveNow(true) — skip collectFields(). The DOM
+   * still shows the OLD plan's fields (renderSteps runs after this), so
+   * a blind collect would read the stale title/topic/niche/interpretation
+   * /keywords/outline out of the form and write them into the blank
+   * plan — the old code stored a copy of the old plan under a new id,
+   * which is exactly the duplicate "goalkeeper reflex training"
+   * dropdown entry the live verification found. With skipCollect the
+   * blank plan is stored blank: empty topic/niche, no interpretation,
+   * no steps. The old plan itself is untouched (it was saved above). */
+  saveNow(true);
   renderProgress();renderSteps();
   showToast('New plan started.');
 }
@@ -630,7 +672,11 @@ $('deletePlanBtn').addEventListener('click',function(){
   var list=loadPlans().filter(function(p){return p.id!==current.id;});
   storePlans(list);
   current=list.length?list[list.length-1]:blankPlan();
-  if(!list.length)saveNow();
+  /* Same stale-DOM trap as newPlan (Q1): when the last plan was just
+   * deleted, the form still shows its fields, so a collecting saveNow()
+   * would resurrect the deleted plan's values inside the blank plan.
+   * Skip the collect — the blank plan is stored blank. */
+  if(!list.length)saveNow(true);
   refreshPlanList();renderProgress();renderSteps();
   showToast('Plan deleted.');
 });

@@ -74,8 +74,13 @@
  *                              user confirms the overwrite.
  *   CULStore.validateItem(name, item) — string[] of problems (empty = ok)
  *   CULStore.validateBackup(data)     — {data, errors} cleaned copy
- *   CULStore.exportCSV(name, rows)    — string (header + rows, RFC 4180)
+ *   CULStore.exportCSV(name, rows)    — string (UTF-8 BOM + header + rows,
+ *                              RFC 4180; the BOM is what lets Excel on
+ *                              Windows read non-ASCII channel names
+ *                              correctly — final completion, §M item 10.
+ *                              parseCSV strips it on re-import.)
  *   CULStore.toCSV(rows, columns)     — string; columns = [{key, label}]
+ *                              (raw builder, no BOM — exportCSV adds it)
  *   CULStore.parseCSV(text)           — array of objects (first row =
  *                              header; quoted fields, embedded commas and
  *                              newlines handled)
@@ -853,7 +858,16 @@
   function exportCSV(name, rows) {
     var def = SECTIONS[name];
     if (!def) throw new Error('Unknown section: ' + name);
-    return toCSV(rows || [], def.columns);
+    /* Final completion (§M item 10): UTF-8 BOM, like every other CSV
+     * download on the site. This was the one CSV export without it —
+     * LibreOffice read its UTF-8 fine, but Excel on Windows may
+     * misrender non-ASCII channel names without a BOM. The BOM is
+     * prepended here (not in toCSV, which stays a raw builder) so all
+     * Workspace section downloads (channels, thumbnails, …) get it.
+     * Formula-injection defence is untouched (csvEscape) and the
+     * site's own parser strips the BOM on re-import (headers are
+     * trimmed, and String.trim removes U+FEFF). */
+    return '\uFEFF' + toCSV(rows || [], def.columns);
   }
   /* Minimal CSV parser: header row -> object keys; handles quoted fields,
    * embedded commas, doubled quotes and newlines inside quotes. */

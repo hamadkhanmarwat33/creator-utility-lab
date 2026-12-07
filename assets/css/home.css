@@ -213,8 +213,11 @@ footer.site li a{min-height:44px;display:inline-flex;align-items:center}
   .cat-grid{grid-template-columns:repeat(3,1fr)}
   .tools-intro{grid-template-columns:1fr}
   .hero-new h1{font-size:2.2rem}
-}
-@media(max-width:900px){
+  /* PROMPT 4 FIX (mobile retest 7 Dec 2026): the desktop header (brand +
+   * full nav + search + bell + profile) is ~1104px wide, so at 901-1024px
+   * the bell/profile were pushed off-screen (scrollWidth 1104 at 1024).
+   * The hamburger drawer now takes over at <=1024px instead of <=900px;
+   * the matching JS threshold in index.html (syncNav/setNav) moves too. */
   .hamburger{display:inline-flex}
   .mainnav{position:fixed;inset:60px 0 auto 0;background:#fff;border-bottom:1px solid var(--border);box-shadow:var(--shadow-md);z-index:65;flex-direction:column;align-items:stretch;padding:8px 16px 16px;max-height:calc(100vh - 60px);overflow:auto}
   .mainnav[hidden]{display:none}
@@ -222,6 +225,9 @@ footer.site li a{min-height:44px;display:inline-flex;align-items:center}
   .mainnav>ul>li{width:100%}
   .mainnav a,.mainnav .nav-drop-btn{width:100%;justify-content:flex-start}
   .nav-drop{position:static;box-shadow:none;border:0;padding:0 0 0 12px;min-width:0}
+}
+@media(max-width:900px){
+  /* (nav-collapse rules moved to the 1024px block — see note there.) */
   .search-box input{width:110px}
   .search-box kbd{display:none}
   .hero-new .container{grid-template-columns:1fr}
@@ -244,6 +250,13 @@ footer.site li a{min-height:44px;display:inline-flex;align-items:center}
   .drawer-search .search-panel{position:static;width:100%;max-height:none;box-shadow:none;border:0;padding:6px 0 0}
 }
 @media(max-width:480px){
+  /* PROMPT 4 FIX (mobile retest 7 Dec 2026): at 360px the header row
+   * (brand 190 + hamburger 44 + top-actions 96 + gaps/padding) was 18px
+   * wider than the viewport, so the profile button was half cut off.
+   * Tighten the topbar and hide the brand tagline (name stays) so the
+   * row fits with room to spare. */
+  .topbar-inner{gap:8px;padding:10px 12px}
+  .brand-home span small{display:none}
   .hero-new h1{font-size:1.8rem}
   .hero-sub{font-size:1.15rem}
   .cat-grid{grid-template-columns:1fr}
