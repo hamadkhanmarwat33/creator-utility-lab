@@ -211,6 +211,12 @@ $('expAddToCollectionBtn').addEventListener('click',function(){
   showToast(out.added+' keyword(s) added to the collection'+(out.duplicates?' ('+out.duplicates+' already in it)':'')+'.');
 });
 $('expCollectionSelect').addEventListener('focus',expRefreshCollectionSelect);
+  /* Prompt 3 (Q3): a collection created in another tab appears without a
+   * reload — the storage event fires when cul_kw_collections changes
+   * elsewhere, and visibilitychange refreshes when this tab is shown
+   * again. No polling; the existing selection is preserved. */
+  window.addEventListener('storage',function(e){if(!e||e.key==='cul_kw_collections')expRefreshCollectionSelect();});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)expRefreshCollectionSelect();});
 function expSendHandoff(kind,target){
   var k=KW();
   if(!k||typeof k.sendKeywordHandoff!=='function'){showToast('Keyword engine not loaded.');return;}

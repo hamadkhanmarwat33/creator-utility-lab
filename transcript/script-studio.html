@@ -119,7 +119,14 @@
 <p id="workspaceStatus" aria-live="polite"></p>
 <p>
 <label for="calDate">Publish / slot date (for the Content Calendar)</label>
-<input type="date" id="calDate">
+<input type="date" id="calDate" aria-describedby="calDateHint calDateError">
+<span class="hint" id="calDateHint">Type a date as YYYY-MM-DD or use the calendar picker. If a typed date will not stick, press Clear and pick it from the calendar instead.</span>
+<span id="calDateError" class="error" aria-live="polite"></span>
+<p><button class="btn small secondary" type="button" id="calTodayBtn">Today</button>
+<button class="btn small secondary" type="button" id="calClearDateBtn">Clear date</button></p>
+<label for="calTime">Time (optional — HH:MM, 24-hour)</label>
+<input type="time" id="calTime" aria-describedby="calTimeError">
+<span id="calTimeError" class="error" aria-live="polite"></span>
 <label for="calChannel">Channel (optional)</label>
 <input type="text" id="calChannel" maxlength="200" placeholder="e.g. Football stories">
 <label for="calKeywords">Keywords (optional, comma-separated — attached to the calendar item)</label>
@@ -260,7 +267,7 @@
       var ta=document.createElement('textarea');
       ta.rows=4;ta.value=sec.text||'';ta.setAttribute('aria-label','Section '+(idx+1)+' text');
       ta.placeholder='Write this section\u2019s script here\u2026';
-      ta.addEventListener('input',function(){sec.text=ta.value;sec.words=countWords(ta.value);wcEl.textContent=sec.words+' words · about '+fmtDuration(sec.words/getWpm()*60);scheduleSave();});
+      ta.addEventListener('input',function(){sec.text=ta.value;sec.words=countWords(ta.value);wcEl.textContent=sec.words+' words · about '+fmtDuration(sec.words/getWpm()*60);updateCounts();scheduleSave();});
       var wcEl=document.createElement('p');
       wcEl.className='hint';
       wcEl.textContent=sec.words+' words · about '+fmtDuration(sec.words/getWpm()*60);
@@ -297,7 +304,11 @@
   function updateCounts(){
     var wpm=getWpm();
     var lines=[];
+    /* Prompt 3 (Q1): recompute every section count from its text here,
+     * so the summary can never show a stale count no matter which field
+     * was edited last. */
     (current.sections||[]).forEach(function(s){
+      s.words=countWords(s.text);
       lines.push((s.heading||'Section')+': '+s.words+' words · about '+fmtDuration(s.words/wpm*60));
     });
     var total=totalWords(current);
@@ -319,6 +330,22 @@
     $('payoff').value=current.payoff||'';
     $('cta').value=current.cta||'';
     $('wpm').value=current.wpm||DEFAULT_WPM;
+    /* Prefill the calendar send fields from the content item already
+     * linked to this draft, so a re-send shows the date/time already
+     * saved instead of looking like a fresh, empty send. */
+    try{
+      var linked=null;
+      if(window.CULStore&&typeof window.CULStore.getContentItemByScriptDraftId==='function'){
+        linked=window.CULStore.getContentItemByScriptDraftId(current.id);
+      }
+      if(linked){
+        current.contentItemId=linked.id;
+        $('calDate').value=linked.date||'';
+        $('calTime').value=linked.time||'';
+        if(linked.channel)$('calChannel').value=linked.channel;
+        if(linked.keywords&&linked.keywords.length)$('calKeywords').value=linked.keywords.join(', ');
+      }
+    }catch(e){/* prefill is best-effort; the draft itself is unaffected */}
     renderSections();
     updateCounts();
     refreshDraftList();
@@ -468,7 +495,32 @@
   function sendToCalendar(){
     collectFromForm();
     var status=$('calendarStatus');
-    var date=$('calDate').value||null;
+    var dateErr=$('calDateError'), timeErr=$('calTimeError');
+    if(dateErr)dateErr.textContent='';
+    if(timeErr)timeErr.textContent='';
+    var dateRaw=$('calDate').value||'';
+    var date=null;
+    if(dateRaw){
+      /* A native date input returns '' for a value it could not parse,
+       * so a non-empty-looking but unreadable typed date is caught here
+       * instead of silently sending an undated item. */
+      if(!window.CULStore||!window.CULStore.isValidDate||!window.CULStore.isValidDate(dateRaw)){
+        if(dateErr)dateErr.textContent='That date could not be read — use YYYY-MM-DD (for example '+todayISO()+') or pick it from the calendar.';
+        status.textContent='The date was not accepted — fix it above and send again. Nothing was saved.';
+        return;
+      }
+      date=dateRaw;
+    }
+    var timeRaw=$('calTime').value||'';
+    var time=null;
+    if(timeRaw){
+      if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(timeRaw)){
+        if(timeErr)timeErr.textContent='Enter the time as HH:MM on the 24-hour clock (for example 19:50).';
+        status.textContent='The time was not accepted — fix it above and send again. Nothing was saved.';
+        return;
+      }
+      time=timeRaw;
+    }
     var channel=$('calChannel').value.trim();
     var keywords=$('calKeywords').value.split(',').map(function(s){return s.trim();}).filter(Boolean);
     if(!current.title){status.textContent='Give the draft a working title first.';return;}
@@ -476,9 +528,16 @@
       status.textContent='Workspace (CULStore) is not available in this browser.';
       return;
     }
-    var item=window.CULStore.addContentItem({
+    /* Prompt 3 (Q2): idempotent send. The content item is keyed to this
+     * draft (scriptDraftId), so sending again — with a date added, after
+     * a refresh, or after an accidental double-click — updates the SAME
+     * item instead of creating a second row. A second, genuinely
+     * different item for this draft is only ever made deliberately, from
+     * the Workspace "Duplicate" button. */
+    var fields={
       title:current.title,
       date:date,
+      time:time,
       channel:channel,
       status:'scripted',
       kind:'script',
@@ -487,8 +546,21 @@
       scriptDraftId:current.id,
       source:'script-studio',
       sourceDate:current.sourceDate||todayISO(),
-      notes:'From Script Studio draft “'+current.title+'” ('+(current.sourceDate||todayISO())+').'
-    });
+      notes:'From Script Studio draft \u201c'+current.title+'\u201d ('+(current.sourceDate||todayISO())+').'
+    };
+    var item=null;
+    if(current.contentItemId&&typeof window.CULStore.updateContentItem==='function'){
+      item=window.CULStore.updateContentItem(current.contentItemId,fields);
+    }
+    if(!item&&typeof window.CULStore.getContentItemByScriptDraftId==='function'){
+      var linked=window.CULStore.getContentItemByScriptDraftId(current.id);
+      if(linked&&typeof window.CULStore.updateContentItem==='function'){
+        item=window.CULStore.updateContentItem(linked.id,fields);
+      }
+    }
+    if(!item){
+      item=window.CULStore.addContentItem(fields);
+    }
     if(!item){status.textContent='Could not create the calendar item — the title is required.';return;}
     current.contentItemId=item.id;
     saveNow();
@@ -520,8 +592,22 @@
   }
 
   /* ---- Wire up ---- */
-  ['draftTitle','draftProject','hook','introNote','points','payoff','cta'].forEach(function(id){
+  ['draftTitle','draftProject'].forEach(function(id){
     $(id).addEventListener('input',scheduleSave);
+  });
+  /* Prompt 3 (Q1): the summary word count updates on every keystroke in
+   * a counted field (hook, intro, supporting points, payoff, CTA) — the
+   * Prompt 2 live test showed it lagging until a section was moved. */
+  ['hook','introNote','points','payoff','cta'].forEach(function(id){
+    $(id).addEventListener('input',function(){
+      current.hook=$('hook').value;
+      current.introNote=$('introNote').value;
+      current.points=$('points').value.split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+      current.payoff=$('payoff').value;
+      current.cta=$('cta').value.trim();
+      updateCounts();
+      scheduleSave();
+    });
   });
   $('wpm').addEventListener('input',function(){updateCounts();scheduleSave();});
   document.querySelectorAll('[data-wpm]').forEach(function(b){
@@ -544,6 +630,8 @@
     fillForm();
     showToast('Draft deleted.');
   });
+  $('calTodayBtn').addEventListener('click',function(){$('calDate').value=todayISO();if($('calDateError'))$('calDateError').textContent='';scheduleSave();});
+  $('calClearDateBtn').addEventListener('click',function(){$('calDate').value='';if($('calDateError'))$('calDateError').textContent='';scheduleSave();});
   $('exportBtn').addEventListener('click',exportTxt);
   $('saveWorkspaceBtn').addEventListener('click',saveToWorkspace);
   $('sendCalendarBtn').addEventListener('click',sendToCalendar);

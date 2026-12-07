@@ -37,7 +37,7 @@
 
 <h2>How to use</h2>
 <ol>
-<li>In YouTube Studio, export a video performance CSV (Analytics → Content → export), or build a CSV with the columns below. Paste it or upload the file.</li>
+<li>In YouTube Studio, export a video performance CSV (Analytics → Content → export), or build a CSV with the columns below. Paste it or upload the file. JSON is accepted too — paste a JSON array (or upload a .json file) with objects like <code>{"title": "My video", "url": "https://www.youtube.com/watch?v=…", "views": 500, "impressions": 10000, "ctr": 5.0, "averageViewDuration": 3.0, "averagePercentageViewed": 45, "watchTimeMinutes": 1500, "publishDate": "2026-11-01"}</code>. Only <code>title</code> is required; every other field is optional and missing fields simply leave that section empty — nothing is invented for them.</li>
 <li>Press <strong>Diagnose videos</strong>. Read the channel medians first — every flag is measured against them.</li>
 <li>Work through the flagged videos. Each recommendation cites its evidence. Export the diagnosis as CSV, or keep it saved in this browser.</li>
 </ol>
@@ -47,8 +47,8 @@
 <p class="hint">Accepted columns (any subset — missing columns produce an honest empty state for that section, not invented values): <code>video title</code>, <code>impressions</code>, <code>CTR %</code>, <code>views</code>, <code>watch time (minutes)</code>, <code>average view duration</code>, <code>average % viewed</code>, <code>traffic source</code>, <code>new vs returning viewers</code>, <code>likes</code>, <code>comments</code>, <code>publish date</code>. Header names are matched loosely (case, spaces and % signs ignored).</p>
 <label for="csvInput">Paste your CSV here</label>
 <textarea id="csvInput" rows="8" placeholder="Title,Impressions,CTR %,Views,Watch time (minutes),Average view duration (minutes),Average % viewed,Traffic source,New vs returning&#10;How I edit my photos,10000,5.0,500,1500,3.0,45,Search,70% new"></textarea>
-<label for="csvFile">Or upload a CSV file</label>
-<input type="file" id="csvFile" accept=".csv,text/csv">
+<label for="csvFile">Or upload a CSV or JSON file</label>
+<input type="file" id="csvFile" accept=".csv,.json,text/csv,application/json">
 <p>
 <button class="btn" type="button" id="diagnoseBtn">Diagnose videos</button>
 <button class="btn secondary" type="button" id="exampleBtn">Load example</button>
@@ -57,6 +57,11 @@
 </p>
 <p class="error" id="csvError" aria-live="polite"></p>
 <p class="hint" id="savedNote" aria-live="polite"></p>
+</div>
+
+<div class="card">
+<h3>Performance overview — totals from your import only</h3>
+<div id="overview" aria-live="polite"><p class="hint">No data yet — paste or upload your CSV/JSON, or load the example, then press <strong>Diagnose videos</strong>.</p></div>
 </div>
 
 <div class="card">
@@ -174,10 +179,48 @@
     return isNaN(d.getTime())?null:d;
   }
 
+  /* Prompt 3 §6: JSON import. Accepts an array of video objects with
+   * the documented fields (only title is required). Rows without a title
+   * or with a non-numeric views value are skipped and counted, never
+   * guessed. Returns {videos, skipped, error} or null when the text is
+   * not JSON. */
+  function parseJsonVideos(text){
+    var t=String(text||'').trim();
+    if(t.charAt(0)!=='[')return null;
+    var arr;
+    try{arr=JSON.parse(t);}catch(e){return {videos:[],skipped:0,error:'That JSON could not be read: '+e.message};}
+    if(!Array.isArray(arr))return {videos:[],skipped:0,error:'JSON import needs an array of video objects, e.g. [{"title": "My video", "views": 500}].'};
+    var videos=[],skipped=0;
+    arr.forEach(function(o){
+      if(!o||typeof o!=='object'||Array.isArray(o)){skipped++;return;}
+      var title=String(o.title||o.videoTitle||o.name||'').trim();
+      var views=o.views!==undefined?num(o.views):(o.viewCount!==undefined?num(o.viewCount):null);
+      if(!title||views===null||views<0){skipped++;return;}
+      var v={title:title,views:views};
+      if(o.url||o.videoId)v.url=String(o.url||('https://www.youtube.com/watch?v='+o.videoId));
+      if(o.impressions!==undefined)v.impressions=num(o.impressions);
+      if(o.ctr!==undefined)v.ctr=num(o.ctr);
+      if(o.watchTimeMinutes!==undefined)v.watch=num(o.watchTimeMinutes);
+      else if(o.watchTime!==undefined)v.watch=num(o.watchTime);
+      else if(o.watchTimeHours!==undefined){var wh=num(o.watchTimeHours);v.watch=wh===null?null:wh*60;}
+      if(o.averageViewDuration!==undefined)v.duration=numDuration(o.averageViewDuration);
+      if(o.averagePercentageViewed!==undefined)v.pct=num(o.averagePercentageViewed);
+      if(o.trafficSource!==undefined)v.traffic=String(o.trafficSource||'').trim();
+      if(o.likes!==undefined)v.likes=num(o.likes);
+      if(o.comments!==undefined)v.comments=num(o.comments);
+      if(o.publishDate!==undefined)v.date=parseDate(o.publishDate);
+      else if(o.date!==undefined)v.date=parseDate(o.date);
+      videos.push(v);
+    });
+    return {videos:videos,skipped:skipped,error:null};
+  }
   function diagnose(){
     var err=document.getElementById('csvError');err.textContent='';
     var text=document.getElementById('csvInput').value;
     if(!text.trim()){err.textContent='Paste a CSV or upload a file first — or press Load example to see how it works.';return;}
+    var jsonResult=parseJsonVideos(text);
+    if(jsonResult&&jsonResult.error){err.textContent=jsonResult.error;return;}
+    if(jsonResult){runDiagnosisFromVideos(jsonResult.videos,jsonResult.skipped);return;}
     var rows=parseCsv(text);
     if(rows.length<2){err.textContent='The CSV needs a header row and at least one video row.';return;}
     var headers=rows[0].map(normHeader);
@@ -219,13 +262,36 @@
       if(v.views<0){skipped++;continue;}
       videos.push(v);
     }
+    runDiagnosisFromVideos(videos,skipped,{
+      hasPrivate:(cImp>=0||cCtr>=0||cWatch>=0||cPct>=0||cDur>=0||cTraffic>=0||cNewRet>=0),
+      publicOnly:!((cImp>=0||cCtr>=0||cWatch>=0||cPct>=0||cDur>=0||cTraffic>=0||cNewRet>=0))&&(cLikes>=0||cComments>=0),
+      cCtr:cCtr,cPct:cPct,cTraffic:cTraffic,cImp:cImp,cDate:cDate
+    });
+  }
+  function runDiagnosisFromVideos(videos,skipped,cols){
+    cols=cols||{};
+    var cCtr=(cols.cCtr===undefined?-1:cols.cCtr),cPct=(cols.cPct===undefined?-1:cols.cPct),
+        cTraffic=(cols.cTraffic===undefined?-1:cols.cTraffic),cImp=(cols.cImp===undefined?-1:cols.cImp),
+        cDate=(cols.cDate===undefined?-1:cols.cDate);
+    var err=document.getElementById('csvError');
     if(!videos.length){
-      err.textContent='No usable video rows found — every row was missing a valid views number. The diagnosis needs at least a views column.';
+      err.textContent='No usable video rows found - every row was missing a valid views number. The diagnosis needs at least a views column.';
       return;
     }
-
-    var hasPrivate=(cImp>=0||cCtr>=0||cWatch>=0||cPct>=0||cDur>=0||cTraffic>=0||cNewRet>=0);
-    var publicOnly=!hasPrivate&&(cLikes>=0||cComments>=0);
+    var hasPrivate=(cols.hasPrivate!==undefined)?cols.hasPrivate:false;
+    var publicOnly=(cols.publicOnly!==undefined)?cols.publicOnly:false;
+    /* JSON path: no column indexes exist, so derive the mode from the
+     * imported rows themselves — public-counts-only when no video carries
+     * a private metric but some carry likes/comments. */
+    if(cols.hasPrivate===undefined){
+      var anyPrivate=false,anyPublic=false;
+      videos.forEach(function(v){
+        if(typeof v.impressions==='number'||typeof v.ctr==='number'||typeof v.watch==='number'||typeof v.pct==='number'||typeof v.duration==='number'||!!v.traffic)anyPrivate=true;
+        if(typeof v.likes==='number'||typeof v.comments==='number')anyPublic=true;
+      });
+      hasPrivate=anyPrivate;
+      publicOnly=!anyPrivate&&anyPublic;
+    }
 
     function medOf(key){
       var vals=videos.map(function(v){return v[key];}).filter(function(x){return typeof x==='number'&&isFinite(x);});
@@ -334,7 +400,53 @@
     showToast('Diagnosed '+videos.length+' video'+(videos.length===1?'':'s')+'.');
   }
 
+  /* Prompt 3 §6: performance overview from the actually-present
+   * fields only — totals, best/worst video, and performance over time
+   * when publish dates exist. A missing field leaves its row empty. */
+  function renderOverview(videos,med){
+    var el=document.getElementById('overview');
+    if(!el)return;
+    function sum(key){var t=0,n=0;videos.forEach(function(v){if(typeof v[key]==='number'&&isFinite(v[key])){t+=v[key];n++;}});return {total:t,count:n};}
+    var views=sum('views'),watch=sum('watch'),imps=sum('impressions');
+    var sorted=videos.slice().sort(function(a,b){return (b.views||0)-(a.views||0);});
+    var best=sorted[0],worst=sorted[sorted.length-1];
+    var html='<table><thead><tr><th>Measure</th><th>Value</th><th>Based on</th></tr></thead><tbody>';
+    html+='<tr><td>Total imported views</td><td><strong>'+esc(fmt(views.total))+'</strong></td><td>'+views.count+' video(s) with a views value</td></tr>';
+    html+='<tr><td>Total watch time</td><td>'+(watch.count?esc(fmt(watch.total)+' minutes'):'- no watch-time field in this import')+'</td><td>'+watch.count+' video(s)</td></tr>';
+    html+='<tr><td>Total impressions</td><td>'+(imps.count?esc(fmt(imps.total)):'- no impressions field in this import')+'</td><td>'+imps.count+' video(s)</td></tr>';
+    html+='<tr><td>Median CTR</td><td>'+(med.ctr===null?'- no CTR field in this import':esc(fmtPct(med.ctr)))+'</td><td>channel median</td></tr>';
+    html+='<tr><td>Median average % viewed</td><td>'+(med.pct===null?'- no average % viewed field in this import':esc(fmtPct(med.pct)))+'</td><td>channel median</td></tr>';
+    html+='<tr><td>Best video by views</td><td>'+esc(best.title)+' - '+esc(fmt(best.views))+' views</td><td>highest views in this import</td></tr>';
+    html+='<tr><td>Weakest video by views</td><td>'+esc(worst.title)+' - '+esc(fmt(worst.views))+' views</td><td>lowest views in this import</td></tr>';
+    html+='</tbody></table>';
+    html+='<h4>Video comparison (ranked by views)</h4><table><thead><tr><th>#</th><th>Video</th><th>Views</th><th>CTR</th><th>Avg % viewed</th><th>Watch time</th><th>vs median views</th></tr></thead><tbody>';
+    sorted.forEach(function(v,i){
+      var vsMed=(med.views!==null&&typeof v.views==='number')?(v.views>=med.views?'+'+esc(fmt(v.views-med.views)):'-'+esc(fmt(med.views-v.views))):'-';
+      html+='<tr><td>'+(i+1)+'</td><td>'+esc(v.title)+'</td><td>'+esc(fmt(v.views))+'</td><td>'+(typeof v.ctr==='number'?esc(fmtPct(v.ctr)):'-')+'</td><td>'+(typeof v.pct==='number'?esc(fmtPct(v.pct)):'-')+'</td><td>'+(typeof v.watch==='number'?esc(fmt(v.watch)+' min'):'-')+'</td><td>'+vsMed+'</td></tr>';
+    });
+    html+='</tbody></table>';
+    var dated=videos.filter(function(v){return v.date instanceof Date&&!isNaN(v.date);});
+    if(dated.length){
+      var months={};
+      dated.forEach(function(v){
+        var key=v.date.getFullYear()+'-'+String(v.date.getMonth()+1).padStart(2,'0');
+        if(!months[key])months[key]={videos:[],views:0,ctrs:[]};
+        months[key].videos.push(v);months[key].views+=v.views||0;
+        if(typeof v.ctr==='number')months[key].ctrs.push(v.ctr);
+      });
+      html+='<h4>Performance over time (by publish month)</h4><p class="hint">Only videos with a publish date are counted here ('+dated.length+' of '+videos.length+').</p><table><thead><tr><th>Month</th><th>Videos</th><th>Total views</th><th>Median CTR</th></tr></thead><tbody>';
+      Object.keys(months).sort().forEach(function(mk){
+        var mm=months[mk];
+        html+='<tr><td>'+esc(mk)+'</td><td>'+mm.videos.length+'</td><td>'+esc(fmt(mm.views))+'</td><td>'+(mm.ctrs.length?esc(fmtPct(medianOf(mm.ctrs))):'-')+'</td></tr>';
+      });
+      html+='</tbody></table>';
+    }else{
+      html+='<p class="hint">Performance over time is not shown - no publish dates were in this import. Add a publish date column (or "publishDate" in JSON) to see videos grouped by month.</p>';
+    }
+    el.innerHTML=html;
+  }
   function renderResults(videos,med,counts,diagRows,publicOnly,skipped,cCtr,cPct,cTraffic,cImp,cDate){
+    renderOverview(videos,med);
     // Medians
     var m=document.getElementById('medians');
     function medRow(label,val,unit,isPct){
@@ -405,7 +517,7 @@
   document.getElementById('csvFile').addEventListener('change',function(){
     var f=this.files&&this.files[0];
     if(!f)return;
-    if(f.size>10*1024*1024){document.getElementById('csvError').textContent='That file is over 10 MB. Export a smaller CSV from YouTube Studio and try again.';return;}
+    if(f.size>10*1024*1024){document.getElementById('csvError').textContent='That file is over 10 MB. Export a smaller file from YouTube Studio and try again.';return;}
     var reader=new FileReader();
     reader.onload=function(){document.getElementById('csvInput').value=String(reader.result||'');diagnose();};
     reader.onerror=function(){document.getElementById('csvError').textContent='Could not read that file. Try pasting the CSV instead.';};
@@ -427,6 +539,7 @@
     document.getElementById('csvFile').value='';
     document.getElementById('csvError').textContent='';
     document.getElementById('savedNote').textContent='';
+    document.getElementById('overview').innerHTML='<p class="hint">No data yet — paste or upload your CSV/JSON, or load the example, then press <strong>Diagnose videos</strong>.</p>';
     document.getElementById('medians').innerHTML='<p class="hint">No data yet — paste or upload your CSV, or load the example, then press <strong>Diagnose videos</strong>.</p>';
     document.getElementById('categories').innerHTML='<p class="hint">Nothing diagnosed yet.</p>';
     document.getElementById('results').innerHTML='<p class="hint">Nothing diagnosed yet. With no data, this tool shows an empty state — it never invents metrics for videos it has not seen.</p>';

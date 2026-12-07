@@ -80,6 +80,12 @@
 <div class="result" id="exportSummary" aria-live="polite"></div>
 </div>
 
+<div class="card">
+<h3>4. Collection comparison — your collections only</h3>
+<p class="hint">Side-by-side counts for every saved collection. No external or competitor numbers — these are your keywords, counted. Questions are keywords starting with a question word; long-tail means 5 or more words.</p>
+<div id="compareBox" aria-live="polite"><p class="hint">No collections yet.</p></div>
+</div>
+
 <h2>Limitations</h2><ul><li><strong>Collections store keywords + provenance, not rows.</strong> Full research rows stay in Keyword History; a keyword added by hand has no run to re-match, so it exports with empty volume fields.</li><li><strong>This browser only.</strong> Collections live in localStorage; clearing browser data clears them. Export a CSV for a durable copy.</li><li><strong>One spelling, once.</strong> Dedup is by lower-cased keyword within a collection — “Vitamin D” and “vitamin d” are the same keyword here.</li></ul>
 <h2>FAQs</h2><h3>Where did a keyword in my collection come from?</h3><p>The detail table shows the source run (seed + date) for every keyword added from a run, and “typed in” for keywords you added by hand.</p><h3>Why does a keyword export with no volume?</h3><p>Because no saved run holds that keyword with imported volume. Volume is only shown when it was imported from a named source — it is never guessed for a collection keyword.</p><h3>Can I add the same keyword to two collections?</h3><p>Yes. Dedup applies within one collection, not across collections.</p>
 <h2>Related tools</h2>
@@ -208,7 +214,20 @@ function renderDetail(){
   $('renameBtn').addEventListener('click',renameCollection);
   $('saveNotesBtn').addEventListener('click',saveNotes);
 }
-function refreshAll(){refreshCollections();renderList();renderDetail();}
+function isQuestion(kw){return /^(how|what|why|when|where|which|who|can|should|is|are|do|does)\b/i.test(String(kw||'').trim());}
+function renderCompare(){
+  var box=$('compareBox');
+  if(!box)return;
+  if(!collections.length){box.innerHTML='<p class="hint">No collections yet.</p>';return;}
+  var html='<table><thead><tr><th>Collection</th><th>Project</th><th>Keywords</th><th>Questions</th><th>Long-tail (5+ words)</th><th>Updated</th></tr></thead><tbody>';
+  collections.forEach(function(c){
+    var kws=(c.keywords||[]).map(function(e){return typeof e==='string'?e:e.keyword;}).filter(Boolean);
+    html+='<tr><td>'+esc(c.name)+'</td><td>'+esc(c.project||'—')+'</td><td>'+kws.length+'</td><td>'+kws.filter(isQuestion).length+'</td><td>'+kws.filter(function(k){return String(k).trim().split(/\s+/).length>=5;}).length+'</td><td>'+esc(String(c.updatedAt||'').slice(0,10))+'</td></tr>';
+  });
+  html+='</tbody></table><p class="hint">Compare collections with the <a href="intelligence.html">Keyword Intelligence</a> page for clusters, coverage and overlap.</p>';
+  box.innerHTML=html;
+}
+function refreshAll(){refreshCollections();renderList();renderDetail();renderCompare();}
 function deleteCollection(id){
   var k=KW();
   if(!k||typeof k.deleteCollection!=='function'){showToast('Keyword engine not loaded.');return;}
@@ -324,6 +343,13 @@ function colSendHandoff(kind,target){
 $('colToPlannerBtn').addEventListener('click',function(){colSendHandoff('keywords-to-planner','../tools/content-planner.html');});
 $('colToCalendarBtn').addEventListener('click',function(){colSendHandoff('keywords-to-calendar','../workspace/index.html');});
 $('colToScriptBtn').addEventListener('click',function(){colSendHandoff('keywords-to-script','../transcript/script-studio.html');});
+/* Prompt 3 (Q3): keep this page in step with other tabs — a collection
+ * created, renamed or deleted elsewhere appears without a reload. The
+ * storage event fires on cul_kw_collections changes; visibilitychange
+ * refreshes when the tab is shown again. No polling. The open collection
+ * (activeId) is preserved across refreshes. */
+window.addEventListener('storage',function(e){if(!e||e.key==='cul_kw_collections')refreshAll();});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshAll();});
 refreshAll();
 engineStatus('engineNote');bindProjectSelect();
 

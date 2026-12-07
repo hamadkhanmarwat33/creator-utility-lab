@@ -541,6 +541,12 @@ function importKeywordText(text,defaultPlatform,opts){
   }
   $('uAddToCollectionBtn').addEventListener('click',addFilteredToCollection);
   $('uCollectionSelect').addEventListener('focus',refreshCollectionSelect);
+  /* Prompt 3 (Q3): a collection created in another tab appears without a
+   * reload — the storage event fires when cul_kw_collections changes
+   * elsewhere, and visibilitychange refreshes when this tab is shown
+   * again. No polling; the existing selection is preserved. */
+  window.addEventListener('storage',function(e){if(!e||e.key==='cul_kw_collections')refreshCollectionSelect();});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshCollectionSelect();});
   $('uToPlannerBtn').addEventListener('click',function(){sendHandoff('keywords-to-planner','../tools/content-planner.html');});
   $('uToCalendarBtn').addEventListener('click',function(){sendHandoff('keywords-to-calendar','../workspace/index.html');});
   $('uToScriptBtn').addEventListener('click',function(){sendHandoff('keywords-to-script','../transcript/script-studio.html');});

@@ -35,7 +35,8 @@
 <div class="card">
 <h2>Workspace sections</h2>
 <p>
-<button class="btn small" type="button" data-tab="channels">Channels</button>
+<button class="btn small" type="button" data-tab="overview">Overview</button>
+<button class="btn small secondary" type="button" data-tab="channels">Channels</button>
 <button class="btn small secondary" type="button" data-tab="calendar">Calendar</button>
 <button class="btn small secondary" type="button" data-tab="projects">Projects</button>
 <button class="btn small secondary" type="button" data-tab="research">Research</button>
@@ -48,6 +49,64 @@
 <button class="btn small secondary" type="button" data-tab="backup">Backup</button>
 </p>
 </div>
+
+<!-- ======================= OVERVIEW (Dashboard V1, Prompt 3 §2) ========
+     Every number here comes from a real store in this browser — content
+     items, calendar rows, keyword collections, script drafts, workspace
+     sections, agent usage, recently-used tools. Nothing is fabricated,
+     no decorative graphs, and every empty list says so honestly. -->
+<section id="tab-overview" aria-label="Dashboard overview">
+<div class="card">
+<h3>Dashboard — your creator command centre</h3>
+<p class="hint">All numbers below are read from this browser's own stores, right now. "Published" only counts records you (or a tool you used) actually marked published. If a section is empty, it says so — the dashboard never invents activity to look busy.</p>
+<p><button class="btn secondary" type="button" id="ovRefreshBtn">Refresh dashboard</button>
+<button class="btn secondary" type="button" id="ovClearToolsBtn">Clear recently-used tools</button></p>
+</div>
+<div class="card">
+<h3>Overview</h3>
+<div id="ovStats" aria-live="polite"><p class="hint">Loading counts…</p></div>
+</div>
+<div class="card">
+<h3>Upcoming schedule — next 7 days</h3>
+<p><label for="ovUpcomingFilter">Filter upcoming items</label>
+<input type="text" id="ovUpcomingFilter" placeholder="Filter by title or channel…"></p>
+<div id="ovUpcoming" aria-live="polite"><p class="hint">Loading schedule…</p></div>
+</div>
+<div class="card">
+<h3>Content activity</h3>
+<p><label for="ovActivityFilter">Filter recent activity</label>
+<input type="text" id="ovActivityFilter" placeholder="Filter by title or kind…"></p>
+<div id="ovActivity" aria-live="polite"><p class="hint">Loading activity…</p></div>
+</div>
+<div class="card">
+<h3>Keyword activity</h3>
+<div id="ovKeywords" aria-live="polite"><p class="hint">Loading collections…</p></div>
+</div>
+<div class="card">
+<h3>Recent scripts</h3>
+<div id="ovScripts" aria-live="polite"><p class="hint">Loading drafts…</p></div>
+</div>
+<div class="card">
+<h3>AI activity</h3>
+<div id="ovAi" aria-live="polite"><p class="hint">Loading AI usage…</p></div>
+</div>
+<div class="card">
+<h3>Recently used tools</h3>
+<div id="ovTools" aria-live="polite"><p class="hint">Loading…</p></div>
+</div>
+<div class="card">
+<h3>Quick actions</h3>
+<p>
+<a class="btn" href="../strategy/planning-engine.html">Plan with AI (multi-step)</a>
+<a class="btn secondary" href="../transcript/script-studio.html">Open Script Studio</a>
+<a class="btn secondary" href="../keywords/">Keyword Lab</a>
+<a class="btn secondary" href="../tools/content-planner.html">Content Planner</a>
+<a class="btn secondary" href="../transcript/shorts-planner.html">Shorts Planner</a>
+<a class="btn secondary" href="niches.html">My niches</a>
+<a class="btn secondary" href="../analytics/">Channel Analytics</a>
+</p>
+</div>
+</section>
 
 <!-- ======================= CHANNELS ======================= -->
 <section id="tab-channels" aria-label="Channels">
@@ -92,7 +151,7 @@
 <label for="calTitle">Video title / idea</label>
 <input type="text" id="calTitle" placeholder="e.g. The night Maradona warmed up" maxlength="200">
 <div class="two-col">
-<div><label for="calDate">Date</label><input type="date" id="calDate"></div>
+<div><label for="calDate">Date</label><input type="date" id="calDate" aria-describedby="calDateHint"><span class="hint" id="calDateHint">Type YYYY-MM-DD or use the picker. If a typed date will not stick, clear it and pick from the calendar.</span><p><button class="btn small secondary" type="button" id="calTodayBtn">Today</button></p></div>
 <div><label for="calChannel">Channel</label><select id="calChannel"></select></div>
 </div>
 <div class="two-col">
@@ -385,6 +444,7 @@
 </div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
 <script src="../assets/js/common.js"></script>
 <script src="../assets/js/cul-store.js"></script>
+<script src="../assets/js/cul-p3.js"></script>
 <script>
 (function(){
   'use strict';
@@ -394,7 +454,7 @@
   var curMonth = CULStore.todayISO().slice(0, 7);
   var pendingImport = null;
 
-  var TABS = ['channels','calendar','projects','research','competitors','scripts','thumbnails','publishing','content-items','status','backup'];
+  var TABS = ['overview','channels','calendar','projects','research','competitors','scripts','thumbnails','publishing','content-items','status','backup'];
 
   /* Per-section form configuration. Element ids are prefix + Capitalised
    * field name (e.g. channels prefix "ch" -> chName, chHandle). */
@@ -597,15 +657,44 @@
       } else {
         cont = '<button class="btn small secondary" type="button" data-ci-calendar>Open calendar</button>';
       }
-      html += '<tr><td>' + titleCell + '</td><td>' + dateCell + '</td><td>' + esc(it.status || 'idea') + '</td><td>' + esc(it.kind || 'video') + '</td><td>' + sourceCell + '</td><td>' + cont + '</td></tr>';
+      /* Prompt 3 (Q2): intentional duplication lives here, not in a
+       * re-send. "Duplicate" copies the item with a fresh id and NO
+       * scriptDraftId, so the copy is a genuinely new item and a later
+       * re-send of the draft still updates the original, not the copy. */
+      var dupBtn = '<button class="btn small secondary" type="button" data-ci-dup="' + esc(it.id) + '">Duplicate</button>';
+      html += '<tr><td>' + titleCell + '</td><td>' + dateCell + '</td><td>' + esc(it.status || 'idea') + '</td><td>' + esc(it.kind || 'video') + '</td><td>' + sourceCell + '</td><td>' + cont + ' ' + dupBtn + '</td></tr>';
     });
     html += '</tbody></table>';
     listEl.innerHTML = html;
     listEl.querySelectorAll('[data-ci-calendar]').forEach(function(b){
       b.addEventListener('click', function(){ showTab('calendar'); });
     });
+    listEl.querySelectorAll('[data-ci-dup]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var id = b.getAttribute('data-ci-dup');
+        var src = null;
+        try { (CULStore.getContentItems() || []).forEach(function(x){ if (x.id === id) src = x; }); } catch (e) { src = null; }
+        if (!src) { showToast('That item no longer exists.'); return; }
+        var copy = {};
+        Object.keys(src).forEach(function(k){ copy[k] = src[k]; });
+        delete copy.id; delete copy.createdAt; delete copy.updatedAt;
+        copy.scriptDraftId = null; /* the copy is a new item, not the draft's item */
+        copy.title = (src.title || 'Untitled') + ' (copy)';
+        var made = null;
+        try { made = CULStore.addContentItem(copy); } catch (e) { made = null; }
+        if (made) { renderContentItems(); showToast('Duplicated as "' + made.title + '".'); }
+        else showToast('Could not duplicate that item.');
+      });
+    });
   }
   $('ciRefreshBtn').addEventListener('click', function(){ renderContentItems(); showToast('Content items refreshed.'); });
+  /* Prompt 3 (Q5): one-tap date entry for the calendar form. */
+  var calTodayBtn=$('calTodayBtn');
+  if(calTodayBtn)calTodayBtn.addEventListener('click',function(){
+    $('calDate').value=CULStore.todayISO();
+    $('calError').textContent='';
+    showToast('Date set to today.');
+  });
 
   /* ---------- status tab ---------- */
   function renderStatus(){
@@ -846,6 +935,7 @@
     try { CULStore.saveSettings({ activeTab: name }); } catch (e) { /* tab memory is non-essential */ }
     if (name === 'status') renderStatus();
     if (name === 'content-items') renderContentItems();
+    if (name === 'overview') renderOverview();
   }
   document.querySelectorAll('[data-tab]').forEach(function(b){
     b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); });
@@ -955,6 +1045,198 @@
     });
   });
 
+  /* ---------- Dashboard V1 (Prompt 3 §2) ---------- */
+  function lsParse(key, fallback){
+    try { var v = JSON.parse(localStorage.getItem(key) || 'null'); return v === null || v === undefined ? fallback : v; }
+    catch (e) { return fallback; }
+  }
+  function ovNum(n){ return (typeof n === 'number' && isFinite(n)) ? n.toLocaleString('en-US') : '0'; }
+  function renderOverview(){
+    var items = [];
+    try { items = CULStore.getContentItems() || []; } catch (e) { items = []; }
+    var collections = lsParse('cul_kw_collections', []);
+    if (!Array.isArray(collections)) collections = [];
+    var drafts = lsParse('cul_script_drafts', []);
+    if (!Array.isArray(drafts)) drafts = [];
+    var recentTools = lsParse('cul_recent_tools', []);
+    if (!Array.isArray(recentTools)) recentTools = [];
+    var calRows = (data && Array.isArray(data.calendar)) ? data.calendar : [];
+    var projects = (data && Array.isArray(data.projects)) ? data.projects : [];
+    var pubRows = (data && Array.isArray(data.publishing)) ? data.publishing : [];
+    var totalKw = 0;
+    collections.forEach(function(c){ totalKw += (c.keywords || []).length; });
+    var byStatus = {};
+    items.forEach(function(it){ var st = it.status || 'idea'; byStatus[st] = (byStatus[st] || 0) + 1; });
+    var publishedItems = items.filter(function(it){ return it.status === 'published'; }).length;
+    var publishedRecords = pubRows.filter(function(r){ return r.status === 'published'; }).length;
+
+    /* Overview counts — every figure from a real store, labelled with its source. */
+    var stHtml = '<table><thead><tr><th>What</th><th>Count</th><th>Source</th></tr></thead><tbody>';
+    stHtml += '<tr><td>Content projects (content items)</td><td>' + ovNum(items.length) + '</td><td>cul_content_items</td></tr>';
+    stHtml += '<tr><td>— idea / planned / scripted / filmed / edited / scheduled / published</td><td>' +
+      ['idea','planned','scripted','filmed','edited','scheduled','published'].map(function(k){ return k + ' ' + ovNum(byStatus[k] || 0); }).join(' · ') +
+      '</td><td>content-item status field</td></tr>';
+    stHtml += '<tr><td>Published content items (records actually marked published)</td><td>' + ovNum(publishedItems) + '</td><td>cul_content_items, status = published</td></tr>';
+    stHtml += '<tr><td>Calendar slots</td><td>' + ovNum(calRows.length) + '</td><td>Workspace calendar</td></tr>';
+    stHtml += '<tr><td>Production projects</td><td>' + ovNum(projects.length) + '</td><td>Workspace projects</td></tr>';
+    stHtml += '<tr><td>Publishing records (' + ovNum(publishedRecords) + ' published)</td><td>' + ovNum(pubRows.length) + '</td><td>Workspace publishing</td></tr>';
+    stHtml += '<tr><td>Keyword collections</td><td>' + ovNum(collections.length) + '</td><td>cul_kw_collections</td></tr>';
+    stHtml += '<tr><td>Total stored keywords (across all collections)</td><td>' + ovNum(totalKw) + '</td><td>cul_kw_collections</td></tr>';
+    stHtml += '<tr><td>Script drafts</td><td>' + ovNum(drafts.length) + '</td><td>cul_script_drafts</td></tr>';
+    stHtml += '</tbody></table>';
+    stHtml += '<p class="hint">Published counts only what is recorded as published. Nothing here is fetched from YouTube — the platform has no authorised integration, so there are no views, subscribers or watch-time figures on this dashboard.</p>';
+    var stEl = $('ovStats'); if (stEl) stEl.innerHTML = stHtml;
+
+    /* Upcoming schedule — next 7 days, from content items + calendar rows. */
+    var today = CULStore.todayISO();
+    var end = CULStore.addDays(today, 7);
+    var upcoming = [];
+    items.forEach(function(it){
+      if (it.date && it.date >= today && it.date <= end) upcoming.push({ date: it.date, time: it.time || '', title: it.title, status: it.status || 'idea', kind: it.kind || 'video', channel: it.channel || '', where: 'content item', id: it.id, scriptDraftId: it.scriptDraftId || null });
+    });
+    calRows.forEach(function(r){
+      if (r.date && r.date >= today && r.date <= end) upcoming.push({ date: r.date, time: '', title: r.title, status: r.status || 'idea', kind: 'video', channel: r.channel || '', where: 'calendar slot', id: r.id || null, scriptDraftId: null });
+    });
+    upcoming.sort(function(a, b){ return (a.date + (a.time || '')) < (b.date + (b.time || '')) ? -1 : 1; });
+    var upFilter = ($('ovUpcomingFilter') && $('ovUpcomingFilter').value || '').trim().toLowerCase();
+    var upShown = upFilter ? upcoming.filter(function(u){ return (u.title + ' ' + u.channel + ' ' + u.status).toLowerCase().indexOf(upFilter) !== -1; }) : upcoming;
+    var upEl = $('ovUpcoming');
+    if (upEl) {
+      if (!upShown.length) {
+        upEl.innerHTML = upcoming.length
+          ? '<p class="hint">No upcoming items match "' + esc(upFilter) + '".</p>'
+          : '<p class="hint">Nothing scheduled in the next 7 days. Add a date to a content item or a calendar slot to see it here.</p>';
+      } else {
+        var upHtml = '<table><thead><tr><th>Date</th><th>Title</th><th>Status</th><th>Channel</th><th>From</th><th></th></tr></thead><tbody>';
+        upShown.forEach(function(u){
+          var link = u.scriptDraftId
+            ? '<a href="../transcript/script-studio.html">Open script</a>'
+            : (u.where === 'calendar slot' ? '<a href="#" data-ov-cal>Open calendar</a>' : '<a href="#" data-ov-items>Open content items</a>');
+          upHtml += '<tr><td>' + esc(CULStore.formatDate(u.date)) + (u.time ? ' · ' + esc(u.time) : '') + '</td><td>' + esc(u.title) + '</td><td>' + esc(u.status) + '</td><td>' + esc(u.channel || '—') + '</td><td>' + esc(u.where) + '</td><td>' + link + '</td></tr>';
+        });
+        upHtml += '</tbody></table>';
+        upEl.innerHTML = upHtml;
+        upEl.querySelectorAll('[data-ov-cal]').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); showTab('calendar'); }); });
+        upEl.querySelectorAll('[data-ov-items]').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); showTab('content-items'); }); });
+      }
+    }
+
+    /* Recent activity — latest changes across the stores, newest first. */
+    var activity = [];
+    items.forEach(function(it){
+      activity.push({ at: it.updatedAt || it.createdAt || '', label: 'Content item: ' + (it.title || 'Untitled') + ' (' + (it.status || 'idea') + ')', link: it.scriptDraftId ? '../transcript/script-studio.html' : null, linkText: 'Open script' });
+    });
+    drafts.forEach(function(d){
+      var words = 0;
+      try { words = CULStore.wordCount((d.hook || '') + ' ' + (d.sections || []).map(function(x){ return x.text || ''; }).join(' ')); } catch (e) { words = 0; }
+      activity.push({ at: d.updatedAt || d.createdAt || '', label: 'Script draft: ' + (d.title || 'Untitled script') + ' (' + words + ' words)', link: '../transcript/script-studio.html', linkText: 'Continue editing' });
+    });
+    collections.forEach(function(c){
+      activity.push({ at: c.updatedAt || c.createdAt || '', label: 'Keyword collection: ' + (c.name || 'Untitled') + ' (' + (c.keywords || []).length + ' keywords)', link: '../keywords/collections.html', linkText: 'Open collection' });
+    });
+    calRows.forEach(function(r){
+      activity.push({ at: r.createdAt || '', label: 'Calendar slot: ' + (r.title || 'Untitled') + (r.date ? ' on ' + r.date : ' (undated)'), link: null, linkText: '' });
+    });
+    activity.sort(function(a, b){ return (b.at || '') < (a.at || '') ? -1 : 1; });
+    var actFilter = ($('ovActivityFilter') && $('ovActivityFilter').value || '').trim().toLowerCase();
+    var actShown = actFilter ? activity.filter(function(a){ return a.label.toLowerCase().indexOf(actFilter) !== -1; }) : activity.slice(0, 10);
+    var actEl = $('ovActivity');
+    if (actEl) {
+      if (!actShown.length) {
+        actEl.innerHTML = activity.length
+          ? '<p class="hint">No recent activity matches "' + esc(actFilter) + '".</p>'
+          : '<p class="hint">No activity recorded yet in this browser. Create a script draft, save a keyword collection or send something to the calendar and it will appear here.</p>';
+      } else {
+        var actHtml = '<table><thead><tr><th>When</th><th>Activity</th><th></th></tr></thead><tbody>';
+        actShown.forEach(function(a){
+          var when = a.at ? esc(String(a.at).slice(0, 10)) : '—';
+          actHtml += '<tr><td>' + when + '</td><td>' + esc(a.label) + '</td><td>' + (a.link ? '<a href="' + esc(a.link) + '">' + esc(a.linkText) + '</a>' : '') + '</td></tr>';
+        });
+        actHtml += '</tbody></table>';
+        if (!actFilter && activity.length > 10) actHtml += '<p class="hint">Showing the 10 most recent of ' + activity.length + ' recorded changes.</p>';
+        actEl.innerHTML = actHtml;
+      }
+    }
+
+    /* Keyword activity. */
+    var kwEl = $('ovKeywords');
+    if (kwEl) {
+      if (!collections.length) {
+        kwEl.innerHTML = '<p class="hint">No keyword collections yet. <a href="../keywords/collections.html">Create one in the Keyword Lab</a> — collections and their keyword counts will appear here.</p>';
+      } else {
+        var kwHtml = '<table><thead><tr><th>Collection</th><th>Keywords</th><th>Updated</th><th></th></tr></thead><tbody>';
+        collections.slice().sort(function(a, b){ return (b.updatedAt || '') < (a.updatedAt || '') ? -1 : 1; }).slice(0, 5).forEach(function(c){
+          kwHtml += '<tr><td>' + esc(c.name || 'Untitled') + '</td><td>' + ovNum((c.keywords || []).length) + '</td><td>' + esc(String(c.updatedAt || c.createdAt || '').slice(0, 10)) + '</td><td><a href="../keywords/collections.html">Open</a></td></tr>';
+        });
+        kwHtml += '</tbody></table><p class="hint">' + ovNum(totalKw) + ' keywords stored across ' + ovNum(collections.length) + ' collection(s). <a href="../keywords/intelligence.html">Keyword intelligence</a> analyses coverage, intent and overlap for these collections.</p>';
+        kwEl.innerHTML = kwHtml;
+      }
+    }
+
+    /* Recent scripts. */
+    var scEl = $('ovScripts');
+    if (scEl) {
+      if (!drafts.length) {
+        scEl.innerHTML = '<p class="hint">No script drafts yet. <a href="../transcript/script-studio.html">Write one in Script Studio</a> — your latest drafts will appear here with word counts.</p>';
+      } else {
+        var scHtml = '<table><thead><tr><th>Draft</th><th>Words</th><th>Updated</th><th></th></tr></thead><tbody>';
+        drafts.slice().sort(function(a, b){ return (b.updatedAt || '') < (a.updatedAt || '') ? -1 : 1; }).slice(0, 5).forEach(function(d){
+          var words = 0;
+          try { words = CULStore.wordCount((d.hook || '') + ' ' + (d.sections || []).map(function(x){ return x.text || ''; }).join(' ')); } catch (e) { words = 0; }
+          scHtml += '<tr><td>' + esc(d.title || 'Untitled script') + '</td><td>' + ovNum(words) + '</td><td>' + esc(String(d.updatedAt || d.createdAt || '').slice(0, 10)) + '</td><td><a href="../transcript/script-studio.html">Continue editing</a></td></tr>';
+        });
+        scHtml += '</tbody></table>';
+        scEl.innerHTML = scHtml;
+      }
+    }
+
+    /* AI activity — this browser's own usage record, never invented totals. */
+    var aiEl = $('ovAi');
+    if (aiEl) {
+      var usage = lsParse('cul_agent_usage', null);
+      var settings = lsParse('cul_agent_settings', {});
+      var limit = (settings && typeof settings.dailyLimit === 'number') ? settings.dailyLimit : 50;
+      var todayCount = (usage && usage.date === CULStore.todayISO()) ? (usage.count || 0) : 0;
+      var statusHtml = (typeof CULP3 !== 'undefined' && CULP3.aiStatusHTML) ? CULP3.aiStatusHTML() : '<p class="hint">AI status is not available on this page.</p>';
+      aiEl.innerHTML = '<p>AI calls in this browser today: <strong>' + ovNum(todayCount) + ' of ' + ovNum(limit) + '</strong> (daily limit from Agent settings; this browser only — the account-wide Neuron total is not visible here). No token counts are shown because the Worker does not report them.</p>' + statusHtml +
+        '<p><a href="../agent/limits.html">AI usage &amp; limits</a> · <a href="../agent/">AI Agent</a></p>';
+    }
+
+    /* Recently used tools — recorded by common.js on each page visit. */
+    var toolsEl = $('ovTools');
+    if (toolsEl) {
+      if (!recentTools.length) {
+        toolsEl.innerHTML = '<p class="hint">No tools used yet in this browser. Visit any tool and it will appear here (recorded locally only, never uploaded).</p>';
+      } else {
+        var tHtml = '<ul>';
+        recentTools.forEach(function(t){
+          tHtml += '<li><a href="' + esc(t.path) + '">' + esc(t.title || t.path) + '</a>' + (t.at ? ' <span class="hint">· ' + esc(String(t.at).slice(0, 10)) + '</span>' : '') + '</li>';
+        });
+        tHtml += '</ul>';
+        toolsEl.innerHTML = tHtml;
+      }
+    }
+  }
+  var ovRefreshBtn = $('ovRefreshBtn');
+  if (ovRefreshBtn) ovRefreshBtn.addEventListener('click', function(){ renderOverview(); showToast('Dashboard refreshed.'); });
+  var ovClearToolsBtn = $('ovClearToolsBtn');
+  if (ovClearToolsBtn) ovClearToolsBtn.addEventListener('click', function(){
+    try { localStorage.removeItem('cul_recent_tools'); } catch (e) { /* ignore */ }
+    renderOverview(); showToast('Recently-used tools cleared.');
+  });
+  var ovUpFilter = $('ovUpcomingFilter');
+  if (ovUpFilter) ovUpFilter.addEventListener('input', renderOverview);
+  var ovActFilter = $('ovActivityFilter');
+  if (ovActFilter) ovActFilter.addEventListener('input', renderOverview);
+  /* Keep the dashboard in step when another tab changes the shared stores. */
+  window.addEventListener('storage', function(e){
+    if (!e || !e.key) return;
+    if (['cul_content_items','cul_kw_collections','cul_script_drafts','cul_ws_calendar','cul_agent_usage','cul_recent_tools'].indexOf(e.key) !== -1) {
+      var sec = $('tab-overview');
+      if (sec && !sec.hidden) renderOverview();
+    }
+  });
+
   /* ---------- init ---------- */
   CULStore.init().then(function(backend){
     var note = $('backendNote');
@@ -968,7 +1250,7 @@
     var settings = {};
     try { settings = CULStore.getSettings() || {}; } catch (e) { settings = {}; }
     renderAll();
-    showTab(settings.activeTab && TABS.indexOf(settings.activeTab) !== -1 ? settings.activeTab : 'channels');
+    showTab(settings.activeTab && TABS.indexOf(settings.activeTab) !== -1 ? settings.activeTab : 'overview');
   }).catch(function(){
     $('backendNote').textContent = 'Could not load saved workspace data. Try reloading the page.';
   });

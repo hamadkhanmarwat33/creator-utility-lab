@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Content Planning &amp; Calendar Guide — Creator Utility Lab</title>
+<meta name="description" content="How to plan YouTube content with the Content Planner, the Workspace calendar and the multi-step Planning Engine — from one idea to dated, scheduled videos — with one calendar store and no duplicate entries. Free guide.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/guides/content-planning-guide.html">
+<meta property="og:title" content="YouTube Content Planning &amp; Calendar Guide — Creator Utility Lab">
+<meta property="og:description" content="Plan a month of videos with one calendar store, dated rows, and a multi-step AI planning flow you can edit at every step.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/guides/content-planning-guide.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../agent/">AI Agent</a>
+<a href="../keywords/">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../resources/">Resources</a> › YouTube Content Planning &amp; Calendar Guide</nav>
+<h1>YouTube Content Planning &amp; Calendar Guide</h1>
+<p class="hint">Free · No sign-up · Runs in your browser. Checked 7 December 2026 against YouTube Help (https://support.google.com/youtube).</p>
+<p>A content plan is a list of videos with dates, in an order you can actually record. This guide covers the Lab's planning workflow end to end: turning one idea into a structured plan, laying out thirty days in the Content Planner, keeping everything in one calendar, and seeing it all on the Workspace dashboard. Nothing here publishes or schedules anything on YouTube — the plan lives in your browser until you upload the video yourself.</p>
+<h2>One idea, ten steps: the Planning Engine</h2>
+<p>Start a new plan in the <a href="../strategy/planning-engine.html">Multi-Step AI Planning Engine</a>. It walks one idea through ten steps — topic interpretation, audience and angle, keyword suggestions, related-topic clustering, content ideas, titles, script outline, thumbnail concepts, description and tags, then calendar planning. At every step you can edit the text, accept or reject individual suggestions, regenerate just that step, or carry on manually when the AI is unavailable. Completed steps are preserved: changing the titles never regenerates the outline. Every AI suggestion is labelled as an AI suggestion, not verified research, and the AI never publishes, schedules or completes any external action. When the outline is ready, send it to <a href="../transcript/script-studio.html">Script Studio</a> as a draft; when the date is set, send the plan to the Content Calendar — one content item per plan, so re-sending updates the same item instead of duplicating it.</p>
+<h2>The 30-day Content Planner</h2>
+<p>Open the <a href="../tools/content-planner.html">Content Planner</a> to lay out a month. Each row is a video with a title, a date, a format, a status and keywords. Rows come from your ideas, from Keyword Lab handoffs, or typed in by hand. The Planner's own list is kept intact, and you can send any row — or the whole plan — to the Workspace calendar, where it becomes a content item with its provenance (source and date) attached. If you already have Planner rows from before, the one-time import asks you to export a JSON backup first, then reports how many rows were imported and how many were already present. A thumbnail can be attached to a row by reference only — the Planner stores the shared thumbnail's reference, never the image bytes.</p>
+<h2>One calendar store, not three</h2>
+<p>The Workspace calendar (<code>cul_ws_calendar</code>) is the single store of record. The Planner, the AI Agent's content-calendar output and Script Studio all write to it, and the Workspace shows it in one month grid plus a list. A slot needs a date to appear on the grid; undated items still appear in the content-items list so they are not lost. Dates are entered as YYYY-MM-DD or picked from the calendar — if a typed date will not stick, clear it and pick it instead. A slot's status (idea, planned, scripted, filmed, edited, scheduled, published) is yours to set; "published" only means you marked it published, and the dashboard counts it that way.</p>
+<h2>See the plan on the dashboard</h2>
+<p>Open the <a href="../workspace/">Workspace</a> and start on the Overview tab. It shows the counts that matter — content items by status, calendar slots, keyword collections and total keywords, script drafts — plus the next seven days of scheduled items, the ten most recent changes across all your stores, your latest collections and drafts, this browser's AI usage, and the tools you used most recently. Every number is read from your own stores at that moment; an empty section says so instead of inventing activity. Use the filter boxes on the upcoming schedule and recent activity to find one video in a busy month.</p>
+<h2>Organise by niche</h2>
+<p>If you make videos in more than one area, define your niches on the <a href="../workspace/niches.html">My Niches</a> page — Health, Education, Technology, Sports, or anything else; the examples are not fixed categories. Link each niche to its keyword collections and write a short prompt context for it (tone, audience, rules for that niche). The comparison tables there show, per niche, how many ideas you have saved, how many are planned versus published, how many scripts are complete, and how many keywords the linked collections hold — all from your own saved data, with items matching no niche counted as "Unassigned" rather than hidden. The Planning Engine can open with a niche already filled in from its page.</p>
+<h2>A rhythm you can keep</h2>
+<p>Set your upload rate by the week you have the least time, not the most. One video a week is ambitious for most beginners; one every two weeks is honest. Build a small buffer: when you have a good week, record the next video early instead of publishing two in one week. Review the plan weekly on the dashboard — move anything you did not record, and delete anything you no longer intend to make, rather than letting stale rows pile up. A plan with ten dated videos you will actually record beats a plan with sixty undated ideas.</p>
+<h2>Frequently asked questions</h2>
+<p><strong>Does sending a plan to the calendar publish it on YouTube?</strong> No. It creates a content item and a calendar slot in your browser only. Publishing still happens in YouTube Studio, by you.</p>
+<p><strong>I sent a script to the calendar twice and got one item. Is that a bug?</strong> No — that is the idempotency rule. One content item per script draft (and one per plan): sending again updates the same item, including adding a date you left off the first time. If you genuinely want a second item, use the "Duplicate" button on the content-items list in the Workspace.</p>
+<p><strong>Where do I see what is due this week?</strong> The Workspace Overview tab, "Upcoming schedule — next 7 days", or the calendar tab's month grid.</p>
+<p><strong>Can I plan without the AI?</strong> Yes. Every step of the Planning Engine has local suggestions and fully editable fields, and the Planner and calendar work entirely without AI.</p>
+<p>Official source: <a href="https://support.google.com/youtube">YouTube Help (support.google.com/youtube)</a>. Related tools: <a href="../tools/content-planner.html">Content Planner</a>, <a href="../strategy/planning-engine.html">Multi-Step AI Planning Engine</a>, <a href="../workspace/">Workspace</a>, <a href="../workspace/niches.html">My Niches</a>. Related guides: <a href="keyword-research-guide.html">Keyword Research &amp; Organisation Guide</a>, <a href="script-writing-shorts-guide.html">Script Writing &amp; Shorts Repurposing Guide</a>, <a href="content-planning-templates.html">Content Planning Templates</a>.</p>
+
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+
+</body></html>

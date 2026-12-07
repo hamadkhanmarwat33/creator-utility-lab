@@ -70,6 +70,7 @@
 
 <div class="card">
 <h3>4. AI clustering (optional)</h3>
+<div id="aiStatusBox" aria-live="polite"></div>
 <p class="hint">Ask Workers AI (Gemma) to group these same keywords into clusters with a suggested content angle per cluster. Every AI result is labelled “AI suggestion — not verified search-volume or ranking data”: the AI sees only the keyword words you send it, never real search volume, and it cannot verify demand. If the AI is unavailable (or its answer cannot be read), this page falls back to the local rule-based grouping from section 2 and says so plainly — a fallback is never presented as AI output.</p>
 <p><button class="btn" type="button" id="aiClusterBtn">Cluster with AI (Workers AI)</button>
 <button class="btn secondary" type="button" id="localClusterBtn">Use local grouping instead</button></p>
@@ -77,7 +78,7 @@
 <div id="aiClusterBox" aria-live="polite"></div>
 </div>
 
-<h2>Limitations</h2><ul><li><strong>Grouping is words + intent only.</strong> No volume, ranking or traffic claim is made by a cluster.</li><li><strong>Small clusters are a small list, not a small opportunity.</strong> Cluster size reflects how many keywords you entered.</li><li><strong>Angles are suggestions.</strong> The suggested angle and formats are starting points, not prescriptions.</li><li><strong>AI clusters are suggestions, not measured demand.</strong> The AI groups the words you send it; it has no search-volume or ranking data, and its angles must be checked before you plan a video around them.</li></ul>
+<h2>Limitations</h2><ul><li><strong>Grouping is words + intent only.</strong> No volume, ranking or traffic claim is made by a cluster.</li><li><strong>Small clusters are a small list, not a small opportunity.</strong> Cluster size reflects how many keywords you entered.</li><li><strong>Angles are suggestions.</strong> The suggested angle and formats are starting points, not prescriptions.</li><li><strong>AI clusters are suggestions, not measured demand.</strong> The AI groups the words you send it; it has no search-volume or ranking data, and its angles must be checked before you plan a video around them.</li><li><strong>Coverage is reported, not assumed.</strong> The AI is asked to place every keyword it is sent into exactly one cluster, but it sometimes leaves some out — and more than 60 keywords (or a very long list) may not all be sent at once because of the prompt size limit. The coverage line above the clusters names the total, the sent count, the assigned count and the unassigned count; unassigned and unsent keywords are listed by name, never silently dropped. The local grouping covers all keywords you loaded.</li></ul>
 <h2>FAQs</h2><h3>How are clusters formed?</h3><p>By intent + topic stem: the keyword's classified intent, and the first two significant words of the keyword (stop-words removed). Two keywords with the same intent and stem land in one cluster.</p><h3>What is a cannibalisation warning?</h3><p>Two clusters sharing the same intent and stem mean two planned videos competing for the same search. Merge them, or give each a clearly different angle.</p><h3>Does clustering use search volume?</h3><p>No. Clustering groups by words and intent only. Volume is shown in the tables as "—" unless you imported it.</p>
 <h2>Related tools</h2>
 <p><a href="intent.html">Search Intent Analysis</a> · <a href="opportunity.html">Keyword Opportunity Scoring</a> · <a href="gap.html">Content Gap Finder</a></p>
@@ -91,6 +92,7 @@
 <script src="../assets/js/common.js"></script>
 <script src="../assets/js/cul-store.js"></script>
 <script src="../assets/js/cul-keywords.js"></script>
+<script src="../assets/js/cul-p3.js"></script>
 <script>
 (function(){
 
@@ -227,11 +229,34 @@ function parseAiClusters(text){
   }
   return out.length?out:null;
 }
-function renderAiClusters(clusters,provenance){
+/* Prompt 3 (Q4): coverage accounting. Every keyword the AI was asked
+ * about is either assigned to exactly one cluster or listed under
+ * "Unassigned keywords" below — nothing is silently dropped. The counts
+ * line names the total input, how many were sent to the AI, how many
+ * were assigned, and how many are unassigned. */
+function coverageOf(clusters,sentKws){
+  var assigned={};
+  (clusters||[]).forEach(function(c){
+    (c.keywords||[]).forEach(function(k){
+      var key=String(k).trim().toLowerCase();
+      if(key)assigned[key]=true;
+    });
+  });
+  var assignedCount=0, unassigned=[];
+  (sentKws||[]).forEach(function(k){
+    if(assigned[String(k).trim().toLowerCase()])assignedCount++;
+    else unassigned.push(k);
+  });
+  return {assignedCount:assignedCount,unassigned:unassigned};
+}
+function renderAiClusters(clusters,provenance,coverage){
   var box=$('aiClusterBox');
   var isAi=provenance==='ai';
   var label=isAi?AI_LABEL:LOCAL_LABEL;
   var html='<p><strong>'+clusters.length+' cluster(s)</strong> — '+esc(label)+'.</p>';
+  if(coverage){
+    html+='<p><strong>Coverage:</strong> '+coverage.total+' keyword(s) in total · '+coverage.sent+' sent to the '+(isAi?'AI':'local grouping')+' · '+coverage.assignedCount+' assigned to a cluster · '+coverage.unassigned.length+' unassigned.</p>';
+  }
   clusters.forEach(function(c,i){
     html+='<h3>Cluster '+(i+1)+': '+esc(c.name)+'</h3>';
     html+='<p><strong>Suggested content angle:</strong> '+esc(c.angle||'—')+'</p>';
@@ -240,6 +265,16 @@ function renderAiClusters(clusters,provenance){
     html+='<p><strong>Supporting keywords:</strong> '+(c.supporting&&c.supporting.length?c.supporting.map(esc).join(', '):'— none; single-keyword cluster')+'</p>';
     html+='<p class="hint">'+esc(label)+'. Cluster sizes come from your keyword list only — a small cluster is not a small opportunity, it is a small list.</p>';
   });
+  if(coverage&&coverage.unassigned.length){
+    html+='<h3>Unassigned keywords ('+coverage.unassigned.length+')</h3>';
+    html+='<p>These keywords were sent to the '+(isAi?'AI':'local grouping')+' but came back in no cluster. They are kept here, not discarded — assign them by hand, add them to a collection, or run the grouping again. No relevance was invented to force them into a cluster.</p>';
+    html+='<p>'+coverage.unassigned.map(esc).join(', ')+'</p>';
+  }
+  if(coverage&&coverage.notSent&&coverage.notSent.length){
+    html+='<h3>Not sent ('+coverage.notSent.length+')</h3>';
+    html+='<p>These keywords were not sent to the AI because the request would have exceeded the prompt size limit. They are listed here, not discarded — send a smaller batch, or use the local grouping, which covers all '+coverage.total+' keywords.</p>';
+    html+='<p>'+coverage.notSent.map(esc).join(', ')+'</p>';
+  }
   box.innerHTML=html;
 }
 function localClustersForAi(){
@@ -255,13 +290,22 @@ function localClustersForAi(){
 function runAiClustering(){
   var box=$('aiClusterStatus');
   if(rows.length<2){box.innerHTML='<p class="error">Need at least 2 keywords to cluster. Load keywords first.</p>';return;}
-  var kws=rows.slice(0,40).map(function(r){return r.keyword;});
+  /* Prompt 3 (Q4): the Prompt 2 live test showed the AI grouping 40 of
+   * 49 keywords — because only the first 40 were ever sent. Now every
+   * keyword is sent unless the prompt would exceed the Worker's size
+   * limit, and anything not sent is reported by name below. */
+  var allKws=rows.map(function(r){return r.keyword;});
+  var kws=allKws.slice(0,60);
+  while(kws.length>2&&aiClusterPrompt(kws).length>3800){kws.pop();}
+  var notSent=allKws.slice(kws.length);
   var cfg=aiConfig();
-  box.textContent='Asking Workers AI (Gemma) to cluster '+kws.length+' keyword(s)…';
+  box.textContent='Asking Workers AI (Gemma) to cluster '+kws.length+' keyword(s)'+(notSent.length?' ('+notSent.length+' not sent — prompt size limit)':'')+'…';
   $('aiClusterBox').innerHTML='';
   if(typeof fetch!=='function'){
     box.innerHTML='<p class="error">AI clustering unavailable: this browser has no fetch, so the Worker cannot be reached. Showing the local grouping instead — '+esc(LOCAL_LABEL)+'.</p>';
-    renderAiClusters(localClustersForAi(),'local');
+    var local=localClustersForAi();
+    var cov=coverageOf(local,allKws);cov.total=allKws.length;cov.sent=allKws.length;cov.notSent=[];
+    renderAiClusters(local,'local',cov);
     return;
   }
   fetch(cfg.endpoint,{
@@ -280,20 +324,29 @@ function runAiClustering(){
       return parsed;
     });
   }).then(function(parsed){
-    box.innerHTML='<p><strong>AI clustering done.</strong> '+esc(AI_LABEL)+'. The AI grouped '+kws.length+' keyword(s) into '+parsed.length+' cluster(s) from the words alone — no volume, difficulty or ranking data was used or produced.</p>';
-    renderAiClusters(parsed,'ai');
+    var cov=coverageOf(parsed,kws);
+    cov.total=allKws.length;cov.sent=kws.length;cov.notSent=notSent;
+    box.innerHTML='<p><strong>AI clustering done.</strong> '+esc(AI_LABEL)+'. The AI grouped '+cov.assignedCount+' of '+kws.length+' sent keyword(s) into '+parsed.length+' cluster(s) from the words alone — no volume, difficulty or ranking data was used or produced.'+(cov.unassigned.length?' '+cov.unassigned.length+' keyword(s) came back unassigned and are listed below.':'')+(notSent.length?' '+notSent.length+' keyword(s) were not sent (prompt size limit) and are listed below.':'')+'</p>';
+    renderAiClusters(parsed,'ai',cov);
   }).catch(function(err){
     var msg=(err&&err.message)?err.message:'Workers AI request failed';
     box.innerHTML='<p class="error">AI clustering unavailable: '+esc(msg)+' Showing the local grouping instead — '+esc(LOCAL_LABEL)+'.</p>';
-    renderAiClusters(localClustersForAi(),'local');
+    var local=localClustersForAi();
+    var cov=coverageOf(local,allKws);cov.total=allKws.length;cov.sent=allKws.length;cov.notSent=[];
+    renderAiClusters(local,'local',cov);
   });
 }
 $('aiClusterBtn').addEventListener('click',runAiClustering);
 $('localClusterBtn').addEventListener('click',function(){
   if(rows.length<2){$('aiClusterStatus').innerHTML='<p class="error">Need at least 2 keywords to cluster. Load keywords first.</p>';return;}
-  $('aiClusterStatus').innerHTML='<p>'+esc(LOCAL_LABEL)+'. Grouping: intent + topic stem (first two significant words of the keyword). No AI was used for this grouping.</p>';
-  renderAiClusters(localClustersForAi(),'local');
+  var allKws=rows.map(function(r){return r.keyword;});
+  var local=localClustersForAi();
+  var cov=coverageOf(local,allKws);cov.total=allKws.length;cov.sent=allKws.length;cov.notSent=[];
+  $('aiClusterStatus').innerHTML='<p>'+esc(LOCAL_LABEL)+'. Grouping: intent + topic stem (first two significant words of the keyword). No AI was used for this grouping. Coverage: '+cov.assignedCount+' of '+cov.total+' keywords assigned'+(cov.unassigned.length?', '+cov.unassigned.length+' unassigned (listed below)':', none unassigned')+'.</p>';
+  renderAiClusters(local,'local',cov);
 });
+var aiBox=$('aiStatusBox');
+if(aiBox&&window.CULP3&&window.CULP3.aiStatusHTML)aiBox.innerHTML=CULP3.aiStatusHTML();
 engineStatus('engineNote');bindProjectSelect();
 
 })();

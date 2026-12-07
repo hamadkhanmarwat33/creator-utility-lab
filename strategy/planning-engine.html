@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Step AI Planning Engine — Creator Utility Lab</title>
+<meta name="description" content="Plan a video step by step — topic, audience and angle, keywords, clusters, ideas, titles, outline, thumbnails, description and calendar — with AI suggestions you can edit, accept or reject at every step. Free, in your browser.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/strategy/planning-engine.html">
+<meta property="og:title" content="Multi-Step AI Planning Engine — Creator Utility Lab">
+<meta property="og:description" content="From an idea to a structured content plan in ten editable steps, with labelled AI suggestions and manual fallback at every step.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/strategy/planning-engine.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../agent/">AI Agent</a>
+<a href="../keywords/">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../strategy/">Strategy</a> › Multi-Step AI Planning Engine</nav>
+<h1>Multi-Step AI Planning Engine</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type leaves your device except the words you send to Workers AI for a suggestion.</p>
+<p>Turn one idea into a structured content plan in ten steps: topic → audience &amp; angle → keywords → clusters → content ideas → titles → script outline → thumbnail concepts → description &amp; tags → calendar. At every step you can edit the text, accept or reject individual suggestions, regenerate just that step, or carry on manually when the AI is unavailable. Completed steps are preserved — changing one step never regenerates the others.</p>
+<p><strong>Honesty rule, on every step:</strong> AI suggestions are labelled <em>“AI suggestion — not verified search-volume or ranking data”</em>. The AI sees only the words you send it; it cannot verify demand, and it never publishes, schedules or completes any external action. Saving a plan writes it to this browser only.</p>
+<div id="aiStatusBox" aria-live="polite"></div>
+
+<div class="card">
+<h2>Your plans</h2>
+<p>
+<label for="planSelect">Open a saved plan</label>
+<select id="planSelect"></select>
+<button class="btn small secondary" type="button" id="newPlanBtn">New plan</button>
+<button class="btn small secondary" type="button" id="deletePlanBtn">Delete this plan</button>
+<span id="saveState" aria-live="polite"></span>
+</p>
+<p class="hint">Plans live in this browser only (localStorage key <code>cul_plans</code>). Export a plan as JSON from step 10 for a durable copy.</p>
+<div id="progressBox" aria-live="polite"></div>
+</div>
+
+<div id="stepsBox"></div>
+
+<div class="card">
+<h2>Save the plan where it will be used</h2>
+<p>
+<button class="btn" type="button" id="toScriptBtn">Save outline to Script Studio</button>
+<button class="btn secondary" type="button" id="toCalendarBtn">Send to Content Calendar</button>
+<button class="btn secondary" type="button" id="toCollectionBtn">Send keywords to a collection</button>
+<button class="btn secondary" type="button" id="exportPlanBtn">Export plan JSON</button>
+</p>
+<p id="saveOutStatus" aria-live="polite"></p>
+<p class="hint" id="calendarHint">Sending to the calendar creates or updates one content item for this plan (same plan, same item — re-sending never duplicates it). It does not publish or schedule anything on YouTube.</p>
+</div>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>Suggestions are not research.</strong> Keyword, title and angle suggestions come from the AI reading your words — they are not measured search demand, and they must be checked against your own Keyword Lab data before you plan a video around them.</li>
+<li><strong>The AI never acts outside this page.</strong> It does not publish, schedule, upload or post anything. Every save on this page writes to this browser only.</li>
+<li><strong>AI can fail or hit the free limit.</strong> When it does, the page says so and every step stays fully editable by hand — a plan never depends on the AI being available.</li>
+<li><strong>Plans are local.</strong> Clearing browser data loses them. Export the JSON copy of any plan that matters.</li>
+</ul>
+
+<h2>Related tools</h2>
+<p><a href="../transcript/script-studio.html">Script Studio</a> · <a href="../keywords/">Keyword Lab</a> · <a href="../keywords/clustering.html">Keyword Clustering</a> · <a href="../tools/content-planner.html">Content Planner</a> · <a href="../workspace/">Workspace</a> · <a href="content-simulator.html">Content Strategy Simulator</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
+<script src="../assets/js/cul-keywords.js"></script>
+<script src="../assets/js/cul-p3.js"></script>
+<script>
+(function(){
+'use strict';
+var KEY='cul_plans';
+var DRAFTS_KEY='cul_script_drafts';
+var AI_LABEL='AI suggestion — not verified search-volume or ranking data';
+var MANUAL_LABEL='Manual — written by you, not AI-generated';
+function $(id){return document.getElementById(id);}
+function todayISO(){var d=new Date();function p(n){return (n<10?'0':'')+n;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function newId(p){return (p||'plan')+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function loadPlans(){try{var v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}}
+function storePlans(list){try{localStorage.setItem(KEY,JSON.stringify(list));}catch(e){showToast('Could not save the plan — browser storage is full or unavailable.');}}
+function blankPlan(){
+  var now=new Date().toISOString();
+  return {id:newId(),title:'',topic:'',niche:'',createdAt:now,updatedAt:now,contentItemId:null,
+    done:{},prov:{},
+    topicText:'',audience:[],angle:'',keywords:[],clusters:[],
+    ideas:[],titles:[],outline:[],thumbnails:[],description:'',tags:[],
+    calDate:'',calTime:'',calChannel:''};
+}
+var current=null;
+var saveTimer=null;
+
+var STEPS=[
+  {id:'topic',n:1,title:'Topic interpretation',hint:'What is this video about? The AI reads your topic and writes a one-paragraph interpretation you can correct.'},
+  {id:'audience',n:2,title:'Audience & angle',hint:'Who is this for, and what angle makes it worth watching? Pick or edit the suggestions.'},
+  {id:'keywords',n:3,title:'Keyword suggestions',hint:'Keywords to check in the Keyword Lab. These are AI word suggestions, not measured demand.'},
+  {id:'clusters',n:4,title:'Related-topic clustering',hint:'Group the keywords into related topics. Local grouping runs first; AI grouping is optional.'},
+  {id:'ideas',n:5,title:'Content ideas',hint:'Video ideas built from the clusters. Accept the ones you want, reject the rest.'},
+  {id:'titles',n:6,title:'Title generation',hint:'Title options for the accepted ideas. Accept, edit or regenerate one idea at a time.'},
+  {id:'outline',n:7,title:'Script outline',hint:'Sections for the script, in order. Editable — send it to Script Studio when it is ready.'},
+  {id:'thumbnails',n:8,title:'Thumbnail concepts',hint:'Text concepts only (what the thumbnail shows and says). No image is generated.'},
+  {id:'description',n:9,title:'Description & tags',hint:'A draft description and tag list. Edit before use; check every claim.'},
+  {id:'calendar',n:10,title:'Calendar planning',hint:'Put the plan on the calendar. One content item per plan — re-sending updates it, never duplicates it.'}
+];
+function stepDone(id){return !!current.done[id];}
+function markDone(id,done){
+  current.done[id]=!!done;
+  saveNow();renderProgress();renderSteps();
+}
+function setProv(id,prov){current.prov[id]=prov;}
+function aiPrompt(step){
+  var t=current.topic||current.title||'';
+  var kw=(current.keywords||[]).join(', ');
+  var ideas=(current.ideas||[]).filter(function(x){return x.status==='accepted';}).map(function(x){return x.text;}).join(' | ')||(current.ideas||[]).map(function(x){return x.text;}).join(' | ');
+  var base='You are helping a YouTube creator plan one video. Topic: "'+t+'". '+(current.niche?'Niche: '+current.niche+'. ':'')+'Audience/angle so far: '+(current.angle||'not set yet')+'. Keywords so far: '+(kw||'none yet')+'. RULES: never invent search volume, rankings, view counts, statistics or citations — if you do not know a number, say so. Keep every suggestion short and practical. Return ONLY the requested list, one item per line, no numbering, no extra commentary.';
+  switch(step){
+    case 'topic':return 'Interpret this video topic in one short paragraph: what the video is about, who it is for, and what the viewer should learn or feel. Topic: "'+t+'".';
+    case 'audience':return base+'\n\nSuggest 3 audiences and 3 angles, one per line, each starting with "Audience: " or "Angle: ".';
+    case 'keywords':return base+'\n\nSuggest 12 keywords or short phrases a viewer might search for, one per line.';
+    case 'clusters':return base+'\n\nGroup these keywords into 3 to 6 topic clusters. One cluster per line, format "Cluster name: keyword, keyword, keyword". Keywords: '+kw+'.';
+    case 'ideas':return base+'\n\nSuggest 6 video ideas, one per line, each a single sentence.';
+    case 'titles':return base+'\n\nAccepted ideas: '+ideas+'. Suggest 2 titles per idea, one per line, each starting with the idea in brackets, e.g. "[idea] Title". 12 lines total.';
+    case 'outline':return base+'\n\nWrite a script outline for the accepted ideas ('+ideas+'): one section per line, format "Heading: one-sentence summary". 5 to 8 sections.';
+    case 'thumbnails':return base+'\n\nSuggest 4 thumbnail concepts, one per line, format "Visual: on-screen text". Text concepts only — no image is generated.';
+    case 'description':return base+'\n\nWrite a draft video description (3 short paragraphs) followed by a line starting with "Tags: " listing up to 12 tags separated by commas.';
+    default:return base;
+  }
+}
+function parseLines(text){
+  return String(text||'').split(/\r?\n/).map(function(l){return l.trim();}).filter(Boolean)
+    .map(function(l){return l.replace(/^[-*•\d]+[.)\s]*/,'').trim();}).filter(Boolean);
+}
+function localFallback(step){
+  /* Manual fallback: honest, local, labelled — never presented as AI output. */
+  var t=current.topic||current.title||'Untitled topic';
+  switch(step){
+    case 'topic':return ['Write the interpretation yourself: one paragraph saying what "'+t+'" covers, who it is for, and what the viewer takes away.'];
+    case 'audience':return ['Audience: people already interested in '+t,'Angle: the one surprising fact about '+t+' a viewer does not know yet'];
+    case 'keywords':return current.keywords.length?current.keywords.slice():[t];
+    case 'clusters':return localClusterLines();
+    case 'ideas':return ['A beginner explainer: '+t+' in plain language','The most common mistakes people make about '+t,'Five things to know before '+t];
+    case 'titles':return ['[idea] '+t+' — explained simply','[idea] What nobody tells you about '+t];
+    case 'outline':return ['Hook: the surprising fact first','Introduction: what this video covers','Main point 1: the core idea','Main point 2: the example or evidence','Main point 3: what to do with it','Closing: the takeaway in one sentence'];
+    case 'thumbnails':return ['Visual: the main subject, large and clear: '+t,'Visual: a before/after split: '+t];
+    case 'description':return ['Write the description yourself: first sentence says what the video is, then what the viewer learns, then a short call to action.','Tags: '+t];
+    default:return [];
+  }
+}
+function localClusterLines(){
+  var groups={};
+  (current.keywords||[]).forEach(function(k){
+    var words=String(k).toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w.length>2;});
+    var stem=words.slice(0,2).join(' ')||k;
+    if(!groups[stem])groups[stem]=[];
+    groups[stem].push(k);
+  });
+  return Object.keys(groups).map(function(g){return g+': '+groups[g].join(', ');});
+}
+function applyAiResult(step,text,provenance){
+  var lines=parseLines(text);
+  if(!lines.length)return false;
+  setProv(step,provenance);
+  switch(step){
+    case 'topic':current.topicText=lines.join(' ');break;
+    case 'audience':
+      lines.forEach(function(l){
+        if(/^audience:/i.test(l))current.audience.push(l.replace(/^audience:/i,'').trim());
+        else if(/^angle:/i.test(l))current.angle=l.replace(/^angle:/i,'').trim();
+        else current.audience.push(l);
+      });
+      break;
+    case 'keywords':
+      lines.forEach(function(k){if(current.keywords.indexOf(k)===-1)current.keywords.push(k);});
+      break;
+    case 'clusters':
+      current.clusters=lines.map(function(l){
+        var m=l.match(/^([^:]+):\s*(.*)$/);
+        return m?{name:m[1].trim(),keywords:m[2].split(',').map(function(x){return x.trim();}).filter(Boolean)}:{name:l,keywords:[]};
+      });
+      break;
+    case 'ideas':
+      lines.forEach(function(l){current.ideas.push({text:l,status:'suggested'});});
+      break;
+    case 'titles':
+      lines.forEach(function(l){
+        var m=l.match(/^\[([^\]]+)\]\s*(.*)$/);
+        current.titles.push({text:m?m[2]:l,idea:m?m[1]:'',status:'suggested'});
+      });
+      break;
+    case 'outline':
+      current.outline=lines.map(function(l){
+        var m=l.match(/^([^:]+):\s*(.*)$/);
+        return m?{heading:m[1].trim(),text:m[2]}:{heading:l,text:''};
+      });
+      break;
+    case 'thumbnails':
+      lines.forEach(function(l){current.thumbnails.push({text:l,status:'suggested'});});
+      break;
+    case 'description':{
+      var tagsLine=null;
+      var desc=lines.filter(function(l){
+        if(/^tags:/i.test(l)){tagsLine=l;return false;}
+        return true;
+      }).join('\n');
+      current.description=desc;
+      if(tagsLine)current.tags=tagsLine.replace(/^tags:/i,'').split(',').map(function(x){return x.trim();}).filter(Boolean);
+      break;
+    }
+  }
+  return true;
+}
+function runStepAi(stepId,btn){
+  if(!window.CULP3||typeof window.CULP3.aiCall!=='function'){showToast('AI helper did not load — use the manual fields.');return;}
+  if(!current.topic&&!current.title){showToast('Enter a topic in step 1 first.');return;}
+  if(btn){btn.disabled=true;btn.textContent='Asking AI…';}
+  var statusEl=document.getElementById('st-'+stepId);
+  if(statusEl)statusEl.textContent='Asking Workers AI (Gemma)…';
+  window.CULP3.aiCall(aiPrompt(stepId)).then(function(res){
+    if(btn){btn.disabled=false;btn.textContent='Generate with AI';}
+    if(res.ok&&applyAiResult(stepId,res.text,'ai')){
+      if(statusEl)statusEl.innerHTML='<strong>AI-generated — Workers AI (Gemma).</strong> '+esc(AI_LABEL)+'. Edit, accept or reject below.';
+      saveNow(true);renderSteps();renderProgress();
+      showToast('AI suggestions added to step '+stepId+'.');
+    }else{
+      if(window.CULP3&&window.CULP3.recordAiStatus)window.CULP3.recordAiStatus('fallback','AI request failed for step '+stepId+'; local suggestions shown instead.');
+      if(statusEl)statusEl.innerHTML='<span class="error">AI unavailable: '+esc(res.error||'request failed')+'</span> Local suggestions are shown instead — labelled manual, never as AI output. Edit them freely.';
+      applyAiResult(stepId,localFallback(stepId).join('\n'),'manual');
+      setProv(stepId,'manual');
+      saveNow(true);renderSteps();renderProgress();
+    }
+  });
+}
+function renderProgress(){
+  var done=STEPS.filter(function(s){return stepDone(s.id);}).length;
+  var box=$('progressBox');
+  if(!box)return;
+  box.innerHTML='<p><strong>Progress: '+done+' of '+STEPS.length+' steps done.</strong> '+(done===STEPS.length?'Plan complete — save it to Script Studio or the calendar below.':'Complete a step to move on; you can also skip ahead — steps are independent.')+'</p>'+
+    '<p>'+STEPS.map(function(s){return '<span title="'+esc(s.title)+'">'+(stepDone(s.id)?'✓':'○')+' '+s.n+'</span>';}).join(' ')+'</p>';
+}
+function provLine(stepId){
+  /* Inline content only — the caller wraps it in <p id="st-...">. A <p>
+   * nested inside that <p> is auto-closed by the HTML parser, which
+   * silently dropped the whole provenance label (the manual/AI line
+   * never appeared after a step was generated). */
+  var p=current.prov[stepId];
+  if(p==='ai')return '<strong>AI-generated — Workers AI (Gemma).</strong> '+esc(AI_LABEL)+'.';
+  if(p==='manual')return '<strong>'+esc(MANUAL_LABEL)+'.</strong>';
+  return '';
+}
+function itemList(items,key,acceptReject){
+  var html='<ul>';
+  items.forEach(function(it,i){
+    var text=typeof it==='string'?it:(it.text||'');
+    var status=it.status||'';
+    html+='<li>'+esc(text)+(status?' <em>('+esc(status)+')</em>':'');
+    if(acceptReject){
+      html+=' <button class="btn small secondary" type="button" data-'+key+'-accept="'+i+'">Accept</button> <button class="btn small secondary" type="button" data-'+key+'-reject="'+i+'">Reject</button>';
+    }
+    html+='</li>';
+  });
+  return html+'</ul>';
+}
+function renderSteps(){
+  var box=$('stepsBox');
+  if(!box||!current)return;
+  var html='';
+  STEPS.forEach(function(step){
+    html+='<div class="card" id="card-'+step.id+'"><h2>Step '+step.n+': '+esc(step.title)+' '+(stepDone(step.id)?'<span aria-label="done">✓ done</span>':'')+'</h2>';
+    html+='<p class="hint">'+esc(step.hint)+'</p>';
+    html+='<p id="st-'+step.id+'" aria-live="polite">'+provLine(step.id)+'</p>';
+    if(step.id==='topic'){
+      html+='<p><label for="fTitle">Plan title</label><input type="text" id="fTitle" value="'+esc(current.title)+'" placeholder="e.g. How vitamin D actually works"></p>';
+      html+='<p><label for="fTopic">Topic (one line)</label><input type="text" id="fTopic" value="'+esc(current.topic)+'" placeholder="e.g. vitamin D for beginners"></p>';
+      html+='<p><label for="fNiche">Niche (optional)</label><input type="text" id="fNiche" value="'+esc(current.niche)+'" placeholder="e.g. Health"></p>';
+      html+='<p><label for="fTopicText">Topic interpretation (edit freely)</label><textarea id="fTopicText" rows="3">'+esc(current.topicText)+'</textarea></p>';
+    }
+    if(step.id==='audience'){
+      html+='<p><label for="fAngle">Chosen angle</label><input type="text" id="fAngle" value="'+esc(current.angle)+'" placeholder="e.g. The one number that matters, explained without jargon"></p>';
+      html+='<p><label for="fAudience">Audiences (one per line)</label><textarea id="fAudience" rows="3">'+esc(current.audience.join('\n'))+'</textarea></p>';
+    }
+    if(step.id==='keywords'){
+      html+='<p><label for="fKeywords">Keywords (one per line)</label><textarea id="fKeywords" rows="5">'+esc(current.keywords.join('\n'))+'</textarea></p>';
+      html+='<p class="hint">These are word suggestions only. Check them in the <a href="../keywords/">Keyword Lab</a> before planning a video around them — the AI has no search-volume data.</p>';
+    }
+    if(step.id==='clusters'){
+      if(current.clusters.length){
+        html+='<table><thead><tr><th>Cluster</th><th>Keywords</th></tr></thead><tbody>';
+        current.clusters.forEach(function(c){html+='<tr><td>'+esc(c.name)+'</td><td>'+esc(c.keywords.join(', '))+'</td></tr>';});
+        html+='</tbody></table>';
+      }else html+='<p class="hint">No clusters yet — generate them, or type keywords in step 3 and use the local grouping.</p>';
+      html+='<p><button class="btn small secondary" type="button" id="localClusterBtn">Group locally (no AI)</button></p>';
+    }
+    if(step.id==='ideas'){
+      html+=current.ideas.length?itemList(current.ideas,'idea',true):'<p class="hint">No ideas yet.</p>';
+    }
+    if(step.id==='titles'){
+      html+=current.titles.length?itemList(current.titles,'title',true):'<p class="hint">No titles yet — accept at least one idea in step 5 first, or generate titles from all ideas.</p>';
+    }
+    if(step.id==='outline'){
+      if(current.outline.length){
+        html+='<ol>';
+        current.outline.forEach(function(sec,i){html+='<li><strong>'+esc(sec.heading)+'</strong> — '+esc(sec.text)+'</li>';});
+        html+='</ol>';
+      }else html+='<p class="hint">No outline yet.</p>';
+      html+='<p><label for="fOutlineEdit">Edit outline (one section per line, "Heading: summary")</label><textarea id="fOutlineEdit" rows="5">'+esc(current.outline.map(function(s){return s.heading+': '+s.text;}).join('\n'))+'</textarea></p>';
+    }
+    if(step.id==='thumbnails'){
+      html+=current.thumbnails.length?itemList(current.thumbnails,'thumb',true):'<p class="hint">No thumbnail concepts yet. Concepts are text only — no image is generated.</p>';
+    }
+    if(step.id==='description'){
+      html+='<p><label for="fDesc">Description draft</label><textarea id="fDesc" rows="5">'+esc(current.description)+'</textarea></p>';
+      html+='<p><label for="fTags">Tags (comma-separated)</label><input type="text" id="fTags" value="'+esc(current.tags.join(', '))+'"></p>';
+    }
+    if(step.id==='calendar'){
+      html+='<p><label for="fCalDate">Publish / slot date</label><input type="date" id="fCalDate" value="'+esc(current.calDate)+'"> <button class="btn small secondary" type="button" id="fCalTodayBtn">Today</button></p>';
+      html+='<p><label for="fCalTime">Time (optional, HH:MM)</label><input type="time" id="fCalTime" value="'+esc(current.calTime)+'"></p>';
+      html+='<p><label for="fCalChannel">Channel (optional)</label><input type="text" id="fCalChannel" value="'+esc(current.calChannel)+'" placeholder="e.g. Football stories"></p>';
+      html+='<p class="hint">Sending to the calendar below creates or updates one content item for this plan.</p>';
+    }
+    if(step.id!=='calendar'){
+      html+='<p><button class="btn" type="button" data-ai-step="'+step.id+'">Generate with AI</button> ';
+      html+='<button class="btn secondary" type="button" data-manual-step="'+step.id+'">Use local suggestions instead</button> ';
+    }else{
+      html+='<p><button class="btn" type="button" id="calSendBtn">Send this plan to the Content Calendar</button></p>';
+    }
+    html+='<p><button class="btn small secondary" type="button" data-done-step="'+step.id+'">'+(stepDone(step.id)?'Mark step as not done':'Mark step done')+'</button> <span class="hint">Regenerating a step only changes that step — completed steps are preserved.</span></p>';
+    html+='</div>';
+  });
+  box.innerHTML=html;
+  wireSteps();
+}
+function collectFields(){
+  if(!$('fTitle'))return;
+  current.title=$('fTitle').value.trim();
+  current.topic=$('fTopic').value.trim();
+  current.niche=$('fNiche').value.trim();
+  current.topicText=$('fTopicText').value;
+  current.angle=$('fAngle').value.trim();
+  current.audience=$('fAudience').value.split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+  current.keywords=$('fKeywords').value.split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+  current.outline=$('fOutlineEdit').value.split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean).map(function(l){
+    var m=l.match(/^([^:]+):\s*(.*)$/);
+    return m?{heading:m[1].trim(),text:m[2]}:{heading:l,text:''};
+  });
+  current.description=$('fDesc').value;
+  current.tags=$('fTags').value.split(',').map(function(x){return x.trim();}).filter(Boolean);
+  current.calDate=$('fCalDate').value||'';
+  current.calTime=$('fCalTime').value||'';
+  current.calChannel=$('fCalChannel').value.trim();
+}
+function saveNow(skipCollect){
+  /* skipCollect=true: the caller has just applied an AI/manual result to
+   * `current` that is NOT in the DOM fields yet (renderSteps runs after).
+   * A blind collectFields() here would read the stale fields and wipe the
+   * result — e.g. manual keyword suggestions were saved as an empty list.
+   * Ordinary saves (typing, marking done) still collect from the DOM. */
+  if(!skipCollect)collectFields();
+  current.updatedAt=new Date().toISOString();
+  var list=loadPlans();
+  var idx=-1;
+  list.forEach(function(p,i){if(p.id===current.id)idx=i;});
+  if(idx===-1)list.push(current);else list[idx]=current;
+  storePlans(list);
+  var now=new Date();function p(n){return (n<10?'0':'')+n;}
+  $('saveState').textContent='Saved '+p(now.getHours())+':'+p(now.getMinutes())+':'+p(now.getSeconds());
+  refreshPlanList();
+}
+function scheduleSave(){if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,800);}
+function refreshPlanList(){
+  var sel=$('planSelect');
+  var list=loadPlans();
+  sel.innerHTML='';
+  list.forEach(function(p){
+    var o=document.createElement('option');
+    o.value=p.id;o.textContent=(p.title||p.topic||'Untitled plan')+' — '+(p.updatedAt||'').slice(0,10);
+    if(current&&p.id===current.id)o.selected=true;
+    sel.appendChild(o);
+  });
+  if(!list.length){var o=document.createElement('option');o.value='';o.textContent='No saved plans yet';sel.appendChild(o);}
+}
+function wireSteps(){
+  document.querySelectorAll('[data-ai-step]').forEach(function(b){
+    b.addEventListener('click',function(){collectFields();runStepAi(b.getAttribute('data-ai-step'),b);});
+  });
+  document.querySelectorAll('[data-manual-step]').forEach(function(b){
+    b.addEventListener('click',function(){
+      collectFields();
+      var step=b.getAttribute('data-manual-step');
+      applyAiResult(step,localFallback(step).join('\n'),'manual');
+      setProv(step,'manual');
+      if(window.CULP3&&window.CULP3.recordAiStatus)window.CULP3.recordAiStatus('fallback','Manual suggestions used for step '+step+' (no AI request made).');
+      saveNow(true);renderSteps();renderProgress();
+      showToast('Local suggestions added — labelled manual.');
+    });
+  });
+  document.querySelectorAll('[data-done-step]').forEach(function(b){
+    b.addEventListener('click',function(){collectFields();markDone(b.getAttribute('data-done-step'),!stepDone(b.getAttribute('data-done-step')));});
+  });
+  document.querySelectorAll('[data-idea-accept]').forEach(function(b){
+    b.addEventListener('click',function(){collectFields();current.ideas[+b.getAttribute('data-idea-accept')].status='accepted';saveNow();renderSteps();});
+  });
+  document.querySelectorAll('[data-idea-reject]').forEach(function(b){
+    b.addEventListener('click',function(){collectFields();current.ideas[+b.getAttribute('data-idea-reject')].status='rejected';saveNow();renderSteps();});
+  });
+  document.querySelectorAll('[data-title-accept]').forEach(function(b){
+    b.addEventListener('click',function(){collectFields();current.titles[+b.getAttribute('data-title-accept')].status='accepted';saveNow();renderSteps();});
+  });
+  document.querySelectorAll('[data-title-reject]').forEach(function(b){
+    b.addEventListener('click',function(){collectFields();current.titles[+b.getAttribute('data-title-reject')].status='rejected';saveNow();renderSteps();});
+  });
+  document.querySelectorAll('[data-thumb-accept]').forEach(function(b){
+    b.addEventListener('click',function(){collectFields();current.thumbnails[+b.getAttribute('data-thumb-accept')].status='accepted';saveNow();renderSteps();});
+  });
+  document.querySelectorAll('[data-thumb-reject]').forEach(function(b){
+    b.addEventListener('click',function(){collectFields();current.thumbnails[+b.getAttribute('data-thumb-reject')].status='rejected';saveNow();renderSteps();});
+  });
+  var lc=$('localClusterBtn');
+  if(lc)lc.addEventListener('click',function(){
+    collectFields();
+    current.clusters=localClusterLines().map(function(l){
+      var m=l.match(/^([^:]+):\s*(.*)$/);
+      return m?{name:m[1].trim(),keywords:m[2].split(',').map(function(x){return x.trim();}).filter(Boolean)}:{name:l,keywords:[]};
+    });
+    setProv('clusters','manual');
+    saveNow();renderSteps();
+    showToast('Local grouping applied — labelled manual.');
+  });
+  var todayBtn=$('fCalTodayBtn');
+  if(todayBtn)todayBtn.addEventListener('click',function(){$('fCalDate').value=todayISO();scheduleSave();});
+  var calSend=$('calSendBtn');
+  if(calSend)calSend.addEventListener('click',sendToCalendar);
+  ['fTitle','fTopic','fNiche','fTopicText','fAngle','fAudience','fKeywords','fOutlineEdit','fDesc','fTags','fCalDate','fCalTime','fCalChannel'].forEach(function(id){
+    var el=$(id);
+    if(el)el.addEventListener('input',scheduleSave);
+  });
+}
+function sendToCalendar(){
+  collectFields();
+  var status=$('saveOutStatus');
+  if(!current.title&&!current.topic){status.textContent='Give the plan a title or topic first (step 1).';return;}
+  if(!window.CULStore){status.textContent='Workspace (CULStore) is not available in this browser.';return;}
+  if(current.calDate&&window.CULStore.isValidDate&&!window.CULStore.isValidDate(current.calDate)){
+    status.textContent='That date could not be read — use YYYY-MM-DD or the date picker in step 10.';
+    return;
+  }
+  if(current.calTime&&window.CULP3&&!window.CULP3.isValidTime(current.calTime)){
+    status.textContent='Enter the time as HH:MM on the 24-hour clock.';
+    return;
+  }
+  var acceptedTitles=current.titles.filter(function(t){return t.status==='accepted';}).map(function(t){return t.text;});
+  var fields={
+    title:current.title||current.topic,
+    date:current.calDate||null,
+    time:current.calTime||null,
+    channel:current.calChannel||'',
+    status:'planned',
+    kind:'video',
+    project:current.niche||'',
+    keywords:current.keywords.slice(0,50),
+    source:'planning-engine',
+    sourceDate:todayISO(),
+    notes:'From planning-engine plan "'+(current.title||current.topic)+'" ('+todayISO()+'). Accepted titles: '+(acceptedTitles.length?acceptedTitles.join(' | '):'none yet')+'.'
+  };
+  var item=null;
+  if(current.contentItemId&&typeof window.CULStore.updateContentItem==='function'){
+    item=window.CULStore.updateContentItem(current.contentItemId,fields);
+  }
+  if(!item)item=window.CULStore.addContentItem(fields);
+  if(!item){status.textContent='Could not create the calendar item.';return;}
+  current.contentItemId=item.id;
+  saveNow();
+  status.textContent='Sent to the Content Calendar'+(current.calDate?' for '+current.calDate:' (undated — add a date in step 10 to place it on the calendar)')+'. One item per plan: sending again updates this same item.';
+  showToast('Sent to Content Calendar.');
+}
+function saveOutlineToScript(){
+  collectFields();
+  var status=$('saveOutStatus');
+  var drafts=[];
+  try{drafts=JSON.parse(localStorage.getItem(DRAFTS_KEY)||'[]');}catch(e){drafts=[];}
+  if(!Array.isArray(drafts))drafts=[];
+  var sections=current.outline.length?current.outline.map(function(s){return {heading:s.heading,words:0,text:s.text};}):[{heading:'Introduction',words:0,text:''},{heading:'Main point 1',words:0,text:''}];
+  var draft={
+    id:newId('sd'),title:current.title||current.topic||'Untitled script',project:current.niche||'',
+    contentItemId:null,sections:sections,
+    hook:(current.titles.filter(function(t){return t.status==='accepted';})[0]||{}).text||'',
+    payoff:'',wpm:150,durationSec:0,source:'planning-engine',sourceDate:todayISO(),
+    createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),
+    points:current.keywords.slice(),cta:'',introNote:current.topicText||''
+  };
+  drafts.push(draft);
+  try{localStorage.setItem(DRAFTS_KEY,JSON.stringify(drafts));}catch(e){status.textContent='Could not save the draft — browser storage is full.';return;}
+  status.textContent='Outline saved to Script Studio as "'+draft.title+'". Open Script Studio to continue writing it.';
+  showToast('Saved to Script Studio.');
+}
+function sendKeywordsToCollection(){
+  collectFields();
+  var status=$('saveOutStatus');
+  if(!current.keywords.length){status.textContent='No keywords in step 3 yet.';return;}
+  var eng=(window.CULKeywords&&typeof window.CULKeywords.getCollections==='function')?window.CULKeywords:null;
+  if(!eng){status.textContent='Keyword engine did not load — open the Keyword Lab and add these keywords to a collection there.';return;}
+  var cols=eng.getCollections();
+  var name=(current.title||current.topic||'Plan keywords').slice(0,120);
+  var col=null;
+  cols.forEach(function(c){if(c.name.toLowerCase()===name.toLowerCase())col=c;});
+  if(!col){
+    var created=eng.createCollection(name,'');
+    if(!created.ok){status.textContent='Could not create the collection: '+(created.error||'unknown error');return;}
+    col=created.collection;
+  }
+  var out=eng.addKeywordsToCollection(current.keywords,col.id,{source:'Planning engine plan "'+(current.title||current.topic)+'"'});
+  status.textContent=out.added+' keyword(s) added to collection "'+col.name+'"'+(out.duplicates?' ('+out.duplicates+' already in it)':'')+'. Open it in the Keyword Lab collections page.';
+  showToast('Keywords sent to collection.');
+}
+function exportPlan(){
+  collectFields();
+  downloadText('content-plan.json',JSON.stringify({app:'creator-utility-lab-planning-engine',exportedAt:new Date().toISOString(),plan:current},null,2),'application/json;charset=utf-8');
+  $('saveOutStatus').textContent='Plan exported as JSON.';
+}
+function newPlan(){
+  saveNow();
+  current=blankPlan();
+  saveNow();
+  renderProgress();renderSteps();
+  showToast('New plan started.');
+}
+function openPlan(id){
+  var list=loadPlans();
+  var found=null;
+  list.forEach(function(p){if(p.id===id)found=p;});
+  if(found){current=found;renderProgress();renderSteps();}
+}
+$('planSelect').addEventListener('change',function(){if(this.value)openPlan(this.value);});
+$('newPlanBtn').addEventListener('click',newPlan);
+$('deletePlanBtn').addEventListener('click',function(){
+  if(!current)return;
+  var list=loadPlans().filter(function(p){return p.id!==current.id;});
+  storePlans(list);
+  current=list.length?list[list.length-1]:blankPlan();
+  if(!list.length)saveNow();
+  refreshPlanList();renderProgress();renderSteps();
+  showToast('Plan deleted.');
+});
+$('toScriptBtn').addEventListener('click',saveOutlineToScript);
+$('toCalendarBtn').addEventListener('click',sendToCalendar);
+$('toCollectionBtn').addEventListener('click',sendKeywordsToCollection);
+$('exportPlanBtn').addEventListener('click',exportPlan);
+
+var aiBox=$('aiStatusBox');
+if(aiBox&&window.CULP3&&window.CULP3.aiStatusHTML)aiBox.innerHTML=CULP3.aiStatusHTML();
+var existing=loadPlans();
+current=existing.length?existing[existing.length-1]:blankPlan();
+if(!existing.length)saveNow();
+/* Prompt 3 §8: a ?niche= link from the Niches page fills the niche in
+ * when the current plan has none yet — it never overwrites a niche the
+ * user already set on this plan. */
+try{
+  var nicheParam=new URLSearchParams(window.location.search||'').get('niche');
+  if(!nicheParam){
+    try{nicheParam=localStorage.getItem('cul_plan_niche');localStorage.removeItem('cul_plan_niche');}catch(e){nicheParam=null;}
+  }
+  if(nicheParam&&!current.niche){current.niche=nicheParam;saveNow();}
+}catch(e){/* niche param is best-effort */}
+
+refreshPlanList();
+renderProgress();
+renderSteps();
+})();
+</script>
+</body></html>

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyword Intelligence — Creator Utility Lab</title>
+<meta name="description" content="Topic opportunity, coverage, intent and overlap analysis for your saved keyword collections — from your own data only, with labelled AI interpretation and user-correctable intent. Free, in your browser.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/intelligence.html">
+<meta property="og:title" content="Keyword Intelligence — Creator Utility Lab">
+<meta property="og:description" content="Coverage, intent, overlap and opportunity analysis for your keyword collections — your data only, nothing invented.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/keywords/intelligence.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../agent/">AI Agent</a>
+<a href="index.html">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Keyword Lab</a> › Keyword Intelligence</nav>
+<h1>Keyword Intelligence</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device except the words you send to Workers AI for an interpretation.</p>
+<p>Analysis of <strong>your own saved keywords</strong> — collections, history runs and current research rows. No search volume, difficulty, ranking or competitor numbers appear anywhere here, because none of those exist in your data: every figure is counted from keywords you saved. Intent labels are rule-based and you can correct any of them; corrections are saved in this browser and never overwritten by a re-run.</p>
+<div id="aiStatusBox" aria-live="polite"></div>
+
+<div class="card">
+<h2>1. Choose the keywords to analyse</h2>
+<p>
+<label for="sourceSelect">Source</label>
+<select id="sourceSelect">
+<option value="all-collections">All saved collections</option>
+<option value="current">Current research rows</option>
+<option value="history">Latest saved run</option>
+</select>
+<label for="collectionSelect">Collection (when "All saved collections" is off, or to focus one collection)</label>
+<select id="collectionSelect"><option value="">All collections</option></select>
+</p>
+<p><button class="btn" type="button" id="analyseBtn">Analyse keywords</button></p>
+<p class="hint" id="sourceSummary" aria-live="polite">No analysis yet.</p>
+</div>
+
+<div class="card">
+<h2>2. Coverage — main keyword, supporting keywords, questions, clusters</h2>
+<p class="hint">Coverage is counted from your list: a cluster is <strong>covered</strong> when it has a main keyword, at least two supporting keywords and at least one related question; <strong>partial</strong> when it has a main keyword and supporting keywords but no question; <strong>thin</strong> when it is a single keyword. Unassigned keywords are singletons — keywords in no multi-keyword cluster — listed by name, never dropped.</p>
+<div id="coverageBox" aria-live="polite"><p class="hint">Run the analysis above.</p></div>
+</div>
+
+<div class="card">
+<h2>3. Search intent — with your corrections</h2>
+<p class="hint">Intent is classified by rules from the keyword words (informational, comparison, tutorial/how-to, problem-solving, review/evaluation, other/uncertain). A classification is a guess from wording, never verified search-engine data. Correct any row with the dropdown — your correction is saved (localStorage key <code>cul_kw_intent_overrides</code>) and survives re-runs.</p>
+<div id="intentBox" aria-live="polite"><p class="hint">Run the analysis above.</p></div>
+</div>
+
+<div class="card">
+<h2>4. Overlap detection — similar ideas, possible duplicates</h2>
+<p class="hint">Overlap is detected from wording only: keywords sharing a topic stem, near-duplicates (same words in a different order, or a one-word difference), and topics repeated across collections. Nothing is ever auto-deleted or merged — each finding suggests how to differentiate, and you decide.</p>
+<div id="overlapBox" aria-live="polite"><p class="hint">Run the analysis above.</p></div>
+</div>
+
+<div class="card">
+<h2>5. Topic opportunity — gaps, long-tail, questions</h2>
+<p class="hint">Opportunities are read from your list: broad topics with many keywords that need a narrower angle, clusters with a single keyword (a gap in your coverage), long-tail phrases, and questions that could become videos. The local findings are rule-based; the optional AI interpretation below is labelled as an AI suggestion.</p>
+<div id="opportunityBox" aria-live="polite"><p class="hint">Run the analysis above.</p></div>
+<p><button class="btn" type="button" id="aiInterpretBtn">Ask AI to interpret this analysis</button>
+<button class="btn secondary" type="button" id="localInterpretBtn">Show the local findings only</button></p>
+<div class="result" id="aiInterpretStatus" aria-live="polite">AI interpretation not run yet.</div>
+<div id="aiInterpretBox" aria-live="polite"></div>
+</div>
+
+<div class="card">
+<h2>6. Cluster summaries</h2>
+<p class="hint">One row per topic cluster: main topic suggestion, supporting keyword groups, related content ideas, suggested formats, and whether the cluster could become a series. All derived from your keywords — no external data.</p>
+<div id="clusterSummaryBox" aria-live="polite"><p class="hint">Run the analysis above.</p></div>
+</div>
+
+<div class="card">
+<h2>7. Comparison tables — your data only</h2>
+<p class="hint">Every table below compares things you saved. No competitor or industry benchmark numbers appear here, because none exist in your data. Where a comparison is labelled "user-imported", the numbers came from a file you imported.</p>
+<div id="compareBox" aria-live="polite"><p class="hint">Run the analysis above.</p></div>
+</div>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>No volume, difficulty or ranking data.</strong> This page counts keywords you saved. It cannot tell you how many people search for a keyword, how hard it is to rank, or what a competitor ranks for.</li>
+<li><strong>Intent is a wording guess.</strong> A keyword starting with "how to" is usually a tutorial, but the search engine's real intent for it is not visible here. Correct the label when it is wrong.</li>
+<li><strong>Overlap is wording similarity, not meaning.</strong> Two keywords can share words and mean different things; two different wordings can mean the same thing. Read each finding before acting on it.</li>
+<li><strong>AI interpretation is a suggestion.</strong> It reads the summary of your analysis, not the internet. It cannot verify demand.</li>
+</ul>
+
+<h2>Related tools</h2>
+<p><a href="collections.html">Saved Keyword Collections</a> · <a href="clustering.html">Keyword Clustering</a> · <a href="intent.html">Search Intent Analysis</a> · <a href="opportunity.html">Keyword Opportunity Scoring</a> · <a href="gap.html">Content Gap Finder</a> · <a href="../strategy/planning-engine.html">Multi-Step AI Planning Engine</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>&copy; <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
+<script src="../assets/js/cul-keywords.js"></script>
+<script src="../assets/js/cul-p3.js"></script>
+<script>
+(function(){
+'use strict';
+var OVERRIDES_KEY='cul_kw_intent_overrides';
+var AI_LABEL='AI suggestion — not verified search-volume or ranking data';
+var INTENTS=['informational','comparison','tutorial/how-to','problem-solving','review/evaluation','other/uncertain'];
+function $(id){return document.getElementById(id);}
+function KW(){return (typeof window!=='undefined'&&window.CULKeywords)?window.CULKeywords:null;}
+function lsParse(key,fb){try{var v=JSON.parse(localStorage.getItem(key)||'null');return v===null||v===undefined?fb:v;}catch(e){return fb;}}
+function getOverrides(){var o=lsParse(OVERRIDES_KEY,{});return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}
+function setOverride(keyword,intent){
+  var o=getOverrides();
+  var key=String(keyword||'').trim().toLowerCase();
+  if(!key)return;
+  if(!intent){delete o[key];}
+  else o[key]=intent;
+  try{localStorage.setItem(OVERRIDES_KEY,JSON.stringify(o));}catch(e){showToast('Could not save the correction — browser storage is unavailable.');}
+}
+var STOPWORDS={a:1,an:1,the:1,and:1,or:1,of:1,to:1,in:1,on:1,for:1,how:1,why:1,what:1,when:1,where:1,my:1,your:1,with:1,by:1,at:1,is:1,are:1,do:1,does:1,can:1,should:1,best:1,top:1,new:1,more:1,than:1,from:1,it:1,its:1,this:1,that:1,you:1,we:1,our:1,not:1,no:1,so:1,if:1,up:1,out:1,into:1,over:1,after:1,before:1,first:1,make:1,makes:1,made:1,get:1,gets:1,vs:1};
+function stemOf(kw){var words=String(kw||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w.length>2&&!STOPWORDS[w];});return words.slice(0,2).join(' ')||String(kw||'').toLowerCase().trim();}
+function localClassify(kw){
+  var t=' '+String(kw||'').toLowerCase()+' ';
+  if(/\b(how to|tutorial|guide|step by step|learn|lesson|explained|diy)\b/.test(t))return 'tutorial/how-to';
+  if(/\b(best|top|review|vs|versus|compare|comparison|alternative|worth it|is .* good|should i buy)\b/.test(t))return 'review/evaluation';
+  if(/\b(vs|versus|compare|comparison|difference|better|or)\b/.test(t))return 'comparison';
+  if(/\b(fix|solve|problem|error|not working|mistake|avoid|why .* (not|wont|doesnt)|troubleshoot)\b/.test(t))return 'problem-solving';
+  if(/\b(what is|what are|why|meaning|definition|how does|when|where|who|which)\b/.test(t))return 'informational';
+  return 'other/uncertain';
+}
+function classifyKw(kw){
+  var o=getOverrides();
+  var key=String(kw||'').trim().toLowerCase();
+  if(o[key]){
+    /* Overrides are shared with the Search Intent Analysis page, which
+     * uses the engine's 5-label vocabulary — map it to this page's
+     * 6-label vocabulary so a correction made there is honoured here. */
+    var engineMap={informational:'informational',commercial:'review/evaluation',transactional:'problem-solving',educational:'tutorial/how-to',navigational:'other/uncertain'};
+    return {intent:engineMap[o[key]]||o[key],corrected:true};
+  }
+  var k=KW();
+  if(k&&typeof k.classifyIntent==='function'){
+    try{
+      var v=k.classifyIntent(kw);
+      if(v){
+        var map={informational:'informational',commercial:'review/evaluation',transactional:'problem-solving',educational:'tutorial/how-to',navigational:'other/uncertain'};
+        return {intent:map[v]||'other/uncertain',corrected:false};
+      }
+    }catch(e){}
+  }
+  return {intent:localClassify(kw),corrected:false};
+}
+function isQuestion(kw){return /^(how|what|why|when|where|which|who|can|should|is|are|do|does)\b/i.test(String(kw||'').trim());}
+function loadKeywords(){
+  var source=$('sourceSelect').value;
+  var colId=$('collectionSelect').value;
+  var kws=[];
+  var k=KW();
+  if(source==='all-collections'||colId){
+    var cols=(k&&typeof k.getCollections==='function')?k.getCollections():lsParse('cul_kw_collections',[]);
+    (cols||[]).forEach(function(c){
+      if(colId&&c.id!==colId)return;
+      (c.keywords||[]).forEach(function(e){kws.push(typeof e==='string'?e:(e.keyword||''));});
+    });
+    return {keywords:kws.filter(Boolean),label:colId?'one collection':(cols||[]).length+' collection(s)'};
+  }
+  if(source==='current'){
+    try{var rows=JSON.parse(localStorage.getItem('cul_kw_current_rows')||'[]');if(Array.isArray(rows))rows.forEach(function(r){if(r.keyword)kws.push(r.keyword);});}catch(e){}
+    if(!kws.length){
+      var h=lsParse('cul_kw_history',[]);
+      for(var i=h.length-1;i>=0;i--){if(h[i]&&Array.isArray(h[i].rows)&&h[i].rows.length){h[i].rows.forEach(function(r){if(r.keyword)kws.push(r.keyword);});break;}}
+    }
+    return {keywords:kws.filter(Boolean),label:'current research rows'};
+  }
+  var hist=lsParse('cul_kw_history',[]);
+  for(var j=hist.length-1;j>=0;j--){if(hist[j]&&Array.isArray(hist[j].rows)&&hist[j].rows.length){hist[j].rows.forEach(function(r){if(r.keyword)kws.push(r.keyword);});break;}}
+  return {keywords:kws.filter(Boolean),label:'latest saved run'};
+}
+function localClusters(keywords){
+  var map={};
+  keywords.forEach(function(kw){
+    var c=classifyKw(kw);
+    var stem=stemOf(kw);
+    var key=c.intent+' | '+stem;
+    if(!map[key])map[key]={key:key,intent:c.intent,stem:stem,keywords:[]};
+    map[key].keywords.push(kw);
+  });
+  return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return b.keywords.length-a.keywords.length;});
+}
+var analysis=null;
+function analyse(){
+  var res=loadKeywords();
+  var keywords=[];
+  res.keywords.forEach(function(k){var t=String(k).trim();if(t&&keywords.indexOf(t)===-1)keywords.push(t);});
+  if(keywords.length<2){
+    setResult('sourceSummary','<span class="error">Not enough keywords to analyse — need at least 2. Add keywords to a collection or run a Keyword Lab search first.</span>');
+    return;
+  }
+  var clusters=localClusters(keywords);
+  var assigned={};
+  clusters.forEach(function(c){if(c.keywords.length>=2)c.keywords.forEach(function(k){assigned[k]=c;});});
+  var unassigned=keywords.filter(function(k){return !assigned[k];});
+  var intents={};
+  keywords.forEach(function(k){var c=classifyKw(k);intents[k]=c;});
+  var questions=keywords.filter(isQuestion);
+  var longTail=keywords.filter(function(k){return String(k).trim().split(/\s+/).length>=5;});
+  /* Overlap: same stem across intents; near-duplicates by word set. */
+  var stemGroups={};
+  keywords.forEach(function(k){var s=stemOf(k);if(!stemGroups[s])stemGroups[s]=[];stemGroups[s].push(k);});
+  var overlaps=[];
+  Object.keys(stemGroups).forEach(function(s){
+    var g=stemGroups[s];
+    if(g.length>=2){
+      var intSet={};g.forEach(function(k){intSet[intents[k].intent]=true;});
+      overlaps.push({stem:s,keywords:g,intents:Object.keys(intSet)});
+    }
+  });
+  var wordSet=function(k){return String(k).toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean).sort().join(' ');};
+  var seen={};var nearDups=[];
+  keywords.forEach(function(k){
+    var ws=wordSet(k);
+    if(seen[ws]&&seen[ws]!==k)nearDups.push([seen[ws],k]);
+    else if(!seen[ws])seen[ws]=k;
+  });
+  analysis={keywords:keywords,clusters:clusters,unassigned:unassigned,intents:intents,questions:questions,longTail:longTail,overlaps:overlaps,nearDups:nearDups,sourceLabel:res.label};
+  setResult('sourceSummary','Analysed <strong>'+keywords.length+' keyword(s)</strong> from '+esc(res.label)+' — '+clusters.length+' topic cluster(s), '+unassigned.length+' unassigned, '+questions.length+' question(s), '+longTail.length+' long-tail phrase(s).');
+  renderCoverage();renderIntent();renderOverlap();renderOpportunity();renderClusterSummary();renderCompare();
+  showToast('Analysis done — '+keywords.length+' keywords.');
+}
+function coverageStatus(c){
+  var main=c.keywords.slice().sort(function(a,b){return a.length-b.length;})[0];
+  var supporting=c.keywords.filter(function(k){return k!==main;});
+  var qs=c.keywords.filter(isQuestion);
+  if(c.keywords.length<2)return {status:'thin',main:main,supporting:supporting,questions:qs};
+  if(qs.length)return {status:'covered',main:main,supporting:supporting,questions:qs};
+  return {status:'partial',main:main,supporting:supporting,questions:qs};
+}
+function renderCoverage(){
+  var box=$('coverageBox');
+  if(!analysis){box.innerHTML='<p class="hint">Run the analysis above.</p>';return;}
+  var html='<table><thead><tr><th>Cluster (intent · stem)</th><th>Main keyword</th><th>Supporting</th><th>Related questions</th><th>Coverage</th></tr></thead><tbody>';
+  analysis.clusters.forEach(function(c){
+    var cov=coverageStatus(c);
+    html+='<tr><td>'+esc(c.intent)+' · '+esc(c.stem)+'</td><td>'+esc(cov.main||'—')+'</td><td>'+esc(cov.supporting.join(', ')||'—')+'</td><td>'+esc(cov.questions.join(', ')||'— none')+'</td><td><strong>'+esc(cov.status)+'</strong></td></tr>';
+  });
+  html+='</tbody></table>';
+  html+='<p><strong>Unassigned keywords ('+analysis.unassigned.length+'):</strong> '+(analysis.unassigned.length?esc(analysis.unassigned.join(', ')):'none — every keyword sits in a multi-keyword cluster.')+'</p>';
+  html+='<p class="hint">Unassigned keywords are singletons, not failures — a new topic starts as one keyword. Add supporting keywords or a related question to turn a thin cluster into a covered one.</p>';
+  box.innerHTML=html;
+}
+function renderIntent(){
+  var box=$('intentBox');
+  if(!analysis){box.innerHTML='<p class="hint">Run the analysis above.</p>';return;}
+  var counts={};
+  analysis.keywords.forEach(function(k){var it=analysis.intents[k].intent;counts[it]=(counts[it]||0)+1;});
+  var html='<p>'+INTENTS.map(function(it){return esc(it)+': <strong>'+(counts[it]||0)+'</strong>';}).join(' · ')+'</p>';
+  html+='<table><thead><tr><th>Keyword</th><th>Intent (rule-based)</th><th>Your correction</th></tr></thead><tbody>';
+  analysis.keywords.forEach(function(k){
+    var c=analysis.intents[k];
+    html+='<tr><td>'+esc(k)+'</td><td>'+esc(c.intent)+(c.corrected?' <em>(your correction)</em>':'')+'</td><td><select data-intent-for="'+esc(k)+'" aria-label="Correct intent for '+esc(k)+'"><option value="">Keep rule-based label</option>'+INTENTS.map(function(it){return '<option value="'+esc(it)+'"'+(c.corrected&&c.intent===it?' selected':'')+'>'+esc(it)+'</option>';}).join('')+'</select></td></tr>';
+  });
+  html+='</tbody></table>';
+  html+='<p class="hint">Corrections are saved per keyword (lower-cased) and applied on every future analysis. Clearing the dropdown removes your correction and restores the rule-based label.</p>';
+  box.innerHTML=html;
+  box.querySelectorAll('[data-intent-for]').forEach(function(sel){
+    sel.addEventListener('change',function(){
+      setOverride(sel.getAttribute('data-intent-for'),sel.value||null);
+      analyse();
+      showToast(sel.value?'Intent correction saved.':'Correction removed — rule-based label restored.');
+    });
+  });
+}
+function renderOverlap(){
+  var box=$('overlapBox');
+  if(!analysis){box.innerHTML='<p class="hint">Run the analysis above.</p>';return;}
+  var html='';
+  if(analysis.nearDups.length){
+    html+='<h3>Possible duplicates ('+analysis.nearDups.length+')</h3><p class="hint">Same words, different order — check whether these are really two different videos.</p><table><thead><tr><th>Keyword A</th><th>Keyword B</th><th>Suggestion</th></tr></thead><tbody>';
+    analysis.nearDups.forEach(function(pair){
+      html+='<tr><td>'+esc(pair[0])+'</td><td>'+esc(pair[1])+'</td><td>Keep one as the main keyword and use the other as a supporting phrase in the same video — or delete one from the collection. Nothing is merged automatically.</td></tr>';
+    });
+    html+='</tbody></table>';
+  }else html+='<p>No near-duplicate wordings found in this set.</p>';
+  var multi=analysis.overlaps.filter(function(o){return o.keywords.length>=2;});
+  if(multi.length){
+    html+='<h3>Overlapping topics ('+multi.length+')</h3><p class="hint">Same topic stem, sometimes with different intents — two planned videos could compete for the same search.</p><table><thead><tr><th>Topic stem</th><th>Keywords</th><th>Intents</th><th>Suggestion</th></tr></thead><tbody>';
+    multi.forEach(function(o){
+      html+='<tr><td>'+esc(o.stem)+'</td><td>'+esc(o.keywords.join(', '))+'</td><td>'+esc(o.intents.join(', '))+'</td><td>'+(o.intents.length>1?'Different intents — give each video a clearly different angle (for example, tutorial vs comparison) or merge them into one video.':'Same intent — one video can cover these; use the extras as supporting keywords.')+'</td></tr>';
+    });
+    html+='</tbody></table>';
+  }else html+='<p>No overlapping topic stems found.</p>';
+  box.innerHTML=html;
+}
+function renderOpportunity(){
+  var box=$('opportunityBox');
+  if(!analysis){box.innerHTML='<p class="hint">Run the analysis above.</p>';return;}
+  var broad=analysis.clusters.filter(function(c){return c.keywords.length>=5;});
+  var gaps=analysis.clusters.filter(function(c){return c.keywords.length===1;});
+  var html='<ul>';
+  html+='<li><strong>Broad topics needing a narrower angle ('+broad.length+'):</strong> '+(broad.length?broad.map(function(c){return esc(c.stem)+' ('+c.keywords.length+' keywords)';}).join(', '):'none — no cluster has 5 or more keywords.')+'</li>';
+  html+='<li><strong>Content gaps — single-keyword clusters ('+gaps.length+'):</strong> '+(gaps.length?gaps.map(function(c){return esc(c.keywords[0]);}).join(', '):'none — every cluster has at least two keywords.')+'</li>';
+  html+='<li><strong>Long-tail opportunities ('+analysis.longTail.length+'):</strong> '+(analysis.longTail.length?esc(analysis.longTail.join(', ')):'none — no keyword has 5 or more words.')+'</li>';
+  html+='<li><strong>Questions that could become videos ('+analysis.questions.length+'):</strong> '+(analysis.questions.length?esc(analysis.questions.join(', ')):'none — no keyword starts with a question word.')+'</li>';
+  html+='<li><strong>Overlapping keyword groups:</strong> '+analysis.overlaps.length+' topic stem(s) shared by 2+ keywords — see section 4 for the detail and differentiation suggestions.</li>';
+  html+='<li><strong>Potentially repetitive ideas:</strong> '+(broad.length?broad.map(function(c){return esc(c.stem);}).join(', ')+' — each has 5+ keywords on one stem, so check the ideas are genuinely different before planning several videos.':'none found — no stem is repeated 5 or more times.')+'</li>';
+  html+='</ul>';
+  html+='<p class="hint">All of the above is counted from your keywords. Nothing here is a demand or difficulty score — a "gap" means your list has one keyword on a topic, not that the topic is underserved on YouTube.</p>';
+  box.innerHTML=html;
+}
+function renderClusterSummary(){
+  var box=$('clusterSummaryBox');
+  if(!analysis){box.innerHTML='<p class="hint">Run the analysis above.</p>';return;}
+  var formats={'informational':['Long-form explainer','Shorts (quick answer)'],'tutorial/how-to':['Long-form tutorial','Series / playlist','Shorts (one step each)'],'comparison':['Long-form comparison','Shorts (top pick)'],'problem-solving':['Long-form walkthrough','Shorts (the fix)'],'review/evaluation':['Long-form review','Shorts (verdict)'],'other/uncertain':['Long-form explainer','Shorts']};
+  var html='<table><thead><tr><th>Cluster</th><th>Main topic suggestion</th><th>Supporting keyword groups</th><th>Related content ideas</th><th>Suggested formats</th><th>Possible series?</th></tr></thead><tbody>';
+  analysis.clusters.forEach(function(c){
+    var cov=coverageStatus(c);
+    var ideas=[];
+    cov.questions.forEach(function(q){ideas.push('Answer: '+q);});
+    if(cov.supporting.length)ideas.push('Guide: '+cov.main+' — the full walkthrough');
+    html+='<tr><td>'+esc(c.stem)+' ('+esc(c.intent)+', '+c.keywords.length+')</td><td>'+esc(cov.main||'—')+'</td><td>'+esc(cov.supporting.join(', ')||'—')+'</td><td>'+esc(ideas.join('; ')||'—')+'</td><td>'+esc((formats[c.intent]||formats['other/uncertain']).join(', '))+'</td><td>'+(c.keywords.length>=4?'Yes — '+c.keywords.length+' keywords support a short series':'No — too few keywords for a series yet')+'</td></tr>';
+  });
+  html+='</tbody></table>';
+  box.innerHTML=html;
+}
+function renderCompare(){
+  var box=$('compareBox');
+  if(!analysis){box.innerHTML='<p class="hint">Run the analysis above.</p>';return;}
+  var html='';
+  /* Collection comparison. */
+  var k=KW();
+  var cols=(k&&typeof k.getCollections==='function')?k.getCollections():lsParse('cul_kw_collections',[]);
+  if((cols||[]).length){
+    html+='<h3>Keyword collection comparison</h3><p class="hint">Source: your saved collections (cul_kw_collections). No external data.</p>';
+    html+='<table><thead><tr><th>Collection</th><th>Keywords</th><th>Clusters</th><th>Questions</th><th>Long-tail (5+ words)</th><th>Coverage: covered / partial / thin</th></tr></thead><tbody>';
+    (cols||[]).forEach(function(c){
+      var kws=(c.keywords||[]).map(function(e){return typeof e==='string'?e:e.keyword;}).filter(Boolean);
+      var uniq=[];kws.forEach(function(x){if(uniq.indexOf(x)===-1)uniq.push(x);});
+      var cl=localClusters(uniq);
+      var cov={covered:0,partial:0,thin:0};
+      cl.forEach(function(x){cov[coverageStatus(x).status]++;});
+      html+='<tr><td>'+esc(c.name)+'</td><td>'+uniq.length+'</td><td>'+cl.length+'</td><td>'+uniq.filter(isQuestion).length+'</td><td>'+uniq.filter(function(x){return String(x).trim().split(/\s+/).length>=5;}).length+'</td><td>'+cov.covered+' / '+cov.partial+' / '+cov.thin+'</td></tr>';
+    });
+    html+='</tbody></table>';
+  }else html+='<p class="hint">No keyword collections saved yet — the collection comparison table will appear once you save one.</p>';
+  /* Topic cluster comparison (from this analysis). */
+  html+='<h3>Topic cluster comparison</h3><p class="hint">Source: the analysis above ('+esc(analysis.sourceLabel)+').</p>';
+  html+='<table><thead><tr><th>Cluster</th><th>Keywords</th><th>Questions</th><th>Coverage</th></tr></thead><tbody>';
+  analysis.clusters.forEach(function(c){
+    var cov=coverageStatus(c);
+    html+='<tr><td>'+esc(c.stem)+' ('+esc(c.intent)+')</td><td>'+c.keywords.length+'</td><td>'+c.keywords.filter(isQuestion).length+'</td><td>'+esc(cov.status)+'</td></tr>';
+  });
+  html+='</tbody></table>';
+  /* Script completion status. */
+  var drafts=lsParse('cul_script_drafts',[]);
+  html+='<h3>Script completion status</h3><p class="hint">Source: your Script Studio drafts (cul_script_drafts). "Complete" here means the draft has a hook, at least one section with text, and a payoff — it is a checklist on your own text, not a quality judgement.</p>';
+  if(Array.isArray(drafts)&&drafts.length){
+    html+='<table><thead><tr><th>Draft</th><th>Words</th><th>Hook</th><th>Sections with text</th><th>Payoff</th><th>Status</th></tr></thead><tbody>';
+    drafts.forEach(function(d){
+      var words=0;
+      try{words=window.CULStore?CULStore.wordCount((d.hook||'')+' '+(d.sections||[]).map(function(x){return x.text||'';}).join(' ')):0;}catch(e){words=0;}
+      var secs=(d.sections||[]).filter(function(s){return (s.text||'').trim();}).length;
+      var complete=(d.hook||'').trim()&&secs>0&&(d.payoff||'').trim();
+      html+='<tr><td>'+esc(d.title||'Untitled script')+'</td><td>'+words+'</td><td>'+((d.hook||'').trim()?'yes':'no')+'</td><td>'+secs+' of '+(d.sections||[]).length+'</td><td>'+((d.payoff||'').trim()?'yes':'no')+'</td><td>'+(complete?'complete':'in progress')+'</td></tr>';
+    });
+    html+='</tbody></table>';
+  }else html+='<p class="hint">No script drafts yet.</p>';
+  /* Planned vs published records. */
+  var items=[];
+  try{items=window.CULStore?CULStore.getContentItems():[];}catch(e){items=[];}
+  var byStatus={};
+  (items||[]).forEach(function(it){var st=it.status||'idea';byStatus[st]=(byStatus[st]||0)+1;});
+  html+='<h3>Planned vs published records</h3><p class="hint">Source: your content items (cul_content_items). "Published" counts only records marked published — nothing is fetched from YouTube.</p>';
+  html+='<table><thead><tr><th>Status</th><th>Items</th></tr></thead><tbody>';
+  ['idea','planned','scripted','filmed','edited','scheduled','published'].forEach(function(st){
+    html+='<tr><td>'+esc(st)+'</td><td>'+(byStatus[st]||0)+'</td></tr>';
+  });
+  html+='</tbody></table>';
+  box.innerHTML=html;
+}
+function refreshCollectionSelect(){
+  var sel=$('collectionSelect');
+  if(!sel)return;
+  var cur=sel.value;
+  var k=KW();
+  var cols=(k&&typeof k.getCollections==='function')?k.getCollections():lsParse('cul_kw_collections',[]);
+  sel.innerHTML='<option value="">All collections</option>';
+  (cols||[]).forEach(function(c){var o=document.createElement('option');o.value=c.id;o.textContent=c.name+' ('+(c.keywords||[]).length+')';sel.appendChild(o);});
+  if(cur)sel.value=cur;
+}
+$('analyseBtn').addEventListener('click',analyse);
+$('sourceSelect').addEventListener('change',function(){
+  $('collectionSelect').disabled=$('sourceSelect').value!=='all-collections';
+  refreshCollectionSelect();
+});
+$('localInterpretBtn').addEventListener('click',function(){
+  if(!analysis){showToast('Run the analysis first.');return;}
+  setResult('aiInterpretStatus','Local findings only — no AI was used. Broad topics, gaps, long-tail and questions are listed in section 5 above.');
+  setResult('aiInterpretBox','');
+});
+$('aiInterpretBtn').addEventListener('click',function(){
+  if(!analysis){showToast('Run the analysis first.');return;}
+  if(!window.CULP3||typeof window.CULP3.aiCall!=='function'){showToast('AI helper did not load — the local findings in section 5 still apply.');return;}
+  var summary='Keyword analysis of '+analysis.keywords.length+' keywords ('+analysis.sourceLabel+'): '+analysis.clusters.length+' clusters; broad topics (5+ keywords): '+analysis.clusters.filter(function(c){return c.keywords.length>=5;}).map(function(c){return c.stem;}).join(', ')+'; single-keyword gaps: '+analysis.clusters.filter(function(c){return c.keywords.length===1;}).map(function(c){return c.keywords[0];}).join(', ')+'; questions: '+analysis.questions.join(', ')+'; long-tail: '+analysis.longTail.join(', ')+'; overlapping stems: '+analysis.overlaps.map(function(o){return o.stem;}).join(', ')+'.';
+  setResult('aiInterpretStatus','Asking Workers AI (Gemma) to interpret this analysis…');
+  window.CULP3.aiCall('Interpret this keyword analysis for a YouTube creator and suggest what to do next. Keep it practical and short. RULES: never invent search volume, rankings, view counts, statistics or citations — if you do not know a number, say so. Analysis: '+summary).then(function(res){
+    if(res.ok){
+      setResult('aiInterpretStatus','<strong>AI-generated — Workers AI (Gemma).</strong> '+esc(AI_LABEL)+'. This is an interpretation of your own analysis, not measured demand.');
+      setResult('aiInterpretBox','<p>'+esc(res.text).replace(/\n/g,'<br>')+'</p>');
+      if(window.CULP3&&window.CULP3.recordAiStatus)window.CULP3.recordAiStatus('ok','Last AI request succeeded.');
+    }else{
+      setResult('aiInterpretStatus','<span class="error">AI interpretation unavailable: '+esc(res.error||'request failed')+'</span> The local findings in section 5 still apply — they are rule-based and need no AI.');
+      setResult('aiInterpretBox','');
+    }
+  });
+});
+window.addEventListener('storage',function(e){if(!e||e.key==='cul_kw_collections')refreshCollectionSelect();});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshCollectionSelect();});
+var aiBox=$('aiStatusBox');
+if(aiBox&&window.CULP3&&window.CULP3.aiStatusHTML)aiBox.innerHTML=CULP3.aiStatusHTML();
+refreshCollectionSelect();
+})();
+</script>
+</body></html>

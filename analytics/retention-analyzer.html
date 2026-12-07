@@ -368,7 +368,23 @@
     var html='<p>Compared videos (in chart order): '+vids.map(function(v,i){return esc((i+1)+'. '+v.title);}).join(' · ')+'</p>';
     html+=svgCurve(vids,{markDrops:false});
     html+='<table><thead><tr><th>Measure</th>'+vids.map(function(v){return '<th>'+esc(v.title)+'</th>';}).join('')+'</tr></thead><tbody>';
+    /* Prompt 3 §6: opening / mid / closing retention — read from the
+     * imported timeline only. Opening = retention at the point nearest
+     * 30 s (the first-30s window); mid = retention at the point nearest
+     * the middle of the video's data; closing = retention at the last
+     * imported point. No curve is invented from totals. */
+    function retentionAt(v,frac){
+      var a=analyse(v);
+      if(!a||!v.points.length)return null;
+      var target=a.totalT*frac;
+      var best=v.points[0];
+      v.points.forEach(function(pt){if(Math.abs(pt.t-target)<Math.abs(best.t-target))best=pt;});
+      return {pct:best.pct,at:best.t};
+    }
     var rows=[
+      ['Opening retention (nearest 0:30)',function(a,v){var r=retentionAt(v,0);return r?r.pct.toFixed(1)+'% at '+fmtTime(r.at):'Cannot be computed';}],
+      ['Mid-video retention (nearest middle)',function(a,v){var r=retentionAt(v,0.5);return r?r.pct.toFixed(1)+'% at '+fmtTime(r.at):'Cannot be computed';}],
+      ['Closing retention (last point)',function(a,v){return v.points[v.points.length-1].pct.toFixed(1)+'% at '+fmtTime(a.totalT);}],
       ['First-30s drop',function(a){return a.first30?a.first30.drop.toFixed(1)+' points':'Cannot be computed';}],
       ['Largest drop',function(a){return a.drops.length?fmtTime(a.drops[0].at)+' ('+a.drops[0].drop.toFixed(1)+' points)':'None';}],
       ['Biggest rise',function(a){return a.spikes.length?fmtTime(a.spikes[0].at)+' (+'+a.spikes[0].rise.toFixed(1)+' points)':'None';}],
@@ -379,7 +395,7 @@
     rows.forEach(function(r){
       html+='<tr><td>'+esc(r[0])+'</td>'+vids.map(function(v){return '<td>'+esc(r[1](analyse(v),v))+'</td>';}).join('')+'</tr>';
     });
-    html+='</tbody></table><p class="hint">Only your own imported videos can be compared — retention data is private to each channel\u2019s owner.</p>';
+    html+='</tbody></table><p class="hint">Opening / mid / closing retention are read from each video\u2019s imported timeline (nearest point to 0:30, to the middle of the data, and the last point). Only your own imported videos can be compared — retention data is private to each channel\u2019s owner.</p>';
     wrap.innerHTML=html;
   });
   document.getElementById('noteAddBtn').addEventListener('click',function(){

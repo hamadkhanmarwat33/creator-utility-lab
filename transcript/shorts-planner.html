@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shorts Repurposing Planner — Creator Utility Lab</title>
+<meta name="description" content="Turn a long-form script or transcript into Shorts ideas — segments, hooks, titles, durations and closing lines — with timestamps preserved when the source has them and never invented when it does not. Free, in your browser.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/transcript/shorts-planner.html">
+<meta property="og:title" content="Shorts Repurposing Planner — Creator Utility Lab">
+<meta property="og:description" content="Plan Shorts from a script or transcript: segments, hooks, durations and closing lines — timestamps preserved, never invented.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/transcript/shorts-planner.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../agent/">AI Agent</a>
+<a href="../keywords/">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../transcript/">Transcript &amp; Repurposing</a> › Shorts Repurposing Planner</nav>
+<h1>Shorts Repurposing Planner</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device.</p>
+<p>Turn one long-form script or transcript into Shorts ideas: suggested segments, a strong hook for each, the main point, a closing line or call to action, and a suggested duration. Every Short keeps its source project, and you decide which segments to save, edit, reject or send to the Content Planner.</p>
+<p><strong>Timestamps, stated plainly:</strong> if your source has timestamps (for example <code>[02:14]</code> markers in a transcript), they are preserved on the segment. If it has none, the segment says <em>“no timestamp in source”</em> — a time is never invented. This planner plans Shorts; it does not edit, clip, render or publish video.</p>
+
+<div class="card">
+<h2>1. Source — a script draft or a pasted transcript</h2>
+<p>
+<label for="draftSelect">Use a Script Studio draft</label>
+<select id="draftSelect"><option value="">Choose a draft…</option></select>
+<button class="btn small secondary" type="button" id="loadDraftBtn">Load draft</button>
+</p>
+<p><label for="sourceTitle">Source title</label>
+<input type="text" id="sourceTitle" placeholder="e.g. How vitamin D actually works (long-form)"></p>
+<p><label for="sourceProject">Source project (optional — Shorts are organised by this)</label>
+<input type="text" id="sourceProject" placeholder="e.g. health-files"></p>
+<p><label for="transcriptInput">Or paste a transcript (timestamps like [02:14] or 2:14 are kept when present)</label>
+<textarea id="transcriptInput" rows="8" placeholder="Paste the transcript or script text here. Lines starting with [mm:ss] or mm:ss keep their timestamp on the segment they belong to."></textarea></p>
+<p><button class="btn" type="button" id="suggestBtn">Suggest Shorts segments</button>
+<button class="btn secondary" type="button" id="exampleBtn">Load example</button></p>
+<p class="error" id="sourceError" aria-live="polite"></p>
+<p class="hint">Transcript Studio does not save the transcript text itself in this browser, so paste it here. Script Studio drafts are read from <code>cul_script_drafts</code>.</p>
+</div>
+
+<div class="card">
+<h2>2. Suggested Shorts</h2>
+<p class="hint">Durations are estimated from word count at 150 words per minute (the same assumption as Script Studio) and shown as a range, because pauses and delivery change real runtime. Edit any field before saving.</p>
+<div id="segmentsBox" aria-live="polite"><p class="hint">Load a draft or paste a transcript, then press “Suggest Shorts segments”.</p></div>
+</div>
+
+<div class="card">
+<h2>3. Save &amp; send on</h2>
+<p>
+<button class="btn" type="button" id="saveSelectedBtn">Save accepted segments</button>
+<button class="btn secondary" type="button" id="sendCalendarBtn">Send accepted segments to Content Planner</button>
+<button class="btn secondary" type="button" id="exportBtn">Export plan JSON</button>
+</p>
+<p id="saveStatus" aria-live="polite"></p>
+<h3>Saved Shorts plans</h3>
+<div id="savedBox" aria-live="polite"><p class="hint">No saved Shorts plans yet.</p></div>
+</div>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>No automatic video work.</strong> This planner produces a written plan only. It does not cut, edit, render, caption or publish any video — that work stays with you in your editor.</li>
+<li><strong>Timestamps are never invented.</strong> A segment without a timestamp in its source is labelled "no timestamp in source". Durations are estimates from word count, not measurements.</li>
+<li><strong>Hooks are suggestions.</strong> The opening line is the first sentence of the segment, reworded as a hook only when you edit it. Check every claim before recording.</li>
+<li><strong>Plans are local.</strong> Saved plans live in this browser only (localStorage key <code>cul_shorts_plans</code>). Export the JSON copy of any plan that matters.</li>
+</ul>
+
+<h2>Related tools</h2>
+<p><a href="script-studio.html">Script Studio</a> · <a href="transcript-studio.html">Transcript Studio</a> · <a href="../tools/content-planner.html">Content Planner</a> · <a href="../workspace/">Workspace</a> · <a href="../tools/duration-script-calculator.html">Duration &amp; Script Word Calculator</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
+<script>
+(function(){
+'use strict';
+var PLANS_KEY='cul_shorts_plans';
+var DRAFTS_KEY='cul_script_drafts';
+var WPM=150;
+function $(id){return document.getElementById(id);}
+function todayISO(){var d=new Date();function p(n){return (n<10?'0':'')+n;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function newId(p){return (p||'sp')+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function countWords(t){if(!t)return 0;var s=String(t).trim();return s===''?0:s.split(/\s+/).filter(Boolean).length;}
+function fmtDur(sec){sec=Math.max(0,Math.round(sec));var m=Math.floor(sec/60),s=sec%60;return m+':'+(s<10?'0':'')+s;}
+function lsParse(key,fb){try{var v=JSON.parse(localStorage.getItem(key)||'null');return v===null||v===undefined?fb:v;}catch(e){return fb;}}
+function firstSentence(text){
+  var t=String(text||'').trim().replace(/\s+/g,' ');
+  if(!t)return '';
+  var m=t.match(/^[^.!?]+[.!?]/);
+  return m?m[0].trim():t.split(' ').slice(0,12).join(' ');
+}
+function lastSentence(text){
+  var t=String(text||'').trim().replace(/\s+/g,' ');
+  if(!t)return '';
+  var parts=t.split(/(?<=[.!?])\s+/);
+  return parts.length?parts[parts.length-1].trim():t;
+}
+/* Parse pasted text into timestamped blocks. A line starting with
+ * [mm:ss], [hh:mm:ss], mm:ss or hh:mm:ss opens a block at that time;
+ * later lines join the open block. Lines without a timestamp join the
+ * current block (or an untimed block at the start). Timestamps are
+ * preserved verbatim; nothing is invented for untimed blocks. */
+function parseTranscript(text){
+  var blocks=[];
+  var cur={time:null,text:''};
+  String(text||'').split(/\r?\n/).forEach(function(raw){
+    var line=raw.trim();
+    if(!line)return;
+    var m=line.match(/^\[?(\d{1,2}:\d{2}(?::\d{2})?)\]?\s+(.*)$/);
+    /* The regex already requires a time (digits) after an optional '[',
+     * so a match alone is enough. The old extra guard /^\\d/ rejected
+     * the bracketed form "[02:14]" — the most common transcript format
+     * and the one this page's own help text shows — so timestamps were
+     * never recognised and every block was labelled "no timestamp". */
+    if(m){
+      if(cur.text.trim()||cur.time)blocks.push(cur);
+      cur={time:m[1],text:m[2]};
+    }else{
+      cur.text+=(cur.text?' ':'')+line;
+    }
+  });
+  if(cur.text.trim()||cur.time)blocks.push(cur);
+  return blocks;
+}
+var segments=[]; /* current working segments */
+var currentSource={title:'',project:'',type:'',draftId:null};
+
+function durationRange(words){
+  var sec=words/WPM*60;
+  if(sec<=0)return {min:0,max:0,label:'—'};
+  var lo=Math.max(5,Math.floor(sec*0.8)), hi=Math.ceil(sec*1.2);
+  return {min:lo,max:hi,label:fmtDur(lo)+'–'+fmtDur(hi)};
+}
+function suggestFromBlocks(blocks,sourceTitle){
+  segments=[];
+  blocks.forEach(function(b,i){
+    var words=countWords(b.text);
+    if(words<5)return; /* too short to be a Short on its own */
+    var dur=durationRange(words);
+    var title=b.text.split(/(?<=[.!?])\s+/)[0]||'Segment '+(i+1);
+    title=title.replace(/[.!?]+$/,'').slice(0,80);
+    segments.push({
+      id:newId('seg'),
+      title:title,
+      hook:firstSentence(b.text),
+      mainPoint:b.text.slice(0,280),
+      closing:lastSentence(b.text),
+      durationMin:dur.min,durationMax:dur.max,durationLabel:dur.label,
+      startTime:b.time||null,endTime:null,hasTimestamp:!!b.time,
+      status:'suggested',notes:''
+    });
+  });
+  /* Merge tiny neighbours: a Short needs enough to say. Segments under
+   * ~15 seconds are merged into the previous one (timestamps kept from
+   * the first block of the merged segment). */
+  var merged=[];
+  segments.forEach(function(seg){
+    var last=merged[merged.length-1];
+    if(last&&seg.durationMax<15){
+      last.mainPoint+=' '+seg.mainPoint;
+      last.closing=seg.closing;
+      last.durationMin+=seg.durationMin;last.durationMax+=seg.durationMax;
+      last.durationLabel=fmtDur(last.durationMin)+'–'+fmtDur(last.durationMax);
+      last.title=last.title;
+    }else merged.push(seg);
+  });
+  segments=merged;
+}
+function suggestFromDraft(draft){
+  var blocks=[];
+  if(draft.hook)blocks.push({time:null,text:draft.hook});
+  (draft.sections||[]).forEach(function(s){
+    if((s.text||'').trim())blocks.push({time:null,text:(s.heading? s.heading+': ':'')+s.text});
+  });
+  if(draft.payoff)blocks.push({time:null,text:draft.payoff});
+  suggestFromBlocks(blocks,draft.title);
+}
+function renderSegments(){
+  var box=$('segmentsBox');
+  if(!segments.length){box.innerHTML='<p class="hint">No segments suggested yet. Load a draft or paste a transcript above.</p>';return;}
+  var html='<p><strong>'+segments.length+' suggested Short(s)</strong> from “'+esc(currentSource.title||'Untitled source')+'”'+(currentSource.project?' · project '+esc(currentSource.project):'')+'.</p>';
+  segments.forEach(function(seg,i){
+    html+='<div class="card"><h3>'+esc(seg.title||('Short '+(i+1)))+'</h3>';
+    html+='<p><label>Segment title <input type="text" value="'+esc(seg.title)+'" data-seg-field="title" data-seg="'+i+'"></label></p>';
+    html+='<p><label>Opening hook <textarea rows="2" data-seg-field="hook" data-seg="'+i+'">'+esc(seg.hook)+'</textarea></label></p>';
+    html+='<p><label>Main point <textarea rows="3" data-seg-field="mainPoint" data-seg="'+i+'">'+esc(seg.mainPoint)+'</textarea></label></p>';
+    html+='<p><label>Closing line / CTA <input type="text" value="'+esc(seg.closing)+'" data-seg-field="closing" data-seg="'+i+'"></label></p>';
+    html+='<p>Suggested duration: <strong>'+esc(seg.durationLabel)+'</strong> (estimated from word count at 150 wpm) · Timestamp: <strong>'+(seg.hasTimestamp?esc(seg.startTime):'no timestamp in source')+'</strong></p>';
+    html+='<p><label>Notes <input type="text" value="'+esc(seg.notes)+'" data-seg-field="notes" data-seg="'+i+'" placeholder="e.g. needs the 0:42 clip"></label></p>';
+    html+='<p>Status: <strong>'+esc(seg.status)+'</strong> ';
+    html+='<button class="btn small secondary" type="button" data-seg-accept="'+i+'">Accept</button> ';
+    html+='<button class="btn small secondary" type="button" data-seg-reject="'+i+'">Reject</button> ';
+    html+='<button class="btn small secondary" type="button" data-seg-save="'+i+'">Save this one</button></p>';
+    html+='</div>';
+  });
+  box.innerHTML=html;
+  box.querySelectorAll('[data-seg-field]').forEach(function(el){
+    el.addEventListener('input',function(){
+      var seg=segments[+el.getAttribute('data-seg')];
+      if(seg)seg[el.getAttribute('data-seg-field')]=el.value;
+    });
+  });
+  box.querySelectorAll('[data-seg-accept]').forEach(function(b){
+    b.addEventListener('click',function(){segments[+b.getAttribute('data-seg-accept')].status='accepted';renderSegments();});
+  });
+  box.querySelectorAll('[data-seg-reject]').forEach(function(b){
+    b.addEventListener('click',function(){segments[+b.getAttribute('data-seg-reject')].status='rejected';renderSegments();});
+  });
+  box.querySelectorAll('[data-seg-save]').forEach(function(b){
+    b.addEventListener('click',function(){saveSegments([segments[+b.getAttribute('data-seg-save')]]);});
+  });
+}
+function saveSegments(list){
+  var status=$('saveStatus');
+  var toSave=(list||[]).filter(function(s){return s&&s.status!=='rejected';});
+  if(!toSave.length){status.textContent='Nothing to save — accept at least one segment first (rejected segments are never saved).';return;}
+  var plans=lsParse(PLANS_KEY,[]);
+  if(!Array.isArray(plans))plans=[];
+  var plan={
+    id:newId('sp'),sourceTitle:currentSource.title||'Untitled source',
+    sourceProject:currentSource.project||'',sourceType:currentSource.type||'pasted',
+    sourceDraftId:currentSource.draftId||null,createdAt:new Date().toISOString(),
+    segments:toSave.map(function(s){return {
+      id:s.id,title:s.title,hook:s.hook,mainPoint:s.mainPoint,closing:s.closing,
+      durationMin:s.durationMin,durationMax:s.durationMax,durationLabel:s.durationLabel,
+      startTime:s.startTime,endTime:s.endTime,hasTimestamp:s.hasTimestamp,
+      status:'saved',notes:s.notes||''
+    };})
+  };
+  plans.push(plan);
+  try{localStorage.setItem(PLANS_KEY,JSON.stringify(plans));}catch(e){status.textContent='Could not save — browser storage is full or unavailable.';return;}
+  toSave.forEach(function(s){s.status='saved';});
+  renderSegments();renderSaved();
+  status.textContent='Saved '+toSave.length+' Short(s) under "'+plan.sourceTitle+'"'+(plan.sourceProject?' · project '+plan.sourceProject:'')+'.';
+  showToast('Shorts plan saved.');
+}
+function renderSaved(){
+  var box=$('savedBox');
+  var plans=lsParse(PLANS_KEY,[]);
+  if(!Array.isArray(plans)||!plans.length){box.innerHTML='<p class="hint">No saved Shorts plans yet.</p>';return;}
+  var html='';
+  plans.slice().reverse().forEach(function(plan){
+    html+='<div class="card"><h3>'+esc(plan.sourceTitle)+(plan.sourceProject?' <span class="hint">· '+esc(plan.sourceProject)+'</span>':'')+'</h3>';
+    html+='<p class="hint">'+plan.segments.length+' Short(s) · saved '+esc(String(plan.createdAt||'').slice(0,10))+' · source: '+esc(plan.sourceType||'pasted')+'</p>';
+    html+='<table><thead><tr><th>Short</th><th>Hook</th><th>Duration</th><th>Timestamp</th><th>Status</th></tr></thead><tbody>';
+    plan.segments.forEach(function(s){
+      html+='<tr><td>'+esc(s.title)+'</td><td>'+esc(s.hook)+'</td><td>'+esc(s.durationLabel||'')+'</td><td>'+(s.hasTimestamp?esc(s.startTime||''):esc('no timestamp in source'))+'</td><td>'+esc(s.status)+'</td></tr>';
+    });
+    html+='</tbody></table>';
+    html+='<p><button class="btn small secondary" type="button" data-plan-send="'+esc(plan.id)+'">Send to Content Planner</button> <button class="btn small secondary" type="button" data-plan-del="'+esc(plan.id)+'">Delete plan</button></p></div>';
+  });
+  box.innerHTML=html;
+  box.querySelectorAll('[data-plan-del]').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(!window.confirm('Delete this saved Shorts plan?'))return;
+      var plans2=lsParse(PLANS_KEY,[]).filter(function(p){return p.id!==b.getAttribute('data-plan-del');});
+      try{localStorage.setItem(PLANS_KEY,JSON.stringify(plans2));}catch(e){}
+      renderSaved();showToast('Plan deleted.');
+    });
+  });
+  box.querySelectorAll('[data-plan-send]').forEach(function(b){
+    b.addEventListener('click',function(){sendPlanToPlanner(b.getAttribute('data-plan-send'));});
+  });
+}
+function sendPlanToPlanner(planId){
+  var status=$('saveStatus');
+  var plans=lsParse(PLANS_KEY,[]);
+  var plan=null;
+  plans.forEach(function(p){if(p.id===planId)plan=p;});
+  if(!plan){status.textContent='That plan no longer exists.';return;}
+  if(!window.CULStore){status.textContent='Workspace (CULStore) is not available in this browser.';return;}
+  var sent=0;
+  plan.segments.forEach(function(s){
+    if(s.status==='rejected')return;
+    var item=window.CULStore.addContentItem({
+      title:s.title,
+      date:null,channel:'',status:'idea',kind:'short',
+      project:plan.sourceProject||'',
+      keywords:[plan.sourceTitle].filter(Boolean),
+      source:'shorts-planner',sourceDate:todayISO(),
+      notes:'Short from "'+plan.sourceTitle+'"'+(s.hasTimestamp?' · source timestamp '+s.startTime:' · no timestamp in source')+'. Hook: '+s.hook+' Closing: '+s.closing+' Duration: '+s.durationLabel+'.'
+    });
+    if(item)sent++;
+  });
+  status.textContent=sent+' Short(s) sent to the Content Planner as content items (kind: short, status: idea). Add dates there to place them on the calendar.';
+  showToast('Sent '+sent+' Short(s) to the Content Planner.');
+}
+function refreshDraftSelect(){
+  var sel=$('draftSelect');
+  var drafts=lsParse(DRAFTS_KEY,[]);
+  var cur=sel.value;
+  sel.innerHTML='<option value="">Choose a draft…</option>';
+  (Array.isArray(drafts)?drafts:[]).forEach(function(d){
+    var o=document.createElement('option');
+    o.value=d.id;o.textContent=(d.title||'Untitled script')+' — '+(d.updatedAt||'').slice(0,10);
+    sel.appendChild(o);
+  });
+  if(cur)sel.value=cur;
+}
+$('loadDraftBtn').addEventListener('click',function(){
+  var id=$('draftSelect').value;
+  var err=$('sourceError');err.textContent='';
+  if(!id){err.textContent='Choose a Script Studio draft first.';return;}
+  var drafts=lsParse(DRAFTS_KEY,[]);
+  var draft=null;
+  drafts.forEach(function(d){if(d.id===id)draft=d;});
+  if(!draft){err.textContent='That draft no longer exists.';return;}
+  currentSource={title:draft.title||'Untitled script',project:draft.project||'',type:'script-draft',draftId:draft.id};
+  $('sourceTitle').value=currentSource.title;
+  $('sourceProject').value=currentSource.project;
+  suggestFromDraft(draft);
+  renderSegments();
+  showToast(segments.length+' Short segment(s) suggested from the draft.');
+});
+$('suggestBtn').addEventListener('click',function(){
+  var err=$('sourceError');err.textContent='';
+  var text=$('transcriptInput').value;
+  if(!text.trim()){err.textContent='Paste a transcript or load a script draft first.';return;}
+  currentSource={title:$('sourceTitle').value.trim()||'Pasted transcript',project:$('sourceProject').value.trim(),type:'pasted-transcript',draftId:null};
+  var blocks=parseTranscript(text);
+  if(!blocks.length){err.textContent='Could not read any text from the paste.';return;}
+  var withTime=blocks.filter(function(b){return b.time;}).length;
+  suggestFromBlocks(blocks,currentSource.title);
+  renderSegments();
+  showToast(segments.length+' Short segment(s) suggested'+(withTime?' ('+withTime+' block(s) with timestamps preserved)':' (no timestamps in the source — none were invented)')+'.');
+});
+$('exampleBtn').addEventListener('click',function(){
+  $('sourceTitle').value='Example: How vitamin D actually works (long-form)';
+  $('sourceProject').value='health-files';
+  $('transcriptInput').value='[00:00] Vitamin D is not really a vitamin at all. It acts more like a hormone, and most of us do not get enough of it.\n[00:42] The sun makes vitamin D in your skin, but windows block the UVB light that does the work, so sitting by a sunny window does not count.\n[01:30] Food helps a little. Oily fish, egg yolks and fortified milk all contain some vitamin D, but rarely enough on their own.\n[02:15] The simplest check is a blood test. Ask your doctor, do not guess from symptoms alone, and never take a high dose without advice.';
+  $('suggestBtn').click();
+});
+$('saveSelectedBtn').addEventListener('click',function(){
+  saveSegments(segments.filter(function(s){return s.status==='accepted';}));
+});
+$('sendCalendarBtn').addEventListener('click',function(){
+  var accepted=segments.filter(function(s){return s.status==='accepted';});
+  if(!accepted.length){$('saveStatus').textContent='Accept at least one segment first.';return;}
+  saveSegments(accepted);
+  var plans=lsParse(PLANS_KEY,[]);
+  var plan=plans[plans.length-1];
+  if(plan)sendPlanToPlanner(plan.id);
+});
+$('exportBtn').addEventListener('click',function(){
+  var plans=lsParse(PLANS_KEY,[]);
+  if(!plans.length&&!segments.length){showToast('Nothing to export yet.');return;}
+  downloadText('shorts-plans.json',JSON.stringify({app:'creator-utility-lab-shorts-planner',exportedAt:new Date().toISOString(),savedPlans:plans,currentSegments:segments},null,2),'application/json;charset=utf-8');
+  $('saveStatus').textContent='Exported '+plans.length+' saved plan(s) and '+segments.length+' current segment(s) as JSON.';
+});
+window.addEventListener('storage',function(e){if(!e||e.key===DRAFTS_KEY)refreshDraftSelect();});
+refreshDraftSelect();
+renderSaved();
+})();
+</script>
+</body></html>

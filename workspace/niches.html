@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Niches — Creator Utility Lab</title>
+<meta name="description" content="Define your own niches — Health, Education, Technology, Sports or anything else — link keyword collections, organise ideas, scripts and calendar records by niche, and compare niches using only your own saved data. Free, in your browser.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/workspace/niches.html">
+<meta property="og:title" content="My Niches — Creator Utility Lab">
+<meta property="og:description" content="Your own niches, your own data: collections, ideas, scripts and calendar records organised by niche, with honest internal comparisons.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/workspace/niches.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../agent/">AI Agent</a>
+<a href="../keywords/">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../workspace/">Workspace</a> › My Niches</nav>
+<h1>My Niches</h1>
+<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type leaves your device.</p>
+<p>Define <strong>your own niches</strong> — Health, Education, Technology, Entertainment, Sports, Business, Documentary, or anything else you make videos about. These are examples only, never fixed categories: a niche is just a label you choose, with your own description, your own linked keyword collections, and your own prompt context for the Planning Engine. Comparisons on this page use <strong>only your own saved data</strong> — your content items, collections, drafts and calendar records — and every table says where its numbers came from. There are no industry-wide or competitor benchmarks here, because none exist in your data.</p>
+
+<div class="card">
+<h2>Your niches</h2>
+<div id="nicheList" aria-live="polite"><p class="hint">Loading niches…</p></div>
+<p>
+<label for="nicheName">Niche name</label>
+<input type="text" id="nicheName" maxlength="120" placeholder="e.g. Health">
+<label for="nicheDesc">Description (optional)</label>
+<textarea id="nicheDesc" rows="2" placeholder="e.g. Evidence-based health explainers for a general audience"></textarea>
+<label for="nicheContext">Prompt context for the Planning Engine (optional — copied into plans made for this niche)</label>
+<textarea id="nicheContext" rows="2" placeholder="e.g. Tone: calm, plain language, no jargon. Audience: adults 30–60. Always end with a disclaimer."></textarea>
+</p>
+<p class="hint">Link keyword collections to this niche:</p>
+<div id="collectionChecks" aria-live="polite"></div>
+<p>
+<button class="btn" type="button" id="saveNicheBtn">Save niche</button>
+<button class="btn secondary" type="button" id="cancelEditBtn" hidden>Cancel edit</button>
+</p>
+<p class="error" id="nicheError" aria-live="polite"></p>
+<p class="hint">Niches live in this browser only (localStorage key <code>cul_niches</code>). A niche never changes your content items, collections or drafts — it only organises them.</p>
+</div>
+
+<div class="card">
+<h2>Niche detail</h2>
+<p><label for="nicheSelect">Show one niche</label>
+<select id="nicheSelect"><option value="">Choose a niche…</option></select></p>
+<div id="nicheDetail" aria-live="polite"><p class="hint">Pick a niche above to see its collections, ideas, scripts and calendar records.</p></div>
+</div>
+
+<div class="card">
+<h2>Comparison — your niches, your data only</h2>
+<p class="hint">Source and scope for every row: content items (<code>cul_content_items</code>), keyword collections (<code>cul_kw_collections</code>), script drafts (<code>cul_script_drafts</code>). An item counts for a niche when its project matches the niche name (case-insensitive) or one of its keywords appears in a collection linked to that niche. Items matching no niche are shown as "Unassigned" — they are counted, not hidden. No industry or competitor numbers are used anywhere.</p>
+<div id="compareBox" aria-live="polite"><p class="hint">Loading comparison…</p></div>
+</div>
+
+<h2>Limitations</h2>
+<ul>
+<li><strong>Niches are labels, not measurements.</strong> A niche does not fetch or verify anything. "Keyword coverage by niche" counts keywords in the collections you linked — it is not a measure of demand or ranking.</li>
+<li><strong>Matching is by your own text.</strong> An item is matched to a niche by its project field or by keyword overlap with the niche's linked collections. If you rename a niche, items matched by project name stop matching until their project is updated.</li>
+<li><strong>No benchmarks.</strong> There are no "good" numbers for a niche here — only your own counts, side by side, so you can see where you have planned a lot and where you have planned nothing.</li>
+</ul>
+
+<h2>Related tools</h2>
+<p><a href="../strategy/planning-engine.html">Multi-Step AI Planning Engine</a> · <a href="../keywords/collections.html">Saved Keyword Collections</a> · <a href="../keywords/intelligence.html">Keyword Intelligence</a> · <a href="index.html">Workspace dashboard</a></p>
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/cul-store.js"></script>
+<script src="../assets/js/cul-keywords.js"></script>
+<script src="../assets/js/cul-p3.js"></script>
+<script>
+(function(){
+'use strict';
+function $(id){return document.getElementById(id);}
+function KW(){return (typeof window!=='undefined'&&window.CULKeywords)?window.CULKeywords:null;}
+function lsParse(key,fb){try{var v=JSON.parse(localStorage.getItem(key)||'null');return v===null||v===undefined?fb:v;}catch(e){return fb;}}
+function getNiches(){return (window.CULP3&&CULP3.getNiches)?CULP3.getNiches():lsParse('cul_niches',[]);}
+function getCollections(){
+  var k=KW();
+  return (k&&typeof k.getCollections==='function')?k.getCollections():lsParse('cul_kw_collections',[]);
+}
+function getItems(){try{return window.CULStore?CULStore.getContentItems():[];}catch(e){return [];}}
+function getDrafts(){var d=lsParse('cul_script_drafts',[]);return Array.isArray(d)?d:[];}
+var editingId=null;
+var activeId=null;
+
+function nicheKeywords(niche,collections){
+  var out=[];
+  (niche.collections||[]).forEach(function(cid){
+    collections.forEach(function(c){
+      if(c.id===cid)(c.keywords||[]).forEach(function(e){var k=typeof e==='string'?e:e.keyword;if(k&&out.indexOf(k)===-1)out.push(k);});
+    });
+  });
+  return out;
+}
+function itemMatchesNiche(item,niche,kwLower){
+  if((item.project||'').trim().toLowerCase()===String(niche.name||'').trim().toLowerCase())return true;
+  var itemKws=(item.keywords||[]).map(function(k){return String(k).trim().toLowerCase();});
+  for(var i=0;i<itemKws.length;i++){if(kwLower[itemKws[i]])return true;}
+  return false;
+}
+function draftMatchesNiche(draft,niche,kwLower){
+  if((draft.project||'').trim().toLowerCase()===String(niche.name||'').trim().toLowerCase())return true;
+  var text=((draft.title||'')+' '+((draft.sections||[]).map(function(s){return s.text||'';}).join(' '))).toLowerCase();
+  var found=false;
+  Object.keys(kwLower).forEach(function(k){if(text.indexOf(k)!==-1)found=true;});
+  return found;
+}
+function renderList(){
+  var niches=getNiches();
+  var box=$('nicheList');
+  if(!niches.length){box.innerHTML='<p class="hint">No niches yet. Create one below — for example "Health" — and link a keyword collection to it.</p>';renderSelect();renderDetail();renderCompare();return;}
+  var html='<table><thead><tr><th>Niche</th><th>Collections linked</th><th>Updated</th><th></th></tr></thead><tbody>';
+  niches.forEach(function(n){
+    html+='<tr><td>'+esc(n.name)+(n.description?'<br><small>'+esc(n.description)+'</small>':'')+'</td><td>'+(n.collections||[]).length+'</td><td>'+esc(String(n.updatedAt||'').slice(0,10))+'</td><td><button class="btn small secondary" type="button" data-open="'+esc(n.id)+'">Open</button> <button class="btn small secondary" type="button" data-edit="'+esc(n.id)+'">Edit</button> <button class="btn small secondary" type="button" data-del="'+esc(n.id)+'">Delete</button></td></tr>';
+  });
+  html+='</tbody></table>';
+  box.innerHTML=html;
+  box.querySelectorAll('[data-open]').forEach(function(b){b.addEventListener('click',function(){selectNiche(b.getAttribute('data-open'));});});
+  box.querySelectorAll('[data-edit]').forEach(function(b){b.addEventListener('click',function(){startEdit(b.getAttribute('data-edit'));});});
+  box.querySelectorAll('[data-del]').forEach(function(b){b.addEventListener('click',function(){
+    var n=null;getNiches().forEach(function(x){if(x.id===b.getAttribute('data-del'))n=x;});
+    if(n&&!window.confirm('Delete niche "'+n.name+'"? Your collections, items and drafts are not deleted — only the niche label.'))return;
+    var out=window.CULP3.deleteNiche(b.getAttribute('data-del'));
+    if(!out.ok){showToast(out.error||'Could not delete the niche.');return;}
+    if(activeId===b.getAttribute('data-del'))activeId=null;
+    renderAll();showToast('Niche deleted.');
+  });});
+  renderSelect();renderDetail();renderCompare();
+}
+function renderSelect(){
+  var sel=$('nicheSelect');
+  var cur=sel.value||activeId;
+  sel.innerHTML='<option value="">Choose a niche…</option>';
+  getNiches().forEach(function(n){var o=document.createElement('option');o.value=n.id;o.textContent=n.name;sel.appendChild(o);});
+  if(cur)sel.value=cur;
+}
+function renderCollectionChecks(selected){
+  var box=$('collectionChecks');
+  var cols=getCollections();
+  if(!cols.length){box.innerHTML='<p class="hint">No keyword collections saved yet — <a href="../keywords/collections.html">create one first</a>.</p>';return;}
+  var html='';
+  cols.forEach(function(c){
+    var checked=(selected||[]).indexOf(c.id)!==-1?' checked':'';
+    html+='<label><input type="checkbox" data-col-check="'+esc(c.id)+'"'+checked+'> '+esc(c.name)+' ('+(c.keywords||[]).length+' keywords)</label><br>';
+  });
+  box.innerHTML=html;
+}
+function startEdit(id){
+  var n=null;getNiches().forEach(function(x){if(x.id===id)n=x;});
+  if(!n)return;
+  editingId=id;
+  $('nicheName').value=n.name;
+  $('nicheDesc').value=n.description||'';
+  $('nicheContext').value=n.promptContext||'';
+  renderCollectionChecks(n.collections||[]);
+  $('cancelEditBtn').hidden=false;
+  $('saveNicheBtn').textContent='Save changes';
+  $('nicheName').focus();
+}
+function cancelEdit(){
+  editingId=null;
+  $('nicheName').value='';$('nicheDesc').value='';$('nicheContext').value='';
+  renderCollectionChecks([]);
+  $('cancelEditBtn').hidden=true;
+  $('saveNicheBtn').textContent='Save niche';
+}
+function selectNiche(id){
+  activeId=id;
+  var sel=$('nicheSelect');if(sel)sel.value=id||'';
+  renderDetail();
+}
+function renderDetail(){
+  var box=$('nicheDetail');
+  var niches=getNiches();
+  var n=null;
+  niches.forEach(function(x){if(x.id===activeId)n=x;});
+  if(!n){box.innerHTML='<p class="hint">Pick a niche above to see its collections, ideas, scripts and calendar records.</p>';return;}
+  var collections=getCollections();
+  var kws=nicheKeywords(n,n.collections||[]);
+  var kwLower={};kws.forEach(function(k){kwLower[String(k).trim().toLowerCase()]=true;});
+  var items=getItems().filter(function(it){return itemMatchesNiche(it,n,kwLower);});
+  var drafts=getDrafts().filter(function(d){return draftMatchesNiche(d,n,kwLower);});
+  var dated=items.filter(function(it){return it.date;});
+  var html='<h3>'+esc(n.name)+'</h3>';
+  if(n.description)html+='<p>'+esc(n.description)+'</p>';
+  if(n.promptContext)html+='<p><strong>Prompt context:</strong> '+esc(n.promptContext)+'</p>';
+  html+='<p><a class="btn small" href="../strategy/planning-engine.html" data-plan-niche="'+esc(n.name)+'">Plan in this niche</a> <span class="hint">Opens the Planning Engine with this niche filled in.</span></p>';
+  html+='<h4>Linked keyword collections ('+(n.collections||[]).length+')</h4>';
+  if((n.collections||[]).length){
+    html+='<ul>';
+    (n.collections||[]).forEach(function(cid){
+      var c=null;collections.forEach(function(x){if(x.id===cid)c=x;});
+      html+='<li>'+(c?esc(c.name)+' ('+(c.keywords||[]).length+' keywords)':esc('(collection no longer exists: '+cid+')'))+'</li>';
+    });
+    html+='</ul><p>'+kws.length+' keyword(s) across the linked collections.</p>';
+  }else html+='<p class="hint">No collections linked yet — edit the niche above and tick some.</p>';
+  html+='<h4>Content ideas in this niche ('+items.length+')</h4>';
+  if(items.length){
+    html+='<table><thead><tr><th>Title</th><th>Date</th><th>Status</th><th>Kind</th></tr></thead><tbody>';
+    items.forEach(function(it){html+='<tr><td>'+esc(it.title)+'</td><td>'+(it.date?esc(it.date):'—')+'</td><td>'+esc(it.status||'idea')+'</td><td>'+esc(it.kind||'video')+'</td></tr>';});
+    html+='</tbody></table>';
+  }else html+='<p class="hint">No content items match this niche yet.</p>';
+  html+='<h4>Scripts in this niche ('+drafts.length+')</h4>';
+  if(drafts.length){
+    html+='<ul>';
+    drafts.forEach(function(d){html+='<li>'+esc(d.title||'Untitled script')+' — <a href="../transcript/script-studio.html">Continue in Script Studio</a></li>';});
+    html+='</ul>';
+  }else html+='<p class="hint">No script drafts match this niche yet.</p>';
+  html+='<h4>Calendar records in this niche ('+dated.length+')</h4>';
+  if(dated.length){
+    html+='<ul>';
+    dated.slice().sort(function(a,b){return (a.date||'')<(b.date||'')?-1:1;}).forEach(function(it){html+='<li>'+esc(it.date)+' — '+esc(it.title)+' ('+esc(it.status||'idea')+')</li>';});
+    html+='</ul>';
+  }else html+='<p class="hint">No dated calendar records in this niche yet.</p>';
+  box.innerHTML=html;
+  /* The niche travels to the Planning Engine via localStorage
+   * (cul_plan_niche), not a query string, so the link stays a plain
+   * relative link. The Planning Engine reads it once and clears it. */
+  box.querySelectorAll('[data-plan-niche]').forEach(function(a){
+    a.addEventListener('click',function(){
+      try{localStorage.setItem('cul_plan_niche',a.getAttribute('data-plan-niche'));}catch(e){/* best-effort */}
+    });
+  });
+}
+function renderCompare(){
+  var box=$('compareBox');
+  var niches=getNiches();
+  var collections=getCollections();
+  var items=getItems();
+  var drafts=getDrafts();
+  if(!niches.length){box.innerHTML='<p class="hint">No niches yet — create one above and the comparison tables will appear here.</p>';return;}
+  function isQuestion(kw){return /^(how|what|why|when|where|which|who|can|should|is|are|do|does)\b/i.test(String(kw||'').trim());}
+  var rows=[];
+  var assignedItems={};
+  niches.forEach(function(n){
+    var kws=nicheKeywords(n,collections);
+    var kwLower={};kws.forEach(function(k){kwLower[String(k).trim().toLowerCase()]=true;});
+    var nItems=items.filter(function(it){return itemMatchesNiche(it,n,kwLower);});
+    nItems.forEach(function(it){assignedItems[it.id]=true;});
+    var nDrafts=drafts.filter(function(d){return draftMatchesNiche(d,n,kwLower);});
+    var planned=nItems.filter(function(it){return ['idea','planned','scripted','filmed','edited','scheduled'].indexOf(it.status||'idea')!==-1;}).length;
+    var published=nItems.filter(function(it){return it.status==='published';}).length;
+    var complete=0;
+    nDrafts.forEach(function(d){
+      var secs=(d.sections||[]).filter(function(s){return (s.text||'').trim();}).length;
+      if((d.hook||'').trim()&&secs>0&&(d.payoff||'').trim())complete++;
+    });
+    rows.push({name:n.name,keywords:kws.length,questions:kws.filter(isQuestion).length,ideas:nItems.length,planned:planned,published:published,drafts:nDrafts.length,scriptsComplete:complete});
+  });
+  var unassigned=items.filter(function(it){return !assignedItems[it.id];});
+  var html='<h3>Production by niche</h3>';
+  html+='<table><thead><tr><th>Niche</th><th>Saved ideas</th><th>Planned / in progress</th><th>Published (recorded)</th><th>Script drafts</th><th>Scripts complete</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    html+='<tr><td>'+esc(r.name)+'</td><td>'+r.ideas+'</td><td>'+r.planned+'</td><td>'+r.published+'</td><td>'+r.drafts+'</td><td>'+r.scriptsComplete+' of '+r.drafts+'</td></tr>';
+  });
+  html+='<tr><td>Unassigned (matches no niche)</td><td>'+unassigned.length+'</td><td>'+unassigned.filter(function(it){return ['idea','planned','scripted','filmed','edited','scheduled'].indexOf(it.status||'idea')!==-1;}).length+'</td><td>'+unassigned.filter(function(it){return it.status==='published';}).length+'</td><td>—</td><td>—</td></tr>';
+  html+='</tbody></table>';
+  html+='<h3>Keyword coverage by niche</h3>';
+  html+='<table><thead><tr><th>Niche</th><th>Keywords (linked collections)</th><th>Questions</th><th>Coverage note</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    html+='<tr><td>'+esc(r.name)+'</td><td>'+r.keywords+'</td><td>'+r.questions+'</td><td>'+(r.keywords===0?'No collections linked yet.':r.questions===0?'No question keywords linked — add some to cover what viewers ask.':'Has question keywords to build videos around.')+'</td></tr>';
+  });
+  html+='</tbody></table>';
+  html+='<p class="hint">Planned vs completed is counted from content-item statuses you recorded. "Published" counts only records marked published — nothing is fetched from YouTube.</p>';
+  box.innerHTML=html;
+}
+function renderAll(){renderList();renderCollectionChecks(editingId?null:[]);}
+$('saveNicheBtn').addEventListener('click',function(){
+  var err=$('nicheError');err.textContent='';
+  var cols=[];
+  document.querySelectorAll('[data-col-check]:checked').forEach(function(c){cols.push(c.getAttribute('data-col-check'));});
+  var out=window.CULP3.saveNiche({
+    id:editingId||undefined,
+    name:$('nicheName').value.trim(),
+    description:$('nicheDesc').value.trim(),
+    promptContext:$('nicheContext').value.trim(),
+    collections:cols
+  });
+  if(!out.ok){err.textContent=out.error||'Could not save the niche.';return;}
+  cancelEdit();
+  activeId=out.niche.id;
+  renderAll();selectNiche(out.niche.id);
+  showToast('Niche "'+out.niche.name+'" saved.');
+});
+$('cancelEditBtn').addEventListener('click',cancelEdit);
+$('nicheSelect').addEventListener('change',function(){selectNiche($('nicheSelect').value||null);});
+window.addEventListener('storage',function(e){
+  if(!e)return;
+  if(e.key==='cul_niches'||e.key==='cul_kw_collections'||e.key==='cul_content_items'||e.key==='cul_script_drafts')renderAll();
+});
+renderAll();
+})();
+</script>
+</body></html>

@@ -1,4 +1,22 @@
 // Creator Utility Lab — shared helpers. No external requests. No tracking.
+// Prompt 3: this file also records the tools visited in THIS browser only
+// (localStorage key cul_recent_tools, last 8, no timestamps sent anywhere)
+// so the Workspace dashboard can show genuinely recently-used tools.
+// Nothing is uploaded; the list is per-browser and the user can clear it
+// from the Workspace dashboard.
+(function(){
+  try{
+    var KEY='cul_recent_tools';
+    var path=(window.location&&window.location.pathname)||'';
+    if(!path||path==='/')return; /* the homepage is not a tool */
+    var title=document.title||path;
+    var list=[];try{list=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){list=[];}
+    if(!Array.isArray(list))list=[];
+    list=list.filter(function(x){return x&&x.path!==path;});
+    list.unshift({path:path,title:title,at:new Date().toISOString()});
+    localStorage.setItem(KEY,JSON.stringify(list.slice(0,8)));
+  }catch(e){/* recently-used list is best-effort; the page works without it */}
+})();
 (function(){
   // Mobile nav toggle
   var btn=document.querySelector('.menu-btn');

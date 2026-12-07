@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyword Research &amp; Organisation Guide — Creator Utility Lab</title>
+<meta name="description" content="How to research keywords with the Keyword Lab, organise them into collections and clusters, check intent and coverage, and turn them into a content plan — without invented search volume. Free guide.">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/guides/keyword-research-guide.html">
+<meta property="og:title" content="Keyword Research &amp; Organisation Guide — Creator Utility Lab">
+<meta property="og:description" content="Research keywords, organise them into collections and clusters, and check intent and coverage — using your own data only.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/guides/keyword-research-guide.html">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site"><nav class="nav container" aria-label="Main">
+<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<div class="nav-links" id="navlinks">
+<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../agent/">AI Agent</a>
+<a href="../keywords/">Keyword Lab</a>
+</div></nav></header>
+<main id="main" class="container">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../resources/">Resources</a> › Keyword Research &amp; Organisation Guide</nav>
+<h1>Keyword Research &amp; Organisation Guide</h1>
+<p class="hint">Free · No sign-up · Runs in your browser. Checked 7 December 2026 against YouTube Help (https://support.google.com/youtube).</p>
+<p>Keyword research for a YouTube channel is not about finding a magic number. YouTube publishes no search volume, so no tool — free or paid — can tell you exactly how many people search for a phrase on YouTube. What the Keyword Lab does instead is organise the words your viewers might use, so you can see which topics you have covered, which questions you have not answered, and where two planned videos would compete with each other. This guide walks through that workflow, step by step, with its limits stated plainly.</p>
+<h2>Start with a seed, not a spreadsheet</h2>
+<p>Pick one seed word or phrase — the topic of your next video, in the words a viewer would type. Open <a href="../keywords/discovery.html">Keyword Discovery</a>, enter the seed, and generate a list. The Lab builds variations from the seed (questions, long-tail phrases, YouTube-style and Shorts-style wordings) and classifies each by intent. These are generated word combinations, not measured demand: a generated keyword is a phrase worth checking, not proof that anyone searches for it. Save the run to <a href="../keywords/history.html">Keyword History</a> before you move on — saved runs are the raw material for everything below.</p>
+<h2>Import real volume only when you have a named source</h2>
+<p>If you have volume numbers from a source you trust, import them with the standardised importer on the Discovery page: the file needs a named source and an import date, and every row needs a valid volume number — a row without one is rejected, not given a made-up number. Imported volumes are always labelled with their source ("Source: &lt;name&gt;, imported &lt;date&gt;"), so you can tell later whether a number came from a real import or from nowhere. Keywords you paste in by hand have no volume and export with "Insufficient Data" — that is the honest answer, and it is better than a guessed number you might plan a video around.</p>
+<h2>Organise with collections, one per series or project</h2>
+<p>Open <a href="../keywords/collections.html">Saved Keyword Collections</a> and create one collection per video series or project — "Vitamin D series", not "Keywords 1". Add keywords from any saved run, from the current research rows, or by hand. Each keyword keeps its provenance: the run it came from and the date it was added. The same keyword (same spelling, any case) can only appear once in a collection, so a collection stays a shortlist, not a junk drawer. A collection stores keyword strings and provenance only — when you export, each keyword is re-matched against your saved runs, and keywords with no matching run export with empty volume fields.</p>
+<h2>Cluster before you plan videos</h2>
+<p>With a collection ready, open <a href="../keywords/clustering.html">Keyword Clustering</a> and group the keywords by intent and topic stem. Each cluster gets a suggested angle and formats, a pillar keyword (the main video) and supporting keywords (the follow-ups). Two clusters sharing the same intent and stem trigger a cannibalisation warning — two planned videos competing for the same search. Merge them, or give each a clearly different angle. The optional AI clustering groups the same words with Workers AI and is always labelled as an AI suggestion; the coverage line above the clusters names the total, how many were sent, how many were assigned and how many came back unassigned — unassigned keywords are listed by name, never silently dropped. The local grouping covers all keywords you loaded.</p>
+<h2>Check intent, coverage and overlap</h2>
+<p>Open <a href="../keywords/intelligence.html">Keyword Intelligence</a> for the deeper read. It shows coverage per cluster (covered, partial or thin), classifies each keyword's search intent (informational, comparison, tutorial/how-to, problem-solving, review/evaluation, other/uncertain) — and lets you correct any label, with your correction saved and never overwritten by a re-run. Overlap detection finds near-duplicates (same words, different order) and topics repeated across collections, with a differentiation suggestion for each; nothing is ever auto-deleted or merged. The opportunity section lists broad topics with five or more keywords that need a narrower angle, single-keyword gaps, long-tail phrases and questions that could become videos. All of it is counted from your keywords — a "gap" means your list has one keyword on a topic, not that the topic is underserved on YouTube.</p>
+<h2>Send the shortlist where it will be used</h2>
+<p>A collection is only useful when it leaves the Keyword Lab. From any generator page, the Export Center or the collections page you can send keywords to the <a href="../tools/content-planner.html">Content Planner</a>, the <a href="../workspace/">Workspace calendar</a> or <a href="../transcript/script-studio.html">Script Studio</a>. Every handoff is a copy with its source and date attached, and the destination asks you to accept it before saving — nothing is ever written silently. From a collection, up to 50 rows travel at once; the full run stays referenced by name. In Script Studio the keywords arrive as supporting points; in the Planner they become dated rows you can schedule.</p>
+<h2>What this workflow cannot tell you</h2>
+<p>It cannot tell you how many people search for a keyword, how hard it is to rank for, or what a competitor ranks for — those numbers do not exist in your data, and any tool claiming to show them for YouTube is estimating. It cannot tell you whether a video will do well. What it can tell you is whether you have covered a topic, whether two planned videos would compete, whether your list answers the questions viewers ask, and whether your shortlist is organised enough to plan from. That is the whole job, and it is enough.</p>
+<h2>Frequently asked questions</h2>
+<p><strong>Why does a keyword export with no volume?</strong> Because no saved run holds that keyword with imported volume. Volume is only shown when it was imported from a named source — it is never guessed.</p>
+<p><strong>Can I add the same keyword to two collections?</strong> Yes. Dedup applies within one collection, not across collections.</p>
+<p><strong>What is the difference between clustering and the intelligence page?</strong> Clustering groups keywords into a plan (pillar + supporting videos). The intelligence page analyses the same keywords — coverage, intent, overlap and opportunity — so you can check the plan before you commit to it.</p>
+<p><strong>How many keywords do I need before this is useful?</strong> Two are enough to cluster; twenty to fifty make the coverage and overlap findings meaningful. A list of five hundred unorganised keywords is less useful than a collection of twenty you actually intend to make videos about.</p>
+<p>Official source: <a href="https://support.google.com/youtube">YouTube Help (support.google.com/youtube)</a>. Related tools: <a href="../keywords/discovery.html">Keyword Discovery</a>, <a href="../keywords/collections.html">Saved Keyword Collections</a>, <a href="../keywords/clustering.html">Keyword Clustering</a>, <a href="../keywords/intelligence.html">Keyword Intelligence</a>. Related guides: <a href="content-planning-guide.html">YouTube Content Planning &amp; Calendar Guide</a>, <a href="video-seo-guide.html">Video SEO Guide</a>, <a href="beginner-creator-guide.html">Beginner Creator Guide</a>.</p>
+
+</main>
+<footer class="site"><div class="container cols">
+<div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+</div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
+<script src="../assets/js/common.js"></script>
+
+</body></html>

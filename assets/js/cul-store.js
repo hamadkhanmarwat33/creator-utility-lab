@@ -103,6 +103,9 @@
  *                              null on bad input (never throws)
  *   CULStore.getContentItems()       — sync; array ([] if absent/corrupt)
  *   CULStore.updateContentItem(id, patch) — sync; merged item or null
+ *   CULStore.getContentItemByScriptDraftId(id) — sync; item or null
+ *     (Prompt 3: one content item per script draft — re-sends update it)
+ *   CULStore.deleteContentItem(id) — sync; boolean (Prompt 3)
  *   CULStore.setHandoff(kind, payload, sourceLabel, target[, source])
  *                              — sync; writes the §4b cul_handoff object,
  *                              returns it or null (never throws)
@@ -339,9 +342,25 @@
       var list = readContentItems();
       var dedupKey = normalized.title.toLowerCase();
       var existingIdx = -1;
-      list.forEach(function (r, i) {
-        if (r && typeof r.title === 'string' && r.title.trim().toLowerCase() === dedupKey && (r.date || null) === (normalized.date || null)) existingIdx = i;
-      });
+      /* Prompt 3 (Q2 — idempotency): one content item per script draft.
+       * A re-send of the same draft (e.g. first undated, then dated, or a
+       * double-click / retry / refresh) updates the SAME item in place
+       * instead of creating a second row. This check runs before the
+       * title+date check, so changing the date never duplicates the item.
+       * Intentional duplication is still possible: the Workspace
+       * content-items list has a "Duplicate" button that copies an item
+       * with a fresh id and NO scriptDraftId, so the copy is a genuinely
+       * new item. */
+      if (normalized.scriptDraftId) {
+        list.forEach(function (r, i) {
+          if (r && r.scriptDraftId === normalized.scriptDraftId) existingIdx = i;
+        });
+      }
+      if (existingIdx === -1) {
+        list.forEach(function (r, i) {
+          if (r && typeof r.title === 'string' && r.title.trim().toLowerCase() === dedupKey && (r.date || null) === (normalized.date || null)) existingIdx = i;
+        });
+      }
       if (existingIdx !== -1) {
         /* Dedup (§4a): same title (case-insensitive, trimmed) + same date
          * → update the existing item instead of duplicating. Only fields
@@ -398,6 +417,25 @@
       if (typeof console !== 'undefined' && console.warn) console.warn('CULStore.updateContentItem failed: ' + (e && e.message));
       return null;
     }
+  }
+  function getContentItemByScriptDraftId(scriptDraftId) {
+    try {
+      if (typeof scriptDraftId !== 'string' || !scriptDraftId) return null;
+      var list = readContentItems();
+      var found = null;
+      list.forEach(function (r) { if (r && r.scriptDraftId === scriptDraftId) found = r; });
+      return found;
+    } catch (e) { return null; }
+  }
+  function deleteContentItem(id) {
+    try {
+      if (typeof id !== 'string' || !id) return false;
+      var list = readContentItems();
+      var kept = list.filter(function (r) { return !(r && r.id === id); });
+      if (kept.length === list.length) return false;
+      writeContentItems(kept);
+      return true;
+    } catch (e) { return false; }
   }
   /* Handoff (§4b). `source` is an optional 5th argument (a page path);
    * when omitted it is derived from location.pathname when available. */
@@ -886,6 +924,8 @@
     HANDOFF_KINDS: HANDOFF_KINDS,
     addContentItem: addContentItem, getContentItems: getContentItems,
     updateContentItem: updateContentItem,
+    getContentItemByScriptDraftId: getContentItemByScriptDraftId,
+    deleteContentItem: deleteContentItem,
     setHandoff: setHandoff, getHandoff: getHandoff, clearHandoff: clearHandoff
   };
 })(typeof window !== 'undefined' ? window : globalThis);
