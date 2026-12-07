@@ -25,7 +25,7 @@
 <main id="main" class="container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Video Performance Diagnosis</nav>
 <h1>Video Performance Diagnosis</h1>
-<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+<p class="hint">Free · No sign-up · Most tools run entirely in your browser. Specs checked against YouTube Help on 27 November 2026.</p>
 
 <h2>What it does</h2>
 <p>Takes <strong>your own</strong> YouTube Studio CSV export (or the public counts for your videos) and flags each video against your <strong>channel median</strong> — the middle value of your own videos, so one hit cannot distort the baseline. Every recommendation names the metric and the evidence behind it, for example: <em>"CTR 2.1% vs channel median 4.3% — review the title and thumbnail."</em> If a column is missing, that section says so honestly instead of inventing a value.</p>
@@ -532,7 +532,7 @@
     });
     lines.push('');
     lines.push('"Note: flags fire when a value is strictly below the channel median. Correlation is not causation — flags are leads to investigate, not proof."');
-    downloadText('video-performance-diagnosis.csv',lines.join('\n'),'text/csv;charset=utf-8');
+    downloadText('video-performance-diagnosis.csv','\uFEFF'+lines.join('\n'),'text/csv;charset=utf-8');
   });
   document.getElementById('clearBtn').addEventListener('click',function(){
     document.getElementById('csvInput').value='';

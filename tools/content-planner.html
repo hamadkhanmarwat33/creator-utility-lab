@@ -91,7 +91,9 @@
 <button class="btn secondary" type="button" id="importWsBtn">Import existing plan into Workspace calendar…</button>
 </p>
 <p class="hint" id="wsStatus" aria-live="polite">Sending writes each row to the Workspace calendar (<code>cul_ws_calendar</code>) and to the unified content-item list (<code>cul_content_items</code>), with provenance. Rows already there are counted, not duplicated. Your planner list itself is never changed by sending. Import does the same merge for the rows already in your plan — it first downloads a JSON backup of the plan, asks you to confirm, and never deletes the planner list.</p>
+<p class="hint">Shorts sent from the <a href="../transcript/shorts-planner.html">Shorts Planner</a> live in <a href="../workspace/">Workspace → Content items</a> (kind: short) — not in this Planner's own list. This Planner keeps its own separate list (localStorage key <code>cul_planner</code>); the two lists are never merged. Sent Shorts are listed below for reference only.</p>
 <div id="planWrap" aria-live="polite"></div>
+<div id="shortsWrap" aria-live="polite"></div>
 </div>
 
 <h2>Example</h2>
@@ -175,6 +177,7 @@
     if(!rows.length){
       wrap.innerHTML='<p>No videos in your plan yet.</p><p><button class="btn secondary" type="button" id="restoreBtn">Restore 5 example rows</button></p>';
       document.getElementById('restoreBtn').addEventListener('click',function(){rows=defaultRows();save();render();});
+      renderShorts();
       return;
     }
     var L=leads();
@@ -184,6 +187,7 @@
     });
     html+='</tbody></table>';
     wrap.innerHTML=html;
+    renderShorts();
     wrap.querySelectorAll('[data-edit]').forEach(function(b){b.addEventListener('click',function(){startEdit(b.getAttribute('data-edit'));});});
     wrap.querySelectorAll('[data-del]').forEach(function(b){b.addEventListener('click',function(){
       var id=b.getAttribute('data-del');
@@ -191,6 +195,30 @@
       rows=rows.filter(function(r){return r.id!==id;});save();render();showToast('Video deleted.');
     });});
   }
+  /* Prompt 4 (F8 reciprocal): Shorts sent from the Shorts Planner live in
+   * the unified content-item list (kind 'short'), NOT in this Planner's
+   * own cul_planner list. Surface them here as a READ-ONLY section so the
+   * two lists are never confused — this only reads cul_content_items and
+   * never writes, edits or deletes anything, and the Planner's own store
+   * behaviour is unchanged. Values are escaped with esc(), as in render(). */
+  function renderShorts(){
+    var box=document.getElementById('shortsWrap');
+    if(!box)return;
+    var items=[];
+    try{ if(window.CULStore&&typeof window.CULStore.getContentItems==='function') items=window.CULStore.getContentItems()||[]; }catch(e){ items=[]; }
+    var shorts=items.filter(function(it){return it&&it.kind==='short';});
+    if(!shorts.length){
+      box.innerHTML='<h3>Shorts from the Shorts Planner</h3><p class="hint">No Shorts have been sent yet. Send accepted segments from the <a href="../transcript/shorts-planner.html">Shorts Planner</a> — they appear in <a href="../workspace/">Workspace → Content items</a> and are listed here for reference.</p>';
+      return;
+    }
+    var html='<h3>Shorts from the Shorts Planner (read-only)</h3><p class="hint">These live in <a href="../workspace/">Workspace → Content items</a> (kind: short). They are listed here for reference only — edit or delete them in the Workspace, not here.</p><table><thead><tr><th>Title</th><th>Date</th><th>Status</th><th>Source</th></tr></thead><tbody>';
+    shorts.forEach(function(it){
+      html+='<tr><td>'+esc(it.title||'—')+'</td><td>'+esc(it.date||'—')+'</td><td>'+esc(it.status||'—')+'</td><td>'+esc(it.source||'—')+'</td></tr>';
+    });
+    html+='</tbody></table>';
+    box.innerHTML=html;
+  }
+  window.addEventListener('storage',function(e){ if(e&&e.key==='cul_content_items') renderShorts(); });
   function startEdit(id){
     var r=rows.find(function(x){return x.id===id;});if(!r)return;
     document.getElementById('editId').value=r.id;
@@ -245,7 +273,8 @@
     var lines=[head.join(sep)];
     sorted().forEach(function(r){
       var cells=[dayLabel(r.date),r.date||'',r.title,r.status,shift(r.date,L.script),shift(r.date,L.film),shift(r.date,L.edit)];
-      if(sep===',')cells=cells.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';});
+      /* OWASP formula-injection defence (same rule as cul-store.js csvEscape) — a title starting with =, +, -, @, tab or CR gets a leading single-quote text marker. Applies to both branches: the CSV file and the tab-separated "Copy for Sheets" paste, whose destination is a spreadsheet. */
+      cells=cells.map(function(c){var s=String(c);if(/^[ \t\r]*[=+\-@\t\r]/.test(s))s="'"+s;return sep===','?'"'+s.replace(/"/g,'""')+'"':s;});
       lines.push(cells.join(sep));
     });
     return lines.join('\n');

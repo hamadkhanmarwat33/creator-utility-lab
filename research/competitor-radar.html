@@ -25,7 +25,7 @@
 <main id="main" class="container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Competitor Intelligence Radar</nav>
 <h1>Competitor Intelligence Radar</h1>
-<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+<p class="hint">Free · No sign-up · Most tools run entirely in your browser. Specs checked against YouTube Help on 27 November 2026.</p>
 
 <div class="card" id="handoffBanner" style="display:none" role="status">
 <p id="handoffBannerText"></p>
@@ -347,12 +347,17 @@
     state.snapshots.push({date:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),channels:state.channels.map(snapSummary)});
     save();renderSnaps();showToast('Snapshot saved for today.');
   });
+  /* CSV formula-injection defence (OWASP, same rule as cul-store.js csvEscape):
+   * a text field starting with =, +, -, @, tab or CR — or whitespace then one
+   * of those — would run as a formula in Excel/Sheets. A leading single quote
+   * forces spreadsheet apps to treat it as text. Finite numbers pass through. */
+  function csvQ(v){if(typeof v==='number'&&isFinite(v))return String(v);var s=String(v==null?'':v);if(/^[ \t\r]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
   document.getElementById('snapCsvBtn').addEventListener('click',function(){
     if(!state.snapshots.length){showToast('No snapshots to export yet.');return;}
     var lines=['Snapshot date,Channel,Handle,Subscribers,Videos,Median views (last 10),Mean views (last 10),Videos per week,Median duration (seconds)'];
     state.snapshots.forEach(function(s){
       s.channels.forEach(function(c){
-        lines.push(s.date+',"'+c.name.replace(/"/g,'""')+'","'+(c.handle||'').replace(/"/g,'""')+'",'+(c.subs==null?'':c.subs)+','+c.videos+','+(c.median==null?'':Math.round(c.median))+','+(c.mean==null?'':Math.round(c.mean))+','+(c.freq==null?'':c.freq.toFixed(2))+','+(c.medDur==null?'':Math.round(c.medDur)));
+        lines.push(s.date+','+csvQ(c.name)+','+csvQ(c.handle||'')+','+(c.subs==null?'':c.subs)+','+c.videos+','+(c.median==null?'':Math.round(c.median))+','+(c.mean==null?'':Math.round(c.mean))+','+(c.freq==null?'':c.freq.toFixed(2))+','+(c.medDur==null?'':Math.round(c.medDur)));
       });
     });
     downloadText('competitor-radar-snapshots.csv',lines.join('\n'),'text/csv;charset=utf-8');
@@ -367,9 +372,9 @@
     var lines=['Channel,Handle,Niche,Subscribers,Video title,Views,Publish date,Duration (seconds),Ratio vs channel median (last 10)'];
     state.channels.forEach(function(ch){
       var st=stats(ch);
-      if(!ch.videos.length){lines.push('"'+ch.name.replace(/"/g,'""')+'","'+(ch.handle||'').replace(/"/g,'""')+'","'+(ch.niche||'').replace(/"/g,'""')+'",'+(ch.subs==null?'':ch.subs)+',,,,,' );return;}
+      if(!ch.videos.length){lines.push(csvQ(ch.name)+','+csvQ(ch.handle||'')+','+csvQ(ch.niche||'')+','+(ch.subs==null?'':ch.subs)+',,,,,' );return;}
       ch.videos.forEach(function(v){
-        lines.push('"'+ch.name.replace(/"/g,'""')+'","'+(ch.handle||'').replace(/"/g,'""')+'","'+(ch.niche||'').replace(/"/g,'""')+'",'+(ch.subs==null?'':ch.subs)+',"'+v.title.replace(/"/g,'""')+'",'+v.views+','+v.date+','+v.durSec+','+(st.median?(v.views/st.median).toFixed(2):''));
+        lines.push(csvQ(ch.name)+','+csvQ(ch.handle||'')+','+csvQ(ch.niche||'')+','+(ch.subs==null?'':ch.subs)+','+csvQ(v.title)+','+v.views+','+v.date+','+v.durSec+','+(st.median?(v.views/st.median).toFixed(2):''));
       });
     });
     downloadText('competitor-radar.csv',lines.join('\n'),'text/csv;charset=utf-8');

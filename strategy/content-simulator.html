@@ -25,7 +25,7 @@
 <main id="main" class="container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Content Strategy Simulator</nav>
 <h1>Content Strategy Simulator</h1>
-<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+<p class="hint">Free · No sign-up · Most tools run entirely in your browser. Specs checked against YouTube Help on 27 November 2026.</p>
 
 <h2>What it does</h2>
 <p>Compares content strategies — evergreen, trending, educational, series-based, Shorts vs long-form, and publishing frequency — using <strong>your own past numbers</strong> and <strong>assumptions you state and can edit</strong>. Every result is simple arithmetic on your past averages: <code>total views = your average views per video × videos per month</code>. That is a calculation about the past, <strong>not a forecast</strong> of what a future video will get. This tool never promises future views, subscribers, rankings or revenue.</p>
@@ -395,11 +395,16 @@
   document.getElementById('freqStrategy').addEventListener('change',function(){
     if(lastScenarios){var a=readAssumptions();if(a.hoursLong!==null&&a.hoursShort!==null)renderFreq(a);}
   });
+  /* CSV formula-injection defence (OWASP, same rule as cul-store.js csvEscape):
+   * a text field starting with =, +, -, @, tab or CR — or whitespace then one
+   * of those — would run as a formula in Excel/Sheets. A leading single quote
+   * forces spreadsheet apps to treat it as text. Finite numbers pass through. */
+  function csvQ(v){if(typeof v==='number'&&isFinite(v))return String(v);var s=String(v==null?'':v);if(/^[ \t\r]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
   document.getElementById('exportBtn').addEventListener('click',function(){
     if(!lastScenarios){showToast('Nothing to export — compare strategies first.');return;}
     var lines=['Strategy,Format,Average views per video,Average from,Videos per month,Hours per month,Total views (arithmetic on past averages),Views per production hour,Assumptions'];
     lastScenarios.forEach(function(r){
-      lines.push('"'+r.strategy.replace(/"/g,'""')+'","'+r.format+'",'+r.avg+',"'+String(r.from).replace(/"/g,'""')+'",'+r.videos+','+r.hours+','+r.total+','+r.perHour+',"'+lastAssumptions.replace(/"/g,'""')+'"');
+      lines.push(csvQ(r.strategy)+','+csvQ(r.format)+','+r.avg+','+csvQ(r.from)+','+r.videos+','+r.hours+','+r.total+','+r.perHour+','+csvQ(lastAssumptions));
     });
     lines.push('');
     lines.push('"Note: totals are arithmetic on past averages, not a forecast of future views, subscribers, rankings or revenue. Correlation is not causation."');

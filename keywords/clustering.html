@@ -24,7 +24,7 @@
 <main id="main" class="container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Keyword Lab</a> › Keyword Clustering</nav>
 <h1>Keyword Clustering</h1>
-<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device.</p>
+<p class="hint">Free · No sign-up · Most tools run entirely in your browser.</p>
 <h2>What it does</h2>
 <p>Run clustering on your current research rows — from Discovery or pasted here — and get clusters grouped by <strong>intent + topic stem</strong>. Each cluster gets a suggested angle and content formats, a topic-cluster plan with supporting content, and a <strong>cannibalisation warning</strong> when two clusters share the same intent and stem (two videos competing for the same search). Clusters export as CSV or JSON.</p>
 <h2>Who needs it</h2>
@@ -120,7 +120,7 @@ function loadCurrentRows(){try{var r=JSON.parse(localStorage.getItem('cul_kw_cur
 function saveCurrentRows(rows){try{localStorage.setItem('cul_kw_current_rows',JSON.stringify(rows));}catch(e){showToast('Could not save rows — browser storage may be full or blocked.');}}
 function normRow(r){r=r||{};function num(v){if(v===null||v===undefined||v==='')return null;var n=Number(v);return isFinite(n)?n:null;}return {keyword:String(r.keyword||'').trim(),platform:r.platform||'YouTube',country:r.country||'',language:r.language||'en',type:r.type||'',intent:r.intent||'',source:r.source||'Generated',search_volume:num(r.search_volume),volume_source:r.volume_source||'',trend_index:num(r.trend_index),competition:num(r.competition),opportunity_score:num(r.opportunity_score),factors:r.factors||null,project:r.project||getProject(),last_updated:r.last_updated||todayISO()};}
 var CSV12=['keyword','platform','country','language','search_volume','volume_source','trend_index','competition','opportunity_score','intent','source','last_updated'];
-function rowsToCSV12(rows){function q(v){var s=(v===null||v===undefined)?'':String(v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}var lines=[CSV12.join(',')];(rows||[]).forEach(function(r){r=normRow(r);lines.push(CSV12.map(function(c){return q(r[c]);}).join(','));});return lines.join('\n');}
+function rowsToCSV12(rows){function q(v){if(typeof v==='number'&&isFinite(v))return String(v);var s=(v===null||v===undefined)?'':String(v);if(/^[ \t\r]*[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}var lines=[CSV12.join(',')];(rows||[]).forEach(function(r){r=normRow(r);lines.push(CSV12.map(function(c){return q(r[c]);}).join(','));});return lines.join('\n');}
 function splitLine(line,delim){var out=[],cur='',inQ=false;for(var i=0;i<line.length;i++){var c=line[i];if(c==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(c===delim&&!inQ){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out.map(function(f){return f.trim();});}
 function detectDelim(line){if(line.indexOf('\t')>=0)return '\t';if(line.indexOf(';')>=0)return ';';return ',';}
 function parseRowsText(text){var rows=[];var lines=String(text||'').split(/\r\n|\r|\n/);var started=false;lines.forEach(function(raw){var line=raw.trim();if(!line)return;var f=splitLine(line,detectDelim(line));if(!started){started=true;var low=f.join(' ').toLowerCase();if(low.indexOf('keyword')>=0||low.indexOf('title')>=0)return;}rows.push(f);});return rows;}
@@ -162,7 +162,7 @@ $('clearRowsBtn').addEventListener('click',function(){setRows([],'No keywords lo
 $('clImportBtn').addEventListener('click',function(){var t=$('clPaste').value;if(!t.trim()){showToast('Paste some rows first.');return;}var res=parsePastedKeywords(t,'Pasted');rows=rows.concat(res.rows);$('clErrors').textContent=res.refused.length?res.refused.map(refusalText).join(' '):'';setRows(rows,res.rows.length+' row(s) imported ('+rows.length+' total).'+(res.refused.length?' '+res.refused.length+' refused by the project blocklist.':''));});
 $('clusterBtn').addEventListener('click',runClustering);
 $('saveClBtn').addEventListener('click',function(){if(!clusters.length){showToast('Run clustering first.');return;}saveRun({type:'clustering',seed:clusters[0].stem,project:getProject(),rows:rows,clusters:clusters,note:clusters.length+' clusters from '+rows.length+' keywords'});showToast('Clusters saved to Keyword History.');});
-function clustersCSV(){var lines=['cluster,intent,topic_stem,keyword,role,search_volume,trend_index,competition'];clusters.forEach(function(c,i){c.keywords.forEach(function(kw){var r=c.rows.filter(function(x){return x.keyword===kw;})[0]||{};function q(v){var s=(v===null||v===undefined)?'':String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}lines.push([i+1,c.intent,c.stem,kw,kw===c.pillar?'pillar':'supporting',r.search_volume===null||r.search_volume===undefined?'':r.search_volume,r.trend_index===null||r.trend_index===undefined?'':r.trend_index,r.competition===null||r.competition===undefined?'':r.competition].map(q).join(','));});});return lines.join('\n');}
+function clustersCSV(){var lines=['cluster,intent,topic_stem,keyword,role,search_volume,trend_index,competition'];clusters.forEach(function(c,i){c.keywords.forEach(function(kw){var r=c.rows.filter(function(x){return x.keyword===kw;})[0]||{};function q(v){if(typeof v==='number'&&isFinite(v))return String(v);var s=(v===null||v===undefined)?'':String(v);if(/^[ \t\r]*[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}lines.push([i+1,c.intent,c.stem,kw,kw===c.pillar?'pillar':'supporting',r.search_volume===null||r.search_volume===undefined?'':r.search_volume,r.trend_index===null||r.trend_index===undefined?'':r.trend_index,r.competition===null||r.competition===undefined?'':r.competition].map(q).join(','));});});return lines.join('\n');}
 $('exportCsvBtn').addEventListener('click',function(){if(!clusters.length){showToast('Run clustering first.');return;}downloadText('keyword-clusters.csv',clustersCSV(),'text/csv;charset=utf-8');showToast('Exported '+clusters.length+' cluster(s) as CSV.');});
 $('exportJsonBtn').addEventListener('click',function(){if(!clusters.length){showToast('Run clustering first.');return;}var k=KW();if(k&&typeof k.exportJSON==='function'){try{downloadText('keyword-clusters.json',k.exportJSON({type:'clusters',project:getProject(),clusters:clusters,exportedAt:new Date().toISOString()}),'application/json;charset=utf-8');showToast('Exported clusters as JSON.');return;}catch(e){}}downloadText('keyword-clusters.json',JSON.stringify({app:'creator-utility-lab-keywords',type:'clusters',project:getProject(),exportedAt:new Date().toISOString(),clusters:clusters},null,2),'application/json;charset=utf-8');showToast('Exported '+clusters.length+' cluster(s) as JSON.');});
 
@@ -287,6 +287,12 @@ function localClustersForAi(){
     return {name:c.stem+' ('+c.intent+')',keywords:c.keywords.slice(),angle:c.angle,mainKeyword:c.pillar,supporting:c.keywords.filter(function(k){return k!==c.pillar;})};
   });
 }
+function refreshAiStatusBox(){
+  /* Prompt 4 F1: the status line must show the outcome of the AI
+   * request that just ran, not the one current at page load. */
+  var box=$('aiStatusBox');
+  if(box&&window.CULP3&&window.CULP3.aiStatusHTML)box.innerHTML=CULP3.aiStatusHTML();
+}
 function runAiClustering(){
   var box=$('aiClusterStatus');
   if(rows.length<2){box.innerHTML='<p class="error">Need at least 2 keywords to cluster. Load keywords first.</p>';return;}
@@ -308,6 +314,39 @@ function runAiClustering(){
     renderAiClusters(local,'local',cov);
     return;
   }
+  /* Prompt 4 F1: go through CULP3.aiCall when it is loaded, so a
+   * successful clustering updates the shared AI status (cul_ai_status)
+   * and the shared daily counter (cul_agent_usage) exactly like the
+   * planning engine and intelligence page do. The old code used its own
+   * fetch here and recorded neither, so the Dashboard kept saying the
+   * last AI request had failed and 0 calls had been made — even after
+   * a real AI clustering had just succeeded. When CULP3 is not loaded
+   * (e.g. a partial page load), the local fetch below still runs and
+   * records the outcome by hand. */
+  function handleAiText(text){
+    var parsed=parseAiClusters(text);
+    if(!parsed)throw new Error('The AI answer could not be read as a cluster list — no clusters were invented from it.');
+    var cov=coverageOf(parsed,kws);
+    cov.total=allKws.length;cov.sent=kws.length;cov.notSent=notSent;
+    box.innerHTML='<p><strong>AI clustering done.</strong> '+esc(AI_LABEL)+'. The AI grouped '+cov.assignedCount+' of '+kws.length+' sent keyword(s) into '+parsed.length+' cluster(s) from the words alone — no volume, difficulty or ranking data was used or produced.'+(cov.unassigned.length?' '+cov.unassigned.length+' keyword(s) came back unassigned and are listed below.':'')+(notSent.length?' '+notSent.length+' keyword(s) were not sent (prompt size limit) and are listed below.':'')+'</p>';
+    renderAiClusters(parsed,'ai',cov);
+    refreshAiStatusBox();
+  }
+  function handleAiFailure(err){
+    var msg=(err&&err.message)?err.message:'Workers AI request failed';
+    box.innerHTML='<p class="error">AI clustering unavailable: '+esc(msg)+' Showing the local grouping instead — '+esc(LOCAL_LABEL)+'.</p>';
+    var local=localClustersForAi();
+    var cov2=coverageOf(local,allKws);cov2.total=allKws.length;cov2.sent=allKws.length;cov2.notSent=[];
+    renderAiClusters(local,'local',cov2);
+    refreshAiStatusBox();
+  }
+  if(window.CULP3&&typeof window.CULP3.aiCall==='function'){
+    window.CULP3.aiCall(aiClusterPrompt(kws)).then(function(res){
+      if(res.ok)handleAiText(res.text);
+      else handleAiFailure(new Error(res.error||'Workers AI request failed'));
+    });
+    return;
+  }
   fetch(cfg.endpoint,{
     method:'POST',
     headers:{'Content-Type':'application/json'},
@@ -319,21 +358,14 @@ function runAiClustering(){
       }
       if(!res.ok)throw new Error('AI engine request failed: HTTP '+res.status);
       var text=extractAiText(data);
-      var parsed=parseAiClusters(text);
-      if(!parsed)throw new Error('The AI answer could not be read as a cluster list — no clusters were invented from it.');
-      return parsed;
+      if(typeof text!=='string'||!text.trim())throw new Error('The AI answer could not be read — no usable text was returned.');
+      if(window.CULP3&&window.CULP3.recordAiStatus)window.CULP3.recordAiStatus('ok','Last AI request succeeded.');
+      if(window.CULP3&&window.CULP3.recordAiUsage)window.CULP3.recordAiUsage();
+      return text;
     });
-  }).then(function(parsed){
-    var cov=coverageOf(parsed,kws);
-    cov.total=allKws.length;cov.sent=kws.length;cov.notSent=notSent;
-    box.innerHTML='<p><strong>AI clustering done.</strong> '+esc(AI_LABEL)+'. The AI grouped '+cov.assignedCount+' of '+kws.length+' sent keyword(s) into '+parsed.length+' cluster(s) from the words alone — no volume, difficulty or ranking data was used or produced.'+(cov.unassigned.length?' '+cov.unassigned.length+' keyword(s) came back unassigned and are listed below.':'')+(notSent.length?' '+notSent.length+' keyword(s) were not sent (prompt size limit) and are listed below.':'')+'</p>';
-    renderAiClusters(parsed,'ai',cov);
-  }).catch(function(err){
-    var msg=(err&&err.message)?err.message:'Workers AI request failed';
-    box.innerHTML='<p class="error">AI clustering unavailable: '+esc(msg)+' Showing the local grouping instead — '+esc(LOCAL_LABEL)+'.</p>';
-    var local=localClustersForAi();
-    var cov=coverageOf(local,allKws);cov.total=allKws.length;cov.sent=allKws.length;cov.notSent=[];
-    renderAiClusters(local,'local',cov);
+  }).then(handleAiText).catch(function(err){
+    if(window.CULP3&&window.CULP3.recordAiStatus)window.CULP3.recordAiStatus('failed',(err&&err.message)?err.message:'Workers AI request failed');
+    handleAiFailure(err);
   });
 }
 $('aiClusterBtn').addEventListener('click',runAiClustering);

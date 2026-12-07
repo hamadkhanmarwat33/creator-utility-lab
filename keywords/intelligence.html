@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Keyword Intelligence — Creator Utility Lab</title>
-<meta name="description" content="Topic opportunity, coverage, intent and overlap analysis for your saved keyword collections — from your own data only, with labelled AI interpretation and user-correctable intent. Free, in your browser.">
+<meta name="description" content="Topic opportunity, coverage, intent and overlap analysis for your saved keyword collections — your own data only, with labelled AI interpretation.">
 <link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/intelligence.html">
 <meta property="og:title" content="Keyword Intelligence — Creator Utility Lab">
 <meta property="og:description" content="Coverage, intent, overlap and opportunity analysis for your keyword collections — your data only, nothing invented.">
@@ -410,10 +410,15 @@ $('aiInterpretBtn').addEventListener('click',function(){
   var summary='Keyword analysis of '+analysis.keywords.length+' keywords ('+analysis.sourceLabel+'): '+analysis.clusters.length+' clusters; broad topics (5+ keywords): '+analysis.clusters.filter(function(c){return c.keywords.length>=5;}).map(function(c){return c.stem;}).join(', ')+'; single-keyword gaps: '+analysis.clusters.filter(function(c){return c.keywords.length===1;}).map(function(c){return c.keywords[0];}).join(', ')+'; questions: '+analysis.questions.join(', ')+'; long-tail: '+analysis.longTail.join(', ')+'; overlapping stems: '+analysis.overlaps.map(function(o){return o.stem;}).join(', ')+'.';
   setResult('aiInterpretStatus','Asking Workers AI (Gemma) to interpret this analysis…');
   window.CULP3.aiCall('Interpret this keyword analysis for a YouTube creator and suggest what to do next. Keep it practical and short. RULES: never invent search volume, rankings, view counts, statistics or citations — if you do not know a number, say so. Analysis: '+summary).then(function(res){
+    /* Prompt 4 F1: aiCall already recorded the outcome (cul_ai_status)
+     * and incremented the daily counter (cul_agent_usage) — this page
+     * must not write them again. The status line is re-rendered so it
+     * shows this request's outcome without a reload. */
+    var aiBox=$('aiStatusBox');
+    if(aiBox&&window.CULP3&&window.CULP3.aiStatusHTML)aiBox.innerHTML=CULP3.aiStatusHTML();
     if(res.ok){
       setResult('aiInterpretStatus','<strong>AI-generated — Workers AI (Gemma).</strong> '+esc(AI_LABEL)+'. This is an interpretation of your own analysis, not measured demand.');
       setResult('aiInterpretBox','<p>'+esc(res.text).replace(/\n/g,'<br>')+'</p>');
-      if(window.CULP3&&window.CULP3.recordAiStatus)window.CULP3.recordAiStatus('ok','Last AI request succeeded.');
     }else{
       setResult('aiInterpretStatus','<span class="error">AI interpretation unavailable: '+esc(res.error||'request failed')+'</span> The local findings in section 5 still apply — they are rule-based and need no AI.');
       setResult('aiInterpretBox','');

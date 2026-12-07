@@ -25,7 +25,7 @@
 <main id="main" class="container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Multi-Channel Creator Workspace</nav>
 <h1>Multi-Channel Creator Workspace</h1>
-<p class="hint">Free · No sign-up · No login · Runs in your browser · Nothing you type or upload leaves your device.</p>
+<p class="hint">Free · No sign-up · No login · Most tools run entirely in your browser.</p>
 
 <div class="card">
 <p class="warn"><strong>Your data lives in this browser only.</strong> It is stored in IndexedDB (with a localStorage fallback) and can be deleted by the browser — under storage pressure, after clearing site data, in private mode, or by Safari after 7 days without a visit. Export a JSON backup regularly from the Backup tab and keep the file somewhere safe. There is no account, no sync and no cloud copy.</p>
@@ -341,7 +341,7 @@
 <section id="tab-content-items" aria-label="Content items" hidden>
 <div class="card">
 <h3>Content items (<span id="ciCount">0</span>)</h3>
-<p class="hint">One list of everything sent here from Keyword Lab, the Content Planner, the AI Agent and Transcript Studio. Items are copies — editing one here never changes the source it came from.</p>
+<p class="hint">One list of everything sent here from Keyword Lab, the Content Planner, the AI Agent and Transcript Studio. Items are copies — editing one here never changes the source it came from. Shorts sent from the <a href="../transcript/shorts-planner.html">Shorts Planner</a> appear here (kind: short) — they do not appear in the 30-Day Content Planner's own list, which keeps its own separate rows.</p>
 <p><button class="btn secondary" type="button" id="ciRefreshBtn">Refresh list</button></p>
 <div id="ciList" aria-live="polite"></div>
 </div>
@@ -972,6 +972,7 @@
         CULStore.SECTION_NAMES.forEach(function(n){
           lines.push(CULStore.SECTIONS[n].label + ': ' + (result.data[n] || []).length + ' items');
         });
+        lines.push('Content items: ' + (result.data.contentItems || []).length + ' items');
         if (result.errors.length) {
           lines.push('');
           lines.push('Warnings — these rows were dropped:');
@@ -1002,7 +1003,7 @@
   });
   $('bkRestoreBtn').addEventListener('click', function(){
     if (!pendingImport) return;
-    var total = CULStore.SECTION_NAMES.reduce(function(a, n){ return a + (pendingImport[n] || []).length; }, 0);
+    var total = CULStore.SECTION_NAMES.reduce(function(a, n){ return a + (pendingImport[n] || []).length; }, 0) + (pendingImport.contentItems || []).length;
     if (!window.confirm('Replace ALL workspace data in this browser with this backup (' + total + ' items)? Your current data will be lost unless you exported a backup first.')) return;
     CULStore.saveAll(pendingImport).then(function(){
       return CULStore.getAll();
@@ -1026,11 +1027,12 @@
     $('bkCancelImportBtn').hidden = true;
   });
   $('bkWipeBtn').addEventListener('click', function(){
-    var total = CULStore.SECTION_NAMES.reduce(function(a, n){ return a + ((data[n] || []).length); }, 0);
+    var total = CULStore.SECTION_NAMES.reduce(function(a, n){ return a + ((data[n] || []).length); }, 0) + ((data.contentItems || []).length);
     if (!total) { showToast('The workspace is already empty.'); return; }
     if (!window.confirm('Delete ALL ' + total + ' items from this browser? Export a JSON backup first if you want to keep anything.')) return;
     var empty = {};
     CULStore.SECTION_NAMES.forEach(function(n){ empty[n] = []; });
+    empty.contentItems = [];
     CULStore.saveAll(empty).then(function(){
       data = empty;
       Object.keys(CFG).forEach(resetForm);
@@ -1070,32 +1072,58 @@
     var publishedItems = items.filter(function(it){ return it.status === 'published'; }).length;
     var publishedRecords = pubRows.filter(function(r){ return r.status === 'published'; }).length;
 
-    /* Overview counts — every figure from a real store, labelled with its source. */
+    /* Overview counts — every figure from a real store, labelled with its source.
+     * Prompt 4 F2: ONE source of truth per row, and the labels say what is
+     * actually counted. The unified content-items list (cul_content_items)
+     * is the only count of "content items" — the Content items tab reads
+     * the same store, with the same status vocabulary (idea / planned /
+     * scripted / filmed / edited / scheduled / published), so the two
+     * can never disagree. Calendar slots, production projects and
+     * publishing records are DIFFERENT things, counted separately and
+     * labelled as such: a video sent from the 30-Day Content Planner
+     * creates BOTH a content item AND a calendar slot by design, so
+     * those two rows overlap and must never be added together. */
     var stHtml = '<table><thead><tr><th>What</th><th>Count</th><th>Source</th></tr></thead><tbody>';
-    stHtml += '<tr><td>Content projects (content items)</td><td>' + ovNum(items.length) + '</td><td>cul_content_items</td></tr>';
+    stHtml += '<tr><td>Content items (unified list)</td><td>' + ovNum(items.length) + '</td><td>cul_content_items — same list as the Content items tab</td></tr>';
     stHtml += '<tr><td>— idea / planned / scripted / filmed / edited / scheduled / published</td><td>' +
       ['idea','planned','scripted','filmed','edited','scheduled','published'].map(function(k){ return k + ' ' + ovNum(byStatus[k] || 0); }).join(' · ') +
       '</td><td>content-item status field</td></tr>';
     stHtml += '<tr><td>Published content items (records actually marked published)</td><td>' + ovNum(publishedItems) + '</td><td>cul_content_items, status = published</td></tr>';
-    stHtml += '<tr><td>Calendar slots</td><td>' + ovNum(calRows.length) + '</td><td>Workspace calendar</td></tr>';
+    stHtml += '<tr><td>Calendar slots (Workspace calendar rows)</td><td>' + ovNum(calRows.length) + '</td><td>Workspace calendar</td></tr>';
     stHtml += '<tr><td>Production projects</td><td>' + ovNum(projects.length) + '</td><td>Workspace projects</td></tr>';
     stHtml += '<tr><td>Publishing records (' + ovNum(publishedRecords) + ' published)</td><td>' + ovNum(pubRows.length) + '</td><td>Workspace publishing</td></tr>';
     stHtml += '<tr><td>Keyword collections</td><td>' + ovNum(collections.length) + '</td><td>cul_kw_collections</td></tr>';
     stHtml += '<tr><td>Total stored keywords (across all collections)</td><td>' + ovNum(totalKw) + '</td><td>cul_kw_collections</td></tr>';
     stHtml += '<tr><td>Script drafts</td><td>' + ovNum(drafts.length) + '</td><td>cul_script_drafts</td></tr>';
     stHtml += '</tbody></table>';
-    stHtml += '<p class="hint">Published counts only what is recorded as published. Nothing here is fetched from YouTube — the platform has no authorised integration, so there are no views, subscribers or watch-time figures on this dashboard.</p>';
+    stHtml += '<p class="hint">Published counts only what is recorded as published. Nothing here is fetched from YouTube — the platform has no authorised integration, so there are no views, subscribers or watch-time figures on this dashboard. Note: a video sent from the 30-Day Content Planner creates both a content item and a calendar slot, so "Content items" and "Calendar slots" overlap by design — they are two views of the same planned videos, not two counts to add together. The "Upcoming schedule" list below de-duplicates them (same title + date = one row).</p>';
     var stEl = $('ovStats'); if (stEl) stEl.innerHTML = stHtml;
 
-    /* Upcoming schedule — next 7 days, from content items + calendar rows. */
+    /* Upcoming schedule — next 7 days, from content items + calendar rows.
+     * Prompt 4 F2: the same planned video can exist in BOTH stores (a
+     * 30-Day Content Planner send creates a content item AND a calendar
+     * slot for the same title + date), so the list de-duplicates on
+     * (date + lower-cased title) and keeps the content-item row — the
+     * unified list is the source of truth. Without this, one video was
+     * listed twice and the schedule looked longer than it is. */
     var today = CULStore.todayISO();
     var end = CULStore.addDays(today, 7);
     var upcoming = [];
+    var seenUpcoming = {};
+    var dupUpcoming = 0;
     items.forEach(function(it){
-      if (it.date && it.date >= today && it.date <= end) upcoming.push({ date: it.date, time: it.time || '', title: it.title, status: it.status || 'idea', kind: it.kind || 'video', channel: it.channel || '', where: 'content item', id: it.id, scriptDraftId: it.scriptDraftId || null });
+      if (it.date && it.date >= today && it.date <= end) {
+        var k = it.date + '\u0000' + String(it.title || '').trim().toLowerCase();
+        if (!seenUpcoming[k]) { seenUpcoming[k] = true; upcoming.push({ date: it.date, time: it.time || '', title: it.title, status: it.status || 'idea', kind: it.kind || 'video', channel: it.channel || '', where: 'content item', id: it.id, scriptDraftId: it.scriptDraftId || null }); }
+      }
     });
     calRows.forEach(function(r){
-      if (r.date && r.date >= today && r.date <= end) upcoming.push({ date: r.date, time: '', title: r.title, status: r.status || 'idea', kind: 'video', channel: r.channel || '', where: 'calendar slot', id: r.id || null, scriptDraftId: null });
+      if (r.date && r.date >= today && r.date <= end) {
+        var k2 = r.date + '\u0000' + String(r.title || '').trim().toLowerCase();
+        if (seenUpcoming[k2]) { dupUpcoming++; return; }
+        seenUpcoming[k2] = true;
+        upcoming.push({ date: r.date, time: '', title: r.title, status: r.status || 'idea', kind: 'video', channel: r.channel || '', where: 'calendar slot', id: r.id || null, scriptDraftId: null });
+      }
     });
     upcoming.sort(function(a, b){ return (a.date + (a.time || '')) < (b.date + (b.time || '')) ? -1 : 1; });
     var upFilter = ($('ovUpcomingFilter') && $('ovUpcomingFilter').value || '').trim().toLowerCase();
@@ -1115,6 +1143,7 @@
           upHtml += '<tr><td>' + esc(CULStore.formatDate(u.date)) + (u.time ? ' · ' + esc(u.time) : '') + '</td><td>' + esc(u.title) + '</td><td>' + esc(u.status) + '</td><td>' + esc(u.channel || '—') + '</td><td>' + esc(u.where) + '</td><td>' + link + '</td></tr>';
         });
         upHtml += '</tbody></table>';
+        if (dupUpcoming) upHtml += '<p class="hint">' + dupUpcoming + ' duplicate calendar entr' + (dupUpcoming === 1 ? 'y' : 'ies') + ' hidden — the same video (same title + date) is already listed above as a content item. The calendar slot itself is unchanged.</p>';
         upEl.innerHTML = upHtml;
         upEl.querySelectorAll('[data-ov-cal]').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); showTab('calendar'); }); });
         upEl.querySelectorAll('[data-ov-items]').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); showTab('content-items'); }); });
@@ -1198,7 +1227,7 @@
       var limit = (settings && typeof settings.dailyLimit === 'number') ? settings.dailyLimit : 50;
       var todayCount = (usage && usage.date === CULStore.todayISO()) ? (usage.count || 0) : 0;
       var statusHtml = (typeof CULP3 !== 'undefined' && CULP3.aiStatusHTML) ? CULP3.aiStatusHTML() : '<p class="hint">AI status is not available on this page.</p>';
-      aiEl.innerHTML = '<p>AI calls in this browser today: <strong>' + ovNum(todayCount) + ' of ' + ovNum(limit) + '</strong> (daily limit from Agent settings; this browser only — the account-wide Neuron total is not visible here). No token counts are shown because the Worker does not report them.</p>' + statusHtml +
+      aiEl.innerHTML = '<p>AI calls in this browser today: <strong>' + ovNum(todayCount) + ' of ' + ovNum(limit) + '</strong> (daily limit from Agent settings; this browser only — the account-wide Neuron total is not visible here). This counts successful Workers AI calls from the AI Agent and from the planning engine, keyword clustering and keyword intelligence pages in this browser. No token counts are shown because the Worker does not report them.</p>' + statusHtml +
         '<p><a href="../agent/limits.html">AI usage &amp; limits</a> · <a href="../agent/">AI Agent</a></p>';
     }
 
@@ -1228,12 +1257,28 @@
   if (ovUpFilter) ovUpFilter.addEventListener('input', renderOverview);
   var ovActFilter = $('ovActivityFilter');
   if (ovActFilter) ovActFilter.addEventListener('input', renderOverview);
-  /* Keep the dashboard in step when another tab changes the shared stores. */
+  /* Keep the dashboard in step when another tab changes the shared stores.
+   * Prompt 4 F1/F2: 'cul_ai_status' is in the list so a successful AI call
+   * made on another page updates the AI card here, and 'cul_content_items'
+   * was already there. The visibilitychange listener below covers the
+   * same-tab case: coming back to this tab (back button, tab switch)
+   * re-renders the overview instead of showing the counts from when the
+   * tab was last visible. */
   window.addEventListener('storage', function(e){
     if (!e || !e.key) return;
-    if (['cul_content_items','cul_kw_collections','cul_script_drafts','cul_ws_calendar','cul_agent_usage','cul_recent_tools'].indexOf(e.key) !== -1) {
+    if (['cul_content_items','cul_kw_collections','cul_script_drafts','cul_ws_calendar','cul_agent_usage','cul_ai_status','cul_recent_tools'].indexOf(e.key) !== -1) {
       var sec = $('tab-overview');
       if (sec && !sec.hidden) renderOverview();
+    }
+  });
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden) {
+      var sec2 = $('tab-overview');
+      /* renderAll() does NOT re-render the overview (it renders the
+       * section tables, calendar, content items and status) — so the
+       * dashboard counts need renderOverview() too, or the numbers
+       * shown stay from when the tab was last visible. */
+      if (sec2 && !sec2.hidden) { renderOverview(); renderAll(); }
     }
   });
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Saved Keyword Collections — Creator Utility Lab</title>
-<meta name="description" content="Keep named collections of keywords drawn from any Keyword Lab run, with a note per keyword and the run each keyword came from. Export a collection as CSV or send it to the Content Planner, Calendar or Script Studio.">
+<meta name="description" content="Named collections of keywords from any Keyword Lab run, with a note per keyword and its source run. Export as CSV or send to Planner, Calendar or Script Studio.">
 <link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/collections.html">
 <meta property="og:title" content="Saved Keyword Collections — Creator Utility Lab">
 <meta property="og:description" content="Keep named collections of keywords drawn from any Keyword Lab run, with a note per keyword and the run each keyword came from.">
@@ -24,7 +24,7 @@
 <main id="main" class="container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Keyword Lab</a> › Saved Keyword Collections</nav>
 <h1>Saved Keyword Collections</h1>
-<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device.</p>
+<p class="hint">Free · No sign-up · Most tools run entirely in your browser.</p>
 <h2>What it does</h2>
 <p>Keep <strong>named collections of keywords</strong> drawn from any Keyword Lab run — or typed in by hand. Each keyword keeps its <strong>provenance</strong>: the run it came from and the date it was added, plus a note of your own. A collection stores keyword strings and provenance only, <strong>not</strong> full research rows: when you export, each keyword is re-matched against your saved runs, and keywords with no matching run export with <strong>empty volume fields</strong> — shown as “Insufficient Data”, never with an invented number.</p>
 <h2>Who needs it</h2>
@@ -127,7 +127,7 @@ function loadCurrentRows(){try{var r=JSON.parse(localStorage.getItem('cul_kw_cur
 function saveCurrentRows(rows){try{localStorage.setItem('cul_kw_current_rows',JSON.stringify(rows));}catch(e){showToast('Could not save rows — browser storage may be full or blocked.');}}
 function normRow(r){r=r||{};function num(v){if(v===null||v===undefined||v==='')return null;var n=Number(v);return isFinite(n)?n:null;}return {keyword:String(r.keyword||'').trim(),platform:r.platform||'YouTube',country:r.country||'',language:r.language||'en',type:r.type||'',intent:r.intent||'',source:r.source||'Generated',search_volume:num(r.search_volume),volume_source:r.volume_source||'',trend_index:num(r.trend_index),competition:num(r.competition),opportunity_score:num(r.opportunity_score),factors:r.factors||null,project:r.project||getProject(),last_updated:r.last_updated||todayISO()};}
 var CSV12=['keyword','platform','country','language','search_volume','volume_source','trend_index','competition','opportunity_score','intent','source','last_updated'];
-function rowsToCSV12(rows){function q(v){var s=(v===null||v===undefined)?'':String(v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}var lines=[CSV12.join(',')];(rows||[]).forEach(function(r){r=normRow(r);lines.push(CSV12.map(function(c){return q(r[c]);}).join(','));});return lines.join('\n');}
+function rowsToCSV12(rows){function q(v){if(typeof v==='number'&&isFinite(v))return String(v);var s=(v===null||v===undefined)?'':String(v);if(/^[ \t\r]*[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}var lines=[CSV12.join(',')];(rows||[]).forEach(function(r){r=normRow(r);lines.push(CSV12.map(function(c){return q(r[c]);}).join(','));});return lines.join('\n');}
 function splitLine(line,delim){var out=[],cur='',inQ=false;for(var i=0;i<line.length;i++){var c=line[i];if(c==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(c===delim&&!inQ){out.push(cur);cur='';}else cur+=c;}out.push(cur);return out.map(function(f){return f.trim();});}
 function detectDelim(line){if(line.indexOf('\t')>=0)return '\t';if(line.indexOf(';')>=0)return ';';return ',';}
 function parseRowsText(text){var rows=[];var lines=String(text||'').split(/\r\n|\r|\n/);var started=false;lines.forEach(function(raw){var line=raw.trim();if(!line)return;var f=splitLine(line,detectDelim(line));if(!started){started=true;var low=f.join(' ').toLowerCase();if(low.indexOf('keyword')>=0||low.indexOf('title')>=0)return;}rows.push(f);});return rows;}

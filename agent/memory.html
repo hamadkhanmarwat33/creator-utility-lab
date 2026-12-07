@@ -66,8 +66,13 @@ var escFn = (typeof esc === 'function') ? esc : function(s){return String(s==nul
 var toastFn = (typeof showToast === 'function') ? showToast : function(m){alert(m);};
 var dlFn = (typeof downloadText === 'function') ? downloadText : function(fn,tx){var b=new Blob([tx],{type:'text/plain;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);};
 var memFallback = {};
-function lsGet(key, fallback){ try{ var v = localStorage.getItem(key); return v==null ? fallback : JSON.parse(v); }catch(e){ return (key in memFallback) ? memFallback[key] : fallback; } }
-function lsSet(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){ memFallback[key]=val; } }
+/* memFallback holds exactly the keys whose last write failed (quota/full or
+ * blocked storage). A read must prefer it: localStorage still returns the
+ * OLD value for such a key, so consulting localStorage first would silently
+ * drop the newest write (e.g. a 'failed' run record). A successful write
+ * clears the fallback entry, so normal operation never touches it. */
+function lsGet(key, fallback){ if (key in memFallback){ try{ return JSON.parse(JSON.stringify(memFallback[key])); }catch(e){ return memFallback[key]; } } try{ var v = localStorage.getItem(key); return v==null ? fallback : JSON.parse(v); }catch(e){ return (key in memFallback) ? memFallback[key] : fallback; } }
+function lsSet(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); delete memFallback[key]; }catch(e){ memFallback[key]=val; } }
 function lsDel(key){ try{ localStorage.removeItem(key); }catch(e){} delete memFallback[key]; }
 function agent(){ return (typeof window.CULAgent !== 'undefined' && window.CULAgent) ? window.CULAgent : null; }
 var PROJECTS = {

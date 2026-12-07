@@ -94,8 +94,13 @@ var escFn = (typeof esc === 'function') ? esc : function(s){return String(s==nul
 var toastFn = (typeof showToast === 'function') ? showToast : function(m){alert(m);};
 var dlFn = (typeof downloadText === 'function') ? downloadText : function(fn,tx){var b=new Blob([tx],{type:'text/plain;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);};
 var memFallback = {};
-function lsGet(key, fallback){ try{ var v = localStorage.getItem(key); return v==null ? fallback : JSON.parse(v); }catch(e){ return (key in memFallback) ? memFallback[key] : fallback; } }
-function lsSet(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){ memFallback[key]=val; } }
+/* memFallback holds exactly the keys whose last write failed (quota/full or
+ * blocked storage). A read must prefer it: localStorage still returns the
+ * OLD value for such a key, so consulting localStorage first would silently
+ * drop the newest write (e.g. a 'failed' run record). A successful write
+ * clears the fallback entry, so normal operation never touches it. */
+function lsGet(key, fallback){ if (key in memFallback){ try{ return JSON.parse(JSON.stringify(memFallback[key])); }catch(e){ return memFallback[key]; } } try{ var v = localStorage.getItem(key); return v==null ? fallback : JSON.parse(v); }catch(e){ return (key in memFallback) ? memFallback[key] : fallback; } }
+function lsSet(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); delete memFallback[key]; }catch(e){ memFallback[key]=val; } }
 function lsDel(key){ try{ localStorage.removeItem(key); }catch(e){} delete memFallback[key]; }
 function agent(){ return (typeof window.CULAgent !== 'undefined' && window.CULAgent) ? window.CULAgent : null; }
 var PROJECTS = {
@@ -218,12 +223,47 @@ function fireSchedule(s, reason){
     try{ task = a.createTask(s.command, {project:s.project, scheduleId:s.id}); }
     catch(e){ note = 'Engine error: ' + (e && e.message ? e.message : e); }
   }
+  if (task && !task.duplicate && task.scheduleId !== s.id){
+    /* The engine (cul-agent.js) does not store scheduleId on the task it
+     * creates, so stamp it here: the "previous run still running" guard
+     * below matches on scheduleId, and without the stamp it could never
+     * fire for engine-created tasks. The engine reads its tasks back from
+     * the same localStorage key, so writing the patched list back keeps
+     * the stamp. Duplicates are not stamped: the task belongs to the
+     * schedule that first created it. If storage is broken the stamp is
+     * best-effort only (lsSet swallows the error into memFallback). */
+    task.scheduleId = s.id;
+    try{
+      var allT = getTasks();
+      allT.forEach(function(t){ if (t && t.id === task.id) t.scheduleId = s.id; });
+      lsSet('cul_agent_tasks', allT);
+    }catch(e){}
+  }
   if (!task){
     if (!note) note = 'Agent engine (cul-agent.js) is not loaded yet — task saved as pending. Open the Command Center hub to run it.';
     try{
       var all = getTasks();
       task = {id:uid('task'), title:s.command.slice(0,80), command:s.command, project:s.project, intent:'general', status:'pending', scheduleId:s.id, createdAt:Date.now(), updatedAt:Date.now(), history:[{t:Date.now(), status:'pending', note:note}], subtasks:[], result:null, error:null, retries:0, runCount:0};
       all.push(task); lsSet('cul_agent_tasks', all);
+      /* Verify the save actually landed in the DURABLE store. This must
+       * read raw localStorage, not lsGet(): lsGet() consults the in-memory
+       * fallback, so it would report "persisted" for a task that only
+       * exists in memory — stranded from the Command Center (which reads
+       * its own copy) and lost on reload. The engine's own task list is
+       * checked too, in case the engine holds its tasks in memory. */
+      var persisted = false;
+      try{
+        var rawSaved = localStorage.getItem('cul_agent_tasks');
+        var arrSaved = rawSaved ? JSON.parse(rawSaved) : [];
+        if (Array.isArray(arrSaved)) arrSaved.forEach(function(t){ if (t && t.id === task.id) persisted = true; });
+      }catch(e){}
+      if (!persisted){
+        var a2 = agent();
+        if (a2 && typeof a2.getTasks === 'function'){
+          try{ a2.getTasks().forEach(function(t){ if (t && t.id === task.id) persisted = true; }); }catch(e2){}
+        }
+      }
+      if (!persisted) throw new Error('task did not persist to browser storage (storage may be full or blocked)');
     }catch(e){
       var failMsg = 'Failed — could not save task: ' + (e && e.message ? e.message : e);
       recordOutcome(s, failMsg, {fired:true});

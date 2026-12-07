@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Keyword Lab — Keyword Intelligence &amp; Research Lab — Creator Utility Lab</title>
+<title>Keyword Lab — Intelligence &amp; Research — Creator Utility Lab</title>
 <meta name="description" content="Research keywords honestly: generated ideas labelled Generated, no invented search volume, save runs and export CSV or JSON — for YouTube, Shorts and Google.">
-<link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/index.html">
-<meta property="og:title" content="Keyword Lab — Keyword Intelligence &amp; Research Lab — Creator Utility Lab">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/">
+<meta property="og:title" content="Keyword Lab — Intelligence &amp; Research — Creator Utility Lab">
 <meta property="og:description" content="Research keywords honestly: generated ideas labelled Generated, no invented search volume, save runs and export CSV or JSON — for YouTube, Shorts and Google.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://creator-utility-lab.pages.dev/keywords/index.html">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/keywords/">
 <link rel="stylesheet" href="../assets/css/main.css">
 </head>
 <body>
@@ -24,7 +24,7 @@
 <main id="main" class="container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Keyword Lab</a> › Keyword Lab</nav>
 <h1>Keyword Lab</h1>
-<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. 17 submodules, all live, plus Export Center, History, Import, Saved Collections and SEO Package Export. Project Manager is honestly marked Planned.</p>
+<p class="hint">Free · No sign-up · Most tools run entirely in your browser. 18 submodules, all live, plus Export Center, History, Import, Saved Collections and SEO Package Export. Project Manager is honestly marked Planned.</p>
 
 <h2>What it does</h2>
 <p>The Keyword Lab is the research front door of Creator Utility Lab: start from one seed keyword and build a labelled, honest keyword list for YouTube long-form, Shorts or Google web search. Every row carries its <strong>source</strong> — Generated, Imported or Pasted — so you can always tell what came from this tool and what came from real data. It never invents search volume: volume shows “—” unless you import it.</p>
@@ -39,7 +39,7 @@
 <p class="hint" data-disclaimer style="display:none"></p>
 <div class="card">
 <h3>Data-source honesty</h3>
-<p><strong>No search volume is invented on this site.</strong> Generated rows have <code>search_volume</code> empty and display “—”. Volume appears only when <em>you</em> import it (CSV/paste with a volume column), and then it is labelled with its source. Trend is a relative 0–100 index from imported Google Trends data — never an absolute search count. Opportunity scores are shown only where imported data exists; otherwise the row reads “Insufficient Data”. <strong>Live API: Not configured.</strong> There is no live YouTube Data API or Google Trends connection on this site yet — see the live-data box on the YouTube and Google pages for the owner setup steps. Nothing you type or upload leaves your device.</p>
+<p><strong>No search volume is invented on this site.</strong> Generated rows have <code>search_volume</code> empty and display “—”. Volume appears only when <em>you</em> import it (CSV/paste with a volume column), and then it is labelled with its source. Trend is a relative 0–100 index from imported Google Trends data — never an absolute search count. Opportunity scores are shown only where imported data exists; otherwise the row reads “Insufficient Data”. <strong>Live API: Not configured.</strong> There is no live YouTube Data API or Google Trends connection on this site yet — see the live-data box on the YouTube and Google pages for the owner setup steps. Most tools on this site run in your browser — the exceptions are the AI features, which send only the text you enter on that page to the site's Cloudflare Worker (see the Privacy Policy).</p>
 </div>
 <div class="card">
 <h3>Project</h3>
@@ -240,7 +240,7 @@ var KW=(function(){
     return {score:sc,band:sc>=70?'High opportunity':sc>=40?'Medium opportunity':'Low opportunity',factors:['Scored from imported volume, trend and competition.'],methodology:'Score from imported search volume, trend index and competition band.',status:'Scored'};
   }
   var CSV_COLS=['keyword','platform','country','language','search_volume','volume_source','trend_index','competition','opportunity_score','intent','source','last_updated'];
-  function csvEscape(v){var s=v===null||v===undefined?'':String(v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+  function csvEscape(v){if(typeof v==='number'&&isFinite(v))return String(v);var s=v===null||v===undefined?'':String(v);if(/^[ \t\r]*[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
   function rowsToCSV(rows){
     var eng=engine();
     if(eng&&typeof eng.exportCSV==='function'){try{return eng.exportCSV(rows);}catch(e){}}

@@ -25,7 +25,7 @@
 <main id="main" class="container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › Niche &amp; Content Gap Discovery</nav>
 <h1>Niche &amp; Content Gap Discovery</h1>
-<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+<p class="hint">Free · No sign-up · Most tools run entirely in your browser. Specs checked against YouTube Help on 27 November 2026.</p>
 
 <h2>What it does</h2>
 <p>Paste video titles from competing channels and your own video titles, pick a niche, and this tool tallies which of the niche's subtopics each side covers. It then lists the gaps: subtopics competitors cover that you do not, subtopics you cover that competitors do not, and subtopics nobody in your pasted set covers. Everything is shown as <strong>counts of pasted titles</strong> — how many titles matched each subtopic — never as a prediction, a ranking, or a measured audience figure.</p>
@@ -413,7 +413,11 @@
     if(typeof p.user==='string')document.getElementById('myTitles').value=p.user;
     labels=p.labels||{};notes=p.notes||{};
   }
-  function csvCell(s){return '"'+String(s==null?'':s).replace(/"/g,'""')+'"';}
+  /* CSV formula-injection defence (OWASP, same rule as cul-store.js csvEscape):
+   * a text field starting with =, +, -, @, tab or CR — or whitespace then one
+   * of those — would run as a formula in Excel/Sheets. A leading single quote
+   * forces spreadsheet apps to treat it as text. Finite numbers pass through. */
+  function csvCell(s){if(typeof s==='number'&&isFinite(s))return String(s);var v=String(s==null?'':s);if(/^[ \t\r]*[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
   function buildCsv(){
     if(!lastResult)return '';
     var lines=['Subtopic,Niche,Competitor videos,Your videos,Coverage gap,Gap type,Classification (automatic rule),Your label,Notes'];

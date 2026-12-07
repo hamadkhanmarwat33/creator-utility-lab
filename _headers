@@ -27,26 +27,28 @@
 # ~290px. jsdom does not enforce CSP, so no harness could catch this either.
 # Same trade-off as script-src: no server/login/cookies/stored user content.
 # Long-term: move inline styles to external CSS, then remove 'unsafe-inline'.
-# CSP review (7 Dec 2026, Prompt 3 §1f): 'unsafe-inline' is KEPT on both
-# script-src and style-src, deliberately, after review. The site has 58
-# first-party inline <script> blocks and inline <style> blocks on 8 pages;
-# removing 'unsafe-inline' from either directive silently breaks every tool
-# (bug #6, script-src, live-tested 27 Nov) or drops layout rules such as
-# the thumbnail slot widths (bug #11, style-src, live-tested 6 Dec).
-# Safer replacements were evaluated and rejected for this static host:
-# per-response nonces need a server/Worker in front of Pages (the site is
-# static Pages only; adding a Worker to inject headers would put a new
-# service in the critical path and is out of scope); hashes are brittle —
-# every edit to any of the 58 inline scripts changes its hash and breaks
-# the page until the header is updated by hand. The exposure is bounded:
-# no server, no login, no cookies, no stored user content rendered as
-# HTML, and user text is escaped (esc()) before it is inserted. One safe
-# tightening WAS made: object-src 'none' (no plugins/object embeds).
+# CSP review (7 Dec 2026, Prompt 4 §B): counts re-verified — 67 first-party
+# inline <script> blocks (was 58 in Prompt 3), inline <style> blocks on the
+# same 8 pages, plus 31 inline style="..." attributes (also gated by
+# style-src 'unsafe-inline'). 'unsafe-inline' STAYS on both directives for
+# the same documented reasons (bugs #6/#11). Two safe tightenings were made
+# in this prompt, both verified against the repo before adding: (1)
+# worker-src 'none' — no service worker, shared worker or `new Worker()`
+# anywhere in the site (grep, 7 Dec 2026); (2) upgrade-insecure-requests —
+# no http:// subresource anywhere (the only http:// string in the repo is a
+# validation message in cul-store.js:590 and the sitemap XML namespace);
+# all fetched origins are https (Worker only) and all other external URLs
+# are plain links. X-Content-Type-Options, X-Frame-Options, Referrer-Policy
+# and Permissions-Policy were already live and are unchanged. Live header
+# re-verification is pending the coordinator's Pages deploy (this worker
+# does not push); verify with curl -I after deploy. Nonces/hashes remain
+# rejected as before: per-response nonces need a server/Worker in front of
+# Pages, and hashes break on every edit to any of the 67 inline scripts.
 # Revisit only after the inline scripts/styles move to external files and
 # that move is live-tested in a real browser (jsdom does not enforce CSP).
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://creator-lab-ai.hamadkhanmarwat33.workers.dev; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://creator-lab-ai.hamadkhanmarwat33.workers.dev; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'none'; upgrade-insecure-requests
   Permissions-Policy: camera=(), microphone=(), geolocation=()

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shorts Repurposing Planner — Creator Utility Lab</title>
-<meta name="description" content="Turn a long-form script or transcript into Shorts ideas — segments, hooks, titles, durations and closing lines — with timestamps preserved when the source has them and never invented when it does not. Free, in your browser.">
+<meta name="description" content="Turn a long-form script or transcript into Shorts ideas — segments, hooks, titles, durations and closing lines — with timestamps preserved, never invented.">
 <link rel="canonical" href="https://creator-utility-lab.pages.dev/transcript/shorts-planner.html">
 <meta property="og:title" content="Shorts Repurposing Planner — Creator Utility Lab">
 <meta property="og:description" content="Plan Shorts from a script or transcript: segments, hooks, durations and closing lines — timestamps preserved, never invented.">
@@ -25,7 +25,7 @@
 <main id="main" class="container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../transcript/">Transcript &amp; Repurposing</a> › Shorts Repurposing Planner</nav>
 <h1>Shorts Repurposing Planner</h1>
-<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device.</p>
+<p class="hint">Free · No sign-up · Most tools run entirely in your browser.</p>
 <p>Turn one long-form script or transcript into Shorts ideas: suggested segments, a strong hook for each, the main point, a closing line or call to action, and a suggested duration. Every Short keeps its source project, and you decide which segments to save, edit, reject or send to the Content Planner.</p>
 <p><strong>Timestamps, stated plainly:</strong> if your source has timestamps (for example <code>[02:14]</code> markers in a transcript), they are preserved on the segment. If it has none, the segment says <em>“no timestamp in source”</em> — a time is never invented. This planner plans Shorts; it does not edit, clip, render or publish video.</p>
 
@@ -50,7 +50,7 @@
 
 <div class="card">
 <h2>2. Suggested Shorts</h2>
-<p class="hint">Durations are estimated from word count at 150 words per minute (the same assumption as Script Studio) and shown as a range, because pauses and delivery change real runtime. Edit any field before saving.</p>
+<p class="hint">Durations are estimated from word count at 150 words per minute (the same assumption as Script Studio) and shown as a range, because pauses and delivery change real runtime. Segments aim for 30–60 seconds of speech: consecutive timestamped sections are grouped until a segment reaches about 30 seconds, a section longer than 60 seconds is split at sentence boundaries, and only a fragment under about 8 seconds is merged into the previous segment. Edit any field before saving.</p>
 <div id="segmentsBox" aria-live="polite"><p class="hint">Load a draft or paste a transcript, then press “Suggest Shorts segments”.</p></div>
 </div>
 
@@ -62,6 +62,7 @@
 <button class="btn secondary" type="button" id="exportBtn">Export plan JSON</button>
 </p>
 <p id="saveStatus" aria-live="polite"></p>
+<p class="hint">Where sent Shorts go: they are saved as content items (kind: short, status: idea) in the unified list — <a href="../workspace/">Workspace → Content items</a>. The 30-Day Content Planner (<a href="../tools/content-planner.html">Content Planner</a>) keeps its own separate list, so sent Shorts do not appear there; that list only shows rows you add in the Planner itself. Nothing is copied into a second store.</p>
 <h3>Saved Shorts plans</h3>
 <div id="savedBox" aria-live="polite"><p class="hint">No saved Shorts plans yet.</p></div>
 </div>
@@ -72,6 +73,7 @@
 <li><strong>Timestamps are never invented.</strong> A segment without a timestamp in its source is labelled "no timestamp in source". Durations are estimates from word count, not measurements.</li>
 <li><strong>Hooks are suggestions.</strong> The opening line is the first sentence of the segment, reworded as a hook only when you edit it. Check every claim before recording.</li>
 <li><strong>Plans are local.</strong> Saved plans live in this browser only (localStorage key <code>cul_shorts_plans</code>). Export the JSON copy of any plan that matters.</li>
+<li><strong>Sent Shorts live in one place.</strong> Sending a Short creates one content item (kind: short, status: idea) in the unified content-items store, keyed to the segment — sending the same segment again updates that item instead of duplicating it. Sent Shorts appear in Workspace → Content items, not in the 30-Day Content Planner's own list.</li>
 </ul>
 
 <h2>Related tools</h2>
@@ -145,40 +147,96 @@ function durationRange(words){
   var lo=Math.max(5,Math.floor(sec*0.8)), hi=Math.ceil(sec*1.2);
   return {min:lo,max:hi,label:fmtDur(lo)+'–'+fmtDur(hi)};
 }
+/* Segmentation targets (Prompt 4 F7). A Short is 15–60 s of speech at
+ * 150 wpm, so segments aim for 30–60 s (75–150 words). The old rule
+ * merged every segment under ~15 s into the previous one, so a 2:15
+ * example transcript with four ~10–14 s blocks collapsed into a single
+ * Short. The new rule groups consecutive blocks at block boundaries
+ * until a segment reaches ~30 s, splits a single over-long block at
+ * sentence boundaries (never mid-sentence) so no Short exceeds 60 s,
+ * and only merges a fragment under ~8 s (under 20 words) into the
+ * previous segment. Timestamps are preserved: a segment keeps the
+ * first block's timestamp, and its end is the next segment's start
+ * when the source has one. */
+var SHORT_MIN_WORDS=20;    /* ~8 s: below this a block is a fragment */
+var SHORT_MIN_SEGMENT_WORDS=60; /* ~24 s: a group this big already stands
+ * as a Short — the next block starts a new segment instead of being
+ * absorbed. (The old rule merged until 75 words, so a 98-word example
+ * with four distinct timestamped blocks collapsed into one segment:
+ * 25+27+22 was still "under 75", so the fourth block merged too.) */
+var SHORT_TARGET_WORDS=75; /* ~30 s: used only for the "only one Short"
+ * explanation when a source is too short for more */
+var SHORT_MAX_WORDS=150;   /* ~60 s: the Shorts duration limit */
+function splitSentences(text){
+  var t=String(text||'').trim();
+  if(!t)return [];
+  var parts=t.match(/[^.!?]+[.!?]+/g);
+  if(!parts||!parts.length)return [t];
+  var joined=parts.join(' ').trim();
+  if(joined.length<t.length)parts.push(t.slice(joined.length).trim());
+  return parts.map(function(s){return s.trim();}).filter(Boolean);
+}
 function suggestFromBlocks(blocks,sourceTitle){
   segments=[];
-  blocks.forEach(function(b,i){
+  /* Expand over-long blocks first, keeping their timestamp. A block
+   * longer than 60 s is split at sentence boundaries into chunks of at
+   * most 60 s — never arbitrarily, never mid-sentence. */
+  var units=[];
+  blocks.forEach(function(b){
     var words=countWords(b.text);
     if(words<5)return; /* too short to be a Short on its own */
+    if(words<=SHORT_MAX_WORDS){units.push({time:b.time,text:b.text});return;}
+    var chunks=[],cur='';
+    splitSentences(b.text).forEach(function(s){
+      if(cur&&countWords(cur+' '+s)>SHORT_MAX_WORDS){chunks.push(cur);cur=s;}
+      else cur=(cur?cur+' ':'')+s;
+    });
+    if(cur)chunks.push(cur);
+    chunks.forEach(function(c){units.push({time:b.time,text:c});});
+  });
+  if(!units.length)return;
+  /* Group consecutive units into 30–60 s segments at unit boundaries:
+   * keep adding blocks while the group is still below a viable segment
+   * (~24 s), and stop as soon as it is viable — a group that already
+   * stands on its own must not swallow the next timestamped section. */
+  var groups=[];
+  units.forEach(function(u){
+    var last=groups[groups.length-1];
+    if(last&&countWords(last.text)<SHORT_MIN_SEGMENT_WORDS&&countWords(last.text+' '+u.text)<=SHORT_MAX_WORDS){
+      last.text+=' '+u.text;
+    }else{
+      groups.push({time:u.time,text:u.text});
+    }
+  });
+  /* Merge a trailing fragment (under ~8 s) into the previous segment
+   * when it fits — but only when a previous segment exists. A fragment
+   * that is the only segment stays on its own and is labelled short. */
+  if(groups.length>1){
+    var tail=groups[groups.length-1];
+    var prev=groups[groups.length-2];
+    if(countWords(tail.text)<SHORT_MIN_WORDS&&countWords(prev.text+' '+tail.text)<=SHORT_MAX_WORDS){
+      prev.text+=' '+tail.text;
+      groups.pop();
+    }
+  }
+  groups.forEach(function(g,i){
+    var words=countWords(g.text);
     var dur=durationRange(words);
-    var title=b.text.split(/(?<=[.!?])\s+/)[0]||'Segment '+(i+1);
+    var title=g.text.split(/(?<=[.!?])\s+/)[0]||'Segment '+(i+1);
     title=title.replace(/[.!?]+$/,'').slice(0,80);
     segments.push({
       id:newId('seg'),
       title:title,
-      hook:firstSentence(b.text),
-      mainPoint:b.text.slice(0,280),
-      closing:lastSentence(b.text),
+      hook:firstSentence(g.text),
+      mainPoint:g.text.slice(0,280),
+      closing:lastSentence(g.text),
       durationMin:dur.min,durationMax:dur.max,durationLabel:dur.label,
-      startTime:b.time||null,endTime:null,hasTimestamp:!!b.time,
-      status:'suggested',notes:''
+      words:words,
+      startTime:g.time||null,endTime:(groups[i+1]&&groups[i+1].time)||null,hasTimestamp:!!g.time,
+      status:'suggested',notes:'',
+      shortNote:words<SHORT_MIN_WORDS?'Short segment — under ~8 s of speech. Consider recording it with a neighbouring segment or expanding it before saving.':''
     });
   });
-  /* Merge tiny neighbours: a Short needs enough to say. Segments under
-   * ~15 seconds are merged into the previous one (timestamps kept from
-   * the first block of the merged segment). */
-  var merged=[];
-  segments.forEach(function(seg){
-    var last=merged[merged.length-1];
-    if(last&&seg.durationMax<15){
-      last.mainPoint+=' '+seg.mainPoint;
-      last.closing=seg.closing;
-      last.durationMin+=seg.durationMin;last.durationMax+=seg.durationMax;
-      last.durationLabel=fmtDur(last.durationMin)+'–'+fmtDur(last.durationMax);
-      last.title=last.title;
-    }else merged.push(seg);
-  });
-  segments=merged;
 }
 function suggestFromDraft(draft){
   var blocks=[];
@@ -192,14 +250,25 @@ function suggestFromDraft(draft){
 function renderSegments(){
   var box=$('segmentsBox');
   if(!segments.length){box.innerHTML='<p class="hint">No segments suggested yet. Load a draft or paste a transcript above.</p>';return;}
+  var totalWords=segments.reduce(function(a,s){return a+(typeof s.words==='number'?s.words:countWords(s.mainPoint||''));},0);
   var html='<p><strong>'+segments.length+' suggested Short(s)</strong> from “'+esc(currentSource.title||'Untitled source')+'”'+(currentSource.project?' · project '+esc(currentSource.project):'')+'.</p>';
+  /* Prompt 4 F7: say plainly when the source only supports one Short,
+   * instead of leaving the user wondering why a longer transcript did
+   * not produce more. */
+  if(segments.length===1){
+    if(totalWords<SHORT_TARGET_WORDS){
+      html+='<p class="hint">Only one Short was suggested because this source has about '+Math.round(totalWords/WPM*60)+' seconds of speech ('+totalWords+' words) — under the ~30 seconds a Short needs to stand on its own. A longer source (2+ minutes of speech, or several timestamped sections) usually yields several Shorts.</p>';
+    }else{
+      html+='<p class="hint">One Short covers this whole source ('+totalWords+' words, about '+Math.round(totalWords/WPM*60)+' seconds of speech). Split the source into more timestamped sections if you want more Shorts from it.</p>';
+    }
+  }
   segments.forEach(function(seg,i){
     html+='<div class="card"><h3>'+esc(seg.title||('Short '+(i+1)))+'</h3>';
     html+='<p><label>Segment title <input type="text" value="'+esc(seg.title)+'" data-seg-field="title" data-seg="'+i+'"></label></p>';
     html+='<p><label>Opening hook <textarea rows="2" data-seg-field="hook" data-seg="'+i+'">'+esc(seg.hook)+'</textarea></label></p>';
     html+='<p><label>Main point <textarea rows="3" data-seg-field="mainPoint" data-seg="'+i+'">'+esc(seg.mainPoint)+'</textarea></label></p>';
     html+='<p><label>Closing line / CTA <input type="text" value="'+esc(seg.closing)+'" data-seg-field="closing" data-seg="'+i+'"></label></p>';
-    html+='<p>Suggested duration: <strong>'+esc(seg.durationLabel)+'</strong> (estimated from word count at 150 wpm) · Timestamp: <strong>'+(seg.hasTimestamp?esc(seg.startTime):'no timestamp in source')+'</strong></p>';
+    html+='<p>Suggested duration: <strong>'+esc(seg.durationLabel)+'</strong> (estimated from word count at 150 wpm) · Timestamp: <strong>'+(seg.hasTimestamp?esc(seg.startTime)+(seg.endTime?'–'+esc(seg.endTime):''):'no timestamp in source')+'</strong>'+(seg.shortNote?' · <span class="hint">'+esc(seg.shortNote)+'</span>':'')+'</p>';
     html+='<p><label>Notes <input type="text" value="'+esc(seg.notes)+'" data-seg-field="notes" data-seg="'+i+'" placeholder="e.g. needs the 0:42 clip"></label></p>';
     html+='<p>Status: <strong>'+esc(seg.status)+'</strong> ';
     html+='<button class="btn small secondary" type="button" data-seg-accept="'+i+'">Accept</button> ';
@@ -230,18 +299,41 @@ function saveSegments(list){
   if(!toSave.length){status.textContent='Nothing to save — accept at least one segment first (rejected segments are never saved).';return;}
   var plans=lsParse(PLANS_KEY,[]);
   if(!Array.isArray(plans))plans=[];
-  var plan={
-    id:newId('sp'),sourceTitle:currentSource.title||'Untitled source',
-    sourceProject:currentSource.project||'',sourceType:currentSource.type||'pasted',
-    sourceDraftId:currentSource.draftId||null,createdAt:new Date().toISOString(),
-    segments:toSave.map(function(s){return {
-      id:s.id,title:s.title,hook:s.hook,mainPoint:s.mainPoint,closing:s.closing,
-      durationMin:s.durationMin,durationMax:s.durationMax,durationLabel:s.durationLabel,
-      startTime:s.startTime,endTime:s.endTime,hasTimestamp:s.hasTimestamp,
-      status:'saved',notes:s.notes||''
-    };})
-  };
-  plans.push(plan);
+  /* Prompt 4 F6: re-saving the same segments updates the plan that
+   * already holds them instead of stacking a new plan on every save or
+   * send — repeated "Save accepted segments" / top-level send clicks
+   * must not create duplicate plans. */
+  var savedSegs=toSave.map(function(s){return {
+    id:s.id,title:s.title,hook:s.hook,mainPoint:s.mainPoint,closing:s.closing,
+    durationMin:s.durationMin,durationMax:s.durationMax,durationLabel:s.durationLabel,
+    words:(typeof s.words==='number'?s.words:countWords(s.mainPoint||'')),
+    startTime:s.startTime,endTime:s.endTime,hasTimestamp:s.hasTimestamp,
+    status:'saved',notes:s.notes||''
+  };});
+  var existingPlan=null;
+  plans.forEach(function(p){
+    if(existingPlan)return;
+    (p.segments||[]).forEach(function(ps){
+      if(savedSegs.some(function(ss){return ss.id===ps.id;}))existingPlan=p;
+    });
+  });
+  var plan;
+  if(existingPlan){
+    plan=existingPlan;
+    savedSegs.forEach(function(ss){
+      var idx=-1;
+      plan.segments.forEach(function(ps,i){if(ps.id===ss.id)idx=i;});
+      if(idx===-1)plan.segments.push(ss);else plan.segments[idx]=ss;
+    });
+  }else{
+    plan={
+      id:newId('sp'),sourceTitle:currentSource.title||'Untitled source',
+      sourceProject:currentSource.project||'',sourceType:currentSource.type||'pasted',
+      sourceDraftId:currentSource.draftId||null,createdAt:new Date().toISOString(),
+      segments:savedSegs
+    };
+    plans.push(plan);
+  }
   try{localStorage.setItem(PLANS_KEY,JSON.stringify(plans));}catch(e){status.textContent='Could not save — browser storage is full or unavailable.';return;}
   toSave.forEach(function(s){s.status='saved';});
   renderSegments();renderSaved();
@@ -258,7 +350,14 @@ function renderSaved(){
     html+='<p class="hint">'+plan.segments.length+' Short(s) · saved '+esc(String(plan.createdAt||'').slice(0,10))+' · source: '+esc(plan.sourceType||'pasted')+'</p>';
     html+='<table><thead><tr><th>Short</th><th>Hook</th><th>Duration</th><th>Timestamp</th><th>Status</th></tr></thead><tbody>';
     plan.segments.forEach(function(s){
-      html+='<tr><td>'+esc(s.title)+'</td><td>'+esc(s.hook)+'</td><td>'+esc(s.durationLabel||'')+'</td><td>'+(s.hasTimestamp?esc(s.startTime||''):esc('no timestamp in source'))+'</td><td>'+esc(s.status)+'</td></tr>';
+      /* Prompt 4 F8: show whether this segment was actually sent — read
+       * from the content-items store, the single source of truth, so a
+       * re-send that updated the same item still reads as sent. */
+      var sent=false;
+      try{
+        if(window.CULStore&&typeof window.CULStore.getContentItemBySourceRef==='function')sent=!!window.CULStore.getContentItemBySourceRef('shorts-planner:'+s.id);
+      }catch(e){sent=false;}
+      html+='<tr><td>'+esc(s.title)+'</td><td>'+esc(s.hook)+'</td><td>'+esc(s.durationLabel||'')+'</td><td>'+(s.hasTimestamp?esc(s.startTime||''):esc('no timestamp in source'))+'</td><td>'+esc(s.status)+(sent?' · sent to Content Planner':'')+'</td></tr>';
     });
     html+='</tbody></table>';
     html+='<p><button class="btn small secondary" type="button" data-plan-send="'+esc(plan.id)+'">Send to Content Planner</button> <button class="btn small secondary" type="button" data-plan-del="'+esc(plan.id)+'">Delete plan</button></p></div>';
@@ -276,28 +375,55 @@ function renderSaved(){
     b.addEventListener('click',function(){sendPlanToPlanner(b.getAttribute('data-plan-send'));});
   });
 }
+/* Prompt 4 F6/F8: the one transfer path, used by the per-plan button
+ * and the top-level "Send accepted segments" button alike. A segment is
+ * sent as ONE content item (kind: short, status: idea) in the unified
+ * cul_content_items store, keyed by a stable sourceRef
+ * ('shorts-planner:<segment id>') — so sending the same segment twice
+ * updates the same item instead of duplicating it, and the item can be
+ * found again from the Workspace. Returns {sent, updated, failed}.
+ * Nothing is written to the 30-Day Planner's own store (cul_planner):
+ * sent Shorts deliberately do not appear there, and the page says so. */
+function sendSegmentsToPlanner(list, sourceTitle, sourceProject){
+  var toSend=(list||[]).filter(function(s){return s&&s.status!=='rejected';});
+  if(!toSend.length)return {sent:0,updated:0,failed:0,nothing:true};
+  if(!window.CULStore)return {sent:0,updated:0,failed:0,noStore:true};
+  var sent=0,updated=0,failed=0;
+  toSend.forEach(function(s){
+    var ref='shorts-planner:'+s.id;
+    var already=null;
+    try{
+      if(typeof window.CULStore.getContentItemBySourceRef==='function')already=window.CULStore.getContentItemBySourceRef(ref);
+    }catch(e){already=null;}
+    var item=null;
+    try{
+      item=window.CULStore.addContentItem({
+        title:s.title,
+        date:null,channel:'',status:'idea',kind:'short',
+        project:sourceProject||'',
+        keywords:[sourceTitle].filter(Boolean),
+        source:'shorts-planner',sourceRef:ref,sourceDate:todayISO(),
+        notes:'Short from "'+sourceTitle+'"'+(s.hasTimestamp?' · source timestamp '+s.startTime:' · no timestamp in source')+'. Hook: '+s.hook+' Closing: '+s.closing+' Duration: '+s.durationLabel+'.'
+      });
+    }catch(e){item=null;}
+    if(item){sent++;if(already)updated++;}
+    else failed++;
+  });
+  return {sent:sent,updated:updated,failed:failed};
+}
 function sendPlanToPlanner(planId){
   var status=$('saveStatus');
   var plans=lsParse(PLANS_KEY,[]);
   var plan=null;
   plans.forEach(function(p){if(p.id===planId)plan=p;});
   if(!plan){status.textContent='That plan no longer exists.';return;}
-  if(!window.CULStore){status.textContent='Workspace (CULStore) is not available in this browser.';return;}
-  var sent=0;
-  plan.segments.forEach(function(s){
-    if(s.status==='rejected')return;
-    var item=window.CULStore.addContentItem({
-      title:s.title,
-      date:null,channel:'',status:'idea',kind:'short',
-      project:plan.sourceProject||'',
-      keywords:[plan.sourceTitle].filter(Boolean),
-      source:'shorts-planner',sourceDate:todayISO(),
-      notes:'Short from "'+plan.sourceTitle+'"'+(s.hasTimestamp?' · source timestamp '+s.startTime:' · no timestamp in source')+'. Hook: '+s.hook+' Closing: '+s.closing+' Duration: '+s.durationLabel+'.'
-    });
-    if(item)sent++;
-  });
-  status.textContent=sent+' Short(s) sent to the Content Planner as content items (kind: short, status: idea). Add dates there to place them on the calendar.';
-  showToast('Sent '+sent+' Short(s) to the Content Planner.');
+  if(!window.CULStore){status.textContent='Workspace (CULStore) is not available in this browser — nothing was sent.';return;}
+  var res=sendSegmentsToPlanner(plan.segments,plan.sourceTitle,plan.sourceProject);
+  if(res.nothing){status.textContent='Nothing to send — this plan has no segments left (they were all rejected).';return;}
+  if(!res.sent){status.textContent='Could not send the Short(s) — browser storage is unavailable. Nothing was changed; try again.';return;}
+  status.textContent=res.sent+' Short(s) sent to the Content Planner as content items (kind: short, status: idea)'+(res.updated?' — '+res.updated+' updated an item already sent':'')+(res.failed?' — '+res.failed+' failed to save':'')+'. They appear in Workspace → Content items, not in the 30-Day Planner list (that list keeps its own rows). Add dates there to place them on the calendar.';
+  showToast('Sent '+res.sent+' Short(s) to the Content Planner.');
+  renderSaved();
 }
 function refreshDraftSelect(){
   var sel=$('draftSelect');
@@ -348,12 +474,27 @@ $('saveSelectedBtn').addEventListener('click',function(){
   saveSegments(segments.filter(function(s){return s.status==='accepted';}));
 });
 $('sendCalendarBtn').addEventListener('click',function(){
-  var accepted=segments.filter(function(s){return s.status==='accepted';});
-  if(!accepted.length){$('saveStatus').textContent='Accept at least one segment first.';return;}
-  saveSegments(accepted);
-  var plans=lsParse(PLANS_KEY,[]);
-  var plan=plans[plans.length-1];
-  if(plan)sendPlanToPlanner(plan.id);
+  /* Prompt 4 F6: the top-level button used to send only segments still
+   * in "accepted" state — after a save they are "saved", so the button
+   * found nothing and silently did nothing. It now sends the segments
+   * in the current view that are accepted OR saved (rejected ones are
+   * never sent), saves the accepted ones first so the stored plan
+   * matches what is sent, and always reports the outcome — including
+   * when there is nothing to send. */
+  var candidates=segments.filter(function(s){return s.status==='accepted'||s.status==='saved';});
+  var status=$('saveStatus');
+  if(!candidates.length){
+    status.textContent='Nothing to send yet — accept a segment first (or save it). Rejected segments are never sent. Segments already sent are listed in Workspace → Content items (kind: short).';
+    return;
+  }
+  var accepted=candidates.filter(function(s){return s.status==='accepted';});
+  if(accepted.length)saveSegments(accepted);
+  if(!window.CULStore){status.textContent='Workspace (CULStore) is not available in this browser — nothing was sent.';return;}
+  var res=sendSegmentsToPlanner(candidates,currentSource.title||'Untitled source',currentSource.project||'');
+  if(!res.sent){status.textContent='Could not send the Short(s) — browser storage is unavailable. Nothing was changed; try again.';return;}
+  status.textContent='Sent '+res.sent+' Short(s) to the Content Planner as content items (kind: short, status: idea)'+(res.updated?' — '+res.updated+' updated an item already sent':'')+(res.failed?' — '+res.failed+' failed to save':'')+'. They appear in Workspace → Content items, not in the 30-Day Planner list (that list keeps its own rows).';
+  showToast('Sent '+res.sent+' Short(s) to the Content Planner.');
+  renderSaved();
 });
 $('exportBtn').addEventListener('click',function(){
   var plans=lsParse(PLANS_KEY,[]);

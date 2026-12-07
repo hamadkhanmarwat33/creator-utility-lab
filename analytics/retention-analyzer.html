@@ -25,7 +25,7 @@
 <main id="main" class="container">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Retention Analyzer</nav>
 <h1>Audience Retention &amp; Drop-Off Analyzer</h1>
-<p class="hint">Free · No sign-up · Runs in your browser · Nothing you type or upload leaves your device. Specs checked against YouTube Help on 27 November 2026.</p>
+<p class="hint">Free · No sign-up · Most tools run entirely in your browser. Specs checked against YouTube Help on 27 November 2026.</p>
 
 <h2>What it does</h2>
 <p>Takes a YouTube Studio audience-retention export — pasted or uploaded as a CSV — draws the retention curve, and finds the moments that matter: the <strong>first-30-seconds drop</strong>, the <strong>5 largest drop-offs</strong>, the <strong>3 biggest spikes</strong>, and the average view duration and average percentage viewed. You can compare up to 3 videos and attach timestamp notes to any moment. Suggestions are always tied to an actual drop in <em>your</em> data ("review what happens at 0:42") — the tool never claims to know <em>why</em> viewers left.</p>
@@ -412,19 +412,25 @@
   });
   document.getElementById('exportCsvBtn').addEventListener('click',function(){
     if(!state.videos.length){showToast('Nothing to export — import a video first.');return;}
+    /* CSV formula-injection defence (OWASP, same rule as cul-store.js
+     * csvEscape): a text field starting with =, +, -, @, tab or CR — or
+     * whitespace then one of those — would run as a formula in Excel /
+     * Sheets. Prefixing a single quote forces text treatment. Video titles
+     * and timestamp notes are user-controlled, so they go through this. */
+    function csvCell(v){if(typeof v==='number'&&isFinite(v))return String(v);var s=String(v==null?'':v);if(/^[ \t\r]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
     var lines=['Video title,Points,Length in data (seconds),First-30s drop (points),Largest drop at,Largest drop (points),Biggest rise at,Biggest rise (points),Average view duration (seconds),Average view duration source,Average % viewed,Average % viewed source'];
     state.videos.forEach(function(v){
       var a=analyse(v);
-      lines.push('"'+v.title.replace(/"/g,'""')+'",'+v.points.length+','+a.totalT+','+(a.first30?a.first30.drop.toFixed(1):'')+','+(a.drops.length?fmtTime(a.drops[0].at):'')+','+(a.drops.length?a.drops[0].drop.toFixed(1):'')+','+(a.spikes.length?fmtTime(a.spikes[0].at):'')+','+(a.spikes.length?a.spikes[0].rise.toFixed(1):'')+','+(a.avgDur==null?'':Math.round(a.avgDur))+','+a.avgDurSrc+','+(a.avgPct==null?'':a.avgPct.toFixed(1))+','+a.avgPctSrc);
+      lines.push(csvCell(v.title)+','+v.points.length+','+a.totalT+','+(a.first30?a.first30.drop.toFixed(1):'')+','+(a.drops.length?fmtTime(a.drops[0].at):'')+','+(a.drops.length?a.drops[0].drop.toFixed(1):'')+','+(a.spikes.length?fmtTime(a.spikes[0].at):'')+','+(a.spikes.length?a.spikes[0].rise.toFixed(1):'')+','+(a.avgDur==null?'':Math.round(a.avgDur))+','+csvCell(a.avgDurSrc)+','+(a.avgPct==null?'':a.avgPct.toFixed(1))+','+csvCell(a.avgPctSrc));
     });
     lines.push('');
     lines.push('Timestamp notes');
     lines.push('Video title,Timestamp,Note');
     state.notes.forEach(function(n){
       var v=null;state.videos.forEach(function(x){if(x.id===n.videoId)v=x;});
-      lines.push('"'+(v?v.title:'(removed video)').replace(/"/g,'""')+'",'+fmtTime(n.t)+',"'+n.note.replace(/"/g,'""')+'"');
+      lines.push(csvCell(v?v.title:'(removed video)')+','+fmtTime(n.t)+','+csvCell(n.note));
     });
-    downloadText('retention-analysis.csv',lines.join('\n'),'text/csv;charset=utf-8');
+    downloadText('retention-analysis.csv','\uFEFF'+lines.join('\n'),'text/csv;charset=utf-8');
   });
   document.getElementById('exportJsonBtn').addEventListener('click',function(){
     if(!state.videos.length&&!state.notes.length){showToast('Nothing to export yet.');return;}

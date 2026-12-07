@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Multi-Step AI Planning Engine — Creator Utility Lab</title>
-<meta name="description" content="Plan a video step by step — topic, audience and angle, keywords, clusters, ideas, titles, outline, thumbnails, description and calendar — with AI suggestions you can edit, accept or reject at every step. Free, in your browser.">
+<meta name="description" content="Plan a video in ten editable steps — topic to calendar — with AI suggestions you can accept, edit or reject at every step.">
 <link rel="canonical" href="https://creator-utility-lab.pages.dev/strategy/planning-engine.html">
 <meta property="og:title" content="Multi-Step AI Planning Engine — Creator Utility Lab">
 <meta property="og:description" content="From an idea to a structured content plan in ten editable steps, with labelled AI suggestions and manual fallback at every step.">
@@ -37,9 +37,10 @@
 <select id="planSelect"></select>
 <button class="btn small secondary" type="button" id="newPlanBtn">New plan</button>
 <button class="btn small secondary" type="button" id="deletePlanBtn">Delete this plan</button>
+<button class="btn small" type="button" id="savePlanBtn">Save plan</button>
 <span id="saveState" aria-live="polite"></span>
 </p>
-<p class="hint">Plans live in this browser only (localStorage key <code>cul_plans</code>). Export a plan as JSON from step 10 for a durable copy.</p>
+<p class="hint">Plans live in this browser only (localStorage key <code>cul_plans</code>). Export a plan as JSON from step 10 for a durable copy. Plans also autosave as you type — the <strong>Save plan</strong> button saves immediately and says whether it worked.</p>
 <div id="progressBox" aria-live="polite"></div>
 </div>
 
@@ -89,7 +90,7 @@ function $(id){return document.getElementById(id);}
 function todayISO(){var d=new Date();function p(n){return (n<10?'0':'')+n;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
 function newId(p){return (p||'plan')+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function loadPlans(){try{var v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}}
-function storePlans(list){try{localStorage.setItem(KEY,JSON.stringify(list));}catch(e){showToast('Could not save the plan — browser storage is full or unavailable.');}}
+function storePlans(list){try{localStorage.setItem(KEY,JSON.stringify(list));return true;}catch(e){showToast('Could not save the plan — browser storage is full or unavailable.');return false;}}
 function blankPlan(){
   var now=new Date().toISOString();
   return {id:newId(),title:'',topic:'',niche:'',createdAt:now,updatedAt:now,contentItemId:null,
@@ -147,7 +148,18 @@ function localFallback(step){
   switch(step){
     case 'topic':return ['Write the interpretation yourself: one paragraph saying what "'+t+'" covers, who it is for, and what the viewer takes away.'];
     case 'audience':return ['Audience: people already interested in '+t,'Angle: the one surprising fact about '+t+' a viewer does not know yet'];
-    case 'keywords':return current.keywords.length?current.keywords.slice():[t];
+    case 'keywords':
+      /* Prompt 4 F3: a varied local list, not just the topic itself —
+       * word variants, long-tail phrases, questions and intent
+       * variations, generated in this browser from the topic words
+       * (CULP3.localKeywordSuggestions). Labelled manual everywhere;
+       * no search volume exists locally and none is claimed. When the
+       * user already has keywords, keep them instead of replacing them. */
+      if (current.keywords.length) return current.keywords.slice();
+      if (window.CULP3 && typeof window.CULP3.localKeywordSuggestions === 'function') {
+        return window.CULP3.localKeywordSuggestions(current.topic || current.title, current.niche);
+      }
+      return [t];
     case 'clusters':return localClusterLines();
     case 'ideas':return ['A beginner explainer: '+t+' in plain language','The most common mistakes people make about '+t,'Five things to know before '+t];
     case 'titles':return ['[idea] '+t+' — explained simply','[idea] What nobody tells you about '+t];
@@ -228,18 +240,32 @@ function runStepAi(stepId,btn){
   if(statusEl)statusEl.textContent='Asking Workers AI (Gemma)…';
   window.CULP3.aiCall(aiPrompt(stepId)).then(function(res){
     if(btn){btn.disabled=false;btn.textContent='Generate with AI';}
+    refreshAiStatusBox();
     if(res.ok&&applyAiResult(stepId,res.text,'ai')){
       if(statusEl)statusEl.innerHTML='<strong>AI-generated — Workers AI (Gemma).</strong> '+esc(AI_LABEL)+'. Edit, accept or reject below.';
       saveNow(true);renderSteps();renderProgress();
       showToast('AI suggestions added to step '+stepId+'.');
     }else{
+      /* The AI request really failed here, so a fallback IS recorded:
+       * aiCall already stored 'failed'; this records that the page fell
+       * back to local suggestions because of that failure. (Choosing
+       * "Use local suggestions instead" without asking the AI records
+       * nothing — see the manual handler below.) */
       if(window.CULP3&&window.CULP3.recordAiStatus)window.CULP3.recordAiStatus('fallback','AI request failed for step '+stepId+'; local suggestions shown instead.');
+      refreshAiStatusBox();
       if(statusEl)statusEl.innerHTML='<span class="error">AI unavailable: '+esc(res.error||'request failed')+'</span> Local suggestions are shown instead — labelled manual, never as AI output. Edit them freely.';
       applyAiResult(stepId,localFallback(stepId).join('\n'),'manual');
       setProv(stepId,'manual');
       saveNow(true);renderSteps();renderProgress();
     }
   });
+}
+function refreshAiStatusBox(){
+  /* Prompt 4 F1: the banner at the top of the page must show the
+   * outcome of the AI request that just ran, not the outcome that was
+   * current when the page loaded. */
+  var box=$('aiStatusBox');
+  if(box&&window.CULP3&&window.CULP3.aiStatusHTML)box.innerHTML=CULP3.aiStatusHTML();
 }
 function renderProgress(){
   var done=STEPS.filter(function(s){return stepDone(s.id);}).length;
@@ -291,7 +317,7 @@ function renderSteps(){
     }
     if(step.id==='keywords'){
       html+='<p><label for="fKeywords">Keywords (one per line)</label><textarea id="fKeywords" rows="5">'+esc(current.keywords.join('\n'))+'</textarea></p>';
-      html+='<p class="hint">These are word suggestions only. Check them in the <a href="../keywords/">Keyword Lab</a> before planning a video around them — the AI has no search-volume data.</p>';
+      html+='<p class="hint">These are word suggestions only. Check them in the <a href="../keywords/">Keyword Lab</a> before planning a video around them — the AI has no search-volume data. The local suggestions are word variations built from your topic in this browser (questions, long-tail phrases, intent variants); they are labelled manual and are not measured search demand.</p>';
     }
     if(step.id==='clusters'){
       if(current.clusters.length){
@@ -364,17 +390,33 @@ function saveNow(skipCollect){
    * `current` that is NOT in the DOM fields yet (renderSteps runs after).
    * A blind collectFields() here would read the stale fields and wipe the
    * result — e.g. manual keyword suggestions were saved as an empty list.
-   * Ordinary saves (typing, marking done) still collect from the DOM. */
+   * Ordinary saves (typing, marking done) still collect from the DOM.
+   * Returns true when the plan was actually written, false otherwise
+   * (Prompt 4 F5: the manual Save button needs the real outcome). */
   if(!skipCollect)collectFields();
   current.updatedAt=new Date().toISOString();
   var list=loadPlans();
   var idx=-1;
   list.forEach(function(p,i){if(p.id===current.id)idx=i;});
   if(idx===-1)list.push(current);else list[idx]=current;
-  storePlans(list);
+  var ok=storePlans(list);
   var now=new Date();function p(n){return (n<10?'0':'')+n;}
-  $('saveState').textContent='Saved '+p(now.getHours())+':'+p(now.getMinutes())+':'+p(now.getSeconds());
+  $('saveState').textContent=ok?'Saved '+p(now.getHours())+':'+p(now.getMinutes())+':'+p(now.getSeconds()):'Save failed — browser storage is full or unavailable. Nothing was discarded; the plan is still on screen — try again.';
   refreshPlanList();
+  return ok;
+}
+function savePlanNow(btn){
+  /* Prompt 4 F5: explicit manual save. Autosave stays (scheduleSave on
+   * every keystroke); this button saves immediately and reports the real
+   * outcome — saving / saved with time / failed — instead of leaving the
+   * user to trust the autosave timestamp. Idempotent: saving twice
+   * writes the same plan id, never a second plan. */
+  if(btn)btn.disabled=true;
+  $('saveState').textContent='Saving…';
+  var ok=false;
+  try{ok=saveNow();}catch(e){ok=false;$('saveState').textContent='Save failed: '+String(e&&e.message||e)+'. Nothing was discarded — try again.';}
+  if(ok)showToast('Plan saved.');
+  if(btn)btn.disabled=false;
 }
 function scheduleSave(){if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,800);}
 function refreshPlanList(){
@@ -399,7 +441,13 @@ function wireSteps(){
       var step=b.getAttribute('data-manual-step');
       applyAiResult(step,localFallback(step).join('\n'),'manual');
       setProv(step,'manual');
-      if(window.CULP3&&window.CULP3.recordAiStatus)window.CULP3.recordAiStatus('fallback','Manual suggestions used for step '+step+' (no AI request made).');
+      /* Prompt 4 F1: deliberately NO recordAiStatus() here. Choosing
+       * local suggestions is not an AI outcome — no AI request was
+       * made, nothing failed. The old code wrote 'fallback' here, which
+       * overwrote a previous successful AI call's 'ok' status, so the
+       * banner kept showing a stale failure after real AI text had
+       * already arrived. The AI status now only changes when an AI
+       * request actually runs (success or failure). */
       saveNow(true);renderSteps();renderProgress();
       showToast('Local suggestions added — labelled manual.');
     });
@@ -445,9 +493,24 @@ function wireSteps(){
     if(el)el.addEventListener('input',scheduleSave);
   });
 }
+var sendingToCalendar=false;
 function sendToCalendar(){
-  collectFields();
+  /* Prompt 4 F4: the first click in the live run failed with a
+   * transient browser error and the retry worked. No single line in
+   * this path could be proven as the cause — the failure was not
+   * reproducible in jsdom and the parent noted it as a browser hiccup —
+   * so the path is now defensive end to end instead of pretending the
+   * cause was found: an in-flight guard stops double-clicks from
+   * running twice, every step is inside try/catch so an exception shows
+   * a real message instead of a silent failure, the plan is never
+   * discarded on failure (retry is safe), the write is verified by a
+   * read-back, and the item carries a stable sourceRef
+   * ('planning-engine:<plan id>') so even if the plan's saved
+   * contentItemId is ever lost, a re-send still updates the same item
+   * instead of duplicating it. */
   var status=$('saveOutStatus');
+  if(sendingToCalendar){status.textContent='Already sending — please wait a moment, then check the Content items tab.';return;}
+  collectFields();
   if(!current.title&&!current.topic){status.textContent='Give the plan a title or topic first (step 1).';return;}
   if(!window.CULStore){status.textContent='Workspace (CULStore) is not available in this browser.';return;}
   if(current.calDate&&window.CULStore.isValidDate&&!window.CULStore.isValidDate(current.calDate)){
@@ -469,15 +532,34 @@ function sendToCalendar(){
     project:current.niche||'',
     keywords:current.keywords.slice(0,50),
     source:'planning-engine',
+    sourceRef:'planning-engine:'+current.id,
     sourceDate:todayISO(),
     notes:'From planning-engine plan "'+(current.title||current.topic)+'" ('+todayISO()+'). Accepted titles: '+(acceptedTitles.length?acceptedTitles.join(' | '):'none yet')+'.'
   };
-  var item=null;
-  if(current.contentItemId&&typeof window.CULStore.updateContentItem==='function'){
-    item=window.CULStore.updateContentItem(current.contentItemId,fields);
+  sendingToCalendar=true;
+  var calBtn=$('calSendBtn'), topBtn=$('toCalendarBtn');
+  if(calBtn)calBtn.disabled=true;
+  if(topBtn)topBtn.disabled=true;
+  var item=null, errMsg='';
+  try{
+    if(current.contentItemId&&typeof window.CULStore.updateContentItem==='function'){
+      item=window.CULStore.updateContentItem(current.contentItemId,fields);
+    }
+    if(!item)item=window.CULStore.addContentItem(fields);
+    if(item&&typeof window.CULStore.getContentItems==='function'){
+      /* Read-back: prove the write actually stuck before claiming success. */
+      var found=false;
+      (window.CULStore.getContentItems()||[]).forEach(function(x){if(x&&x.id===item.id)found=true;});
+      if(!found){errMsg='The calendar item could not be read back after saving — your plan is unchanged; try again.';item=null;}
+    }
+  }catch(e){
+    errMsg='Could not send to the Content Calendar: '+String(e&&e.message||e)+'. Your plan is unchanged — try again.';
+    item=null;
   }
-  if(!item)item=window.CULStore.addContentItem(fields);
-  if(!item){status.textContent='Could not create the calendar item.';return;}
+  sendingToCalendar=false;
+  if(calBtn)calBtn.disabled=false;
+  if(topBtn)topBtn.disabled=false;
+  if(!item){status.textContent=errMsg||'Could not create the calendar item. Your plan is unchanged — try again.';return;}
   current.contentItemId=item.id;
   saveNow();
   status.textContent='Sent to the Content Calendar'+(current.calDate?' for '+current.calDate:' (undated — add a date in step 10 to place it on the calendar)')+'. One item per plan: sending again updates this same item.';
@@ -541,6 +623,7 @@ function openPlan(id){
   if(found){current=found;renderProgress();renderSteps();}
 }
 $('planSelect').addEventListener('change',function(){if(this.value)openPlan(this.value);});
+$('savePlanBtn').addEventListener('click',function(){savePlanNow(this);});
 $('newPlanBtn').addEventListener('click',newPlan);
 $('deletePlanBtn').addEventListener('click',function(){
   if(!current)return;

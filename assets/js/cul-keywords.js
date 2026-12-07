@@ -1856,7 +1856,11 @@
         return csvEscape(v);
       }).join(','));
     });
-    return lines.join('\n');
+    /* UTF-8 BOM: Excel on Windows otherwise misreads non-ASCII keywords.
+     * Parsers trim it (String.trim removes U+FEFF; CULStore.parseCSV and
+     * parseKeywordCSV both handle BOM'd input), and JSON exports never
+     * get one — JSON.parse would reject it. */
+    return '\uFEFF' + lines.join('\n');
   }
   function exportJSON(data) {
     var obj = {

@@ -60,8 +60,11 @@
  *   CULStore.updateItem(name, id, patch) — Promise<item|null>
  *   CULStore.deleteItem(name, id)        — Promise<boolean>
  *   CULStore.clearSection(name)          — Promise<void>
- *   CULStore.getAll()        — Promise<object> {sectionName: rows, ...}
+ *   CULStore.getAll()        — Promise<object> {sectionName: rows, ...,
+ *                              contentItems: [...]} (Prompt 4: the backup
+ *                              covers cul_content_items too)
  *   CULStore.saveAll(data)   — Promise<void>; validates every section
+ *                              (and normalises contentItems when present)
  *   CULStore.exportJSON()    — Promise<string> pretty JSON of all data
  *                              plus {app, version, exportedAt}
  *   CULStore.importJSON(text) — Promise<{ok, data, errors}>; parses and
@@ -105,6 +108,9 @@
  *   CULStore.updateContentItem(id, patch) — sync; merged item or null
  *   CULStore.getContentItemByScriptDraftId(id) — sync; item or null
  *     (Prompt 3: one content item per script draft — re-sends update it)
+ *   CULStore.getContentItemBySourceRef(ref) — sync; item or null
+ *     (Prompt 4 F6: one content item per source reference, e.g. a
+ *     Shorts Planner segment id — re-sends update it, never duplicate)
  *   CULStore.deleteContentItem(id) — sync; boolean (Prompt 3)
  *   CULStore.setHandoff(kind, payload, sourceLabel, target[, source])
  *                              — sync; writes the §4b cul_handoff object,
@@ -255,16 +261,22 @@
    * fallback (memoryStore, keyed by the localStorage key — same map the
    * section fallback uses). Corrupt JSON falls back to the default and
    * never throws. */
+  /* Prompt 4 (mid-session quota gap): memoryStore holds exactly the keys
+   * whose last write localStorage failed to take (see lsRawSet / lsSet),
+   * so it is consulted FIRST — localStorage still returns the OLD value
+   * for such a key, and consulting it first would silently drop the
+   * newest write. A successful write clears the fallback entry (see
+   * lsSet), so normal operation never touches memoryStore. */
   function lsRawGet(key) {
+    if (Object.prototype.hasOwnProperty.call(memoryStore, key)) {
+      return { found: true, value: memoryStore[key] };
+    }
     if (lsAvailable()) {
       try {
         var raw = global.localStorage.getItem(key);
         if (raw === null) return { found: false, value: null };
         return { found: true, value: JSON.parse(raw) };
       } catch (e) { return { found: true, value: null, corrupt: true }; }
-    }
-    if (Object.prototype.hasOwnProperty.call(memoryStore, key)) {
-      return { found: true, value: memoryStore[key] };
     }
     return { found: false, value: null };
   }
@@ -309,6 +321,14 @@
       keywords: asStringArray(item.keywords),
       scriptDraftId: (typeof item.scriptDraftId === 'string' && item.scriptDraftId.trim() !== '')
         ? item.scriptDraftId.trim() : null,
+      /* Prompt 4 F6: sourceRef is an optional caller-supplied stable
+       * reference (e.g. 'shorts-planner:seg_abc') for idempotent
+       * re-sends from tools that have no script draft — addContentItem
+       * dedups on it first, exactly like scriptDraftId. It is carried
+       * verbatim, never displayed as a title, and never used to merge
+       * two genuinely different items (different refs stay separate). */
+      sourceRef: (typeof item.sourceRef === 'string' && item.sourceRef.trim() !== '')
+        ? item.sourceRef.trim().slice(0, 200) : null,
       thumbnailRef: (typeof item.thumbnailRef === 'string' && item.thumbnailRef.trim() !== '')
         ? item.thumbnailRef.trim() : null,
       source: asString(item.source, 'manual').trim() || 'manual',
@@ -354,6 +374,14 @@
       if (normalized.scriptDraftId) {
         list.forEach(function (r, i) {
           if (r && r.scriptDraftId === normalized.scriptDraftId) existingIdx = i;
+        });
+      }
+      /* Prompt 4 F6: same idea, for senders that carry no script draft
+       * (the Shorts Planner sends by segment id). A re-send of the same
+       * segment updates the same item — sending twice is one item. */
+      if (existingIdx === -1 && normalized.sourceRef) {
+        list.forEach(function (r, i) {
+          if (r && r.sourceRef === normalized.sourceRef) existingIdx = i;
         });
       }
       if (existingIdx === -1) {
@@ -424,6 +452,15 @@
       var list = readContentItems();
       var found = null;
       list.forEach(function (r) { if (r && r.scriptDraftId === scriptDraftId) found = r; });
+      return found;
+    } catch (e) { return null; }
+  }
+  function getContentItemBySourceRef(sourceRef) {
+    try {
+      if (typeof sourceRef !== 'string' || !sourceRef) return null;
+      var list = readContentItems();
+      var found = null;
+      list.forEach(function (r) { if (r && r.sourceRef === sourceRef) found = r; });
       return found;
     } catch (e) { return null; }
   }
@@ -546,6 +583,9 @@
   }
 
   function lsGet(key) {
+    /* Same quota-gap coherence as lsRawGet: a key whose last write failed
+     * lives in memoryStore, and localStorage still holds the old value. */
+    if (Object.prototype.hasOwnProperty.call(memoryStore, key)) return memoryStore[key];
     try {
       var raw = global.localStorage.getItem(key);
       return raw === null ? null : JSON.parse(raw);
@@ -553,6 +593,10 @@
   }
   function lsSet(key, value) {
     global.localStorage.setItem(key, JSON.stringify(value));
+    /* The write landed: localStorage is authoritative again, so drop any
+     * fallback copy of this key (otherwise a later read would prefer the
+     * stale in-memory value over the fresh stored one). */
+    if (Object.prototype.hasOwnProperty.call(memoryStore, key)) delete memoryStore[key];
   }
 
   /* ---- Validation ------------------------------------------------------- */
@@ -615,10 +659,24 @@
       });
     });
     Object.keys(data).forEach(function (k) {
-      if (k !== 'app' && k !== 'version' && k !== 'exportedAt' && SECTION_NAMES.indexOf(k) === -1) {
+      if (k !== 'app' && k !== 'version' && k !== 'exportedAt' && k !== 'contentItems' && SECTION_NAMES.indexOf(k) === -1) {
         errors.push('Unknown section "' + k + '" ignored');
       }
     });
+    /* Prompt 4: content items are NOT a SECTIONS entry (they live on the
+     * sync localStorage path, not the async section path), but they ARE
+     * part of the workspace backup. Normalise each row with the same
+     * model the live store uses; keep valid rows, drop the rest with an
+     * error — the same keep-valid/drop-invalid contract as the sections. */
+    if (data.contentItems !== undefined) {
+      clean.contentItems = [];
+      if (!Array.isArray(data.contentItems)) { errors.push('Section "contentItems" is not a list — skipped'); }
+      else data.contentItems.forEach(function (row, i) {
+        var item = normalizeContentItem(row, new Date().toISOString());
+        if (!item) errors.push('Section "contentItems" row ' + (i + 1) + ': item needs a non-empty title');
+        else clean.contentItems.push(item);
+      });
+    }
     return { data: clean, errors: errors };
   }
 
@@ -721,7 +779,12 @@
     SECTION_NAMES.forEach(function (name) {
       chain = chain.then(function () { return getSection(name).then(function (rows) { out[name] = rows; }); });
     });
-    return chain.then(function () { return out; });
+    return chain.then(function () {
+      /* Prompt 4: the backup covers content items too (same sync store
+       * the Content items tab reads). */
+      out.contentItems = readContentItems();
+      return out;
+    });
   }
   function saveAll(data) {
     if (!isPlainObject(data)) return Promise.reject(new Error('Data must be an object'));
@@ -730,6 +793,15 @@
       chain = chain.then(function () {
         if (data[name] !== undefined) return saveSection(name, data[name]);
       });
+    });
+    chain = chain.then(function () {
+      /* Prompt 4: restore content items wholesale (same replace semantics
+       * as the sections, so restoring twice never duplicates). Absent
+       * means "leave the current items alone", exactly like a section. */
+      if (data.contentItems !== undefined) {
+        if (!Array.isArray(data.contentItems)) throw new Error('Rows must be an array');
+        writeContentItems(data.contentItems.slice());
+      }
     });
     return chain;
   }
@@ -925,6 +997,7 @@
     addContentItem: addContentItem, getContentItems: getContentItems,
     updateContentItem: updateContentItem,
     getContentItemByScriptDraftId: getContentItemByScriptDraftId,
+    getContentItemBySourceRef: getContentItemBySourceRef,
     deleteContentItem: deleteContentItem,
     setHandoff: setHandoff, getHandoff: getHandoff, clearHandoff: clearHandoff
   };
