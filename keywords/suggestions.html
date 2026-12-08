@@ -27,7 +27,7 @@
 <p class="hint">Free · No sign-up · Most tools run entirely in your browser.</p>
 
 <h2>What it does</h2>
-<p>Keyword Suggestions turns a seed into a suggestion list — and lets you paste real suggestions copied from YouTube or Google, one per line, which are stored with source “Pasted”. <strong>These are suggestions, not verified search-volume data.</strong> Generated rows are labelled Generated; pasted rows are labelled Pasted; nothing here carries a volume number unless you import one.</p>
+<p>Keyword Suggestions turns a seed into a suggestion list — and lets you paste real suggestions copied from YouTube or Google, one per line, which are stored with source “Pasted”. <strong>These are suggestions, not verified search-volume data.</strong> AI-generated rows are labelled “AI-generated — Workers AI (Gemma)”; template fallback rows are labelled Template; pasted rows are labelled Pasted; nothing here carries a volume number unless you import one.</p>
 <h2>Who needs it</h2>
 <p>Creators who start from autocomplete-style suggestions and want to keep the real ones they collected separate from the generated variations this tool invents.</p>
 <h2>How to use</h2>
@@ -89,6 +89,7 @@
 <button class="btn secondary" type="button" id="clearBtn">Clear results</button>
 </p>
 <p class="error" id="genError" aria-live="polite"></p>
+<p class="hint" id="genNote" aria-live="polite"></p>
 </div>
 <div class="card">
 <h3>2. Paste real suggestions</h3>
@@ -104,7 +105,7 @@
 </div>
 <div class="card">
 <h3>Results</h3>
-<p class="hint">Search volume shows “—” unless imported. Every row is labelled with its source (Generated / Imported / Pasted). Opportunity is “Insufficient Data” where no imported data exists.</p>
+<p class="hint">Search volume shows “—” unless imported. Every row is labelled with its source (AI-generated / Template / Imported / Pasted). Opportunity is “Insufficient Data” where no imported data exists.</p>
 <div class="two-col">
 <div>
 <label for="uFilter">Filter keywords (contains text)</label>
@@ -165,14 +166,14 @@
 <p class="hint">Handoffs send the filtered keywords on screen (up to 50 rows) as a copy, with their source run and date. The destination page asks you to accept the copy before saving it. This page has no per-row tick boxes, so every filtered row is sent. Save the run first if you want the handoff to carry its run ID; otherwise the filtered rows travel in the handoff itself. Full runs stay in Keyword History.</p>
 </div><h2>Limitations</h2>
 <ul>
-<li><strong>No real search volume.</strong> Generated rows show “—” for search volume, trend and opportunity until you import real data.</li>
-<li><strong>Generated ≠ searched.</strong> Generated phrasings are plausible variations of your seed, not a record of what people typed into YouTube or Google.</li>
+<li><strong>No real search volume.</strong> AI-generated and template rows show “—” for search volume, trend and opportunity until you import real data.</li>
+<li><strong>Ideas ≠ searched.</strong> AI-generated and template phrasings are suggestions around your seed, not a record of what people typed into YouTube or Google.</li>
 <li><strong>No live data yet.</strong> The live API path is Not configured (see the live-data box on the YouTube and Google pages).</li>
 <li><strong>Saved runs are this browser only.</strong> They live in localStorage (<code>cul_kw_history</code>) and are not synced. Export a CSV for a durable copy.</li>
 </ul>
 <h2>FAQs</h2>
 <h3>Why is the opportunity column “Insufficient Data”?</h3>
-<p>Opportunity scoring needs real volume and competition data. Generated rows have neither, so the page says so instead of inventing a score.</p>
+<p>Opportunity scoring needs real volume and competition data. AI and template rows have neither, so the page says so instead of inventing a score.</p>
 <h3>Does this page send my seed or data anywhere?</h3>
 <p>No. Everything runs in your browser and the page makes no network requests of its own.</p>
 <h2>Related tools</h2>
@@ -187,6 +188,7 @@
 <script src="../assets/js/common.js"></script>
 <script src="../assets/js/cul-store.js"></script>
 <script src="../assets/js/cul-keywords.js"></script>
+<script src="../assets/js/cul-p3.js"></script>
 <script>
 
 /* Keyword Lab shared helpers — defensive: works with or without the CULKeywords engine. */
@@ -220,8 +222,8 @@ var KW=(function(){
   function engine(){return (typeof window!=='undefined'&&window.CULKeywords)?window.CULKeywords:null;}
   function engineNote(elId){
     var el=$(elId);if(!el)return;
-    if(engine()){el.innerHTML='<span class="ok">Keyword engine loaded (CULKeywords).</span> Generated rows are labelled Generated; search volume is shown only when imported.';}
-    else{el.innerHTML='<span class="warn">Engine loading&hellip; CULKeywords is not loaded yet, so this page is using its built-in generator.</span> Rows are still labelled Generated and no search volume is invented &mdash; volume shows &ldquo;&mdash;&rdquo; until you import real data.';}
+    if(engine()){el.innerHTML='<span class="ok">Keyword engine loaded (CULKeywords).</span> Generate tries AI first (your topic is sent to the Workers AI Worker; rows are labelled &ldquo;AI-generated — Workers AI (Gemma)&rdquo;); if AI is unavailable you get built-in template patterns labelled Template. Search volume is shown only when imported.';}
+    else{el.innerHTML='<span class="warn">Engine loading&hellip; CULKeywords is not loaded yet, so this page is using its built-in generator.</span> Rows are labelled Template and no search volume is invented &mdash; volume shows &ldquo;&mdash;&rdquo; until you import real data.';}
   }
   function blocked(seed){return currentProject()==='inside-you-daily'&&BLOCK_RE.test(seed||'');}
   function refusal(){return 'This seed was refused: it contains a sexual-health term, which the INSIDE YOU DAILY project does not cover. Choose a different seed keyword, or switch project.';}
@@ -278,13 +280,47 @@ var KW=(function(){
     }
     return localExpand(seed,opts);
   }
+  function aiAvailable(){return typeof window!=='undefined'&&window.CULP3&&typeof window.CULP3.aiKeywordIdeas==='function';}
+  /* AI-first generation (8 Dec 2026 owner quality rule: no fake
+   * template generators). Tries the real Workers AI through the
+   * shared CULP3 path; resolves to rows labelled
+   * "AI-generated — Workers AI (Gemma)", or null when AI is
+   * unavailable — the caller then shows the template fallback,
+   * labelled Template. Never presents one as the other. */
+  function expandAI(seed,opts){
+    opts=opts||{};
+    if(!aiAvailable())return Promise.resolve(null);
+    return window.CULP3.aiKeywordIdeas(seed,opts.mode||'discovery',opts).then(function(r){
+      if(!r||!r.ok||!r.ideas||!r.ideas.length){
+        if(window.CULP3.recordAiStatus)window.CULP3.recordAiStatus('fallback','Keyword Lab AI generation unavailable ('+((r&&r.error)||'unknown error')+'); template ideas shown instead.');
+        return null;
+      }
+      var seen={},rows=[];
+      r.ideas.forEach(function(kw){
+        var key=String(kw).toLowerCase();
+        if(seen[key])return;seen[key]=1;
+        rows.push(makeRow(kw,{platform:opts.platform,country:opts.country,language:opts.language,source:window.CULP3.AI_IDEAS_LABEL||'AI-generated — Workers AI (Gemma)'}));
+      });
+      return rows.length?rows:null;
+    }).catch(function(){return null;});
+  }
+  function labelTemplateRows(rows){
+    (rows||[]).forEach(function(r){if(r&&r.source==='Generated')r.source='Template';});
+    return rows;
+  }
+  function genNote(aiUsed){
+    var el=$('genNote');if(!el)return;
+    el.innerHTML=aiUsed
+      ?'<strong>AI-generated ideas — Workers AI (Gemma)</strong>, written for your topic. Ideas only: no search volume or ranking is claimed — volume shows &ldquo;&mdash;&rdquo; until you import real data.'
+      :'<strong>Template ideas</strong> — AI was unavailable, so these are built-in word patterns around your topic (Source: Template), not researched keywords. No search volume is claimed. Press Generate again to retry the AI.';
+  }
   function scoreRow(row,ctx){
     var eng=engine();
     if(eng&&typeof eng.scoreKeyword==='function'){
       try{return eng.scoreKeyword(row,ctx||{});}catch(e){}
     }
     if(row.search_volume===null||row.search_volume===undefined){
-      return {score:null,band:'Insufficient Data',factors:['No search-volume data — import real volume to score this keyword.'],methodology:'Opportunity scoring needs real search volume and competition data. Generated rows have neither, so no score is invented.',status:'Insufficient Data'};
+      return {score:null,band:'Insufficient Data',factors:['No search-volume data — import real volume to score this keyword.'],methodology:'Opportunity scoring needs real search volume and competition data. AI and template rows have neither, so no score is invented.',status:'Insufficient Data'};
     }
     var sc=50;
     if(row.trend_index!==null&&row.trend_index!==undefined)sc+=Math.round((row.trend_index-50)/5);
@@ -388,7 +424,7 @@ var KW=(function(){
     return {title:primary+' — What You Need to Know',titleOptions:[primary+' — What You Need to Know',primary+' Explained: Benefits, Mistakes & How to Start',primary+' for Beginners (2026 Guide)'],description:'In this video we break down '+primary+' — what it is, why it matters, and how to start. Chapters and links below.\n\n'+(rows||[]).slice(0,5).map(function(r){return '• '+r.keyword;}).join('\n'),tags:tags.slice(0,5),methodology:'Template package built from generated keywords. No search volume was used — verify the title against real audience data before publishing.',status:'Template — verify before publishing'};
   }
   function qs(name){var m=new RegExp('[?&]'+name+'=([^&]*)').exec(location.search);return m?decodeURIComponent(m[1].replace(/\+/g,' ')):'';}
-  return {PROJECTS:PROJECTS,$:$,todayISO:todayISO,lsGet:lsGet,lsSet:lsSet,settings:settings,currentProject:currentProject,projectLabel:projectLabel,bindProjectPicker:bindProjectPicker,renderDisclaimer:renderDisclaimer,engine:engine,engineNote:engineNote,blocked:blocked,refusal:refusal,detectType:detectType,classifyIntent:classifyIntent,wordCount:wordCount,makeRow:makeRow,localExpand:localExpand,expand:expand,scoreRow:scoreRow,CSV_COLS:CSV_COLS,rowsToCSV:rowsToCSV,exportRowsCSV:exportRowsCSV,exportRowsJSON:exportRowsJSON,saveRun:saveRun,getHistory:getHistory,deleteRun:deleteRun,clearHistory:clearHistory,tableHTML:tableHTML,paginateLocal:paginateLocal,filterLocal:filterLocal,sortLocal:sortLocal,seoPackage:seoPackage,qs:qs};
+  return {PROJECTS:PROJECTS,$:$,todayISO:todayISO,lsGet:lsGet,lsSet:lsSet,settings:settings,currentProject:currentProject,projectLabel:projectLabel,bindProjectPicker:bindProjectPicker,renderDisclaimer:renderDisclaimer,engine:engine,engineNote:engineNote,blocked:blocked,refusal:refusal,detectType:detectType,classifyIntent:classifyIntent,wordCount:wordCount,makeRow:makeRow,localExpand:localExpand,expand:expand,aiAvailable:aiAvailable,expandAI:expandAI,labelTemplateRows:labelTemplateRows,genNote:genNote,scoreRow:scoreRow,CSV_COLS:CSV_COLS,rowsToCSV:rowsToCSV,exportRowsCSV:exportRowsCSV,exportRowsJSON:exportRowsJSON,saveRun:saveRun,getHistory:getHistory,deleteRun:deleteRun,clearHistory:clearHistory,tableHTML:tableHTML,paginateLocal:paginateLocal,filterLocal:filterLocal,sortLocal:sortLocal,seoPackage:seoPackage,qs:qs};
 })();
 
 
@@ -465,10 +501,22 @@ function importKeywordText(text,defaultPlatform,opts){
     $('genError').textContent='';
     if(!s){$('genError').textContent='Enter a seed keyword first.';return;}
     if(KW.blocked(s)){$('genError').textContent=KW.refusal();return;}
-    var rows=KW.expand(s,{platform:$('platformSelect').value,country:$('countrySelect').value,language:$('languageSelect').value,mode:'suggestions'});
-    lastSeed=s;
-    res.setRows(rows);
-    showToast(rows.length+' suggestions generated (labelled Generated — not verified volume data).');
+    var opts={platform:$('platformSelect').value,country:$('countrySelect').value,language:$('languageSelect').value,mode:'suggestions'};
+    function finish(rows,aiUsed){
+      lastSeed=s;
+      res.setRows(rows);
+      KW.genNote(aiUsed);
+      showToast(aiUsed?(rows.length+' AI-generated suggestions (Workers AI Gemma — not verified volume data).'):(rows.length+' suggestions generated (AI unavailable — labelled Template — not verified volume data).'));
+    }
+    if(KW.aiAvailable()){
+      var btn=$('generateBtn');btn.disabled=true;var oldLabel=btn.textContent;btn.textContent='Generating with AI…';
+      KW.expandAI(s,opts).then(function(aiRows){
+        btn.disabled=false;btn.textContent=oldLabel;
+        if(aiRows)finish(aiRows,true);else finish(KW.labelTemplateRows(KW.expand(s,opts)),false);
+      });
+    }else{
+      finish(KW.labelTemplateRows(KW.expand(s,opts)),false);
+    }
   }
   $('generateBtn').addEventListener('click',function(){generate();});
   $('seedInput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();generate();}});

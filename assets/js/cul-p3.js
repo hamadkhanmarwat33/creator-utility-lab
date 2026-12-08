@@ -39,6 +39,27 @@
  *                           long-tail phrases, questions, intent
  *                           variations, niche angles. Locally generated
  *                           only — never AI, never verified search data.
+ *   CULP3.aiKeywordIdeas(seed, mode, opts) — AI-first Keyword Lab
+ *                           generation (8 Dec 2026 owner quality rule:
+ *                           no fake template generators). One aiCall
+ *                           with a mode-appropriate prompt; the reply
+ *                           is parsed defensively into clean, deduped
+ *                           idea strings. Resolves {ok, ideas,
+ *                           provenance:'ai'} or {ok:false, error,
+ *                           provenance:'error'} — the caller then
+ *                           shows its labelled template fallback.
+ *                           Respects the shared 50/day browser cap:
+ *                           at the cap no call is made and the result
+ *                           carries capped:true.
+ *   CULP3.keywordIdeasPrompt(seed, mode, opts) /
+ *   CULP3.parseKeywordIdeas(text, cap) — the prompt builder and the
+ *                           defensive parser, exported for tests.
+ *   CULP3.aiSeoPackage(primary, keywords) — AI-first SEO package
+ *                           (title options + description + 5 tags)
+ *                           in the same shape the template builder
+ *                           returns; same cap/fallback contract.
+ *   CULP3.seoPackagePrompt(primary, keywords) /
+ *   CULP3.parseSeoPackage(text, primary, keywords) — exported for tests.
  *   CULP3.getNiches()/saveNiche()/deleteNiche() — user-defined niches
  *                           (localStorage key cul_niches; see below).
  *                           A niche is {id, name, description,
@@ -347,6 +368,197 @@
     return { ok: true };
   }
 
+  /* ---- AI keyword ideas + SEO package (8 Dec 2026) --------------------
+   * Owner quality rule: no fake template generators on this site.
+   * Keyword Lab "Generate" and the SEO package builder try the real
+   * Workers AI first through aiCall() above (same endpoint, same
+   * status/usage recording, same provenance label as every other AI
+   * feature); the old fixed-pattern templates remain ONLY as the
+   * caller's clearly labelled fallback when AI is unavailable.
+   * One AI call per user action — never per row. Prompts stay far
+   * under the Worker's 4,000-char cap. The shared browser budget is
+   * respected: at 50 successful AI calls today (the same record the
+   * Dashboard shows as "X of 50") no further call is made and the
+   * caller shows its labelled template fallback instead. */
+  var AI_IDEAS_LABEL = 'AI-generated — Workers AI (Gemma)';
+  var AI_DAILY_CAP = 50;
+  function keywordIdeasPrompt(seed, mode, opts) {
+    opts = opts || {};
+    var s = String(seed || '').trim().replace(/\s+/g, ' ').slice(0, 200);
+    var audience = '';
+    var country = String(opts.country || '').trim();
+    var language = String(opts.language || '').trim();
+    if (country || language) {
+      audience = ' Audience: ' + [country, language].filter(Boolean).join(', ') + '.';
+    }
+    var ask;
+    switch (mode) {
+      case 'questions':
+        ask = 'Give 16 real questions viewers ask about this exact topic, each written as a question a person would type or say. Cover different angles: how it works, mistakes, comparisons, costs, timing, and who it is for.';
+        break;
+      case 'longtail':
+        ask = 'Give 16 long-tail keyword phrases (4 or more words each) that a viewer with a specific need would type into YouTube search about this exact topic. Each phrase must name a specific situation, audience or problem — no generic filler.';
+        break;
+      case 'shorts':
+        ask = 'Give 16 YouTube Shorts title and hook ideas about this exact topic. Short, punchy, curiosity-driven, each under 8 words, each about a different specific angle of the topic.';
+        break;
+      case 'google':
+        ask = 'Give 20 Google search phrases people type when researching this exact topic — informational intent: definitions, causes, symptoms or signs where relevant, comparisons, costs, and how-to questions. Specific to the topic, not generic.';
+        break;
+      case 'suggestions':
+        ask = 'Give 20 search-suggestion style keyword phrases for this exact topic, the way autocomplete suggestions look: short, specific, varied — subtopics, audiences, problems and comparisons a real viewer would search.';
+        break;
+      default: /* discovery / youtube */
+        ask = 'Give 24 YouTube keyword phrases and video title ideas about this exact topic. Mix search phrases viewers type with clickable titles. Cover different angles: beginner questions, common mistakes, comparisons, specific subtopics and real viewer problems.';
+        break;
+    }
+    return 'You are helping a YouTube creator research video ideas.\n' +
+      'Topic: "' + s + '".' + audience + '\n' + ask + '\n' +
+      'Every idea must be specifically about this topic — do not use generic patterns like "how to X", "X benefits" or "X for beginners" unless the wording is genuinely specific to the topic. ' +
+      'Do not invent search volumes, statistics, rankings or facts.\n' +
+      'Reply with one idea per line only: no numbering, no bullets, no headings, no explanations.';
+  }
+  function cleanIdeaLine(line) {
+    return String(line || '').trim()
+      .replace(/^[-*•·>]+\s*/, '')
+      .replace(/^\d+\s*[.)\]:-]\s*/, '')
+      .replace(/\*\*/g, '')
+      .replace(/^\*+|\*+$/g, '')
+      .replace(/^["'“”‘’]+|["'“”‘’]+$/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function parseKeywordIdeas(text, cap) {
+    cap = (typeof cap === 'number' && cap > 0) ? cap : 30;
+    var raw = String(text || '');
+    var lines = null;
+    /* JSON-ish reply: a JSON array of strings anywhere in the text. */
+    var m = raw.match(/\[[\s\S]*\]/);
+    if (m) {
+      try {
+        var parsed = JSON.parse(m[0]);
+        if (Array.isArray(parsed) && parsed.length &&
+            parsed.every(function (x) { return typeof x === 'string'; })) {
+          lines = parsed;
+        }
+      } catch (e) { lines = null; }
+    }
+    if (!lines) lines = raw.split(/\r?\n/);
+    var seen = {}, out = [];
+    lines.forEach(function (line) {
+      if (out.length >= cap) return;
+      var s = cleanIdeaLine(line);
+      if (!s || s.length < 3 || s.length > 90) return;
+      if (/https?:\/\//i.test(s)) return;
+      if (/:$/.test(s)) return; /* heading line, not an idea */
+      if (!/[A-Za-z0-9]/.test(s)) return; /* punctuation-only garbage */
+      if (/^(here are|here is|sure|certainly|of course)\b/i.test(s)) return;
+      if (/^(ideas?|keywords?|titles?)\s*[:\-–—]/i.test(s)) return; /* heading, not an idea */
+      if (/^(disclaimer|note|warning|please note)\b/i.test(s)) return; /* model asides, not ideas */
+      var key = s.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = 1;
+      out.push(s);
+    });
+    return out;
+  }
+  function aiKeywordIdeas(seed, mode, opts) {
+    var cleanSeed = String(seed || '').trim().replace(/\s+/g, ' ');
+    if (!cleanSeed) {
+      return Promise.resolve({ ok: false, ideas: [], provenance: 'error', error: 'Empty seed — give a seed keyword first.' });
+    }
+    if (getAiUsageToday() >= AI_DAILY_CAP) {
+      var msg = 'Daily AI limit reached in this browser (' + AI_DAILY_CAP + ' AI calls today) — template ideas shown instead. The counter resets at midnight.';
+      recordAiStatus('fallback', msg);
+      return Promise.resolve({ ok: false, ideas: [], provenance: 'error', capped: true, error: msg });
+    }
+    return aiCall(keywordIdeasPrompt(cleanSeed, mode, opts), { maxTokens: 700 }).then(function (res) {
+      if (!res.ok) return { ok: false, ideas: [], provenance: 'error', error: res.error };
+      var ideas = parseKeywordIdeas(res.text, 30);
+      if (ideas.length < 4) {
+        return { ok: false, ideas: [], provenance: 'error', error: 'The AI answer could not be read as a list of ideas.' };
+      }
+      return { ok: true, ideas: ideas, provenance: 'ai' };
+    });
+  }
+  function seoPackagePrompt(primary, keywords) {
+    var p = String(primary || '').trim().replace(/\s+/g, ' ').slice(0, 200);
+    var rel = (Array.isArray(keywords) ? keywords : [])
+      .map(function (k) { return String(k || '').trim(); })
+      .filter(Boolean).slice(0, 10);
+    return 'You are helping a YouTube creator package one video.\n' +
+      'Primary keyword: "' + p + '"\n' +
+      (rel.length ? 'Related keywords: ' + rel.join(', ') + '\n' : '') +
+      '\nReply in exactly this format, nothing else:\n' +
+      'TITLE: <one strong video title, under 100 characters, specific to this topic>\n' +
+      'OPTION: <alternative title>\n' +
+      'OPTION: <alternative title>\n' +
+      'OPTION: <alternative title>\n' +
+      'DESCRIPTION: <2-3 sentence video description, specific to this topic>\n' +
+      'TAGS: <exactly 5 comma-separated tags>\n\n' +
+      'Rules: be specific to this topic; do not invent statistics, view counts, citations or facts; ' +
+      'no clickbait claims the video cannot support; do not use generic patterns like "What You Need to Know" or "Explained: Benefits, Mistakes & How to Start".';
+  }
+  function parseSeoPackage(text, primary, keywords) {
+    var p = String(primary || '').trim();
+    var title = '', options = [], description = '', tags = [];
+    String(text || '').split(/\r?\n/).forEach(function (line) {
+      var s = line.trim().replace(/\*\*/g, '');
+      var m;
+      if ((m = s.match(/^TITLE\s*:\s*(.+)$/i))) { if (!title) title = cleanIdeaLine(m[1]); }
+      else if ((m = s.match(/^OPTION\s*:\s*(.+)$/i))) { var o = cleanIdeaLine(m[1]); if (o) options.push(o); }
+      else if ((m = s.match(/^DESCRIPTION\s*:\s*(.+)$/i))) { description = (description ? description + ' ' : '') + m[1].trim(); }
+      else if ((m = s.match(/^TAGS\s*:\s*(.+)$/i))) {
+        tags = m[1].split(',').map(function (t) { return cleanIdeaLine(t); }).filter(Boolean);
+      }
+    });
+    if (!title || title.length < 3) return null;
+    var seenT = {}, titleOptions = [];
+    [title].concat(options).forEach(function (t) {
+      var key = t.toLowerCase();
+      if (t && !seenT[key] && titleOptions.length < 4) { seenT[key] = 1; titleOptions.push(t.slice(0, 100)); }
+    });
+    var seenTag = {}, cleanTags = [];
+    tags.forEach(function (t) {
+      var key = t.toLowerCase();
+      if (t && !seenTag[key] && cleanTags.length < 5) { seenTag[key] = 1; cleanTags.push(t); }
+    });
+    /* Exactly 5 tags: pad from the related keywords, then the primary —
+     * the same contract the template builder keeps. */
+    var pad = (Array.isArray(keywords) ? keywords : []).concat([p]);
+    for (var i = 0; cleanTags.length < 5 && i < pad.length; i++) {
+      var cand = String(pad[i] || '').trim();
+      if (cand && !seenTag[cand.toLowerCase()]) { seenTag[cand.toLowerCase()] = 1; cleanTags.push(cand); }
+    }
+    while (cleanTags.length < 5) cleanTags.push(p);
+    if (!description) description = 'In this video: ' + p + '.';
+    return {
+      title: title.slice(0, 100),
+      titleOptions: titleOptions,
+      description: description.slice(0, 1000),
+      tags: cleanTags.slice(0, 5),
+      methodology: 'AI-generated package (Workers AI Gemma) built from your primary keyword. No search volume was used — verify the title against real audience data before publishing.',
+      status: AI_IDEAS_LABEL + ' — verify before publishing'
+    };
+  }
+  function aiSeoPackage(primary, keywords) {
+    var p = String(primary || '').trim().replace(/\s+/g, ' ');
+    if (!p) {
+      return Promise.resolve({ ok: false, pkg: null, provenance: 'error', error: 'A primary keyword is needed for an SEO package.' });
+    }
+    if (getAiUsageToday() >= AI_DAILY_CAP) {
+      var msg = 'Daily AI limit reached in this browser (' + AI_DAILY_CAP + ' AI calls today) — template package shown instead. The counter resets at midnight.';
+      recordAiStatus('fallback', msg);
+      return Promise.resolve({ ok: false, pkg: null, provenance: 'error', capped: true, error: msg });
+    }
+    return aiCall(seoPackagePrompt(p, keywords), { maxTokens: 600 }).then(function (res) {
+      if (!res.ok) return { ok: false, pkg: null, provenance: 'error', error: res.error };
+      var pkg = parseSeoPackage(res.text, p, keywords);
+      if (!pkg) return { ok: false, pkg: null, provenance: 'error', error: 'The AI answer could not be read as an SEO package.' };
+      return { ok: true, pkg: pkg, provenance: 'ai' };
+    });
+  }
+
   /* ---- Small helpers ---- */
   function isValidTime(v) {
     return typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v.trim());
@@ -370,6 +582,14 @@
     recordAiUsage: recordAiUsage,
     getAiUsageToday: getAiUsageToday,
     localKeywordSuggestions: localKeywordSuggestions,
+    AI_IDEAS_LABEL: AI_IDEAS_LABEL,
+    AI_DAILY_CAP: AI_DAILY_CAP,
+    keywordIdeasPrompt: keywordIdeasPrompt,
+    parseKeywordIdeas: parseKeywordIdeas,
+    aiKeywordIdeas: aiKeywordIdeas,
+    seoPackagePrompt: seoPackagePrompt,
+    parseSeoPackage: parseSeoPackage,
+    aiSeoPackage: aiSeoPackage,
     getNiches: getNiches,
     saveNiche: saveNiche,
     deleteNiche: deleteNiche,
