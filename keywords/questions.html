@@ -126,7 +126,7 @@
 <h3>Why is the opportunity column “Insufficient Data”?</h3>
 <p>Opportunity scoring needs real volume and competition data. AI and template rows have neither, so the page says so instead of inventing a score.</p>
 <h3>Does this page send my seed or data anywhere?</h3>
-<p>No. Everything runs in your browser and the page makes no network requests of its own.</p>
+<p>Yes, when you generate: your seed topic (with platform, country and language) is sent to this site&rsquo;s Cloudflare Worker, which asks Workers AI (Gemma) for ideas. Everything else &mdash; saved keywords, imports and exports &mdash; stays in your browser. If AI is unavailable, the built-in template generator runs locally instead and its rows are labelled Template. See the <a href="../privacy-policy.html">Privacy Policy</a>.</p>
 <h2>Related tools</h2>
 <p><a href="index.html">Keyword Lab</a> · <a href="youtube.html">YouTube Keyword Research</a> · <a href="shorts.html">YouTube Shorts Keyword Research</a> · <a href="google.html">Google Search Keyword Research</a> · <a href="../tools/title-length-checker.html">Title Length Checker</a> · <a href="../tools/tag-character-counter.html">Tag Counter</a></p>
 </main>

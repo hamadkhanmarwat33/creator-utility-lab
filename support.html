@@ -61,7 +61,7 @@
 <p>No. The scheduler runs while the Command Center tab is open in your browser. If you close the tab, scheduled tasks wait until you open it again. There is no background server running scheduled tasks — the site's pages are static; the only server component is the Cloudflare Worker that answers AI prompts while a tab is open.</p>
 
 <h3>Where is my data stored?</h3>
-<p>In your browser — localStorage (about 5 MiB per origin) and IndexedDB for larger data such as the Workspace. There is no server copy, no account and no sync across devices. The one exception is a prompt you send to the AI agent, which goes to the site's Cloudflare Worker for generation (see the <a href="privacy-policy.html">Privacy Policy</a>). Clearing your browser data deletes it, so export anything you want to keep (the Workspace offers JSON/CSV export). See the <a href="privacy-policy.html">Privacy Policy</a>.</p>
+<p>In your browser — localStorage (about 5 MiB per origin) and IndexedDB for larger data such as the Workspace. There is no server copy, no account and no sync across devices. The exceptions are the AI features (AI Agent, Planning Engine, Keyword Lab generation), whose prompts go to the site's Cloudflare Worker for generation (see the <a href="privacy-policy.html">Privacy Policy</a>). Clearing your browser data deletes it, so export anything you want to keep (the Workspace offers JSON/CSV export). See the <a href="privacy-policy.html">Privacy Policy</a>.</p>
 
 <h3>What if I see a 404 after a deploy?</h3>
 <p>Close the tab and reopen the site. A fresh deploy can leave a cached page pointing at a file that has moved; reopening the site loads the current version. If the page still fails after that, please report it (contact details below).</p>
