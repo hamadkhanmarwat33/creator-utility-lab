@@ -31,3 +31,19 @@ function fallbackCopy(text){var ta=document.createElement('textarea');ta.value=t
 function downloadText(filename,text,mime){var blob=new Blob([text],{type:mime||'text/plain;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function setResult(id,html){var el=document.getElementById(id);if(el){el.innerHTML=html;}}
+
+/* Google Analytics 4 (free) — set MEASUREMENT_ID to the site's G-XXXXXXXXXX
+   stream ID from analytics.google.com to activate. Empty = no tracking. */
+(function () {
+  var MEASUREMENT_ID = ""; /* TODO(owner): paste G- ID here */
+  if (!MEASUREMENT_ID) return;
+  var s = document.createElement("script");
+  s.async = true;
+  s.src = "https://www.googletagmanager.com/gtag/js?id=" + MEASUREMENT_ID;
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag("js", new Date());
+  gtag("config", MEASUREMENT_ID, { anonymize_ip: true });
+})();
