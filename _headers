@@ -46,9 +46,13 @@
 # Pages, and hashes break on every edit to any of the 67 inline scripts.
 # Revisit only after the inline scripts/styles move to external files and
 # that move is live-tested in a real browser (jsdom does not enforce CSP).
+# CSP update (20 Dec 2026): Google Analytics 4 activated — googletagmanager.com
+# allowed in script-src/connect-src/img-src and *.google-analytics.com /
+# *.analytics.google.com in connect-src/img-src, else the tag is blocked and
+# no views are counted (found live 20 Dec: GA4 showed no data).
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://creator-lab-ai.hamadkhanmarwat33.workers.dev; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://creator-lab-ai.hamadkhanmarwat33.workers.dev https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'none'; upgrade-insecure-requests
   Permissions-Policy: camera=(), microphone=(), geolocation=()
