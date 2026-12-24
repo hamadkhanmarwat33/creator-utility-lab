@@ -5,25 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YouTube Agent — Creator Utility Lab</title>
 <meta name="description" content="YouTube Agent: topic research, SEO packages, scripts and thumbnail briefs, plus honest upload scheduling status. Real AI via Workers AI (Gemma).">
-<link rel="canonical" href="https://creator-utility-lab.pages.dev/agent/youtube.html">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/agent/youtube">
 <meta property="og:title" content="YouTube Agent — Creator Utility Lab">
 <meta property="og:description" content="Topic research, SEO packages, scripts and thumbnail briefs for The Health Files, INSIDE YOU DAILY and Football World. Real AI via Workers AI (Gemma) by default.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://creator-utility-lab.pages.dev/agent/youtube.html">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/agent/youtube">
 <link rel="stylesheet" href="../assets/css/main.css">
 <link rel="stylesheet" href="../assets/css/agent.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="site"><nav class="nav container" aria-label="Main">
-<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<a class="brand" href="../">Creator <span>Utility Lab</span></a>
 <button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
 <div class="nav-links" id="navlinks">
-<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="index.html">AI Agent</a>
-<a href="../keywords/">Keyword Lab</a><a href="../about.html">About</a>
+<a href="../">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="./">AI Agent</a>
+<a href="../keywords/">Keyword Lab</a><a href="../about">About</a>
 </div></nav></header>
 <main id="main" class="container">
-<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">AI Agent</a> › YouTube Agent</nav>
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../">Home</a> › <a href="./">AI Agent</a> › YouTube Agent</nav>
 <h1>YouTube Agent</h1>
 <p class="hint">Topic research, SEO packages, scripts and thumbnail briefs for your YouTube projects. Free · No sign-up · Runs in your browser · Commands are sent to the owner’s Cloudflare Worker for AI processing.</p>
 
@@ -150,18 +150,18 @@
 
 <h2>Related pages</h2>
 <ul>
-<li><a href="index.html">AI Command Center</a> — task manager, stop button and all agent pages</li>
-<li><a href="production.html">Content Production Agent</a> — long-form and Shorts scripts, outlines, SEO packages</li>
-<li><a href="research.html">Research Agent</a> — research reports from your own sources and notes</li>
-<li><a href="../tools/description-builder.html">Description Builder</a> — build a YouTube description</li>
-<li><a href="../tools/tag-character-counter.html">Tag Character Counter</a> — check tags against the 500-character limit</li>
+<li><a href="./">AI Command Center</a> — task manager, stop button and all agent pages</li>
+<li><a href="production">Content Production Agent</a> — long-form and Shorts scripts, outlines, SEO packages</li>
+<li><a href="research">Research Agent</a> — research reports from your own sources and notes</li>
+<li><a href="../tools/description-builder">Description Builder</a> — build a YouTube description</li>
+<li><a href="../tools/tag-character-counter">Tag Character Counter</a> — check tags against the 500-character limit</li>
 </ul>
 </main>
 <footer class="site"><div class="container cols">
 <div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
-<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="youtube.html">YouTube Agent</a><br><a href="production.html">Production Agent</a><br><a href="research.html">Research Agent</a></div>
-<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
-<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="youtube">YouTube Agent</a><br><a href="production">Production Agent</a><br><a href="research">Research Agent</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about">About</a><br><a href="../contact">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy">Privacy Policy</a><br><a href="../terms-of-service">Terms</a><br><a href="../disclaimer">Disclaimer</a><br><a href="../affiliate-disclosure">Affiliate Disclosure</a><br><a href="../accessibility-statement">Accessibility</a></div>
 </div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
 <script src="../assets/js/common.js"></script>
 <script src="../assets/js/cul-agent.js"></script>
@@ -341,7 +341,7 @@ function showResult(outId,task,info){
   var html='<p>Status: '+statusBadge(task.status);
   if(info&&info.duplicate)html+=' · <span class="warn">Duplicate — showing the existing task from the last 24 hours, not a new one.</span>';
   html+='</p>';
-  if(!txt){if(window.CULAgent&&typeof window.CULAgent.isStopped==='function'&&window.CULAgent.isStopped())html+='<p class="error">The agent is stopped — this task did not run. Press “Resume agent” in the <a href="index.html">Command Center</a>, then try again.</p>';else html+='<p class="hint">Task is '+esc(task.status)+' — the result will appear here when it finishes.</p>';}
+  if(!txt){if(window.CULAgent&&typeof window.CULAgent.isStopped==='function'&&window.CULAgent.isStopped())html+='<p class="error">The agent is stopped — this task did not run. Press “Resume agent” in the <a href="./">Command Center</a>, then try again.</p>';else html+='<p class="hint">Task is '+esc(task.status)+' — the result will appear here when it finishes.</p>';}
   else{
     html+=provenancePill(txt);
     html+='<div class="result">'+esc(txt)+'</div>';

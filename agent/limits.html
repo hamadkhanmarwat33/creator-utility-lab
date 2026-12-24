@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Usage & Free Limits — Creator Utility Lab</title>
 <meta name="description" content="Usage and free limits for the Creator Utility Lab AI agent — YouTube Data API quota, Workers AI status, browser storage and the daily execution limit.">
-<link rel="canonical" href="https://creator-utility-lab.pages.dev/agent/limits.html">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/agent/limits">
 <meta property="og:title" content="Usage & Free Limits — Creator Utility Lab">
 <meta property="og:description" content="Usage and free limits for the Creator Utility Lab AI agent — YouTube Data API quota, Workers AI status, browser storage and the daily execution limit.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://creator-utility-lab.pages.dev/agent/limits.html">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/agent/limits">
 <link rel="stylesheet" href="../assets/css/main.css">
 <link rel="stylesheet" href="../assets/css/agent.css">
 <style>
@@ -36,14 +36,14 @@ button{min-height:44px}
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="site"><nav class="nav container" aria-label="Main">
-<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<a class="brand" href="../">Creator <span>Utility Lab</span></a>
 <button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
 <div class="nav-links" id="navlinks">
-<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a><a href="index.html" aria-current="page">AI Agent</a>
+<a href="../">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about">About</a><a href="./" aria-current="page">AI Agent</a>
 <a href="../keywords/">Keyword Lab</a>
 </div></nav></header>
 <main id="main" class="container">
-<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">AI Agent</a> › Usage &amp; Free Limits</nav>
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../">Home</a> › <a href="./">AI Agent</a> › Usage &amp; Free Limits</nav>
 <h1>Usage &amp; Free Limits</h1>
 <p>Every limit below is a real one. Where a number could not be verified, the page says so instead of quoting a figure. At every limit the agent stops gracefully with a message — <strong>it can never charge you anything</strong>, because no payment method is connected and this site has no billing.</p>
 <div class="ops-grid">
@@ -53,14 +53,14 @@ button{min-height:44px}
 <dt>General quota</dt><dd>10,000 units/day per project</dd>
 <dt>Reset</dt><dd>Midnight Pacific Time</dd></dl>
 <p class="small">Verified in Phase 1 research (28 Nov 2026). <strong>At the limit:</strong> searches stop with a quota message and resume after midnight PT. No charge — the quota is a hard cap, not a bill.</p>
-<p class="small">Not connected yet? See <a href="accounts.html">Connected Accounts</a> for the owner setup steps.</p></div>
+<p class="small">Not connected yet? See <a href="accounts">Connected Accounts</a> for the owner setup steps.</p></div>
 
 <div class="card"><h2>Cloudflare Workers AI</h2>
 <p id="aiStatusLine"><span class="pill mut">Checking…</span></p>
 <dl class="kv"><dt>Free allocation (verified 28 Nov 2026)</dt><dd>10,000 Neurons/day, reset 00:00 UTC, on Workers Free and Paid</dd>
 <dt>Verified default model</dt><dd><code>@cf/google/gemma-4-26b-a4b-it</code></dd>
 <dt>Above the free allocation</dt><dd>$0.011 per 1,000 Neurons, Workers Paid only — on Free, calls simply fail, nothing is billed</dd></dl>
-<p class="small">Verified from official Cloudflare documentation (28 Nov 2026). The model is configurable in Settings. The Worker is deployed and the agent uses it by default — the status above reflects the last real AI call from this browser (Connected after a success, an honest error state after a failure). See <a href="accounts.html">Connected Accounts</a>.</p>
+<p class="small">Verified from official Cloudflare documentation (28 Nov 2026). The model is configurable in Settings. The Worker is deployed and the agent uses it by default — the status above reflects the last real AI call from this browser (Connected after a success, an honest error state after a failure). See <a href="accounts">Connected Accounts</a>.</p>
 <p class="small"><strong>At the limit:</strong> further calls fail with error 3036 (HTTP 429) until 00:00 UTC. Nothing is charged, because no payment method is connected.</p></div>
 
 <div class="card"><h2>AI usage meter — this browser only</h2>
@@ -73,10 +73,10 @@ button{min-height:44px}
 <dl class="kv"><dt>localStorage</dt><dd>About 5 MiB per origin (browser-dependent; Chrome/Firefox ~5 MiB, Safari ~5 MiB)</dd>
 <dt>IndexedDB</dt><dd>Evictable — the browser may clear it under storage pressure</dd></dl>
 <p class="small" id="storageEst">Live storage estimate: checking…</p>
-<p class="small"><strong>At the limit:</strong> new saves fail with a message and nothing is overwritten silently. Export your data from <a href="settings.html">Settings</a> before storage gets tight.</p></div>
+<p class="small"><strong>At the limit:</strong> new saves fail with a message and nothing is overwritten silently. Export your data from <a href="settings">Settings</a> before storage gets tight.</p></div>
 
 <div class="card"><h2>Daily agent execution limit</h2>
-<p class="small">A safety cap on how many agent executions run per day, set in <a href="settings.html">Settings</a>.</p>
+<p class="small">A safety cap on how many agent executions run per day, set in <a href="settings">Settings</a>.</p>
 <dl class="kv"><dt>Today’s limit</dt><dd id="limLimit">—</dd><dt>Used today</dt><dd id="limUsed">—</dd><dt>Remaining today</dt><dd id="limLeft">—</dd></dl>
 <p class="small"><strong>At the limit:</strong> new tasks wait until tomorrow and the agent says so plainly. The limit resets at midnight in this browser’s local time. It can be changed in Settings (10–200).</p></div>
 </div>
@@ -84,9 +84,9 @@ button{min-height:44px}
 </main>
 <footer class="site"><div class="container cols">
 <div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
-<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
-<div><strong>AI Agent</strong><br><a href="index.html">Command Center</a><br><a href="scheduler.html">Scheduler</a><br><a href="memory.html">Memory</a><br><a href="logs.html">Activity Logs</a><br><a href="limits.html">Usage &amp; Limits</a><br><a href="settings.html">Settings</a></div>
-<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker">Title Checker</a><br><a href="../tools/thumbnail-preview">Thumbnail Preview</a><br><a href="../tools/tag-character-counter">Tag Counter</a></div>
+<div><strong>AI Agent</strong><br><a href="./">Command Center</a><br><a href="scheduler">Scheduler</a><br><a href="memory">Memory</a><br><a href="logs">Activity Logs</a><br><a href="limits">Usage &amp; Limits</a><br><a href="settings">Settings</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy">Privacy Policy</a><br><a href="../terms-of-service">Terms</a><br><a href="../disclaimer">Disclaimer</a><br><a href="../affiliate-disclosure">Affiliate Disclosure</a><br><a href="../accessibility-statement">Accessibility</a></div>
 </div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
 <script src="../assets/js/common.js"></script>
 <script src="../assets/js/cul-agent.js"></script>
@@ -154,7 +154,7 @@ applyTheme();
   var conns = getConnections();
   var yt = conns.youtube || {status:'not_configured'};
   var el = document.getElementById('ytStatus');
-  if (el) el.innerHTML = 'Status: ' + connPill(yt.status) + (yt.status==='not_configured' ? ' — connect it from <a href="accounts.html">Connected Accounts</a> before any quota is used.' : '');
+  if (el) el.innerHTML = 'Status: ' + connPill(yt.status) + (yt.status==='not_configured' ? ' — connect it from <a href="accounts">Connected Accounts</a> before any quota is used.' : '');
   /* Workers AI status is read from the same stored value the engine
    * writes on a real aiCall() outcome — never a hard-coded pill. */
   var ai = conns.workers_ai || {status:'not_configured'};

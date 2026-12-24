@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Settings & Security — Creator Utility Lab</title>
 <meta name="description" content="Settings and security for the Creator Utility Lab AI agent — theme, timezone, execution limits, publishing permissions, Workers AI and data controls.">
-<link rel="canonical" href="https://creator-utility-lab.pages.dev/agent/settings.html">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/agent/settings">
 <meta property="og:title" content="Settings & Security — Creator Utility Lab">
 <meta property="og:description" content="Settings and security for the Creator Utility Lab AI agent — theme, timezone, execution limits, publishing permissions, Workers AI and data controls.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://creator-utility-lab.pages.dev/agent/settings.html">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/agent/settings">
 <link rel="stylesheet" href="../assets/css/main.css">
 <link rel="stylesheet" href="../assets/css/agent.css">
 <style>
@@ -36,14 +36,14 @@ button{min-height:44px}
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="site"><nav class="nav container" aria-label="Main">
-<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<a class="brand" href="../">Creator <span>Utility Lab</span></a>
 <button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
 <div class="nav-links" id="navlinks">
-<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a><a href="index.html" aria-current="page">AI Agent</a>
+<a href="../">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about">About</a><a href="./" aria-current="page">AI Agent</a>
 <a href="../keywords/">Keyword Lab</a>
 </div></nav></header>
 <main id="main" class="container">
-<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">AI Agent</a> › Settings &amp; Security</nav>
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../">Home</a> › <a href="./">AI Agent</a> › Settings &amp; Security</nav>
 <h1>Settings &amp; Security</h1>
 <p>All settings are stored only in this browser (<code>cul_agent_settings</code>). Nothing is sent anywhere.</p>
 
@@ -78,7 +78,7 @@ button{min-height:44px}
 <form id="aiForm">
 <div><label for="aiEndpoint">Worker endpoint URL</label><input type="text" id="aiEndpoint" placeholder="https://creator-lab-ai.<your-subdomain>.workers.dev" autocomplete="off"></div>
 <div><label for="aiModel">Model</label><input type="text" id="aiModel" placeholder="@cf/google/gemma-4-26b-a4b-it" autocomplete="off"></div>
-<p class="hint">Verified default model (28 Nov 2026, confirmed live 6 Dec 2026): <code>@cf/google/gemma-4-26b-a4b-it</code> — 10,000 Neurons/day free, reset 00:00 UTC (see <a href="limits.html">Usage &amp; Free Limits</a>). The Worker is already deployed and the site uses it by default, so the agent calls real AI with nothing saved here — the endpoint and model fields below are only overrides. The Worker uses its own fixed model and ignores the model sent here. See <a href="accounts.html">Connected Accounts</a>.</p>
+<p class="hint">Verified default model (28 Nov 2026, confirmed live 6 Dec 2026): <code>@cf/google/gemma-4-26b-a4b-it</code> — 10,000 Neurons/day free, reset 00:00 UTC (see <a href="limits">Usage &amp; Free Limits</a>). The Worker is already deployed and the site uses it by default, so the agent calls real AI with nothing saved here — the endpoint and model fields below are only overrides. The Worker uses its own fixed model and ignores the model sent here. See <a href="accounts">Connected Accounts</a>.</p>
 <p class="btnrow"><button class="btn" type="submit">Save Workers AI settings</button>
 <button class="btn secondary" type="button" id="aiClearBtn">Clear</button>
 <button class="btn secondary" type="button" id="aiTestBtn">Test</button></p>
@@ -95,16 +95,16 @@ button{min-height:44px}
 <li>No passwords are stored by the agent. Never type a password or a one-time code into any agent page — account setup happens on the platform’s own site.</li>
 <li>No secrets are written into the site’s code or repository. No API key is used or stored by the agent — the Worker calls Workers AI through its own AI binding, so there is no key to leak.</li>
 <li>The site is served over HTTPS. Agent data never leaves your device except to an endpoint you enter yourself (Workers AI test above).</li>
-<li>Every integration can be disconnected from the <a href="accounts.html">Connected Accounts</a> page, which deletes its stored settings.</li>
+<li>Every integration can be disconnected from the <a href="accounts">Connected Accounts</a> page, which deletes its stored settings.</li>
 <li>Publishing needs both a connected account and a per-project permission. Destructive actions, spending money and security/ownership changes are never autonomous.</li>
 </ul></div>
 
 </main>
 <footer class="site"><div class="container cols">
 <div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
-<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
-<div><strong>AI Agent</strong><br><a href="index.html">Command Center</a><br><a href="scheduler.html">Scheduler</a><br><a href="memory.html">Memory</a><br><a href="logs.html">Activity Logs</a><br><a href="limits.html">Usage &amp; Limits</a><br><a href="settings.html">Settings</a></div>
-<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker">Title Checker</a><br><a href="../tools/thumbnail-preview">Thumbnail Preview</a><br><a href="../tools/tag-character-counter">Tag Counter</a></div>
+<div><strong>AI Agent</strong><br><a href="./">Command Center</a><br><a href="scheduler">Scheduler</a><br><a href="memory">Memory</a><br><a href="logs">Activity Logs</a><br><a href="limits">Usage &amp; Limits</a><br><a href="settings">Settings</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy">Privacy Policy</a><br><a href="../terms-of-service">Terms</a><br><a href="../disclaimer">Disclaimer</a><br><a href="../affiliate-disclosure">Affiliate Disclosure</a><br><a href="../accessibility-statement">Accessibility</a></div>
 </div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
 <script src="../assets/js/common.js"></script>
 <script src="../assets/js/cul-agent.js"></script>

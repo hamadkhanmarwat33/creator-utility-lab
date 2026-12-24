@@ -5,24 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Keyword History — Creator Utility Lab</title>
 <meta name="description" content="Browse every saved keyword research run in this browser — filter by project, seed or date, re-open a run into Discovery, delete runs, or export history as JSON.">
-<link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/history.html">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/history">
 <meta property="og:title" content="Keyword History — Creator Utility Lab">
 <meta property="og:description" content="Browse every saved keyword research run in this browser — filter by project, seed or date, re-open a run into Discovery, delete runs, or export history as JSON.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://creator-utility-lab.pages.dev/keywords/history.html">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/keywords/history">
 <link rel="stylesheet" href="../assets/css/main.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="site"><nav class="nav container" aria-label="Main">
-<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<a class="brand" href="../">Creator <span>Utility Lab</span></a>
 <button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
 <div class="nav-links" id="navlinks">
-<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
-<a href="../agent/">AI Agent</a><a href="index.html">Keyword Lab</a>
+<a href="../">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about">About</a>
+<a href="../agent/">AI Agent</a><a href="./">Keyword Lab</a>
 </div></nav></header>
 <main id="main" class="container">
-<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Keyword Lab</a> › Keyword History</nav>
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../">Home</a> › <a href="./">Keyword Lab</a> › Keyword History</nav>
 <h1>Keyword History</h1>
 <p class="hint">Free · No sign-up · Most tools run entirely in your browser.</p>
 <h2>What it does</h2>
@@ -82,13 +82,13 @@
 <h2>Limitations</h2><ul><li><strong>This browser only.</strong> History lives in localStorage; clearing browser data clears it.</li><li><strong>Export before clearing.</strong> There is no undo for Clear all or Delete.</li><li><strong>Stale data.</strong> A run's imported volumes and trend values are a snapshot from when it was saved — re-import fresh data before acting on an old run.</li></ul>
 <h2>FAQs</h2><h3>Where are runs stored?</h3><p>In this browser only, under localStorage key cul_kw_history. They are not synced to other devices and the browser can evict them — export JSON for a durable copy.</p><h3>What does "Re-open" do?</h3><p>It loads the run's keyword rows back as the current research rows, so Discovery and the other Keyword Lab pages can keep working on them.</p><h3>Can I get a deleted run back?</h3><p>No. Deleting a run removes it from localStorage permanently. Export history JSON before deleting anything you may want later.</p>
 <h2>Related tools</h2>
-<p><a href="export.html">Export Center</a> · <a href="opportunity.html">Keyword Opportunity Scoring</a> · <a href="clustering.html">Keyword Clustering</a></p>
+<p><a href="export">Export Center</a> · <a href="opportunity">Keyword Opportunity Scoring</a> · <a href="clustering">Keyword Clustering</a></p>
 </main>
 <footer class="site"><div class="container cols">
 <div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
-<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
-<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
-<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker">Title Checker</a><br><a href="../tools/thumbnail-preview">Thumbnail Preview</a><br><a href="../tools/tag-character-counter">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about">About</a><br><a href="../contact">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy">Privacy Policy</a><br><a href="../terms-of-service">Terms</a><br><a href="../disclaimer">Disclaimer</a><br><a href="../affiliate-disclosure">Affiliate Disclosure</a><br><a href="../accessibility-statement">Accessibility</a></div>
 </div><div class="container"><p>&copy; <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
 <script src="../assets/js/common.js"></script>
 <script src="../assets/js/cul-store.js"></script>
@@ -182,9 +182,9 @@ html+='<p class="hint">The whole run is sent (up to 50 rows in the handoff); the
     var out=k.sendKeywordHandoff(kind,target,Array.isArray(r.rows)?r.rows:[],{seed:r.seed||r.type||'',runId:r.id,project:r.project||getProject()});
     if(!out.ok)showToast(out.error||'Could not send the handoff.');
   }
-  var pb=$('detailToPlannerBtn');if(pb)pb.addEventListener('click',function(){sendHandoff('keywords-to-planner','../tools/content-planner.html');});
-  var cb=$('detailToCalendarBtn');if(cb)cb.addEventListener('click',function(){sendHandoff('keywords-to-calendar','../workspace/index.html');});
-  var sb=$('detailToScriptBtn');if(sb)sb.addEventListener('click',function(){sendHandoff('keywords-to-script','../transcript/script-studio.html');});
+  var pb=$('detailToPlannerBtn');if(pb)pb.addEventListener('click',function(){sendHandoff('keywords-to-planner','../tools/content-planner');});
+  var cb=$('detailToCalendarBtn');if(cb)cb.addEventListener('click',function(){sendHandoff('keywords-to-calendar','../workspace/index');});
+  var sb=$('detailToScriptBtn');if(sb)sb.addEventListener('click',function(){sendHandoff('keywords-to-script','../transcript/script-studio');});
 })();}
 function reopenRun(idx){var r=runs[idx];if(!r||!Array.isArray(r.rows)||!r.rows.length){showToast('That run has no keyword rows to re-open.');return;}var rows=r.rows.map(normRow);saveCurrentRows(rows);try{var s=JSON.parse(localStorage.getItem('cul_kw_settings')||'{}');if(r.project){s.project=r.project;localStorage.setItem('cul_kw_settings',JSON.stringify(s));}}catch(e){}showToast('Run re-opened: '+rows.length+' keyword(s) loaded as the current research rows.');setResult('historySummary',esc('Re-opened run "'+(r.seed||'')+'" — '+rows.length+' keyword(s) are now the current research rows. Continue in Discovery (keywords/discovery.html) or any Keyword Lab page that loads current rows.'));renderProjectUI();}
 function deleteRun(idx){var r=runs[idx];if(!r)return;if(!window.confirm('Delete this run ("'+(r.seed||r.type||'run')+'")? This cannot be undone. Export history JSON first if you want a copy.'))return;var k=KW();if(k&&typeof k.deleteRun==='function'){try{k.deleteRun(r.id);}catch(e){}}runs.splice(idx,1);saveHistoryRuns(runs);$('detailBox').innerHTML='<p class="hint">Click "View" on a run to see its keywords here.</p>';render();showToast('Run deleted.');}

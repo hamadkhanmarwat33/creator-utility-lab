@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thumbnail Readability Checker — Creator Utility Lab</title>
 <meta name="description" content="Free YouTube thumbnail readability checker: measure text height at 168px and 360px, check contrast and duration-badge collisions, compare 3 versions.">
-<link rel="canonical" href="https://creator-utility-lab.pages.dev/tools/thumbnail-readability-checker.html">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/tools/thumbnail-readability-checker">
 <meta property="og:title" content="Thumbnail Readability Checker — Creator Utility Lab">
 <meta property="og:description" content="Free YouTube thumbnail readability checker: measure text height at 168px and 360px, check contrast and duration-badge collisions, compare 3 versions.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://creator-utility-lab.pages.dev/tools/thumbnail-readability-checker.html">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/tools/thumbnail-readability-checker">
 <link rel="stylesheet" href="../assets/css/main.css">
 <style>
 .slot{border:1px solid var(--border);border-radius:8px;padding:12px;margin:12px 0}
@@ -22,15 +22,15 @@
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="site"><nav class="nav container" aria-label="Main">
-<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<a class="brand" href="../">Creator <span>Utility Lab</span></a>
 <button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
 <div class="nav-links" id="navlinks">
-<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/" aria-current="page">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
+<a href="../">Home</a><a href="../sections/">Sections</a><a href="../tools/" aria-current="page">Tools</a><a href="../resources/">Resources</a><a href="../about">About</a>
 <a href="../agent/">AI Agent</a>
 <a href="../keywords/">Keyword Lab</a>
 </div></nav></header>
 <main id="main" class="container">
-<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../tools/">Tools</a> › Thumbnail Readability Checker</nav>
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../">Home</a> › <a href="../tools/">Tools</a> › Thumbnail Readability Checker</nav>
 <h1>Thumbnail Readability Checker</h1>
 <p class="hint">Free · No sign-up · Most tools run entirely in your browser. Specs checked against YouTube Help on 27 November 2026.</p>
 
@@ -60,7 +60,7 @@
 <button class="btn small secondary" type="button" id="useInPlannerBtn">Use in Content Planner</button>
 <button class="btn small secondary" type="button" id="clearSharedBtn">Clear shared image</button>
 </p>
-<p class="hint">Other checks: <a href="thumbnail-preview.html">Thumbnail Preview</a> · <a href="thumbnail-size-checker.html">Size Checker</a> · <a href="../lab/thumbnail-experiment-lab.html">Experiment Lab</a></p>
+<p class="hint">Other checks: <a href="thumbnail-preview">Thumbnail Preview</a> · <a href="thumbnail-size-checker">Size Checker</a> · <a href="../lab/thumbnail-experiment-lab">Experiment Lab</a></p>
 </div>
 
 <div class="card">
@@ -95,16 +95,16 @@
 
 <h2>Related tools</h2>
 <ul>
-<li><a href="thumbnail-preview.html">Thumbnail Preview</a> — see the thumbnail at home, search, sidebar and mobile sizes.</li>
-<li><a href="thumbnail-size-checker.html">Thumbnail Size Checker</a> — check dimensions and file size against YouTube's limits.</li>
-<li><a href="title-length-checker.html">Title Length Checker</a> — check the title shown with the thumbnail.</li>
+<li><a href="thumbnail-preview">Thumbnail Preview</a> — see the thumbnail at home, search, sidebar and mobile sizes.</li>
+<li><a href="thumbnail-size-checker">Thumbnail Size Checker</a> — check dimensions and file size against YouTube's limits.</li>
+<li><a href="title-length-checker">Title Length Checker</a> — check the title shown with the thumbnail.</li>
 </ul>
 </main>
 <footer class="site"><div class="container cols">
 <div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
-<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="title-length-checker.html">Title Checker</a><br><a href="thumbnail-preview.html">Thumbnail Preview</a><br><a href="tag-character-counter.html">Tag Counter</a></div>
-<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
-<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="title-length-checker">Title Checker</a><br><a href="thumbnail-preview">Thumbnail Preview</a><br><a href="tag-character-counter">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about">About</a><br><a href="../contact">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy">Privacy Policy</a><br><a href="../terms-of-service">Terms</a><br><a href="../disclaimer">Disclaimer</a><br><a href="../affiliate-disclosure">Affiliate Disclosure</a><br><a href="../accessibility-statement">Accessibility</a></div>
 </div><div class="container"><p>© <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
 <script src="../assets/js/common.js"></script>
 <script src="../assets/js/cul-thumb.js"></script>
@@ -146,7 +146,7 @@
       if(st.url&&!st.isShared)URL.revokeObjectURL(st.url);
       st.url=URL.createObjectURL(f);st.file=f;st.isShared=false;
       // Share a downscaled copy with the other thumbnail tools (never the full file).
-      if(window.CULThumb){var th=parseFloat(div.querySelector('#txtH'+i).value);CULThumb.setCurrent(f,{source:'tools/thumbnail-readability-checker.html',textHeightPx:(th>0?th:null)}).then(function(){refreshShared();});}
+      if(window.CULThumb){var th=parseFloat(div.querySelector('#txtH'+i).value);CULThumb.setCurrent(f,{source:'tools/thumbnail-readability-checker',textHeightPx:(th>0?th:null)}).then(function(){refreshShared();});}
       imgEl.src=st.url;imgEl.hidden=false;imgEl.alt='Uploaded thumbnail version '+(i+1);
       if(squint)imgEl.classList.add('squint');
       var probe=new Image();
@@ -229,13 +229,13 @@
     refreshShared();showToast('Shared image cleared.');
   });
   document.getElementById('useInPlannerBtn').addEventListener('click',function(){
-    window.location.href='content-planner.html';
+    window.location.href='content-planner';
   });
   document.getElementById('sendToLabBtn').addEventListener('click',function(){
-    function go(){window.location.href='../lab/thumbnail-experiment-lab.html?handoff=1';}
+    function go(){window.location.href='../lab/thumbnail-experiment-lab?handoff=1';}
     var withFile=null;
     slots.forEach(function(st){if(!withFile&&st.file)withFile=st;});
-    if(withFile&&window.CULThumb){var th=parseFloat(container.children[withFile.i].querySelector('#txtH'+withFile.i).value);CULThumb.setCurrent(withFile.file,{source:'tools/thumbnail-readability-checker.html',textHeightPx:(th>0?th:null)}).then(go);}
+    if(withFile&&window.CULThumb){var th=parseFloat(container.children[withFile.i].querySelector('#txtH'+withFile.i).value);CULThumb.setCurrent(withFile.file,{source:'tools/thumbnail-readability-checker',textHeightPx:(th>0?th:null)}).then(go);}
     else if(window.CULThumb&&CULThumb.getCurrent()){go();}
     else{showToast('Upload an image first, then send it to the Lab.');}
   });

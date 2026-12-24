@@ -5,24 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Saved Keyword Collections — Creator Utility Lab</title>
 <meta name="description" content="Named collections of keywords from any Keyword Lab run, with a note per keyword and its source run. Export as CSV or send to Planner, Calendar or Script Studio.">
-<link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/collections.html">
+<link rel="canonical" href="https://creator-utility-lab.pages.dev/keywords/collections">
 <meta property="og:title" content="Saved Keyword Collections — Creator Utility Lab">
 <meta property="og:description" content="Keep named collections of keywords drawn from any Keyword Lab run, with a note per keyword and the run each keyword came from.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://creator-utility-lab.pages.dev/keywords/collections.html">
+<meta property="og:url" content="https://creator-utility-lab.pages.dev/keywords/collections">
 <link rel="stylesheet" href="../assets/css/main.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="site"><nav class="nav container" aria-label="Main">
-<a class="brand" href="../index.html">Creator <span>Utility Lab</span></a>
+<a class="brand" href="../">Creator <span>Utility Lab</span></a>
 <button class="menu-btn" aria-expanded="false" aria-controls="navlinks">Menu</button>
 <div class="nav-links" id="navlinks">
-<a href="../index.html">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about.html">About</a>
-<a href="../agent/">AI Agent</a><a href="index.html">Keyword Lab</a>
+<a href="../">Home</a><a href="../sections/">Sections</a><a href="../tools/">Tools</a><a href="../resources/">Resources</a><a href="../about">About</a>
+<a href="../agent/">AI Agent</a><a href="./">Keyword Lab</a>
 </div></nav></header>
 <main id="main" class="container">
-<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">Keyword Lab</a> › Saved Keyword Collections</nav>
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../">Home</a> › <a href="./">Keyword Lab</a> › Saved Keyword Collections</nav>
 <h1>Saved Keyword Collections</h1>
 <p class="hint">Free · No sign-up · Most tools run entirely in your browser.</p>
 <h2>What it does</h2>
@@ -89,13 +89,13 @@
 <h2>Limitations</h2><ul><li><strong>Collections store keywords + provenance, not rows.</strong> Full research rows stay in Keyword History; a keyword added by hand has no run to re-match, so it exports with empty volume fields.</li><li><strong>This browser only.</strong> Collections live in localStorage; clearing browser data clears them. Export a CSV for a durable copy.</li><li><strong>One spelling, once.</strong> Dedup is by lower-cased keyword within a collection — “Vitamin D” and “vitamin d” are the same keyword here.</li></ul>
 <h2>FAQs</h2><h3>Where did a keyword in my collection come from?</h3><p>The detail table shows the source run (seed + date) for every keyword added from a run, and “typed in” for keywords you added by hand.</p><h3>Why does a keyword export with no volume?</h3><p>Because no saved run holds that keyword with imported volume. Volume is only shown when it was imported from a named source — it is never guessed for a collection keyword.</p><h3>Can I add the same keyword to two collections?</h3><p>Yes. Dedup applies within one collection, not across collections.</p>
 <h2>Related tools</h2>
-<p><a href="history.html">Keyword History</a> · <a href="export.html">Export Center</a> · <a href="clustering.html">Keyword Clustering</a></p>
+<p><a href="history">Keyword History</a> · <a href="export">Export Center</a> · <a href="clustering">Keyword Clustering</a></p>
 </main>
 <footer class="site"><div class="container cols">
 <div><strong>Creator Utility Lab</strong><p>Practical free tools for smarter YouTube creation.</p></div>
-<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker.html">Title Checker</a><br><a href="../tools/thumbnail-preview.html">Thumbnail Preview</a><br><a href="../tools/tag-character-counter.html">Tag Counter</a></div>
-<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about.html">About</a><br><a href="../contact.html">Contact</a></div>
-<div><strong>Legal</strong><br><a href="../privacy-policy.html">Privacy Policy</a><br><a href="../terms-of-service.html">Terms</a><br><a href="../disclaimer.html">Disclaimer</a><br><a href="../affiliate-disclosure.html">Affiliate Disclosure</a><br><a href="../accessibility-statement.html">Accessibility</a></div>
+<div><strong>Tools</strong><br><a href="../tools/">All tools</a><br><a href="../tools/title-length-checker">Title Checker</a><br><a href="../tools/thumbnail-preview">Thumbnail Preview</a><br><a href="../tools/tag-character-counter">Tag Counter</a></div>
+<div><strong>Resources</strong><br><a href="../resources/">Guides</a><br><a href="../about">About</a><br><a href="../contact">Contact</a></div>
+<div><strong>Legal</strong><br><a href="../privacy-policy">Privacy Policy</a><br><a href="../terms-of-service">Terms</a><br><a href="../disclaimer">Disclaimer</a><br><a href="../affiliate-disclosure">Affiliate Disclosure</a><br><a href="../accessibility-statement">Accessibility</a></div>
 </div><div class="container"><p>&copy; <span data-year>2026</span> Creator Utility Lab. Not affiliated with or endorsed by YouTube or Google.</p></div></footer>
 <script src="../assets/js/common.js"></script>
 <script src="../assets/js/cul-store.js"></script>
@@ -224,7 +224,7 @@ function renderCompare(){
     var kws=(c.keywords||[]).map(function(e){return typeof e==='string'?e:e.keyword;}).filter(Boolean);
     html+='<tr><td>'+esc(c.name)+'</td><td>'+esc(c.project||'—')+'</td><td>'+kws.length+'</td><td>'+kws.filter(isQuestion).length+'</td><td>'+kws.filter(function(k){return String(k).trim().split(/\s+/).length>=5;}).length+'</td><td>'+esc(String(c.updatedAt||'').slice(0,10))+'</td></tr>';
   });
-  html+='</tbody></table><p class="hint">Compare collections with the <a href="intelligence.html">Keyword Intelligence</a> page for clusters, coverage and overlap.</p>';
+  html+='</tbody></table><p class="hint">Compare collections with the <a href="intelligence">Keyword Intelligence</a> page for clusters, coverage and overlap.</p>';
   box.innerHTML=html;
 }
 function refreshAll(){refreshCollections();renderList();renderDetail();renderCompare();}
@@ -340,9 +340,9 @@ function colSendHandoff(kind,target){
   var out=k.sendKeywordHandoff(kind,target,resolved.rows||[],{seed:c.name,project:c.project||getProject(),sourceLabel:'Keyword collection "'+c.name+'"'});
   if(!out.ok)showToast(out.error||'Could not send the handoff.');
 }
-$('colToPlannerBtn').addEventListener('click',function(){colSendHandoff('keywords-to-planner','../tools/content-planner.html');});
-$('colToCalendarBtn').addEventListener('click',function(){colSendHandoff('keywords-to-calendar','../workspace/index.html');});
-$('colToScriptBtn').addEventListener('click',function(){colSendHandoff('keywords-to-script','../transcript/script-studio.html');});
+$('colToPlannerBtn').addEventListener('click',function(){colSendHandoff('keywords-to-planner','../tools/content-planner');});
+$('colToCalendarBtn').addEventListener('click',function(){colSendHandoff('keywords-to-calendar','../workspace/index');});
+$('colToScriptBtn').addEventListener('click',function(){colSendHandoff('keywords-to-script','../transcript/script-studio');});
 /* Prompt 3 (Q3): keep this page in step with other tabs — a collection
  * created, renamed or deleted elsewhere appears without a reload. The
  * storage event fires on cul_kw_collections changes; visibilitychange
